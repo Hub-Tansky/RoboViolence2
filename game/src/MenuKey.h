@@ -18,6 +18,12 @@ namespace bv2
 	{
 		return isMouseButton(key) ? DIK_ESCAPE : key;
 	}
+
+	// The Options menu key box: a mouse button keeps the previous key.
+	inline int menuKeyAfterBind(int bound, int previous)
+	{
+		return isMouseButton(bound) ? previous : bound;
+	}
 }
 
 #endif
