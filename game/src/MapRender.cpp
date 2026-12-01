@@ -911,7 +911,7 @@ void Map::updateLights(float delay)
 		return;
 	using namespace bv2::light;
 	const float rate = gameVar.r_reducedParticles ? 0.5f : 1.0f;
-	auto near = [&](float x, float y)
+	auto nearCamera = [&](float x, float y)
 	{ return std::fabs(x - camLookAt[0]) < 14 && std::fabs(y - camLookAt[1]) < 11; };
 	auto rnd = [](float a, float b)
 	{ return a + (b - a) * (float)(rand() % 1000) / 999.0f; };
@@ -995,7 +995,7 @@ void Map::updateLights(float delay)
 			kind = E.kind;
 			pos = CVector3f(E.x, E.y, E.z), spread = 0.5f;
 		}
-		if (kind == EMIT_NONE || !near(pos[0], pos[1]))
+		if (kind == EMIT_NONE || !nearCamera(pos[0], pos[1]))
 			continue;
 		emitTimers[i] -= delay * rate;
 		if (emitTimers[i] > 0)

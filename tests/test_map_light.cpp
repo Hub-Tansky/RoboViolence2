@@ -104,13 +104,13 @@ int main()
 		for (int look = 0; look < LOOK_COUNT; ++look)
 		{
 			const Lights a = placeLights(g, look), b = placeLights(e, look);
-			auto far = [](const Glow& G)
+			auto farFromEdit = [](const Glow& G)
 			{ return std::abs(G.x - 20) > 2 || std::abs(G.y - 20) > 2; };
 			size_t na = 0, nb = 0;
 			for (const Glow& G : a.glows)
-				na += far(G);
+				na += farFromEdit(G);
 			for (const Glow& G : b.glows)
-				nb += far(G);
+				nb += farFromEdit(G);
 			check(na == nb, "an edit doesn't move lights far from it");
 		}
 	}
