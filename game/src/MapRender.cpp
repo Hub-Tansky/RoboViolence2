@@ -43,6 +43,7 @@ void Map::buildAll()
 	buildShadow();
 	buildWalls();
 	buildLight();
+	buildProps();
 }
 
 
@@ -382,6 +383,15 @@ void Map::loadMapPieces(const char* lookFolder)
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 	}
+	// ROBO-296: the look's wall-top props, where the pack has them
+	char* propsPath = bv2::assetPath(bv2::themeTextureId(lookFolder, bv2::props::WALL_PROPS).c_str());
+	if (readable(propsPath))
+	{
+		tex_props = dktCreateTextureFromFile(propsPath, DKT_FILTER_BILINEAR);
+		glBindTexture(GL_TEXTURE_2D, tex_props);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	}
 	for (int i = 0; i < bv2::light::EFFECT_COUNT; ++i)
 	{
 		char* path = bv2::assetPath(bv2::light::EFFECT_TEXTURES[i]);
@@ -397,7 +407,7 @@ void Map::deleteMapPieces()
 			dktDeleteTexture(&t);
 	if (tex_floorAO)
 		dktDeleteTexture(&tex_floorAO);
-	for (unsigned int* t : {&tex_light, &tex_glow})
+	for (unsigned int* t : {&tex_light, &tex_glow, &tex_props})
 		if (*t)
 			dktDeleteTexture(t);
 	for (unsigned int& t : tex_effect)
@@ -886,6 +896,50 @@ void Map::renderGlows()
 	glPopAttrib();
 }
 
+void Map::buildProps()
+{
+	// only over the new map pieces, like the lighting: the old look has no wall tops to put them on
+	props.clear();
+	if (isServer || !tex_props || !hasFloorPieces())
+		return;
+	props = bv2::props::placeProps(decorGrid(), mapLook());
+}
+
+void Map::renderProps()
+{
+	if (!gameVar.r_mapProps || !tex_props || props.empty())
+		return;
+	glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_COLOR_BUFFER_BIT);
+	glDisable(GL_LIGHTING);
+	glDisable(GL_CULL_FACE);
+	glEnable(GL_TEXTURE_2D);
+	glBindTexture(GL_TEXTURE_2D, tex_props);
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glEnable(GL_ALPHA_TEST); // clear texels write no depth
+	glAlphaFunc(GL_GREATER, 0.05f);
+	glColor4f(1, 1, 1, 1);
+	static const float corner[4][2] = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
+	glBegin(GL_QUADS);
+	for (const bv2::props::Prop& P : props)
+	{
+		const float s = P.size, x0 = P.x + 0.5f - s / 2, y0 = P.y + 0.5f - s / 2, z = P.z + 0.004f;
+		for (int k = 0; k < 4; ++k)
+		{
+			// turn into the art's frame, then mirror along the art's left-right (the run's direction)
+			float u = corner[k][0], v = corner[k][1], uv[2];
+			bv2::decor::rotateUV(u, v, P.rot);
+			if (P.mirror)
+				u = 1 - u;
+			atlasUV(P.cell, 0, u, v, uv);
+			glTexCoord2fv(uv);
+			glVertex3f(x0 + corner[k][0] * s, y0 + corner[k][1] * s, z);
+		}
+	}
+	glEnd();
+	glPopAttrib();
+}
+
 void Map::updateLights(float delay)
 {
 	lightTime += delay;
@@ -1073,6 +1127,7 @@ void Map::renderShadow()
 void Map::renderWalls()
 {
 	wallMesh->render();
+	renderProps(); // before the light pass, which lies a hair above them and lights them with the wall tops
 	renderLightWalls();
 
 	// Tout est fini, on peut maintenant renderer le plancher dans le zbuffer

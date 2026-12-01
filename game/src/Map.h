@@ -32,6 +32,7 @@
 #	include "MapThemes.h"
 #	include "MapDecor.h"
 #	include "MapLight.h"
+#	include "MapProps.h"
 
 #	define SHADOW_DETAIL 32
 
@@ -198,6 +199,8 @@ public:
 	unsigned int tex_glow;
 	bool glowAtlas; // tex_glow is the look's 4 x 4 glow_sprites, not the game's single soft glow
 	unsigned int tex_effect[bv2::light::EFFECT_COUNT];
+	unsigned int tex_props; // ROBO-296: the look's wall_props atlas, 0 without it
+	std::vector<bv2::props::Prop> props;
 	bv2::light::Lights lights;
 	std::vector<float> emitTimers; // one per glow, then one per emitter
 	float lightTime;
@@ -320,6 +323,10 @@ public:
 	void renderLightWalls();
 	void renderGlows();
 	void updateLights(float delay);
+
+	// ROBO-296: wall-top props (MapProps.h); placed with the map, drawn while r_mapProps is on and the look has them
+	void buildProps();
+	void renderProps();
 
 	void renderGround();
 	void renderShadow();
