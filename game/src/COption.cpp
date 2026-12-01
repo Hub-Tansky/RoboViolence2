@@ -24,8 +24,9 @@
 #include "COption.h"
 #include "GameVar.h"
 #include "KeyManager.h"
-#include "Paths.h"
-#include "Scene.h"
+#	include "MenuKey.h"
+#	include "Paths.h"
+#	include "Scene.h"
 
 extern Scene * scene;
 
@@ -825,6 +826,13 @@ void COption::Validate(CControl * control)
 		}
 		dataDirShown = text;
 		return;
+	}
+
+	if (control == key_menuAccess && bv2::isMouseButton(key_menuAccess->selectedIndex))
+	{
+		// ROBO-304: a click is not a menu key; keep the previous one
+		key_menuAccess->selectedIndex = gameVar.k_menuAccess;
+		key_menuAccess->text = keyManager.getKeyName(gameVar.k_menuAccess);
 	}
 
 		//--- Save all da settings!
