@@ -403,7 +403,6 @@ bv2::decor::Grid Map::decorGrid() const
 void Map::buildGroundPieces(CMeshBuilder& builder, bool splat)
 {
 	const Grid g = decorGrid();
-	const uint32_t seed = mapSeed(mapName.s);
 
 	// the plates the look has, in id order (a dropped variant leaves no gap)
 	unsigned int plates[bv2::FLOOR_PLATE_COUNT];
@@ -421,7 +420,7 @@ void Map::buildGroundPieces(CMeshBuilder& builder, bool splat)
 		{
 			if (g.at(i, j))
 				continue;
-			const FloorPick& f = picks[(size_t)j * g.w + i] = pickFloor(g, seed, i, j, plateCount);
+			const FloorPick& f = picks[(size_t)j * g.w + i] = pickFloor(g, i, j, plateCount);
 			builder.bind(CMaterial(plates[f.plate], splat ? CMaterial::BLEND_ALPHA : CMaterial::BLEND_NONE, true));
 			float p[4][3], uv[4][2], alpha[4];
 			for (int k = 0; k < 4; ++k)
@@ -503,7 +502,6 @@ void Map::buildFloorAO(CMeshBuilder& builder, const Grid& g)
 void Map::buildWallPieces(CMeshBuilder& builder)
 {
 	const Grid g = decorGrid();
-	const uint32_t seed = mapSeed(mapName.s);
 	auto tex = [&](int piece, int fallback)
 	{ return tex_piece[piece] ? tex_piece[piece] : tex_piece[fallback]; };
 
@@ -526,7 +524,7 @@ void Map::buildWallPieces(CMeshBuilder& builder)
 			const int hh = g.at(i, j);
 			if (!hh)
 				continue;
-			const WallPick& w = picks[(size_t)j * g.w + i] = pickWall(g, seed, i, j);
+			const WallPick& w = picks[(size_t)j * g.w + i] = pickWall(g, i, j);
 			const float z = (float)hh;
 
 			// top: taller walls to the left, above or diagonally darken it, as the old top did

@@ -1,7 +1,7 @@
 // ROBO-292, ROBO-293: which map piece goes where. The renderer (MapRender.cpp) asks this file which floor plate, decals,
 // wall-top quarters, wall side pieces and trims every cell gets; this file knows nothing about OpenGL, so
 // tests/test_map_decor.cpp checks the picks. Every pick comes from the cell's neighbours (one cell around it) and a hash
-// of the map seed plus the cell position (ADR ROBO-289), so all clients see the same map and editing one cell only
+// of that content plus the cell position (ADRs ROBO-289, ROBO-292), so all clients see the same map and editing one cell only
 // changes the picks of the cells next to it. The rules follow the approved mock maps (rv2-docs map-art-round-a,
 // tools/export_map_a.py `mock`). Piece contract: HANDOFF-MAPA.md "Conventions the code relies on".
 #ifndef BV2_MAP_DECOR_H
@@ -29,21 +29,6 @@ namespace bv2
 			}
 		};
 
-		// Seed of a map: FNV-1a of its name, letters folded to lower case. Not the cell data: editing a cell must not
-		// reshuffle the whole map.
-		inline uint32_t mapSeed(const char* name)
-		{
-			uint32_t h = 2166136261u;
-			for (const char* p = name; p && *p; ++p)
-			{
-				unsigned char c = (unsigned char)*p;
-				if (c >= 'A' && c <= 'Z')
-					c = (unsigned char)(c - 'A' + 'a');
-				h = (h ^ c) * 16777619u;
-			}
-			return h;
-		}
-
 		inline uint32_t mix(uint32_t h)
 		{
 			h ^= h >> 16;
@@ -61,6 +46,18 @@ namespace bv2
 			h = mix(h ^ ((uint32_t)x * 0x27d4eb2du));
 			h = mix(h ^ ((uint32_t)y * 0x165667b1u));
 			return mix(h ^ ((uint32_t)salt * 0x9e3779b1u));
+		}
+
+		// Seed of a cell: FNV-1a of the heights of the cell and its 8 neighbours. The picks hash it with the cell position, so
+		// they come from the map content around the cell: the same map gives the same pieces under any name, and editing a
+		// cell changes only the picks of the cells next to it (ADR ROBO-292).
+		inline uint32_t contentSeed(const Grid& g, int x, int y)
+		{
+			uint32_t h = 2166136261u;
+			for (int dy = -1; dy <= 1; ++dy)
+				for (int dx = -1; dx <= 1; ++dx)
+					h = (h ^ (uint32_t)g.at(x + dx, y + dy)) * 16777619u;
+			return h;
 		}
 
 		// Rotations are quarter turns counter-clockwise, as the art sees them (y up, "bottom" = toward -y). A piece drawn
@@ -113,8 +110,9 @@ namespace bv2
 		const int DIR_Y[4] = {-1, 0, 1, 0};
 
 		// plateCount: how many floor_plate_N files the look has (at least 1)
-		inline FloorPick pickFloor(const Grid& g, uint32_t seed, int x, int y, int plateCount)
+		inline FloorPick pickFloor(const Grid& g, int x, int y, int plateCount)
 		{
+			const uint32_t seed = contentSeed(g, x, y);
 			FloorPick f;
 			const uint32_t v = cellHash(seed, x, y, 0);
 			// the base plate shows on a third of the cells at least, the variants share the rest
@@ -239,22 +237,22 @@ namespace bv2
 
 		// A pillar every 4 cells along a straight run, the same lattice for the whole map so a run's pillars stay put
 		// when the run grows. Run along x (axis 0) or y (axis 1); -1 not a pillar.
-		inline int pillarAxis(const Grid& g, uint32_t seed, int x, int y)
+		inline int pillarAxis(const Grid& g, int x, int y)
 		{
 			const int hh = g.at(x, y);
 			const bool runX = g.at(x - 1, y) == hh && g.at(x + 1, y) == hh;
 			const bool runY = g.at(x, y - 1) == hh && g.at(x, y + 1) == hh;
-			const int off = (int)(seed & 3);
-			if (runX && !runY && ((x + off) & 3) == 0)
+			if (runX && !runY && (x & 3) == 0)
 				return 0;
-			if (runY && !runX && ((y + off) & 3) == 0)
+			if (runY && !runX && (y & 3) == 0)
 				return 1;
 			return -1;
 		}
 
 		// The pieces of wall cell (x, y) (g.at(x, y) > 0)
-		inline WallPick pickWall(const Grid& g, uint32_t seed, int x, int y)
+		inline WallPick pickWall(const Grid& g, int x, int y)
 		{
+			const uint32_t seed = contentSeed(g, x, y);
 			WallPick w;
 			const int hh = g.at(x, y);
 			auto low = [&](int dx, int dy)
@@ -279,7 +277,7 @@ namespace bv2
 					Q.piece = TOP_CORNER_IN, Q.rot = (int8_t)q, cornerIn = true;
 			}
 			const uint32_t t = cellHash(seed, x, y, 3);
-			const int axis = pillarAxis(g, seed, x, y);
+			const int axis = pillarAxis(g, x, y);
 			w.base = axis >= 0 && !cornerIn ? BASE_PILLAR : (t % 3 == 0 ? BASE_FILL_B : BASE_FILL_A);
 
 			// sides
