@@ -143,7 +143,8 @@ namespace bv2
 
 		// Where the look's glows and emitters go on this map. Salts 40-49, apart from MapDecor's.
 		// floorGlows false (the pack has no glow_sprites art): no glows on the open floor, since a round placeholder
-		// blob in the middle of a tile reads as a random bright spot with no source; wall and top glows stay.
+		// blob in the middle of a tile reads as a random bright spot with no source; wall and top glows still throw their
+		// pools and emit, their sprites need the art (Map::renderGlows).
 		inline Lights placeLights(const Grid& g, int look, bool floorGlows = true)
 		{
 			const LookLight& L = LOOK_LIGHTS[look >= 0 && look < LOOK_COUNT ? look : LOOK_FALLBACK];

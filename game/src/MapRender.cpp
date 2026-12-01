@@ -371,29 +371,17 @@ void Map::loadMapPieces(const char* lookFolder)
 	// one line per map load; the art-pack autotest waits for it per look (tests/autotest/art-pack-looks.txt, ROBO-302)
 	console->add(CString("Map look %s: %d of %d map pieces", lookFolder, loaded, (int)bv2::PIECE_COUNT));
 
-	// ROBO-295: the look's glow sprites, else one soft round glow made here; the round B particles where the pack has them
+	// ROBO-295: the look's glow sprites, where the pack has them (no placeholder: a blob with no lamp drawn reads as a
+	// floating spot); the round B particles where the pack has them
 	char* glowPath = bv2::assetPath(bv2::themeTextureId(lookFolder, bv2::light::GLOW_SPRITES).c_str());
 	glowAtlas = readable(glowPath);
 	if (glowAtlas)
-		tex_glow = dktCreateTextureFromFile(glowPath, DKT_FILTER_BILINEAR);
-	else
 	{
-		const int N = 64;
-		std::vector<unsigned char> blob((size_t)N * N * 4, 255);
-		for (int y = 0; y < N; ++y)
-			for (int x = 0; x < N; ++x)
-			{
-				const float dx = (x + 0.5f) / N * 2 - 1, dy = (y + 0.5f) / N * 2 - 1;
-				const float d = std::sqrt(dx * dx + dy * dy);
-				const float v = d >= 1 ? 0 : (1 - d) * (1 - d);
-				for (int c = 0; c < 3; ++c)
-					blob[((size_t)y * N + x) * 4 + c] = (unsigned char)(v * 255.0f + 0.5f);
-			}
-		dktCreateTextureFromBuffer(&tex_glow, blob.data(), N, N, 4, DKT_FILTER_LINEAR);
+		tex_glow = dktCreateTextureFromFile(glowPath, DKT_FILTER_BILINEAR);
+		glBindTexture(GL_TEXTURE_2D, tex_glow);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 	}
-	glBindTexture(GL_TEXTURE_2D, tex_glow);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 	for (int i = 0; i < bv2::light::EFFECT_COUNT; ++i)
 	{
 		char* path = bv2::assetPath(bv2::light::EFFECT_TEXTURES[i]);
@@ -826,27 +814,14 @@ void Map::renderLightWalls()
 
 namespace
 {
-	// Texture coordinates of point (u, v) of glow atlas cell `cell` turned `rot` quarter turns; the whole texture for the
-	// game's own single glow
-	void glowUV(bool atlas, int cell, int rot, float u, float v, float out[2])
-	{
-		if (atlas)
-			atlasUV(cell, rot, u, v, out);
-		else
-		{
-			rotateUV(u, v, rot);
-			out[0] = u, out[1] = v;
-		}
-	}
-
 	// A flat glow quad: corners in counter-clockwise order from the art's bottom-left
-	void glowQuad(bool atlas, int cell, int rot, const float p[4][3])
+	void glowQuad(int cell, int rot, const float p[4][3])
 	{
 		static const float corner[4][2] = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
 		for (int k = 0; k < 4; ++k)
 		{
 			float uv[2];
-			glowUV(atlas, cell, rot, corner[k][0], corner[k][1], uv);
+			atlasUV(cell, rot, corner[k][0], corner[k][1], uv);
 			glTexCoord2f(uv[0], uv[1]);
 			glVertex3f(p[k][0], p[k][1], p[k][2]);
 		}
@@ -856,7 +831,7 @@ namespace
 void Map::renderGlows()
 {
 	// without the look's glow_sprites art there is no lamp, vent or screen to draw, and a placeholder blob reads as a
-	// floating spot (owner playtest): the baked light pools alone carry the light until the round B art lands
+	// floating spot (owner playtest): the wall and top glows' baked pools carry the light until the round B art lands
 	if (!lightingOn() || !glowAtlas || lights.glows.empty())
 		return;
 	using namespace bv2::light;
@@ -882,13 +857,13 @@ void Map::renderGlows()
 		{
 			const float s = 1.3f, x0 = G.x + 0.5f - s / 2, y0 = G.y + 0.5f - s / 2, zz = 0.01f;
 			const float p[4][3] = {{x0, y0, zz}, {x0 + s, y0, zz}, {x0 + s, y0 + s, zz}, {x0, y0 + s, zz}};
-			glowQuad(glowAtlas, G.cell, G.rot, p);
+			glowQuad(G.cell, G.rot, p);
 		}
 		else if (G.place == ON_TOP)
 		{
 			const float s = 0.6f, x0 = G.x + 0.5f - s / 2, y0 = G.y + 0.5f - s / 2, zz = G.z + 0.012f;
 			const float p[4][3] = {{x0, y0, zz}, {x0 + s, y0, zz}, {x0 + s, y0 + s, zz}, {x0, y0 + s, zz}};
-			glowQuad(glowAtlas, G.cell, 0, p);
+			glowQuad(G.cell, 0, p);
 		}
 		else
 		{
@@ -899,12 +874,12 @@ void Map::renderGlows()
 			const float ax = l[0] + (r[0] - l[0]) * a + ox, ay = l[1] + (r[1] - l[1]) * a + oy;
 			const float bx = l[0] + (r[0] - l[0]) * bnd + ox, by = l[1] + (r[1] - l[1]) * bnd + oy;
 			const float p[4][3] = {{ax, ay, G.z + a}, {bx, by, G.z + a}, {bx, by, G.z + bnd}, {ax, ay, G.z + bnd}};
-			glowQuad(glowAtlas, G.cell, 0, p);
+			glowQuad(G.cell, 0, p);
 			// and its spill on the floor cell in front, the art's bottom toward the wall
 			const int fx = G.x + DIR_X[G.face], fy = G.y + DIR_Y[G.face];
 			glColor3f(G.colour.r * k * 0.5f, G.colour.g * k * 0.5f, G.colour.b * k * 0.5f);
 			const float q[4][3] = {{(float)fx, (float)fy, 0.01f}, {fx + 1.0f, (float)fy, 0.01f}, {fx + 1.0f, fy + 1.0f, 0.01f}, {(float)fx, fy + 1.0f, 0.01f}};
-			glowQuad(glowAtlas, GC_SPILL, (G.face + 2) & 3, q);
+			glowQuad(GC_SPILL, (G.face + 2) & 3, q);
 		}
 	}
 	glEnd();
