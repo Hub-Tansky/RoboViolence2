@@ -5,7 +5,8 @@ Usage: art_pack_fixture.py <base manifest> <out dir>
 Writes <out dir>/main/pack.tsv and one flat-colour PNG per texture id of the base pack, the size of the base texture and
 with alpha where it is 32-bit, under licence LicenseRef-RV2-Art. That includes the map pieces of the four look folders
 (textures/themes/<look>/floor_plate_0 ..., ROBO-259, ROBO-293, ROBO-302), which the base pack lists without files, so on the fixture
-the client draws floor and walls from pieces in every look (tests/autotest/art-pack-looks.txt). Stacked over the base pack (BV2_DATA_DIR, ADR 0069), it
+the client draws floor and walls from pieces in every look (tests/autotest/art-pack-looks.txt). It also
+writes a flat-colour textures/splash, unused under --placeholders. Stacked over the base pack (BV2_DATA_DIR, ADR 0069), it
 makes the game draw PNGs from a pack with its own manifest, as the art will. It has no font: the real pack carries
 fonts/babo as a TTF (Teko, ROBO-271), and text_fit tests that bake.
 It also holds one full-colour skin with its team mask, skins/skin10 (ROBO-258): grey above, dark below, a red equator

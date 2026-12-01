@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-24
-- Affects: `tools/check-pack.py`, `tests/art_pack_fixture.py`, `tests/screenshots.py`, `tests/e2e/e2e.py`, `tests/golden/art-pack-*`; ROBO-264; builds on [0065](0065-asset-pack-manifest.md) and [0069](0069-asset-packs-stack-over-the-base-pack.md), ahead of the art pack (ROBO-260)
+- Affects: `tools/check-pack.py`, `tests/art_pack_fixture.py`, `tests/screenshots.py`, `tests/e2e/e2e.py`, `tests/golden/art-pack-*`; ROBO-264; builds on [0065](0065-asset-pack-manifest.md) and [0069](0069-asset-packs-stack-over-the-base-pack.md), ahead of the art pack (ROBO-260); `tests/run_autotest.py` (`--art-pack`), `tests/autotest/art-pack-looks.txt`, `game/src/MapRender.cpp` (ROBO-302)
 
 ## Context
 - The new art ships as a separate pack (`LicenseRef-RV2-Art`, ROBO-260) that never enters this repository, so CI only ever ran on the placeholder base pack.

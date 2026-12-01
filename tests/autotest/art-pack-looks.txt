@@ -11,4 +11,3 @@ host RuinDome
 expect-console Map look winter-coming: 24 of 24 map pieces
 host Rig
 expect-console Map look scrap-deck: 24 of 24 map pieces
-wait 1
