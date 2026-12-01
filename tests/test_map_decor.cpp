@@ -3,6 +3,7 @@
 #include "MapDecor.h"
 
 #include <cmath>
+#include <cstdlib>
 #include <cstdio>
 #include <cstring>
 
@@ -114,19 +115,19 @@ int main()
 	for (int y = 0; y < big.h; ++y)
 		for (int x = 0; x < big.w; ++x)
 		{
-			const bool near = std::abs(x - ex) <= 1 && std::abs(y - ey) <= 1;
+			const bool nearEdit = std::abs(x - ex) <= 1 && std::abs(y - ey) <= 1;
 			if (big.at(x, y) && edited.at(x, y))
 			{
 				const WallPick a = pickWall(big, seed, x, y);
 				check(a == pickWall(big, seed, x, y), "wall picks are deterministic");
-				if (!near && !(a == pickWall(edited, seed, x, y)))
+				if (!nearEdit && !(a == pickWall(edited, seed, x, y)))
 					std::printf("FAIL: editing (%d,%d) changed the wall at (%d,%d)\n", ex, ey, x, y), g_fail = 1;
 			}
 			if (!big.at(x, y) && !edited.at(x, y))
 			{
 				const FloorPick a = pickFloor(big, seed, x, y, 6);
 				base0 += a.plate == 0, ++floors;
-				if (!near && !(a == pickFloor(edited, seed, x, y, 6)))
+				if (!nearEdit && !(a == pickFloor(edited, seed, x, y, 6)))
 					std::printf("FAIL: editing (%d,%d) changed the floor at (%d,%d)\n", ex, ey, x, y), g_fail = 1;
 			}
 		}

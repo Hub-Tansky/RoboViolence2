@@ -601,7 +601,7 @@ void Map::buildWallPieces(CMeshBuilder& builder)
 	if (!tex_piece[bv2::PIECE_WALL_DECALS])
 		return;
 	builder.bind(CMaterial(tex_piece[bv2::PIECE_WALL_DECALS], CMaterial::BLEND_ALPHA, true));
-	const float OUT = 0.004f;
+	const float LIFT = 0.004f; // not OUT: a Windows header macro
 	for (int j = 0; j < g.h; ++j)
 		for (int i = 0; i < g.w; ++i)
 		{
@@ -623,7 +623,7 @@ void Map::buildWallPieces(CMeshBuilder& builder)
 					atlasUV(cellsToDraw[n], 0, 0, 0, a);
 					atlasUV(cellsToDraw[n], 0, 1, 1, b);
 					const float za = F.z0 + levels[n];
-					faceBand(builder, f, i, j, za, za + 1, a[0], b[0], a[1], b[1], faceShade[f], OUT);
+					faceBand(builder, f, i, j, za, za + 1, a[0], b[0], a[1], b[1], faceShade[f], LIFT);
 				}
 			}
 		}
