@@ -13,8 +13,8 @@ namespace fs = std::filesystem;
 // https://github.com/Hub-Tansky/rv2-art/releases/download/rv2-art-<version>/rv2-art-<version>.tar.gz
 #define RV2_ART_PACK_VERSION "12"
 #define RV2_ART_PACK_URL "https://github.com/Hub-Tansky/rv2-art/releases/download/rv2-art-12/rv2-art-12.tar.gz"
-#define RV2_ART_PACK_SHA256 "b089499c51f5064c3ff67df28e9f4b6658f251f6f8bcda12195e16152fc25d0e"
-#define RV2_ART_PACK_BYTES 35080636.0
+#define RV2_ART_PACK_SHA256 "f6eac8fc6e9da399e8f217eb121d93f670c74b442d479d461f744fbbafb62d9f"
+#define RV2_ART_PACK_BYTES 35099009.0
 
 namespace
 {
