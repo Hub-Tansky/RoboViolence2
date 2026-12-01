@@ -902,7 +902,13 @@ void Map::buildProps()
 	props.clear();
 	if (isServer || !tex_props || !hasFloorPieces())
 		return;
-	props = bv2::props::placeProps(decorGrid(), mapLook());
+	const bv2::decor::Grid g = decorGrid();
+	props = bv2::props::placeProps(g, mapLook());
+	int tops = 0;
+	for (int h : g.heights)
+		tops += h > 0 && h != bv2::decor::BORDER;
+	// one line per build; the art-pack autotest waits for it per look (tests/autotest/art-pack-looks.txt)
+	console->add(CString("Map props %s: %d on %d wall tops", bv2::LOOK_FOLDERS[mapLook()], (int)props.size(), tops));
 }
 
 void Map::renderProps()
@@ -923,7 +929,7 @@ void Map::renderProps()
 	glBegin(GL_QUADS);
 	for (const bv2::props::Prop& P : props)
 	{
-		const float s = P.size, x0 = P.x + 0.5f - s / 2, y0 = P.y + 0.5f - s / 2, z = P.z + 0.004f;
+		const float s = P.size, x0 = P.x + 0.5f - s / 2, y0 = P.y + 0.5f - s / 2, z = P.z + 0.005f;
 		for (int k = 0; k < 4; ++k)
 		{
 			// turn into the art's frame, then mirror along the art's left-right (the run's direction)
@@ -1127,7 +1133,7 @@ void Map::renderShadow()
 void Map::renderWalls()
 {
 	wallMesh->render();
-	renderProps(); // before the light pass, which lies a hair above them and lights them with the wall tops
+	renderProps(); // over the pillar heads (0.004), under the light pass (0.006), which lies a hair above them and lights them with the wall tops
 	renderLightWalls();
 
 	// Tout est fini, on peut maintenant renderer le plancher dans le zbuffer

@@ -9,8 +9,8 @@
 - Props must stay visual only: never block shots or movement, never hide a player or a flag.
 
 ## Decision
-- **Flat quads on the wall tops**, alpha blended with alpha test, a hair above the top (0.004) and below the light pass (0.006), so the map lighting lights them like the top under them. No collision, no game state: wall tops are where no player, flag or shot ever is, and every prop quad stays inside its wall cell.
-- **Placed from the map piece seeds** (`decor::contentSeed`, salts 50-59; ADR ROBO-292): every client places the same props, and editing a cell moves only the props near it.
+- **Flat quads on the wall tops**, alpha blended with alpha test, a hair above the top and the pillar heads (0.005 over their 0.004) and below the light pass (0.006), so the map lighting lights them like the top under them. No collision, no game state: wall tops are where no player, flag or shot ever is, and every prop quad stays inside its wall cell.
+- **Placed from the map piece seeds** (`decor::contentSeed`, salts 50-59; ADR ROBO-292): every client places the same props. Editing a cell moves the loose props near it and the runs on the wall it belongs to (a run is picked per straight wall segment, so splitting or growing the segment re-picks it).
 - **Runs first:** on a straight wall of one height at least 3 cells long, a share of runs per look carries a pipe or cable run of 3-6 cells, with an end cap at each end (the start cap mirrored). Runs along y turn a quarter. **Then loose props** on a share of the free wall tops, at 0.8 of a cell, never turned or mirrored, so their shadow keeps its direction. Rates per look in `LOOK_PROPS` give about 10-15 % of wall tops on a typical map.
 - **Only over the map pieces and only with the art:** a pack without `floor_plate_0` or without the look's `wall_props` places none.
 - `r_mapProps` (Options "Map props", default on) hides them without a rebuild.

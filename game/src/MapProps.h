@@ -1,7 +1,7 @@
 // ROBO-296: wall-top props (pipes, cables, vents, scrap) from the look's wall_props atlas (map art round B, ROBO-294).
 // This file decides where they go; it knows nothing about OpenGL, so tests/test_map_props.cpp checks it. MapRender.cpp
 // draws them on the wall tops. Placement uses the map piece seeds (MapDecor.h, ADR ROBO-292): every client sees the
-// same props, and editing a cell only moves the props next to it. Props are visual only: each one lies inside the top
+// same props; editing a cell moves the loose props next to it and the runs on the wall it belongs to. Props are visual only: each one lies inside the top
 // of its wall cell, where no player, flag or shot ever is.
 #ifndef BV2_MAP_PROPS_H
 #define BV2_MAP_PROPS_H
@@ -55,7 +55,7 @@ namespace bv2
 			int z = 1; // its height: the prop lies on top
 			int cell = 0; // wall_props atlas cell
 			int rot = 0; // quarter turns (decor::rotateUV): 0 along x, 1 along y (art left to right = south to north)
-			bool mirror = false; // u flipped before the turn: a run's starting end cap
+			bool mirror = false; // u flipped in the art's frame, after the turn: a run's starting end cap
 			float size = 1; // side of the quad, centred on the cell
 		};
 
