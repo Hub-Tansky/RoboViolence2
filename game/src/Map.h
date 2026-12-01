@@ -187,6 +187,7 @@ public:
 	// ROBO-292, ROBO-293: the look's map pieces (0 where the look has no such file) and the baked floor contact shadow
 	unsigned int tex_piece[bv2::PIECE_COUNT];
 	unsigned int tex_floorAO;
+	std::vector<int> floorAOHeights; // the wall layout tex_floorAO was baked for (splat edits rebuild the floor often)
 
 	// La texture de la map (la meme en tant que tel !)
 	unsigned int texMap;
@@ -291,6 +292,7 @@ public:
 	bv2::decor::Grid decorGrid() const;
 	void buildGroundPieces(CMeshBuilder& builder, bool splat);
 	void buildFloorAO(CMeshBuilder& builder, const bv2::decor::Grid& grid);
+	void bakeFloorAO(const bv2::decor::Grid& grid, int texelsPerCell, int width, int height);
 	void buildWallPieces(CMeshBuilder& builder);
 	void loadMapPieces(const char* lookFolder);
 	void deleteMapPieces();

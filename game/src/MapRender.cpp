@@ -460,15 +460,8 @@ void Map::buildGroundPieces(CMeshBuilder& builder, bool splat)
 	buildFloorAO(builder, g);
 }
 
-void Map::buildFloorAO(CMeshBuilder& builder, const Grid& g)
+void Map::bakeFloorAO(const Grid& g, int T, int tw, int th)
 {
-	// 8 texels a cell in a power-of-two texture, black with the shadow in alpha, one quad over the map
-	const int T = 8;
-	int tw = 1, th = 1;
-	while (tw < g.w * T)
-		tw <<= 1;
-	while (th < g.h * T)
-		th <<= 1;
 	std::vector<unsigned char> data((size_t)tw * th * 4, 0);
 	for (int y = 0; y < g.h * T; ++y)
 		for (int x = 0; x < g.w * T; ++x)
@@ -482,6 +475,22 @@ void Map::buildFloorAO(CMeshBuilder& builder, const Grid& g)
 	glBindTexture(GL_TEXTURE_2D, tex_floorAO);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+}
+
+void Map::buildFloorAO(CMeshBuilder& builder, const Grid& g)
+{
+	// 8 texels a cell in a power-of-two texture, black with the shadow in alpha, one quad over the map
+	const int T = 8;
+	int tw = 1, th = 1;
+	while (tw < g.w * T)
+		tw <<= 1;
+	while (th < g.h * T)
+		th <<= 1;
+	if (!tex_floorAO || floorAOHeights != g.heights)
+	{
+		floorAOHeights = g.heights;
+		bakeFloorAO(g, T, tw, th);
+	}
 
 	builder.bind(CMaterial(tex_floorAO, CMaterial::BLEND_ALPHA, true));
 	const float u1 = (float)(g.w * T) / tw, v1 = (float)(g.h * T) / th;
