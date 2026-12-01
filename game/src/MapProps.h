@@ -10,6 +10,7 @@
 #include "MapThemes.h"
 
 #include <algorithm>
+#include <functional>
 #include <vector>
 
 namespace bv2
@@ -58,6 +59,60 @@ namespace bv2
 			bool mirror = false; // u flipped in the art's frame, after the turn: a run's starting end cap
 			float size = 1; // side of the quad, centred on the cell
 		};
+
+		// Where a cell's art goes across its run (the art frame's v, in cell units): the quad covers [offset, offset +
+		// scale]. A run cell keeps scale 1; an end cap is moved and stretched so its pipe or cables meet the run's.
+		struct CellFit
+		{
+			float offset = 0;
+			float scale = 1;
+		};
+
+		// Alpha (0-255) of pixel (x, y) of an atlas cell, x left to right, y bottom to top, both 0..cellPx-1
+		using AlphaAt = std::function<int(int cell, int x, int y)>;
+
+		// The art does not promise that an end cap's pipe enters at the height and thickness of the run's (pack 14
+		// does not: owner playtest of ROBO-296). This measures both at the cell's left edge, fits the cap onto the run,
+		// and centres the run and its caps across the cell together so they stay on the wall top. Cells it can't
+		// measure keep the identity fit.
+		inline void fitRuns(int cellPx, const AlphaAt& alpha, CellFit fit[PC_COUNT])
+		{
+			for (int c = 0; c < PC_COUNT; ++c)
+				fit[c] = CellFit();
+			if (cellPx < 8)
+				return;
+			// rows [lo, hi) with an opaque pixel in columns [x0, x1); false when none
+			auto span = [&](int cell, int x0, int x1, int& lo, int& hi)
+			{
+				lo = cellPx, hi = 0;
+				for (int y = 0; y < cellPx; ++y)
+					for (int x = x0; x < x1; ++x)
+						if (alpha(cell, x, y) > 128)
+						{
+							lo = std::min(lo, y), hi = std::max(hi, y + 1);
+							break;
+						}
+				return hi - lo >= 2;
+			};
+			const int edge = std::max(2, cellPx / 32); // the strip where the run enters: a few pixels in from the left
+			for (int kind = 0; kind < 2; ++kind)
+			{
+				const int run = PC_PIPE_RUN + kind, cap = PC_PIPE_END + kind;
+				int r0, r1, c0, c1, q0, q1, k0, k1;
+				if (!span(run, 1, 1 + edge, r0, r1) || !span(cap, 1, 1 + edge, c0, c1) || !span(run, 0, cellPx, q0, q1) ||
+					!span(cap, 0, cellPx, k0, k1))
+					continue;
+				const float sc = float(r1 - r0) / float(c1 - c0); // cap art pixels to run pixels
+				if (sc < 0.5f || sc > 2.0f)
+					continue; // not a cap for this run: leave it as drawn
+				const float g0 = r0 - c0 * sc; // where the cap's bottom row lands, run pixels
+				const float u0 = std::min<float>(q0, g0 + k0 * sc), u1 = std::max<float>(q1, g0 + k1 * sc);
+				const float shift = (cellPx - u0 - u1) / 2; // centre what the run and its caps draw
+				fit[run].offset = shift / cellPx;
+				fit[cap].offset = (g0 + shift) / cellPx;
+				fit[cap].scale = sc;
+			}
+		}
 
 		// Where the look's props go on this map. Salts 50-59, apart from MapDecor's and MapLight's.
 		inline std::vector<Prop> placeProps(const Grid& g, int look)

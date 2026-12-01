@@ -2,6 +2,7 @@
 // runs follow straight walls of one height with an end cap at both ends, and about 10-15 % of wall tops carry one
 #include "MapProps.h"
 
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <set>
@@ -119,6 +120,47 @@ int main()
 			if (farFromEdit(P))
 				pb.insert({P.x, P.y, P.cell});
 		check(pa == pb, "editing an isolated cell moves only the props near it");
+	}
+
+	// end caps fitted onto their runs (owner playtest: caps sat higher and thinner than the run they close)
+	{
+		const int C = 64;
+		// pipe run: a band over rows 24-43 the whole width; pipe end: a thinner band over rows 30-45 at the left, with
+		// a flange below it down to row 10; cables already match
+		auto alpha = [&](int cell, int x, int y)
+		{
+			switch (cell)
+			{
+				case PC_PIPE_RUN:
+					return y >= 24 && y < 44 ? 255 : 0;
+				case PC_PIPE_END:
+					return (y >= 30 && y < 46 && x < 40) || (y >= 10 && y < 46 && x >= 30 && x < 40) ? 255 : 0;
+				case PC_CABLE_RUN:
+				case PC_CABLE_END:
+					return y >= 28 && y < 36 ? 255 : 0;
+				default:
+					return 0;
+			}
+		};
+		CellFit fit[PC_COUNT];
+		fitRuns(C, alpha, fit);
+		auto at = [&](int cell, float artRow)
+		{ return (fit[cell].offset + artRow / C * fit[cell].scale) * C; };
+		auto near = [](float a, float b)
+		{ return std::fabs(a - b) < 0.01f; };
+		check(fit[PC_PIPE_RUN].scale == 1, "a run cell keeps its size");
+		check(near(at(PC_PIPE_END, 30), at(PC_PIPE_RUN, 24)) && near(at(PC_PIPE_END, 46), at(PC_PIPE_RUN, 44)),
+			  "the cap's pipe meets the run's pipe");
+		const float lo = std::min(at(PC_PIPE_END, 10), at(PC_PIPE_RUN, 24)), hi = std::max(at(PC_PIPE_END, 46), at(PC_PIPE_RUN, 44));
+		check(near(lo + hi, (float)C), "a run and its caps are centred across the cell");
+		check(lo >= 0 && hi <= C, "a fitted run stays on its wall top");
+		check(near(at(PC_CABLE_END, 28), at(PC_CABLE_RUN, 28)) && near(fit[PC_CABLE_END].scale, 1),
+			  "matching cables stay together");
+		check(fit[PC_LOOSE_FIRST].offset == 0 && fit[PC_LOOSE_FIRST].scale == 1, "loose props are not moved");
+
+		fitRuns(C, [](int, int, int)
+				{ return 0; }, fit);
+		check(fit[PC_PIPE_END].offset == 0 && fit[PC_PIPE_END].scale == 1, "art with nothing to measure is left as drawn");
 	}
 
 	// no walls, no props; the border is not a wall top

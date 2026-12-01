@@ -16,22 +16,22 @@
 	BaboViolent 2 source code. If not, see http://www.gnu.org/licenses/.
 */
 
-
 #include "Map.h"
 #include "MapThemes.h"
 #include "Game.h"
 #include "Console.h"
 #include "SpawnOverlay.h"
 #include "AssetRegistry.h"
+#include "dkt_image.h"
 
 #include <cmath>
 #include <cstdio>
 #include <vector>
 
 #ifndef CONSOLE
-#ifdef RENDER_LAYER_TOGGLE
-	extern int renderToggle;
-#endif
+#	ifdef RENDER_LAYER_TOGGLE
+extern int renderToggle;
+#	endif
 
 //
 // Affichage
@@ -46,17 +46,16 @@ void Map::buildAll()
 	buildProps();
 }
 
-
 void Map::buildGround()
 {
-	if(groundMesh) delete groundMesh;
+	if (groundMesh)
+		delete groundMesh;
 
 	CMaterial base(tex_dirt);
 	CMaterial base_weather(tex_dirt, CMaterial::BLEND_ALPHA);
 	CMaterial splat(tex_grass, CMaterial::BLEND_ALPHA);
 
 	CMeshBuilder builder(base);
-
 
 	//--- Yay splatting!
 	if (gameVar.r_terrainSplater)
@@ -66,7 +65,7 @@ void Map::buildGround()
 		{
 			//--- Use a blended version
 			builder.bind(base_weather);
-			builder.colour(1,1,1,.6f);
+			builder.colour(1, 1, 1, .6f);
 		}
 
 		//--- Base texture
@@ -88,11 +87,10 @@ void Map::buildGround()
 		//--- No splatting, just render splat texture
 		builder.bind(splat);
 		buildGroundLayer(builder);
-	}		
+	}
 
 	groundMesh = builder.compile();
 }
-
 
 void Map::buildGroundLayer(CMeshBuilder& builder, bool splat)
 {
@@ -103,72 +101,77 @@ void Map::buildGroundLayer(CMeshBuilder& builder, bool splat)
 			float x = static_cast<float>(i);
 			float y = static_cast<float>(j);
 
-			if(splat) builder.colour(1,1,1,1-cells[j*size[0]+i].splater[0]);
-			builder.vertex(x,y+1,0,(float)(x)*.5f, (float)(y+1)*.5f);
+			if (splat)
+				builder.colour(1, 1, 1, 1 - cells[j * size[0] + i].splater[0]);
+			builder.vertex(x, y + 1, 0, (float)(x) * .5f, (float)(y + 1) * .5f);
 
-			if(splat) builder.colour(1,1,1,1-cells[j*size[0]+i].splater[1]);
-			builder.vertex(x,y,0,(float)(x)*.5f, (float)(y)*.5f);
+			if (splat)
+				builder.colour(1, 1, 1, 1 - cells[j * size[0] + i].splater[1]);
+			builder.vertex(x, y, 0, (float)(x) * .5f, (float)(y) * .5f);
 
-			if(splat) builder.colour(1,1,1,1-cells[j*size[0]+i].splater[2]);
-			builder.vertex(x+1,y,0,(float)(x+1)*.5f, (float)(y)*.5f);
+			if (splat)
+				builder.colour(1, 1, 1, 1 - cells[j * size[0] + i].splater[2]);
+			builder.vertex(x + 1, y, 0, (float)(x + 1) * .5f, (float)(y) * .5f);
 
-			if(splat) builder.colour(1,1,1,1-cells[j*size[0]+i].splater[2]);
-			builder.vertex(x+1,y,0,(float)(x+1)*.5f, (float)(y)*.5f);
+			if (splat)
+				builder.colour(1, 1, 1, 1 - cells[j * size[0] + i].splater[2]);
+			builder.vertex(x + 1, y, 0, (float)(x + 1) * .5f, (float)(y) * .5f);
 
-			if(splat) builder.colour(1,1,1,1-cells[j*size[0]+i].splater[3]);
-			builder.vertex(x+1,y+1,0, (float)(x+1)*.5f, (float)(y+1)*.5f);
+			if (splat)
+				builder.colour(1, 1, 1, 1 - cells[j * size[0] + i].splater[3]);
+			builder.vertex(x + 1, y + 1, 0, (float)(x + 1) * .5f, (float)(y + 1) * .5f);
 
-			if(splat) builder.colour(1,1,1,1-cells[j*size[0]+i].splater[0]);
-			builder.vertex(x,y+1,0,(float)(x)*.5f, (float)(y+1)*.5f);
+			if (splat)
+				builder.colour(1, 1, 1, 1 - cells[j * size[0] + i].splater[0]);
+			builder.vertex(x, y + 1, 0, (float)(x) * .5f, (float)(y + 1) * .5f);
 		}
 	}
 }
 
-
-
 void Map::buildShadow()
 {
-	if(shadowMesh) delete shadowMesh;
+	if (shadowMesh)
+		delete shadowMesh;
 
 	CMaterial shadow(CMaterial::no_texture, CMaterial::BLEND_ALPHA, true);
 
 	CMeshBuilder builder(shadow);
 
-	int i,j;
+	int i, j;
 
 	for (j = 1; j < size[1]; ++j)
 	{
-		for (i = 0;i < size[0]-1; ++i)
+		for (i = 0; i < size[0] - 1; ++i)
 		{
-			if (!cells[j*size[0]+i].passable)
+			if (!cells[j * size[0] + i].passable)
 			{
-				if (cells[(j-1)*size[0]+i].passable)
+				if (cells[(j - 1) * size[0] + i].passable)
 				{
-					builder.colour(0,0,0,.7f);
+					builder.colour(0, 0, 0, .7f);
 
-					builder.vertex((float)i+1, (float)j, 0);
+					builder.vertex((float)i + 1, (float)j, 0);
 					builder.vertex((float)i, (float)j, 0);
-					builder.colour(0,0,0,.0f);
-					builder.vertex((float)i+1, (float)j-1, 0);
+					builder.colour(0, 0, 0, .0f);
+					builder.vertex((float)i + 1, (float)j - 1, 0);
 
-					builder.vertex((float)i+1, (float)j-1, 0);
-					builder.vertex((float)i+2.0f, (float)j-1, 0);
-					builder.colour(0,0,0,.7f);
-					builder.vertex((float)i+1, (float)j, 0);
+					builder.vertex((float)i + 1, (float)j - 1, 0);
+					builder.vertex((float)i + 2.0f, (float)j - 1, 0);
+					builder.colour(0, 0, 0, .7f);
+					builder.vertex((float)i + 1, (float)j, 0);
 				}
 
-				if (cells[(j)*size[0]+i+1].passable)
+				if (cells[(j)*size[0] + i + 1].passable)
 				{
-					builder.colour(0,0,0,.7f);
-					builder.vertex((float)i+1, (float)j+1, 0);
-					builder.vertex((float)i+1, (float)j, 0);
-					builder.colour(0,0,0,.0f);
-					builder.vertex((float)i+2.0f, (float)j-1, 0);
+					builder.colour(0, 0, 0, .7f);
+					builder.vertex((float)i + 1, (float)j + 1, 0);
+					builder.vertex((float)i + 1, (float)j, 0);
+					builder.colour(0, 0, 0, .0f);
+					builder.vertex((float)i + 2.0f, (float)j - 1, 0);
 
-					builder.vertex((float)i+2.0f, (float)j-1, 0);
-					builder.vertex((float)i+2.0f, (float)j, 0);
-					builder.colour(0,0,0,.7f);
-					builder.vertex((float)i+1, (float)j+1, 0);
+					builder.vertex((float)i + 2.0f, (float)j - 1, 0);
+					builder.vertex((float)i + 2.0f, (float)j, 0);
+					builder.colour(0, 0, 0, .7f);
+					builder.vertex((float)i + 1, (float)j + 1, 0);
 				}
 			}
 		}
@@ -179,7 +182,8 @@ void Map::buildShadow()
 
 void Map::buildWalls()
 {
-	if(wallMesh) delete wallMesh;
+	if (wallMesh)
+		delete wallMesh;
 
 	CMaterial wall(tex_wall, CMaterial::BLEND_NONE, true);
 	CMeshBuilder builder(wall);
@@ -191,15 +195,15 @@ void Map::buildWalls()
 		return;
 	}
 
-	int i,j,h;
-	for (j=0;j<size[1];++j)
+	int i, j, h;
+	for (j = 0; j < size[1]; ++j)
 	{
-		for (i=0;i<size[0];++i)
+		for (i = 0; i < size[0]; ++i)
 		{
-			if (!cells[j*size[0]+i].passable)
+			if (!cells[j * size[0] + i].passable)
 			{
-				h = cells[j*size[0]+i].height;
-				buildWallBlock(builder,i,j,h);
+				h = cells[j * size[0] + i].height;
+				buildWallBlock(builder, i, j, h);
 			}
 		}
 	}
@@ -207,28 +211,27 @@ void Map::buildWalls()
 	wallMesh = builder.compile();
 }
 
-
 void Map::buildWallBlock(CMeshBuilder& builder, int x, int y, int h)
-{//since this calls renderWallSide, it would also require that opengl be set to render quads
+{ //since this calls renderWallSide, it would also require that opengl be set to render quads
 	float fx = static_cast<float>(x);
 	float fy = static_cast<float>(y);
 	float fh = static_cast<float>(h);
 
 	//the block's corners...
-	float corner000[3] = {fx,fy,0};
-	float corner001[3] = {fx,fy,fh};
-	float corner010[3] = {fx,fy+1,0};
-	float corner011[3] = {fx,fy+1,fh};
-	float corner100[3] = {fx+1,fy,0};
-	float corner101[3] = {fx+1,fy,fh};
-	float corner110[3] = {fx+1,fy+1,0};
-	float corner111[3] = {fx+1,fy+1,fh};
+	float corner000[3] = {fx, fy, 0};
+	float corner001[3] = {fx, fy, fh};
+	float corner010[3] = {fx, fy + 1, 0};
+	float corner011[3] = {fx, fy + 1, fh};
+	float corner100[3] = {fx + 1, fy, 0};
+	float corner101[3] = {fx + 1, fy, fh};
+	float corner110[3] = {fx + 1, fy + 1, 0};
+	float corner111[3] = {fx + 1, fy + 1, fh};
 
 	float shadowL = 1.0f;
 	float shadowR = 1.0f;
 	float shadowT = 1.0f;
 	float shadowB = 1.0f;
-	if(gameVar.r_shadowQuality > 0)
+	if (gameVar.r_shadowQuality > 0)
 	{
 		shadowL = 0.8f;
 		shadowR = 0.4f;
@@ -236,66 +239,68 @@ void Map::buildWallBlock(CMeshBuilder& builder, int x, int y, int h)
 		shadowB = 0.35f;
 	}
 
-	map_cell* cell_top = (y+1 < size[1] ? &cells[(y+1)*size[0]+x] : 0);
-	map_cell* cell_left = (x-1 >= 0 ? &cells[y*size[0]+x-1] : 0);
-	map_cell* cell_diag = y+1 < size[1] && x-1 >= 0 ? &cells[(y+1)*size[0]+x-1] : 0;
-	bool bTop	= cell_top && !cell_top->passable ? cell_top->height > cells[y*size[0]+x].height : false;
-	bool bLeft	= cell_left && !cell_left->passable ? cell_left->height > cells[y*size[0]+x].height : false;
-	bool bDiag	= cell_diag && !cell_diag->passable ? cell_diag->height > cells[y*size[0]+x].height : false;
+	map_cell* cell_top = (y + 1 < size[1] ? &cells[(y + 1) * size[0] + x] : 0);
+	map_cell* cell_left = (x - 1 >= 0 ? &cells[y * size[0] + x - 1] : 0);
+	map_cell* cell_diag = y + 1 < size[1] && x - 1 >= 0 ? &cells[(y + 1) * size[0] + x - 1] : 0;
+	bool bTop = cell_top && !cell_top->passable ? cell_top->height > cells[y * size[0] + x].height : false;
+	bool bLeft = cell_left && !cell_left->passable ? cell_left->height > cells[y * size[0] + x].height : false;
+	bool bDiag = cell_diag && !cell_diag->passable ? cell_diag->height > cells[y * size[0] + x].height : false;
 
 	//top of wall
-	buildWallTop(builder,corner001,corner101,corner111,corner011, bTop, bLeft, bDiag);
+	buildWallTop(builder, corner001, corner101, corner111, corner011, bTop, bLeft, bDiag);
 
 	//bottom wall side if visible
-	if(y != 0 && (cells[(y-1)*size[0]+x].passable || cells[(y-1)*size[0]+x].height < h))
-		buildWallSide(builder,corner000,corner100,corner101,corner001,shadowB,fh);
+	if (y != 0 && (cells[(y - 1) * size[0] + x].passable || cells[(y - 1) * size[0] + x].height < h))
+		buildWallSide(builder, corner000, corner100, corner101, corner001, shadowB, fh);
 
 	//right wall side if visible
-	if(x < size[0] - 1 && (cells[y*size[0]+(x+1)].passable || cells[y*size[0]+(x+1)].height < h))
-		buildWallSide(builder,corner100,corner110,corner111,corner101,shadowR,fh);
+	if (x < size[0] - 1 && (cells[y * size[0] + (x + 1)].passable || cells[y * size[0] + (x + 1)].height < h))
+		buildWallSide(builder, corner100, corner110, corner111, corner101, shadowR, fh);
 
 	//top wall side if visible
-	if(y < size[1] - 1 && (cells[(y+1)*size[0]+x].passable || cells[(y+1)*size[0]+x].height < h))
-		buildWallSide(builder,corner110,corner010,corner011,corner111,shadowT,fh);
+	if (y < size[1] - 1 && (cells[(y + 1) * size[0] + x].passable || cells[(y + 1) * size[0] + x].height < h))
+		buildWallSide(builder, corner110, corner010, corner011, corner111, shadowT, fh);
 
 	//left wall side if visible
-	if(x != 0 && (cells[y*size[0]+(x-1)].passable || cells[y*size[0]+(x-1)].height < h))
-		buildWallSide(builder,corner010,corner000,corner001,corner011,shadowL,fh);
-
+	if (x != 0 && (cells[y * size[0] + (x - 1)].passable || cells[y * size[0] + (x - 1)].height < h))
+		buildWallSide(builder, corner010, corner000, corner001, corner011, shadowL, fh);
 }
 
-void Map::buildWallTop(CMeshBuilder& builder,float* vert1, float* vert2, float* vert3, float* vert4, bool top, bool left, bool diag)
-{//I don't think this will work if opengl isn't set to render quads before it's called
+void Map::buildWallTop(CMeshBuilder& builder, float* vert1, float* vert2, float* vert3, float* vert4, bool top, bool left, bool diag)
+{ //I don't think this will work if opengl isn't set to render quads before it's called
 	float s = 0.4f;
-	builder.colour(1,1,1);
+	builder.colour(1, 1, 1);
 
-	if(left || diag) builder.colour(s,s,s);
-	builder.vertex(vert4[0],vert4[1],vert4[2],0,1);
-	if(!left && diag) builder.colour(1,1,1);
-	builder.vertex(vert1[0],vert1[1],vert1[2],0,0);
-	builder.colour(1,1,1);
-	builder.vertex(vert2[0],vert2[1],vert2[2],1,0);
+	if (left || diag)
+		builder.colour(s, s, s);
+	builder.vertex(vert4[0], vert4[1], vert4[2], 0, 1);
+	if (!left && diag)
+		builder.colour(1, 1, 1);
+	builder.vertex(vert1[0], vert1[1], vert1[2], 0, 0);
+	builder.colour(1, 1, 1);
+	builder.vertex(vert2[0], vert2[1], vert2[2], 1, 0);
 
-	if(top) builder.colour(s,s,s);
-	builder.vertex(vert3[0],vert3[1],vert3[2],1,1);
-	if(!top && diag) builder.colour(s,s,s);
-	builder.vertex(vert4[0],vert4[1],vert4[2],0,1);
-	builder.colour(1,1,1);
-	builder.vertex(vert2[0],vert2[1],vert2[2],1,0);
-
+	if (top)
+		builder.colour(s, s, s);
+	builder.vertex(vert3[0], vert3[1], vert3[2], 1, 1);
+	if (!top && diag)
+		builder.colour(s, s, s);
+	builder.vertex(vert4[0], vert4[1], vert4[2], 0, 1);
+	builder.colour(1, 1, 1);
+	builder.vertex(vert2[0], vert2[1], vert2[2], 1, 0);
 }
 
-void Map::buildWallSide(CMeshBuilder& builder,float* vert1, float* vert2, float* vert3, float* vert4, float brightness, float h)
-{//I don't think this will work if opengl isn't set to render quads before it's called
-	builder.colour(brightness,brightness,brightness);
+void Map::buildWallSide(CMeshBuilder& builder, float* vert1, float* vert2, float* vert3, float* vert4, float brightness, float h)
+{ //I don't think this will work if opengl isn't set to render quads before it's called
+	builder.colour(brightness, brightness, brightness);
 
-	builder.vertex(vert4[0],vert4[1],vert4[2],0,h);
-	builder.vertex(vert1[0],vert1[1],vert1[2],0,0);
-	builder.vertex(vert2[0],vert2[1],vert2[2],1,0);
+	builder.vertex(vert4[0], vert4[1], vert4[2], 0, h);
+	builder.vertex(vert1[0], vert1[1], vert1[2], 0, 0);
+	builder.vertex(vert2[0], vert2[1], vert2[2], 1, 0);
 
-	builder.vertex(vert3[0],vert3[1],vert3[2],1,h);
-	builder.vertex(vert4[0],vert4[1],vert4[2],0,h);
-	builder.vertex(vert2[0],vert2[1],vert2[2],1,0);
+	builder.vertex(vert3[0], vert3[1], vert3[2], 1, h);
+	builder.vertex(vert4[0], vert4[1], vert4[2], 0, h);
+	builder.vertex(vert2[0], vert2[1], vert2[2], 1, 0);
 }
 
 //
@@ -387,6 +392,19 @@ void Map::loadMapPieces(const char* lookFolder)
 	char* propsPath = bv2::assetPath(bv2::themeTextureId(lookFolder, bv2::props::WALL_PROPS).c_str());
 	if (readable(propsPath))
 	{
+		// fit the end caps onto the runs from the art itself, before the texture call reuses assetPath's buffer
+		for (bv2::props::CellFit& f : propFit)
+			f = bv2::props::CellFit();
+		bv2::DecodedImage art;
+		if (bv2::decodeImageFile(propsPath, art) && art.bytesPerPixel == 4 && art.width == art.height && art.width >= 32)
+		{
+			const int cellPx = art.width / 4;
+			bv2::props::fitRuns(cellPx, [&](int cell, int x, int y)
+								{
+									// rows run bottom to top; atlas row 0 is the top one
+									const int row = art.height - ((cell >> 2) + 1) * cellPx + y, col = (cell & 3) * cellPx + x;
+									return (int)art.pixels[((size_t)row * art.width + col) * 4 + 3]; }, propFit);
+		}
 		tex_props = dktCreateTextureFromFile(propsPath, DKT_FILTER_BILINEAR);
 		glBindTexture(GL_TEXTURE_2D, tex_props);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -930,16 +948,18 @@ void Map::renderProps()
 	for (const bv2::props::Prop& P : props)
 	{
 		const float s = P.size, x0 = P.x + 0.5f - s / 2, y0 = P.y + 0.5f - s / 2, z = P.z + 0.005f;
+		const bv2::props::CellFit& fit = propFit[P.cell];
 		for (int k = 0; k < 4; ++k)
 		{
-			// turn into the art's frame, then mirror along the art's left-right (the run's direction)
-			float u = corner[k][0], v = corner[k][1], uv[2];
-			bv2::decor::rotateUV(u, v, P.rot);
+			// a corner of the art, placed in the art's frame across the run by its fit, then mirrored along the art's
+			// left-right (the run's direction) and turned back from the art's frame into the map's
+			float uv[2], u = corner[k][0], v = fit.offset + corner[k][1] * fit.scale;
+			atlasUV(P.cell, 0, corner[k][0], corner[k][1], uv);
 			if (P.mirror)
 				u = 1 - u;
-			atlasUV(P.cell, 0, u, v, uv);
+			bv2::decor::rotateUV(u, v, (4 - P.rot) & 3);
 			glTexCoord2fv(uv);
-			glVertex3f(x0 + corner[k][0] * s, y0 + corner[k][1] * s, z);
+			glVertex3f(x0 + u * s, y0 + v * s, z);
 		}
 	}
 	glEnd();
@@ -1056,7 +1076,7 @@ void Map::renderGround()
 	renderLightFloor();
 
 	// render the grid for the editor
-	if(isEditor)
+	if (isEditor)
 	{
 		glDisable(GL_BLEND);
 		glDisable(GL_DEPTH_TEST);
@@ -1069,10 +1089,10 @@ void Map::renderGround()
 			for (int i = 0; i < size[0]; ++i)
 			{
 				glBegin(GL_LINE_LOOP);
-					glVertex2i(i,j+1);
-					glVertex2i(i,j);
-					glVertex2i(i+1,j);
-					glVertex2i(i+1,j+1);
+				glVertex2i(i, j + 1);
+				glVertex2i(i, j);
+				glVertex2i(i + 1, j);
+				glVertex2i(i + 1, j + 1);
 				glEnd();
 			}
 		}
@@ -1082,18 +1102,18 @@ void Map::renderGround()
 		glLineWidth(2);
 		for (int i = 0; fromBlue >= 0 && i < (int)blue_spawns.size(); i++)
 		{
-			glColor3f(1.0,0.0,0.0);
+			glColor3f(1.0, 0.0, 0.0);
 			glBegin(GL_LINES);
-				glVertex2f(dm_spawns[fromBlue][0],dm_spawns[fromBlue][1]);
-				glVertex2f(blue_spawns[i][0],blue_spawns[i][1]);
+			glVertex2f(dm_spawns[fromBlue][0], dm_spawns[fromBlue][1]);
+			glVertex2f(blue_spawns[i][0], blue_spawns[i][1]);
 			glEnd();
 		}
 		for (int i = 0; fromRed >= 0 && i < (int)red_spawns.size(); i++)
 		{
-			glColor3f(0.0,0.0,1.0);
+			glColor3f(0.0, 0.0, 1.0);
 			glBegin(GL_LINES);
-				glVertex2f(dm_spawns[fromRed][0],dm_spawns[fromRed][1]);
-				glVertex2f(red_spawns[i][0],red_spawns[i][1]);
+			glVertex2f(dm_spawns[fromRed][0], dm_spawns[fromRed][1]);
+			glVertex2f(red_spawns[i][0], red_spawns[i][1]);
 			glEnd();
 		}
 	}
@@ -1107,14 +1127,14 @@ void Map::renderGround()
 		glPushAttrib(GL_ENABLE_BIT);
 		glDisable(GL_LIGHTING);
 		glLineWidth(1);
-		for (CPathNode * p = aStar->GetNodes();p;p=p->next)
+		for (CPathNode* p = aStar->GetNodes(); p; p = p->next)
 		{
 			glColor3f(1, 1, 0);
 			glBegin(GL_LINE_LOOP);
-				glVertex2f(p->m_centerX - (float)p->m_sizeX * .45f, p->m_centerY + (float)p->m_sizeY * .45f);
-				glVertex2f(p->m_centerX - (float)p->m_sizeX * .45f, p->m_centerY - (float)p->m_sizeY * .45f);
-				glVertex2f(p->m_centerX + (float)p->m_sizeX * .45f, p->m_centerY - (float)p->m_sizeY * .45f);
-				glVertex2f(p->m_centerX + (float)p->m_sizeX * .45f, p->m_centerY + (float)p->m_sizeY * .45f);
+			glVertex2f(p->m_centerX - (float)p->m_sizeX * .45f, p->m_centerY + (float)p->m_sizeY * .45f);
+			glVertex2f(p->m_centerX - (float)p->m_sizeX * .45f, p->m_centerY - (float)p->m_sizeY * .45f);
+			glVertex2f(p->m_centerX + (float)p->m_sizeX * .45f, p->m_centerY - (float)p->m_sizeY * .45f);
+			glVertex2f(p->m_centerX + (float)p->m_sizeX * .45f, p->m_centerY + (float)p->m_sizeY * .45f);
 			glEnd();
 		}
 		glPopAttrib();
@@ -1138,12 +1158,12 @@ void Map::renderWalls()
 
 	// Tout est fini, on peut maintenant renderer le plancher dans le zbuffer
 	glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
-		glBegin(GL_QUADS);
-			glVertex2i(0,size[1]+1);
-			glVertex2i(0,0);
-			glVertex2i(size[0]+1,0);
-			glVertex2i(size[0]+1,size[1]+1);
-		glEnd();
+	glBegin(GL_QUADS);
+	glVertex2i(0, size[1] + 1);
+	glVertex2i(0, 0);
+	glVertex2i(size[0] + 1, 0);
+	glVertex2i(size[0] + 1, size[1] + 1);
+	glEnd();
 	glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
 
 	// glows last: the floor is in the depth buffer now, so players and walls in front hide them
@@ -1154,7 +1174,7 @@ void Map::renderWalls()
 //
 // Pour faire une collision sur un CF
 //
-void Map::performCollision(CoordFrame & lastCF, CoordFrame & CF, float radius)
+void Map::performCollision(CoordFrame& lastCF, CoordFrame& CF, float radius)
 {
 	if (dko_mapLM)
 	{
@@ -1188,7 +1208,6 @@ void Map::performCollision(CoordFrame & lastCF, CoordFrame & CF, float radius)
 		return;
 	}
 
-
 	// Ici c'est super dooper easy
 	if (cells)
 	{
@@ -1206,84 +1225,84 @@ void Map::performCollision(CoordFrame & lastCF, CoordFrame & CF, float radius)
 		//prevents high velocity objects(minibots) from going into outer walls and causing a crash, they should still bounce correctly
 		if (CF.vel[1] < 0)
 		{
-			if (!cells[(y-1)*size[0]+(x)].passable)
+			if (!cells[(y - 1) * size[0] + (x)].passable)
 			{
 				// Est-ce qu'on entre en collision avec
-				if (lastCF.position[0] - radius <= (float)(x)+1 &&
+				if (lastCF.position[0] - radius <= (float)(x) + 1 &&
 					lastCF.position[0] + radius >= (float)(x) &&
-					CF.position[1] - radius <= (float)(y-1)+1 &&
-					CF.position[1] + radius >= (float)(y-1))
+					CF.position[1] - radius <= (float)(y - 1) + 1 &&
+					CF.position[1] + radius >= (float)(y - 1))
 				{
 					// On le ramène en Y
-					CF.position[1] = (float)(y-1)+1 + radius + COLLISION_EPSILON;
+					CF.position[1] = (float)(y - 1) + 1 + radius + COLLISION_EPSILON;
 					CF.vel[1] = -CF.vel[1] * BOUNCE_FACTOR; // On le fait rebondir ! Bedong!
 				}
 			}
-			if (!cells[(y-1)*size[0]+(x-1)].passable)
+			if (!cells[(y - 1) * size[0] + (x - 1)].passable)
 			{
 				// Est-ce qu'on entre en collision avec
-				if (lastCF.position[0] - radius <= (float)(x-1)+1 &&
-					lastCF.position[0] + radius >= (float)(x-1) &&
-					CF.position[1] - radius <= (float)(y-1)+1 &&
-					CF.position[1] + radius >= (float)(y-1))
+				if (lastCF.position[0] - radius <= (float)(x - 1) + 1 &&
+					lastCF.position[0] + radius >= (float)(x - 1) &&
+					CF.position[1] - radius <= (float)(y - 1) + 1 &&
+					CF.position[1] + radius >= (float)(y - 1))
 				{
 					// On le ramène en Y
-					CF.position[1] = (float)(y-1)+1 + radius + COLLISION_EPSILON;
+					CF.position[1] = (float)(y - 1) + 1 + radius + COLLISION_EPSILON;
 					CF.vel[1] = -CF.vel[1] * BOUNCE_FACTOR; // On le fait rebondir ! Bedong!
 				}
 			}
-			if (!cells[(y-1)*size[0]+(x+1)].passable)
+			if (!cells[(y - 1) * size[0] + (x + 1)].passable)
 			{
 				// Est-ce qu'on entre en collision avec
-				if (lastCF.position[0] - radius <= (float)(x+1)+1 &&
-					lastCF.position[0] + radius >= (float)(x+1) &&
-					CF.position[1] - radius <= (float)(y-1)+1 &&
-					CF.position[1] + radius >= (float)(y-1))
+				if (lastCF.position[0] - radius <= (float)(x + 1) + 1 &&
+					lastCF.position[0] + radius >= (float)(x + 1) &&
+					CF.position[1] - radius <= (float)(y - 1) + 1 &&
+					CF.position[1] + radius >= (float)(y - 1))
 				{
 					// On le ramène en Y
-					CF.position[1] = (float)(y-1)+1 + radius + COLLISION_EPSILON;
+					CF.position[1] = (float)(y - 1) + 1 + radius + COLLISION_EPSILON;
 					CF.vel[1] = -CF.vel[1] * BOUNCE_FACTOR; // On le fait rebondir ! Bedong!
 				}
 			}
 		}
 		else if (CF.vel[1] > 0)
 		{
-			if (!cells[(y+1)*size[0]+(x)].passable)
+			if (!cells[(y + 1) * size[0] + (x)].passable)
 			{
 				// Est-ce qu'on entre en collision avec
-				if (lastCF.position[0] - radius <= (float)(x)+1 &&
+				if (lastCF.position[0] - radius <= (float)(x) + 1 &&
 					lastCF.position[0] + radius >= (float)(x) &&
-					CF.position[1] - radius <= (float)(y+1)+1 &&
-					CF.position[1] + radius >= (float)(y+1))
+					CF.position[1] - radius <= (float)(y + 1) + 1 &&
+					CF.position[1] + radius >= (float)(y + 1))
 				{
 					// On le ramène en Y
-					CF.position[1] = (float)(y+1) - radius - COLLISION_EPSILON;
+					CF.position[1] = (float)(y + 1) - radius - COLLISION_EPSILON;
 					CF.vel[1] = -CF.vel[1] * BOUNCE_FACTOR; // On le fait rebondir ! Bedong!
 				}
 			}
-			if (!cells[(y+1)*size[0]+(x-1)].passable)
+			if (!cells[(y + 1) * size[0] + (x - 1)].passable)
 			{
 				// Est-ce qu'on entre en collision avec
-				if (lastCF.position[0] - radius <= (float)(x-1)+1 &&
-					lastCF.position[0] + radius >= (float)(x-1) &&
-					CF.position[1] - radius <= (float)(y+1)+1 &&
-					CF.position[1] + radius >= (float)(y+1))
+				if (lastCF.position[0] - radius <= (float)(x - 1) + 1 &&
+					lastCF.position[0] + radius >= (float)(x - 1) &&
+					CF.position[1] - radius <= (float)(y + 1) + 1 &&
+					CF.position[1] + radius >= (float)(y + 1))
 				{
 					// On le ramène en Y
-					CF.position[1] = (float)(y+1) - radius - COLLISION_EPSILON;
+					CF.position[1] = (float)(y + 1) - radius - COLLISION_EPSILON;
 					CF.vel[1] = -CF.vel[1] * BOUNCE_FACTOR; // On le fait rebondir ! Bedong!
 				}
 			}
-			if (!cells[(y+1)*size[0]+(x+1)].passable)
+			if (!cells[(y + 1) * size[0] + (x + 1)].passable)
 			{
 				// Est-ce qu'on entre en collision avec
-				if (lastCF.position[0] - radius <= (float)(x+1)+1 &&
-					lastCF.position[0] + radius >= (float)(x+1) &&
-					CF.position[1] - radius <= (float)(y+1)+1 &&
-					CF.position[1] + radius >= (float)(y+1))
+				if (lastCF.position[0] - radius <= (float)(x + 1) + 1 &&
+					lastCF.position[0] + radius >= (float)(x + 1) &&
+					CF.position[1] - radius <= (float)(y + 1) + 1 &&
+					CF.position[1] + radius >= (float)(y + 1))
 				{
 					// On le ramène en Y
-					CF.position[1] = (float)(y+1) - radius - COLLISION_EPSILON;
+					CF.position[1] = (float)(y + 1) - radius - COLLISION_EPSILON;
 					CF.vel[1] = -CF.vel[1] * BOUNCE_FACTOR; // On le fait rebondir ! Bedong!
 				}
 			}
@@ -1292,84 +1311,84 @@ void Map::performCollision(CoordFrame & lastCF, CoordFrame & CF, float radius)
 		// On check en X asteur (sti c sketch comme technique, mais bon, c juste babo là!)
 		if (CF.vel[0] < 0)
 		{
-			if (!cells[(y)*size[0]+(x-1)].passable)
+			if (!cells[(y)*size[0] + (x - 1)].passable)
 			{
 				// Est-ce qu'on entre en collision avec
-				if (CF.position[0] - radius <= (float)(x-1)+1 &&
-					CF.position[0] + radius >= (float)(x-1) &&
-					lastCF.position[1] - radius <= (float)(y)+1 &&
+				if (CF.position[0] - radius <= (float)(x - 1) + 1 &&
+					CF.position[0] + radius >= (float)(x - 1) &&
+					lastCF.position[1] - radius <= (float)(y) + 1 &&
 					lastCF.position[1] + radius >= (float)(y))
 				{
 					// On le ramène en Y
-					CF.position[0] = (float)(x-1)+1 + radius + COLLISION_EPSILON;
+					CF.position[0] = (float)(x - 1) + 1 + radius + COLLISION_EPSILON;
 					CF.vel[0] = -CF.vel[0] * BOUNCE_FACTOR; // On le fait rebondir ! Bedong!
 				}
 			}
-			if (!cells[(y-1)*size[0]+(x-1)].passable)
+			if (!cells[(y - 1) * size[0] + (x - 1)].passable)
 			{
 				// Est-ce qu'on entre en collision avec
-				if (CF.position[0] - radius <= (float)(x-1)+1 &&
-					CF.position[0] + radius >= (float)(x-1) &&
-					lastCF.position[1] - radius <= (float)(y-1)+1 &&
-					lastCF.position[1] + radius >= (float)(y-1))
+				if (CF.position[0] - radius <= (float)(x - 1) + 1 &&
+					CF.position[0] + radius >= (float)(x - 1) &&
+					lastCF.position[1] - radius <= (float)(y - 1) + 1 &&
+					lastCF.position[1] + radius >= (float)(y - 1))
 				{
 					// On le ramène en Y
-					CF.position[0] = (float)(x-1)+1 + radius + COLLISION_EPSILON;
+					CF.position[0] = (float)(x - 1) + 1 + radius + COLLISION_EPSILON;
 					CF.vel[0] = -CF.vel[0] * BOUNCE_FACTOR; // On le fait rebondir ! Bedong!
 				}
 			}
-			if (!cells[(y+1)*size[0]+(x-1)].passable)
+			if (!cells[(y + 1) * size[0] + (x - 1)].passable)
 			{
 				// Est-ce qu'on entre en collision avec
-				if (CF.position[0] - radius <= (float)(x-1)+1 &&
-					CF.position[0] + radius >= (float)(x-1) &&
-					lastCF.position[1] - radius <= (float)(y+1)+1 &&
-					lastCF.position[1] + radius >= (float)(y+1))
+				if (CF.position[0] - radius <= (float)(x - 1) + 1 &&
+					CF.position[0] + radius >= (float)(x - 1) &&
+					lastCF.position[1] - radius <= (float)(y + 1) + 1 &&
+					lastCF.position[1] + radius >= (float)(y + 1))
 				{
 					// On le ramène en Y
-					CF.position[0] = (float)(x-1)+1 + radius + COLLISION_EPSILON;
+					CF.position[0] = (float)(x - 1) + 1 + radius + COLLISION_EPSILON;
 					CF.vel[0] = -CF.vel[0] * BOUNCE_FACTOR; // On le fait rebondir ! Bedong!
 				}
 			}
 		}
 		else if (CF.vel[0] > 0)
 		{
-			if (!cells[(y)*size[0]+(x+1)].passable)
+			if (!cells[(y)*size[0] + (x + 1)].passable)
 			{
 				// Est-ce qu'on entre en collision avec
-				if (CF.position[0] - radius <= (float)(x+1)+1 &&
-					CF.position[0] + radius >= (float)(x+1) &&
-					lastCF.position[1] - radius <= (float)(y)+1 &&
+				if (CF.position[0] - radius <= (float)(x + 1) + 1 &&
+					CF.position[0] + radius >= (float)(x + 1) &&
+					lastCF.position[1] - radius <= (float)(y) + 1 &&
 					lastCF.position[1] + radius >= (float)(y))
 				{
 					// On le ramène en Y
-					CF.position[0] = (float)(x+1) - radius - COLLISION_EPSILON;
+					CF.position[0] = (float)(x + 1) - radius - COLLISION_EPSILON;
 					CF.vel[0] = -CF.vel[0] * BOUNCE_FACTOR; // On le fait rebondir ! Bedong!
 				}
 			}
-			if (!cells[(y-1)*size[0]+(x+1)].passable)
+			if (!cells[(y - 1) * size[0] + (x + 1)].passable)
 			{
 				// Est-ce qu'on entre en collision avec
-				if (CF.position[0] - radius <= (float)(x+1)+1 &&
-					CF.position[0] + radius >= (float)(x+1) &&
-					lastCF.position[1] - radius <= (float)(y-1)+1 &&
-					lastCF.position[1] + radius >= (float)(y-1))
+				if (CF.position[0] - radius <= (float)(x + 1) + 1 &&
+					CF.position[0] + radius >= (float)(x + 1) &&
+					lastCF.position[1] - radius <= (float)(y - 1) + 1 &&
+					lastCF.position[1] + radius >= (float)(y - 1))
 				{
 					// On le ramène en Y
-					CF.position[0] = (float)(x+1) - radius - COLLISION_EPSILON;
+					CF.position[0] = (float)(x + 1) - radius - COLLISION_EPSILON;
 					CF.vel[0] = -CF.vel[0] * BOUNCE_FACTOR; // On le fait rebondir ! Bedong!
 				}
 			}
-			if (!cells[(y+1)*size[0]+(x+1)].passable)
+			if (!cells[(y + 1) * size[0] + (x + 1)].passable)
 			{
 				// Est-ce qu'on entre en collision avec
-				if (CF.position[0] - radius <= (float)(x+1)+1 &&
-					CF.position[0] + radius >= (float)(x+1) &&
-					lastCF.position[1] - radius <= (float)(y+1)+1 &&
-					lastCF.position[1] + radius >= (float)(y+1))
+				if (CF.position[0] - radius <= (float)(x + 1) + 1 &&
+					CF.position[0] + radius >= (float)(x + 1) &&
+					lastCF.position[1] - radius <= (float)(y + 1) + 1 &&
+					lastCF.position[1] + radius >= (float)(y + 1))
 				{
 					// On le ramène en Y
-					CF.position[0] = (float)(x+1) - radius - COLLISION_EPSILON;
+					CF.position[0] = (float)(x + 1) - radius - COLLISION_EPSILON;
 					CF.vel[0] = -CF.vel[0] * BOUNCE_FACTOR; // On le fait rebondir ! Bedong!
 				}
 			}
@@ -1379,64 +1398,69 @@ void Map::performCollision(CoordFrame & lastCF, CoordFrame & CF, float radius)
 	lastCF.position = CF.position;
 }
 
-void Map::collisionClip(CoordFrame & CF, float radius)
+void Map::collisionClip(CoordFrame& CF, float radius)
 {
-	if (dko_mapLM) return;
+	if (dko_mapLM)
+		return;
 
 	int x = (int)CF.position[0];
 	int y = (int)CF.position[1];
-	
+
 	// Là c simple, on check les 8 cases autour, pis on clip (pour éviter de se faire pousser dans le mur
 	// R10: neighbours are read only from a cell that has all four; the universe clamp below handles the border
-	const bool interior = cells && x >= 1 && x <= size[0]-2 && y >= 1 && y <= size[1]-2;
+	const bool interior = cells && x >= 1 && x <= size[0] - 2 && y >= 1 && y <= size[1] - 2;
 	if (interior)
 	{
-		if (CF.position[0]+radius+COLLISION_EPSILON > (float)x+1 && !cells[(y)*size[0]+(x+1)].passable)
+		if (CF.position[0] + radius + COLLISION_EPSILON > (float)x + 1 && !cells[(y)*size[0] + (x + 1)].passable)
 		{
 			// On clip
-			CF.position[0] = (float)x+1-radius-COLLISION_EPSILON;
+			CF.position[0] = (float)x + 1 - radius - COLLISION_EPSILON;
 		}
-		if (CF.position[0]-radius-COLLISION_EPSILON < (float)x && !cells[(y)*size[0]+(x-1)].passable)
+		if (CF.position[0] - radius - COLLISION_EPSILON < (float)x && !cells[(y)*size[0] + (x - 1)].passable)
 		{
 			// On clip
-			CF.position[0] = (float)x+radius+COLLISION_EPSILON;
+			CF.position[0] = (float)x + radius + COLLISION_EPSILON;
 		}
-		if (CF.position[1]+radius+COLLISION_EPSILON > (float)y+1 && !cells[(y+1)*size[0]+(x)].passable)
+		if (CF.position[1] + radius + COLLISION_EPSILON > (float)y + 1 && !cells[(y + 1) * size[0] + (x)].passable)
 		{
 			// On clip
-			CF.position[1] = (float)y+1-radius-COLLISION_EPSILON;
+			CF.position[1] = (float)y + 1 - radius - COLLISION_EPSILON;
 		}
-		if (CF.position[1]-radius-COLLISION_EPSILON < (float)y && !cells[(y-1)*size[0]+(x)].passable)
+		if (CF.position[1] - radius - COLLISION_EPSILON < (float)y && !cells[(y - 1) * size[0] + (x)].passable)
 		{
 			// On clip
-			CF.position[1] = (float)y+radius+COLLISION_EPSILON;
+			CF.position[1] = (float)y + radius + COLLISION_EPSILON;
 		}
 	}
 
 	// Clamp with the universe
-	if (x <= 0) CF.position[0] = 1 + radius + COLLISION_EPSILON;
-	if (x >= size[0]-1) CF.position[0] = size[0]-1 - radius - COLLISION_EPSILON;
-	if (y <= 0) CF.position[1] = 1 + radius + COLLISION_EPSILON;
-	if (y >= size[1]-1) CF.position[1] = size[1]-1 - radius - COLLISION_EPSILON;
+	if (x <= 0)
+		CF.position[0] = 1 + radius + COLLISION_EPSILON;
+	if (x >= size[0] - 1)
+		CF.position[0] = size[0] - 1 - radius - COLLISION_EPSILON;
+	if (y <= 0)
+		CF.position[1] = 1 + radius + COLLISION_EPSILON;
+	if (y >= size[1] - 1)
+		CF.position[1] = size[1] - 1 - radius - COLLISION_EPSILON;
 
 	// check if we are in a cell, move to the next allowed cells
 	if (interior && !cells[y * size[0] + x].passable)
 	{
-		bool possible[4] = {false,false,false,false};
+		bool possible[4] = {false, false, false, false};
 
-		if (cells[(y) * size[0] + (x - 1)].passable)
+		if (cells[(y)*size[0] + (x - 1)].passable)
 		{
 			possible[0] = true;
 		}
-		if (cells[(y) * size[0] + (x + 1)].passable)
+		if (cells[(y)*size[0] + (x + 1)].passable)
 		{
 			possible[1] = true;
 		}
-		if (cells[(y-1) * size[0] + (x)].passable)
+		if (cells[(y - 1) * size[0] + (x)].passable)
 		{
 			possible[2] = true;
 		}
-		if (cells[(y+1) * size[0] + (x )].passable)
+		if (cells[(y + 1) * size[0] + (x)].passable)
 		{
 			possible[3] = true;
 		}
@@ -1449,24 +1473,24 @@ void Map::collisionClip(CoordFrame & CF, float radius)
 		dis[3] = 1 - (CF.position[1] - (float)y);
 
 		float currentMin = 2;
-		if (possible[0] && dis[0] < currentMin) 
+		if (possible[0] && dis[0] < currentMin)
 		{
-			CF.position[0] = (float)x-radius-COLLISION_EPSILON;
+			CF.position[0] = (float)x - radius - COLLISION_EPSILON;
 			currentMin = dis[0];
 		}
-		if (possible[1] && dis[1] < currentMin) 
+		if (possible[1] && dis[1] < currentMin)
 		{
-			CF.position[0] = (float)x+1+radius+COLLISION_EPSILON;
+			CF.position[0] = (float)x + 1 + radius + COLLISION_EPSILON;
 			currentMin = dis[1];
 		}
-		if (possible[2] && dis[2] < currentMin) 
+		if (possible[2] && dis[2] < currentMin)
 		{
-			CF.position[1] = (float)y-radius-COLLISION_EPSILON;
+			CF.position[1] = (float)y - radius - COLLISION_EPSILON;
 			currentMin = dis[2];
 		}
 		if (possible[3] && dis[3] < currentMin)
 		{
-			CF.position[1] = (float)y+1+radius+COLLISION_EPSILON;
+			CF.position[1] = (float)y + 1 + radius + COLLISION_EPSILON;
 			currentMin = dis[3];
 		}
 	}
@@ -1478,59 +1502,57 @@ void Map::renderBombMark()
 {
 	glBindTexture(GL_TEXTURE_2D, tex_bombMark);
 	glPushMatrix();
-		glTranslatef(objective[0][0], objective[0][1], objective[0][2]);
-		glColor3f(1,.5f,.3f);
-		glBegin(GL_QUADS);
-			glTexCoord2i(0,1);
-			glVertex2f(-.5f,.5f);
-			glTexCoord2i(0,0);
-			glVertex2f(-.5f,-.5f);
-			glTexCoord2i(1,0);
-			glVertex2f(.5f,-.5f);
-			glTexCoord2i(1,1);
-			glVertex2f(.5f,.5f);
-		glEnd();
+	glTranslatef(objective[0][0], objective[0][1], objective[0][2]);
+	glColor3f(1, .5f, .3f);
+	glBegin(GL_QUADS);
+	glTexCoord2i(0, 1);
+	glVertex2f(-.5f, .5f);
+	glTexCoord2i(0, 0);
+	glVertex2f(-.5f, -.5f);
+	glTexCoord2i(1, 0);
+	glVertex2f(.5f, -.5f);
+	glTexCoord2i(1, 1);
+	glVertex2f(.5f, .5f);
+	glEnd();
 	glPopMatrix();
 	glPushMatrix();
-		glTranslatef(objective[1][0], objective[1][1], objective[1][2]);
-		glColor3f(1,.5f,.3f);
-		glBegin(GL_QUADS);
-			glTexCoord2i(0,1);
-			glVertex2f(-.5f,.5f);
-			glTexCoord2i(0,0);
-			glVertex2f(-.5f,-.5f);
-			glTexCoord2i(1,0);
-			glVertex2f(.5f,-.5f);
-			glTexCoord2i(1,1);
-			glVertex2f(.5f,.5f);
-		glEnd();
+	glTranslatef(objective[1][0], objective[1][1], objective[1][2]);
+	glColor3f(1, .5f, .3f);
+	glBegin(GL_QUADS);
+	glTexCoord2i(0, 1);
+	glVertex2f(-.5f, .5f);
+	glTexCoord2i(0, 0);
+	glVertex2f(-.5f, -.5f);
+	glTexCoord2i(1, 0);
+	glVertex2f(.5f, -.5f);
+	glTexCoord2i(1, 1);
+	glVertex2f(.5f, .5f);
+	glEnd();
 	glPopMatrix();
 }
-
 
 void Map::renderFlag(int i)
 {
 	glPushMatrix();
-		glTranslatef(flagPos[i][0], flagPos[i][1], flagPos[i][2]);
+	glTranslatef(flagPos[i][0], flagPos[i][1], flagPos[i][2]);
 
-		//--- Voilà on render ça
-//		glLineWidth(5);
-/*		if (i==0)
+	//--- Voilà on render ça
+	//		glLineWidth(5);
+	/*		if (i==0)
 			glColor3f(0,0,1);
 		else
 			glColor3f(1,0,0);*/
-/*		glDisable(GL_LIGHTING);
+	/*		glDisable(GL_LIGHTING);
 		glDisable(GL_TEXTURE_2D);
 		glBegin(GL_LINES);
 			glVertex3f(0,0,0);
 			glVertex3f(flagBendOffset[i][0], flagBendOffset[i][1], 1.0f);
 		glEnd();*/
-		glRotatef(flagAngle[i], 0, 0, 1);
-		glScalef(.005f,.005f,.005f);
-		dkoRender(dko_flag[i], flagAnim);
+	glRotatef(flagAngle[i], 0, 0, 1);
+	glScalef(.005f, .005f, .005f);
+	dkoRender(dko_flag[i], flagAnim);
 	glPopMatrix();
 }
-
 
 void Map::renderMisc()
 {
@@ -1539,14 +1561,14 @@ void Map::renderMisc()
 		return;
 
 	glPushMatrix();
-		glTranslatef(flagPodPos[0][0], flagPodPos[0][1], flagPodPos[0][2]);
-		glScalef(.005f,.005f,.005f);
-		dkoRender(dko_flagPod[0]);
+	glTranslatef(flagPodPos[0][0], flagPodPos[0][1], flagPodPos[0][2]);
+	glScalef(.005f, .005f, .005f);
+	dkoRender(dko_flagPod[0]);
 	glPopMatrix();
 	glPushMatrix();
-		glTranslatef(flagPodPos[1][0], flagPodPos[1][1], flagPodPos[1][2]);
-		glScalef(.005f,.005f,.005f);
-		dkoRender(dko_flagPod[1]);
+	glTranslatef(flagPodPos[1][0], flagPodPos[1][1], flagPodPos[1][2]);
+	glScalef(.005f, .005f, .005f);
+	dkoRender(dko_flagPod[1]);
 	glPopMatrix();
 
 	glDisable(GL_TEXTURE_2D);
@@ -1555,42 +1577,40 @@ void Map::renderMisc()
 	// Les spawn si on est en editor
 	if (isEditor)
 	{
-		for (i=0;i<(int)dm_spawns.size();++i)
+		for (i = 0; i < (int)dm_spawns.size(); ++i)
 		{
-			glColor3f(1,0,1);
+			glColor3f(1, 0, 1);
 			glPushMatrix();
-				glTranslatef(dm_spawns[i][0], dm_spawns[i][1], dm_spawns[i][2]);
-				gluSphere(qObj, .25f, 8, 4);
+			glTranslatef(dm_spawns[i][0], dm_spawns[i][1], dm_spawns[i][2]);
+			gluSphere(qObj, .25f, 8, 4);
 			glPopMatrix();
 		}
-		for (i=0;i<(int)blue_spawns.size();++i)
+		for (i = 0; i < (int)blue_spawns.size(); ++i)
 		{
-			glColor3f(0,0,1);
+			glColor3f(0, 0, 1);
 			glPushMatrix();
-				glTranslatef(blue_spawns[i][0], blue_spawns[i][1], blue_spawns[i][2]);
-				gluSphere(qObj, .25f, 8, 4);
+			glTranslatef(blue_spawns[i][0], blue_spawns[i][1], blue_spawns[i][2]);
+			gluSphere(qObj, .25f, 8, 4);
 			glPopMatrix();
 		}
-		for (i=0;i<(int)red_spawns.size();++i)
+		for (i = 0; i < (int)red_spawns.size(); ++i)
 		{
-			glColor3f(1,0,0);
+			glColor3f(1, 0, 0);
 			glPushMatrix();
-				glTranslatef(red_spawns[i][0], red_spawns[i][1], red_spawns[i][2]);
-				gluSphere(qObj, .25f, 8, 4);
+			glTranslatef(red_spawns[i][0], red_spawns[i][1], red_spawns[i][2]);
+			gluSphere(qObj, .25f, 8, 4);
 			glPopMatrix();
 		}
 	}
 
-
 	if (((game) && (game->gameType == GAME_TYPE_CTF)) || isEditor)
 	{
 		float redAnim = flagAnim + 5.0f;
-		while (redAnim >= 10) redAnim -= 10;
+		while (redAnim >= 10)
+			redAnim -= 10;
 		// Les flags
 		renderFlag(0);
 		renderFlag(1);
 	}
 }
 #endif
-
-
