@@ -855,7 +855,9 @@ namespace
 
 void Map::renderGlows()
 {
-	if (!lightingOn() || lights.glows.empty())
+	// without the look's glow_sprites art there is no lamp, vent or screen to draw, and a placeholder blob reads as a
+	// floating spot (owner playtest): the baked light pools alone carry the light until the round B art lands
+	if (!lightingOn() || !glowAtlas || lights.glows.empty())
 		return;
 	using namespace bv2::light;
 	const LookLight& L = LOOK_LIGHTS[mapLook()];
