@@ -15,5 +15,6 @@
 
 ## Consequences
 - The real pack is checked with `tools/check-pack.py <rv2-art>/main --base content/base-pack.tsv`; it is not in CI.
-- The fixture covers textures only; fonts stay with the base pack until the Teko bake fits (ROBO-265). Theme folders and full-colour skins join the fixture with ROBO-259 and ROBO-258.
+- The fixture covers textures only; fonts stay with the base pack until the Teko bake fits (ROBO-265).
+- Since ROBO-258 the fixture holds one full-colour skin with its team mask (`art-pack-appearance` golden). Since ROBO-302 (after ROBO-259, ROBO-293) it also writes the base pack's PNG rows, so each of the four look folders holds all 24 map pieces; `autotest_art_pack_looks` hosts one map per look and waits for the client's `Map look <folder>: 24 of 24 map pieces` line (`game/src/MapRender.cpp`, `Map::loadMapPieces`), and `art-pack-game` shows CTF-Placeholder drawn from Scrap Deck pieces.
 - Rejected: committing sample art (licence and repository size); checking only in the art repository (a rule change here would not reach it).
