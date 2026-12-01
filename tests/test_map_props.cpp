@@ -77,7 +77,7 @@ int main()
 		}
 		const double share = (double)a.size() / tops;
 		std::printf("look %d: %zu props on %d wall tops (%.1f %%)\n", look, a.size(), tops, 100 * share);
-		check(share >= 0.08 && share <= 0.20, "about 10-15 % of wall tops carry a prop");
+		check(share >= 0.09 && share <= 0.16, "about 10-15 % of wall tops carry a prop");
 
 		// runs: consecutive cells along their axis, one height, a cap at each end, the start cap mirrored
 		for (size_t i = 0; i < a.size(); ++i)
@@ -103,7 +103,8 @@ int main()
 		}
 	}
 
-	// editing a cell moves only the props near it (seeds read a cell's neighbourhood; runs span up to RUN_MAX)
+	// editing an isolated cell (on no wall) moves only the props near it; an edit on a wall re-picks that wall's run
+	// (ADR ROBO-296)
 	{
 		Grid e = g;
 		set(e, 40, 40, 3);
@@ -117,7 +118,7 @@ int main()
 		for (const Prop& P : b)
 			if (farFromEdit(P))
 				pb.insert({P.x, P.y, P.cell});
-		check(pa == pb, "an edit moves only the props near it");
+		check(pa == pb, "editing an isolated cell moves only the props near it");
 	}
 
 	// no walls, no props; the border is not a wall top
