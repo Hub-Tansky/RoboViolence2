@@ -99,7 +99,7 @@ namespace bv2
 			// Wasteland: low warm sun from the upper right, long shadows, light shafts through dust, few warm vents
 			{0.95f, {1.05f, 0.98f, 0.90f}, 0.70710678f, 0.70710678f, 1.0f, 0.50f, 0.22f, 0.45f, 0, 12, 0, 12, {GC_FLOOR_GRATE, GC_FLOOR_GRATE}, {GC_FACE_VENT, GC_FACE_SLIT}, GC_TOP_VENT, {1.0f, 0.80f, 0.55f}, {1.0f, 0.80f, 0.55f}, 0.0f, 0.30f, EMIT_NONE, EMIT_DUST, EMIT_NONE},
 			// Foundry: dark hall, lava cracks in the floor and furnace vents in the walls, embers and smoke
-			{0.78f, {0.97f, 0.97f, 1.0f}, 0.70710678f, 0.70710678f, 0.5f, 0.18f, 0.0f, 1.0f, 35, 70, 15, 0, {GC_FLOOR_A, GC_FLOOR_B}, {GC_FACE_VENT, GC_FACE_VENT}, GC_TOP_STACK, {1.0f, 0.55f, 0.16f}, {1.0f, 0.58f, 0.20f}, 0.85f, 0.85f, EMIT_EMBERS, EMIT_SMOKE, EMIT_SMOKE},
+			{0.78f, {0.97f, 0.97f, 1.0f}, 0.70710678f, 0.70710678f, 0.5f, 0.18f, 0.0f, 1.0f, 20, 70, 15, 0, {GC_FLOOR_A, GC_FLOOR_B}, {GC_FACE_VENT, GC_FACE_VENT}, GC_TOP_STACK, {1.0f, 0.55f, 0.16f}, {1.0f, 0.58f, 0.20f}, 0.85f, 0.85f, EMIT_EMBERS, EMIT_SMOKE, EMIT_SMOKE},
 			// Winter Coming: soft overcast, cold lamps on walls, warm steaming roof vents
 			{0.95f, {0.97f, 1.0f, 1.03f}, -0.6f, 0.8f, 0.7f, 0.22f, 0.0f, 0.6f, 0, 25, 25, 0, {GC_FLOOR_GRATE, GC_FLOOR_GRATE}, {GC_FACE_LAMP, GC_FACE_LAMP}, GC_TOP_VENT, {1.0f, 0.88f, 0.70f}, {0.86f, 0.90f, 0.96f}, 0.0f, 0.45f, EMIT_NONE, EMIT_NONE, EMIT_STEAM},
 			// Scrap Deck: dim yard, sodium lamps and blank screens, sparks from cut cables, steam from vents
@@ -142,7 +142,9 @@ namespace bv2
 		}
 
 		// Where the look's glows and emitters go on this map. Salts 40-49, apart from MapDecor's.
-		inline Lights placeLights(const Grid& g, int look)
+		// floorGlows false (the pack has no glow_sprites art): no glows on the open floor, since a round placeholder
+		// blob in the middle of a tile reads as a random bright spot with no source; wall and top glows stay.
+		inline Lights placeLights(const Grid& g, int look, bool floorGlows = true)
 		{
 			const LookLight& L = LOOK_LIGHTS[look >= 0 && look < LOOK_COUNT ? look : LOOK_FALLBACK];
 			Lights out;
@@ -160,7 +162,7 @@ namespace bv2
 						if (!open)
 							continue;
 						const uint32_t h = decor::cellHash(seed, x, y, 40);
-						if ((int)(h % 1000) < L.floorPerMille)
+						if (floorGlows && (int)(h % 1000) < L.floorPerMille)
 						{
 							Glow G;
 							G.place = ON_FLOOR;

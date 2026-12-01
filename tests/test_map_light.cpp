@@ -64,6 +64,8 @@ int main()
 	{
 		const Lights a = placeLights(g, look), b = placeLights(g, look);
 		check(same(a, b), "the same map places the same lights");
+		for (const Glow& G : placeLights(g, look, false).glows)
+			check(G.place != ON_FLOOR, "no floor glows without the look's glow art");
 		const LookLight& L = LOOK_LIGHTS[look];
 		bool anyGlow = !a.glows.empty() || !a.emitters.empty();
 		check(anyGlow, "every look places glows or emitters on a big map");

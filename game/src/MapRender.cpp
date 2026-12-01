@@ -732,7 +732,7 @@ void Map::buildLight()
 		lightHeights = g.heights;
 		lightTexW = tw, lightTexH = th;
 		const int look = mapLook();
-		lights = bv2::light::placeLights(g, look);
+		lights = bv2::light::placeLights(g, look, glowAtlas);
 		emitTimers.assign(lights.glows.size() + lights.emitters.size(), 0.0f);
 		for (size_t i = 0; i < emitTimers.size(); ++i)
 			emitTimers[i] = i < lights.glows.size() ? lights.glows[i].phase : lights.emitters[i - lights.glows.size()].phase;
