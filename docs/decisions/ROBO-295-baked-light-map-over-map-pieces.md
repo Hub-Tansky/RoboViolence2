@@ -18,5 +18,7 @@
 
 ## Consequences
 - Light is static except glow flicker and particles; moving lights wait for SDL_GPU.
+- Scrap Deck's cut cables throw short spark bursts, an ember variant on the same texture.
+- The look values (`LOOK_LIGHTS`) and particle settings are compiled in; they move to the pack with the rest of the look data.
 - Wall sides get light along their height from the floor in front to their own top, so a lamp pool reaches the wall it stands at.
 - Rejected: per-vertex colour lighting (too coarse for pools and shafts at one vertex per cell corner); separate multiply and additive passes (two passes for the same result); GLSL (ADR 0003).
