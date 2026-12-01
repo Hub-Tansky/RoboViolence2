@@ -485,6 +485,7 @@ void Map::buildFloorAO(CMeshBuilder& builder, const Grid& g)
 		tw <<= 1;
 	while (th < g.h * T)
 		th <<= 1;
+	// rebake when the walls change; the map size only changes with a reload, which deletes tex_floorAO
 	if (!tex_floorAO || floorAOHeights != g.heights)
 	{
 		floorAOHeights = g.heights;

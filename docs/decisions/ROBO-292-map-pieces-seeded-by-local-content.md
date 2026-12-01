@@ -16,3 +16,4 @@
 ## Consequences
 - The same map looks the same under any name and on every client; editing a cell changes only the 3 x 3 around it (`tests/test_map_decor.cpp`).
 - Large open floor areas vary by position only; that is enough with six plates, four rotations and loose decals.
+- Rejected: a hash of the whole cell data (every edit reshuffles the map); a seed from the map name (saving under another name reshuffles the map).
