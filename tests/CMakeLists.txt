@@ -443,7 +443,7 @@ if(TARGET bv2 AND (APPLE OR ROBOVIOLENCE2_XVFB))
   # One map per look on the fixture art pack loads all its map pieces (ROBO-302)
   add_test(NAME autotest_art_pack_looks COMMAND ${ROBOVIOLENCE2_AUTOTEST} ${CMAKE_CURRENT_SOURCE_DIR}/autotest/art-pack-looks.txt 0 "autotest: PASS" --art-pack)
   add_test(NAME corrupt_map_preview COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_corrupt_map_preview.py $<TARGET_FILE:bv2> "${BV2_TEST_SCRATCH}/autotest")
-  set_tests_properties(autotest_menu_host autotest_fail autotest_timeout autotest_quit autotest_usage autotest_editor_open autotest_art_pack_looks corrupt_map_preview PROPERTIES TIMEOUT 180 RESOURCE_LOCK bv2_server_port)
+  set_tests_properties(autotest_menu_host autotest_fail autotest_timeout autotest_quit autotest_usage autotest_editor_open autotest_match_menu_hint autotest_art_pack_looks corrupt_map_preview PROPERTIES TIMEOUT 180 RESOURCE_LOCK bv2_server_port)
 endif()
 
 # Phase T4: server, master and autotest clients together (tests/e2e/e2e.py; Xvfb, so Linux only)
