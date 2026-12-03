@@ -21,11 +21,12 @@
 #ifndef CONSOLE
 
 #include "CMainTab.h"
-#include "CMenuManager.h"
-#include "Console.h"
-#include "CMaster.h"
-#include "CCurl.h"
-#include "Scene.h"
+#	include "Dialog.h"
+#	include "CMenuManager.h"
+#	include "Console.h"
+#	include "CMaster.h"
+#	include "CCurl.h"
+#	include "Scene.h"
 #	include "UiGrid.h"
 #	include "UiKit.h"
 #	include "ReleaseVersion.h"
@@ -216,9 +217,7 @@ void CMainTab::Click(CControl * control)
 		showTab(control, option);
 	}
 	if (control == btn_quit)
-	{
-		dkwForceQuit();
-	}
+		IDialog::showQuit(scene->font);
 	if (btn_resume == control)
 	{
 		if (scene && scene->client && scene->client->game->thisPlayer && !scene->client->game->isServerGame)

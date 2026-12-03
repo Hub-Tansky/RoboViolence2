@@ -25,6 +25,65 @@
 #	include "UiKit.h"
 
 #	include <algorithm>
+#	include "Console.h"
+
+namespace
+{
+	class QuitDialog : public IDialog
+	{
+	public:
+		explicit QuitDialog(unsigned int font) : IDialog(font, "Quit game?", CVector2i(ui::kit::u(614), 0), ButtonsOKCancel)
+		{
+			setLabels("Quit");
+			btn_ok->look = CControl::LOOK_DESTRUCTIVE;
+			btn_ok->defaultButton = true;
+		}
+
+	protected:
+		void OnOk() override { dkwForceQuit(); }
+		void OnCancel() override { menuManager.hideDialog(true); }
+	};
+
+	class PasswordDialog : public IDialog
+	{
+		CString address;
+		CControl* field;
+
+	public:
+		PasswordDialog(unsigned int font, const CString& server, const CString& in_address)
+			: IDialog(font, "Server password", CVector2i(ui::kit::u(654), ui::kit::u(130)), ButtonsOKCancel), address(in_address)
+		{
+			using ui::kit::u;
+			setLabels("Join");
+			const int w = dialogFrame->size[0];
+			dialogFrame->addText(CVector2i(0, 0), CVector2i(w, u(34)), CString("Enter the password to join %s.", server.s), 26 * ui::kit::R);
+			dialogFrame->addText(CVector2i(0, u(48)), CVector2i(w, u(28)), "Server password", 22 * ui::kit::R);
+			field = new CControl(dialogFrame, CVector2i(0, u(78)), CVector2i(w, u(46)), "", this, "EDIT");
+			field->password = true;
+			field->fontSize = 25 * ui::kit::R;
+			field->set("");
+			field->giveFocus();
+		}
+
+	protected:
+		void OnOk() override
+		{
+			console->sendCommand(CString("connect %s %s", address.s, field->haveFocus() ? field->s : field->text.s));
+			menuManager.hideDialog(true);
+		}
+		void OnCancel() override { menuManager.hideDialog(true); }
+	};
+}
+
+void IDialog::showQuit(unsigned int font)
+{
+	new QuitDialog(font);
+}
+
+void IDialog::askPassword(unsigned int font, const CString& server, const CString& address)
+{
+	new PasswordDialog(font, server, address);
+}
 
 IDialog::IDialog(unsigned int font, CString dialogTitle, CVector2i size, DialogButtons buttons)
 	:	state(StateNothing)

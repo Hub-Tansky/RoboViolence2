@@ -22,13 +22,13 @@
 #ifndef CONSOLE
 
 #include "CBrowser.h"
-#include "GameVar.h"
-#include "Console.h"
-#include "CLobby.h"
-#include "CMaster.h"
-#include "CMenuManager.h"
-#include <algorithm>
-
+#	include "Dialog.h"
+#	include "GameVar.h"
+#	include "Console.h"
+#	include "CLobby.h"
+#	include "CMaster.h"
+#	include "CMenuManager.h"
+#	include <algorithm>
 
 // Sorting functor
 struct SPingSort
@@ -274,6 +274,13 @@ void CBrowser::DbClick(CControl * control)
 		//	menuManager.focusControl = 0;
 		//	menuManager.hoveringControl = 0;
 
+		const SBrowsableGame* game = (SBrowsableGame*)control->customData;
+		if (game->bv2Row->password[0] && txt_pw->text.isNull())
+		{
+			// a locked server: ask for its password first (S03)
+			IDialog::askPassword(instance->font, game->bv2Row->serverName, CString("%s %i", game->bv2Row->ip, game->bv2Row->port));
+			return;
+		}
 			//--- Bah, on launch ste game là !!!
 			command = "connect ";
 			command += ((SBrowsableGame*)(control->customData))->bv2Row->ip;
