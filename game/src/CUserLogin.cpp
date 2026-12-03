@@ -27,7 +27,7 @@
 #include "GameVar.h"
 #include "Console.h"
 #include "CStatus.h"
-
+#	include "UiGrid.h"
 
 CUserLogin::CUserLogin(CControl * in_parent, CControl * in_alignTo)
 {
@@ -353,21 +353,8 @@ void CUserLogin::Paint(CControl * control)
 				glPushAttrib(GL_ENABLE_BIT | GL_POLYGON_BIT | GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_CURRENT_BIT | GL_VIEWPORT_BIT);
 
 					glDepthMask(GL_TRUE);
-					CVector2i	res = dkwGetResolution();
-					float		offset = 0;
-
-					if(gameVar.r_widescreen > 1)
-					{
-						offset = (float)res[0];
-						res[0] = (int)(res[1]*1.333f);
-						offset = (offset - res[0])/2;	
-					}
-
-					glViewport(
-						(GLint)((((float)control->Rect[0]/800.0f) * (float)res[0]) + offset), 
-						res[1] - (int)(((float)(control->Rect[1])/600.0f) * (float)res[1]) - (int)(((float)control->Rect[3]/600.0f) * (float)res[1] + 1),
-						(int)(((float)control->Rect[2]/800.0f) * (float)res[0]), 
-						(int)(((float)control->Rect[3]/600.0f) * (float)res[1] + 1));
+					const ui::PixelRect r = ui::toPixels((float)control->Rect[0], (float)control->Rect[1], (float)control->Rect[2], (float)control->Rect[3], view::current());
+					glViewport((GLint)r.x, (GLint)r.y, (GLsizei)r.w, (GLsizei)(r.h + 1));
 
 					dkglSetProjection(70, 1, 1000, (float)control->size[0], (float)control->size[1]);
 
