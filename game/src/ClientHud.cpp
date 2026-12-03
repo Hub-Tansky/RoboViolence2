@@ -2,12 +2,12 @@
 // Scores top-left, the match menu hint top-right, health, counters and bars bottom-right, the event feed and chat
 // beside the minimap (Game::renderMiniMap). Lengths are 1080p mock-up pixels times R, on the whole grid.
 
-#	include "Client.h"
-#	include "KeyManager.h"
-#	include "UiGrid.h"
-#	include "UiKit.h"
-#	include <algorithm>
-#	include <string>
+#include "Client.h"
+#include "KeyManager.h"
+#include "UiGrid.h"
+#include "UiKit.h"
+#include <algorithm>
+#include <string>
 
 namespace
 {

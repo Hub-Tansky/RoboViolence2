@@ -1,13 +1,13 @@
 // S01 Welcome (ROBO-263): menu-screens.js welcomeScreen. Static text, so the page draws it all in Paint.
 
-#	include "CWelcome.h"
-#	include "GameVar.h"
-#	include "KeyManager.h"
-#	include "CMainTab.h"
-#	include "Scene.h"
-#	include "UiKit.h"
-#	include <algorithm>
-#	include <string>
+#include "CWelcome.h"
+#include "GameVar.h"
+#include "KeyManager.h"
+#include "CMainTab.h"
+#include "Scene.h"
+#include "UiKit.h"
+#include <algorithm>
+#include <string>
 
 extern Scene* scene;
 
