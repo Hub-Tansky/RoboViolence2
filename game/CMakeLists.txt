@@ -91,6 +91,7 @@ set(BV2_GAME_SOURCES
   src/ServerRecv.cpp
   src/ServerSnD.cpp
   src/ServerValidator.cpp
+  src/UiGrid.cpp
   src/Weapon.cpp
   src/Write.cpp
   src/Writting.cpp
