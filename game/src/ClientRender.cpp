@@ -656,63 +656,6 @@ void Client::render(float & alphaScope)
 	{
 		dkwClipMouse( false );
 		menuManager.render(clientRoot);
-	//	if (clientRoot) clientRoot->render();
-	
-	//	renderMenu();
-		ui::pushOrtho(ui::ANCHOR_LEFT); // the squares follow the controls, the titles are centred
-		glPushAttrib((GLbitfield)GL_ENABLE_BIT | (GLbitfield)GL_CURRENT_BIT);
-		glEnable(GL_BLEND);
-		glColor3f(1, 1, 1);
-		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-		//--- Square around the choosen gun
-		glPolygonMode(GL_FRONT, GL_LINE);
-		glLineWidth(2);
-		glColor3f(0, 1, 0);
-		glBegin(GL_QUADS);
-		glVertex2i(currentGun->pos[0] - 5, currentGun->pos[1] - 5);
-		glVertex2i(currentGun->pos[0] - 5, currentGun->pos[1] + currentGun->size[1] + 5);
-		glVertex2i(currentGun->pos[0] + currentGun->size[0] + 5, currentGun->pos[1] + currentGun->size[1] + 5);
-		glVertex2i(currentGun->pos[0] + currentGun->size[0] + 5, currentGun->pos[1] - 5);
-		glEnd();
-		glBegin(GL_QUADS);
-		glVertex2i(currentMelee->pos[0] - 5, currentMelee->pos[1] - 5);
-		glVertex2i(currentMelee->pos[0] - 5, currentMelee->pos[1] + currentMelee->size[1] + 5);
-		glVertex2i(currentMelee->pos[0] + currentMelee->size[0] + 5, currentMelee->pos[1] + currentMelee->size[1] + 5);
-		glVertex2i(currentMelee->pos[0] + currentMelee->size[0] + 5, currentMelee->pos[1] - 5);
-		glEnd();
-		glPolygonMode(GL_FRONT, GL_FILL);
-		glColor3f(1, 1, 1);
-		glTranslatef(ui::shift(ui::ANCHOR_CENTRE), 0, 0);
-
-		printCenterText(400, 5 + 48, 32, gameVar.sv_gameName);
-		switch (game->gameType)
-		{
-			case GAME_TYPE_DM:
-				printCenterText(400, 5, 64, gameVar.lang_deathmatchC);
-				printCenterText(400, 5 + 88, 32, gameVar.lang_deathmatchD);
-				break;
-			case GAME_TYPE_TDM:
-				printCenterText(400, 5, 64, gameVar.lang_teamDeathmatchC);
-				printCenterText(400, 5 + 88, 32, gameVar.lang_teamDeathmatchD);
-				break;
-			case GAME_TYPE_CTF:
-				printCenterText(400, 5, 64, gameVar.lang_captureTheFlagC);
-				printCenterText(400, 5 + 88, 32, gameVar.lang_captureTheFlagD);
-				break;
-			case GAME_TYPE_SND:
-				printCenterText(400, 5, 64, gameVar.lang_championC);
-				printCenterText(400, 5 + 88, 32, gameVar.lang_championD);
-				break;
-			default:
-				break;
-		}
-				CString mapInfo (game->map->mapName);
-				if(game->map->author_name.len() > 0)
-					mapInfo.set("%s created by %s", game->map->mapName.s, game->map->author_name.s);
-				printCenterText(400, 5+64, 32, mapInfo);
-			glPopAttrib();
-			ui::popOrtho();
 	}
 	else
 	{

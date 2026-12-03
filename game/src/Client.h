@@ -107,6 +107,7 @@ public:
 	CControl * btn_redTeam;
 	CControl * btn_spectator;
 	CControl * btn_mainMenu;
+	CControl* btn_close; // Resume (S11)
 
 	// Les boutons pour les guns
 	CControl * btn_guns[10];
@@ -117,6 +118,8 @@ public:
 	// Si on clic sur un bouton
 	void onClick(Control * control);
 	void Click(CControl * control);
+	// The round 7 match menu (S11, S12; ROBO-263): lays the controls out on this frame's grid and draws their looks
+	void Paint(CControl* control) override;
 
 	// Si il cohabite avec un server
 	bool isServer;
