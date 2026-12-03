@@ -198,6 +198,7 @@ void Client::Paint(CControl* control)
 		const CString map = game->map->author_name.isNull() ? CString("%s", game->map->mapName.s) : CString("%s by %s", game->map->mapName.s, game->map->author_name.s);
 		k::text(map.s, c, 178 * R, 27 * R, k::BODY_STRONG, k::INK, k::CENTRE, true);
 		k::text(descriptions[mode]->s, c, 216 * R, 26 * R, k::BODY, k::INK, k::CENTRE, true);
+		k::text(respawnLine().s, c, 254 * R, 26 * R, k::BODY_STRONG, k::INK, k::CENTRE, true);
 
 		k::text("Team", left, top, 37 * R, k::HEADING, k::INK, k::LEFT, true);
 		if (!btn_autoAssign->enable)
@@ -267,6 +268,8 @@ void Client::MouseEnter(CControl * control)
 //
 Client::~Client()
 {
+	if (isConnected)
+		gameVar.cl_matchMenuHint = false; // the HUD's match menu hint shows until the first match ends (ROBO-262)
 	ZEVEN_SAFE_DELETE(clientRoot);
 	dkfDeleteFont(&font);
 	if (uniqueClientID) bb_clientDisconnect(uniqueClientID);

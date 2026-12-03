@@ -43,6 +43,7 @@ set(BV2_GAME_SOURCES
   src/Choice.cpp
   src/Client.cpp
   src/ClientRecv.cpp
+  src/ClientHud.cpp
   src/ClientRender.cpp
   src/ConfirmPass.cpp
   src/Console.cpp

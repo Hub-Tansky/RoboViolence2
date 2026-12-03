@@ -78,6 +78,8 @@ namespace ui
 		float text(const char* s, float x, float y, float size, Face face = BODY, const Colour& c = INK, Align a = LEFT,
 				   bool outline = false);
 		float textWidth(const char* s, float size, Face face = BODY);
+		// Binds the face for dkfPrint at that size: returns its line height and sets top, the y to print at
+		float bind(Face face, float size, float y, float& top);
 
 		// Textures by asset id, loaded once; 0 when the id has no file
 		unsigned int texture(const char* id);

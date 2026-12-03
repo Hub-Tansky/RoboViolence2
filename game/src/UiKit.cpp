@@ -114,6 +114,11 @@ namespace ui
 			flat(x1, y, x2 - x1, hair(), c);
 		}
 
+		float bind(Face face, float size, float y, float& top)
+		{
+			return bindFace(face, size, y, top);
+		}
+
 		float textWidth(const char* s, float size, Face face)
 		{
 			float top = 0;
