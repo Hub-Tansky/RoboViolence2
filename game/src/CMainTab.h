@@ -22,13 +22,11 @@
 
 
 #include "CListener.h"
-#include "CNews.h"
 #include "CProfile.h"
 #include "CBrowser.h"
 #include "CControl.h"
 #include "CHost.h"
 #include "CEditor.h"
-#include "CCredit.h"
 #include "COption.h"
 #include "CMaster.h"
 
@@ -46,27 +44,22 @@ public:
 	// Le son pour quand on passe au dessus
 	DksSound * m_sfxOver;
 
-	//--- Top Buttons (tab)
-	//CControl * btn_userLogin;
-	CControl * btn_news;
+	//--- The tabs under the title (ROBO-263): Game browser, Appearance, Options, Host game, Map editor, Quit
+	CControl* pageAnchor; // pages snap below it
 	CControl * btn_profile;
 	CControl * btn_browser;
-	//CControl * btn_friends;
 	CControl * btn_create;
 	CControl * btn_editor;
 	CControl * btn_option;
-	CControl * btn_credits;
 	CControl * btn_quit;
 
 	//--- Nos menus
 	CControl * lastButtonPress;
 	CListener * current;
-	CNews * news;
 	CProfile * profile;
 	CBrowser * browser;
 	CHost * host;
 	CEditor * editor;
-	CCredit * credit;
 	COption * option;
 
 	int timeBrowseDelay;
@@ -75,6 +68,10 @@ public:
 	void showTab(CControl * button, CListener * tab);
 	// The Game Browser tab; it also asks for the game list
 	void showBrowser();
+	void recreateHost(); // a fresh Host page, hidden, for maps the editor saved
+
+	// The menu background, the title band and the footer, under the controls (ROBO-263)
+	void renderShell();
 
 public:
 	CMainTab(CControl * in_parent);

@@ -33,11 +33,6 @@ void Scene::createMenu()
 	menuManager.root->foreColor.set(1,1,1);
 	menuManager.root->textShadow = true;
 	menuManager.root->noFill = true;
-	if(gameVar.r_animatedMenu)
-	{
-		menuManager.root->superPanel = true;
-		menuManager.root->texture = dktCreateTextureFromFile(bv2::assetPath("textures/Smoke2"), DKT_FILTER_NEAREST);
-	}
 
 	//--- Create the main tab container
 	mainTab = new CMainTab(menuManager.root);

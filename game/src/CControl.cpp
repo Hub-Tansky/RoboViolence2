@@ -28,6 +28,7 @@
 #include "KeyManager.h"
 #include "GameVar.h"
 #	include "UiGrid.h"
+#	include "UiKit.h"
 
 CControl::CControl()
 {
@@ -77,6 +78,7 @@ CControl::CControl()
 	spinD = 0;
 	check = false;
 	anchor = ui::ANCHOR_CENTRE;
+	look = LOOK_SECONDARY;
 	superPanel = false;
 	slider = false;
 	noFrame = false;
@@ -144,6 +146,7 @@ CControl::CControl(CControl * in_parent,
 	superPanel = false;
 	check = false;
 	anchor = ui::ANCHOR_CENTRE;
+	look = LOOK_SECONDARY;
 	slider = false;
 	selectedIndex = 0;
 	visible = true;
@@ -297,9 +300,9 @@ CControl::CControl(CControl * in_parent,
 	if (!partOfScroll)
 	{
 		vscroll = new CControl(this, CVector2i(size[0] - 20, 0), CVector2i(20,size[1]-20),"",this,"",0,1,5,true);
-		vscroll->backColor = backColor * 0.6f;
+		vscroll->backColor.set(.06f, .07f, .08f); // the track, dark under the raised thumb (ROBO-263)
 		hscroll = new CControl(this, CVector2i(0, size[1] - 20), CVector2i(size[0]-20,20),"",this,"",0,1,5,true);
-		hscroll->backColor = backColor * 0.6f;
+		hscroll->backColor.set(.06f, .07f, .08f);
 
 		vscrollB1 = new CControl(vscroll, CVector2i(0,0), CVector2i(20,20),"",this,"BUTTON",0,1,5,true);
 		vscrollB1->backColor = backColor * 1.4f;
@@ -319,21 +322,13 @@ CControl::CControl(CControl * in_parent,
 		vscroll->visible = false;
 		hscroll->visible = false;
 
-		vscrollB1->texture = dktCreateTextureFromFile(bv2::assetPath("textures/ArrowU"), DKT_FILTER_LINEAR);
-		vscrollB1->perfectFitTexture = true;
-		vscrollB1->imgColor.set(0,0,0);
+		vscrollB1->icon = "up";
 
-		vscrollB2->texture = dktCreateTextureFromFile(bv2::assetPath("textures/ArrowD"), DKT_FILTER_LINEAR);
-		vscrollB2->perfectFitTexture = true;
-		vscrollB2->imgColor.set(0,0,0);
+		vscrollB2->icon = "down";
 
-		hscrollB1->texture = dktCreateTextureFromFile(bv2::assetPath("textures/ArrowL"), DKT_FILTER_LINEAR);
-		hscrollB1->perfectFitTexture = true;
-		hscrollB1->imgColor.set(0,0,0);
+		hscrollB1->icon = "left";
 
-		hscrollB2->texture = dktCreateTextureFromFile(bv2::assetPath("textures/ArrowR"), DKT_FILTER_LINEAR);
-		hscrollB2->perfectFitTexture = true;
-		hscrollB2->imgColor.set(0,0,0);
+		hscrollB2->icon = "right";
 	}
 
 	//--- Create now his spin buttons
@@ -341,16 +336,12 @@ CControl::CControl(CControl * in_parent,
 	{
 		spinU = new CControl(this, CVector2i(size[0] - 20, 0), CVector2i(20,size[1]/2),"",this,"BUTTON",0,1,5,false);
 		spinU->backColor = backColor * 1.4f;
-		spinU->texture = dktCreateTextureFromFile(bv2::assetPath("textures/ArrowU"), DKT_FILTER_LINEAR);
-		spinU->perfectFitTexture = true;
-		spinU->imgColor.set(0,0,0);
+		spinU->icon = "up";
 		spinU->visible = true;
 
 		spinD = new CControl(this, CVector2i(size[0] - 20, size[1]/2), CVector2i(20,size[1]/2),"",this,"BUTTON",0,1,5,false);
 		spinD->backColor = backColor * 1.4f;
-		spinD->texture = dktCreateTextureFromFile(bv2::assetPath("textures/ArrowD"), DKT_FILTER_LINEAR);
-		spinD->perfectFitTexture = true;
-		spinD->imgColor.set(0,0,0);
+		spinD->icon = "down";
 		spinD->visible = true;
 	}
 
@@ -794,299 +785,166 @@ void CControl::render()
 
 	ui::scissor((float)Rect[0], (float)Rect[1], (float)Rect[2], (float)Rect[3]);
 
-	CVector2i offsetText;
-
-	CVector3f grayScale = backColor;
-	if (!enable) grayScale.grayScale();
-	if (!noFill)
-	{
-		if (frame3D)
-		{
-			if ((mouseOver && menuManager.activeControl == this && isHoverable && enable) || haveFocus())
-			{
-			/*	glColor3fv((backColor*1.3f).s);
-				renderMenuQuad(pos[0]+2, pos[1]+2, size[0]-2, size[1]-2);
-				glColor3fv((backColor*.7f).s);
-				renderMenuQuad(pos[0], pos[1], size[0]-2, size[1]-2);*/
-				offsetText.set(1,1);
-				if ((menuManager.hoveringControl == this || menuManager.activeControl == this) && isHoverable) glColor3fv((grayScale * .7f).s);
-				else glColor3fv(grayScale.s);
-			}
-			else
-			{
-			/*	glColor3fv((grayScale*.7f).s);
-				renderMenuQuad(pos[0]+2, pos[1]+2, size[0]-2, size[1]-2);
-				glColor3fv((grayScale*1.3f).s);
-				renderMenuQuad(pos[0], pos[1], size[0]-2, size[1]-2);*/
-				if ((menuManager.hoveringControl == this) && isHoverable) glColor3fv((grayScale * 1.3f).s);
-				else glColor3fv(grayScale.s);
-			}
-			renderMenuQuad(pos[0]+2, pos[1]+2, size[0]-4, size[1]-4);
-		}
-		else if (frame2D)
-		{
-		/*	glColor3fv(borderColor.s);
-			renderMenuQuad(pos[0], pos[1], size[0], size[1]);*/
-
-			if ((menuManager.hoveringControl == this || menuManager.activeControl == this) && isHoverable) glColor3fv((grayScale * 1.2f).s);
-			else glColor3fv(grayScale.s);
-			renderMenuQuad(pos[0]+2, pos[1]+2, size[0]-4, size[1]-4);
-		}
-		else if (noFrame)
-		{
-		}
-		else
-		{
-			if ((menuManager.hoveringControl == this || menuManager.activeControl == this) && isHoverable) glColor3fv((grayScale * 1.2f).s);
-			else glColor3fv(grayScale.s);
-			renderMenuQuad(pos[0], pos[1], size[0], size[1]);
-		}
-		if (isCheckBox)
-		{
-			glColor4f(0, 0, 0, .60f);
-			renderMenuQuad(pos[0]+4, pos[1]+4, size[0]-8, size[1]-8);
-		}
-	}
-
-	if (superPanel)
-	{
-		float x=(float)pos[0];
-		float y=(float)pos[1];
-		float w=(float)size[0];
-		float h=(float)size[1];
-		float ratio = h / w;
-
-		glColor4f(1, 1, 1, .15f);
-		
-		glPushAttrib(GL_ENABLE_BIT);
-			glEnable(GL_TEXTURE_2D);
-			glBindTexture(GL_TEXTURE_2D, texture);
-			glBegin(GL_QUADS);
-				glTexCoord2f(0,ratio - anim / 360.0f);
-				glVertex2f(x,y);
-				glTexCoord2f(0,-anim / 360.0f);
-				glVertex2f(x,y+h);
-				glTexCoord2f(1,-anim / 360.0f);
-				glVertex2f(x+w,y+h);
-				glTexCoord2f(1,ratio - anim / 360.0f);
-				glVertex2f(x+w,y);
-			glEnd();
-		glPopAttrib();
-		
-		glPushAttrib(GL_ENABLE_BIT);
-			glEnable(GL_TEXTURE_2D);
-			glBindTexture(GL_TEXTURE_2D, texture);
-			glBegin(GL_QUADS);
-				glTexCoord2f(0,ratio / 2 - anim / 180.0f);
-				glVertex2f(x,y);
-				glTexCoord2f(0,-anim / 180.0f);
-				glVertex2f(x,y+h);
-				glTexCoord2f(1,-anim / 180.0f);
-				glVertex2f(x+w,y+h);
-				glTexCoord2f(1,ratio / 2 - anim / 180.0f);
-				glVertex2f(x+w,y);
-			glEnd();
-		glPopAttrib();
-	}
-	else if (texture)
-	{
-		CVector4f grayScaleImg(imgColor[0],imgColor[1],imgColor[2],1);
-		if (!enable)
-		{
-			grayScaleImg[3] = .15f;
-		}
-		if(!useTextureCorner)
-		{
-			if (perfectFitTexture)
-			{
-				glColor4fv(grayScaleImg.s);
-				renderTexturedQuad(pos[0], pos[1], size[0], size[1], texture);
-			}
-			else
-			{
-				glColor4fv(grayScaleImg.s);
-				renderTexturedQuadSmooth(pos[0], pos[1], size[0], size[1], texture);
-			}
-		}
-		else
-		{
-			glColor4fv(grayScaleImg.s);
-			glPushAttrib(GL_ENABLE_BIT);
-				glEnable(GL_TEXTURE_2D);
-				glBindTexture(GL_TEXTURE_2D, texture);
-				glBegin(GL_QUADS);
-					glTexCoord2f(0.0f, textureCorner[1]);
-					glVertex2i(pos[0],pos[1]);
-					glTexCoord2f(0.0f, 0.0f);
-					glVertex2i(pos[0],pos[1]+size[1]);
-					glTexCoord2f(textureCorner[0], 0.0f);
-					glVertex2i(pos[0]+size[0],pos[1]+size[1]);
-					glTexCoord2f(textureCorner[0], textureCorner[1]);
-					glVertex2i(pos[0]+size[0],pos[1]);
-				glEnd();
-			glPopAttrib();
-		}
-	}
-
-	if (listener) listener->Paint(this);
-
-	if (check)
-	{
-		glColor3fv(borderColor.s);
-	//	glColor4f(1, 1, 1, .60f);
-		renderMenuQuad(pos[0]+6, pos[1]+6, size[0]-12, size[1]-12);
-	}
-
-	//--- Slider
-	if (slider)
-	{
-		int sliderPos = (int)(((float)(value - valueMin) / (float)(valueMax - valueMin)) * (float)(size[0]-10));
-		glColor3fv(borderColor.s);
-		renderMenuQuad(pos[0] + sliderPos-5 + 5, pos[1], 10, size[1]);
-		text = CString() + value;
-	}
-
-
-	//--- Show the text in it (Clamp)
-	if (!text.isNull() || !isNull() || haveFocus())
-	{
-		if (!enable) glColor3f(1,1,1);//.5f, .5f, .5f);
-		else glColor3fv(foreColor.s);
-		glPushAttrib(GL_SCISSOR_BIT | GL_ENABLE_BIT);
-			glEnable(GL_TEXTURE_2D);
-			if (!textShadow || !enable) enableShadow = false;
-			CString _text = text;
-			if (haveFocus())
-			{
-				_text = s;
-				if (password)
-				{
-					_text = "";
-					int _len = len();
-					for (int i=0;i<_len;++i)
-					{
-						_text += "*";
-					}
-				}
-			}
-			else
-			{
-				if (password)
-				{
-					_text = "";
-					int _len = text.len();
-					for (int i=0;i<_len;++i)
-					{
-						_text += "*";
-					}
-				}
-			}
-			switch (textAlign)
-			{
-			case CONTROL_TEXTALIGN_TOPLEFT:
-				printLeftText((float)pos[0] + 3 + offsetText[0], (float)pos[1] + 3 + offsetText[1], textSize, _text);
-				break;
-			case CONTROL_TEXTALIGN_TOPCENTER:
-				printCenterText((float)pos[0] + (float)size[0] / 2 + offsetText[0], (float)pos[1] + 3 + offsetText[1], textSize, _text);
-				break;
-			case CONTROL_TEXTALIGN_TOPRIGHT:
-				printRightText((float)pos[0] + (float)size[0] - 3 + offsetText[0], (float)pos[1] + 3 + offsetText[1], textSize, _text);
-				break;
-			case CONTROL_TEXTALIGN_MIDDLELEFT:
-				printLeftText((float)pos[0] + 3 + offsetText[0], (float)pos[1] + (float)size[1] / 2 - ((float)textSize / 2) + offsetText[1], textSize, _text);
-				break;
-			case CONTROL_TEXTALIGN_MIDDLECENTER:
-				printCenterText((float)pos[0] + (float)size[0] / 2 + offsetText[0], (float)pos[1] + (float)size[1] / 2 - ((float)textSize / 2) + offsetText[1], textSize, _text);
-				break;
-			case CONTROL_TEXTALIGN_MIDDLERIGHT:
-				printRightText((float)pos[0] + (float)size[0] - 3 + offsetText[0], (float)pos[1] + (float)size[1] / 2 - ((float)textSize / 2) + offsetText[1], textSize, _text);
-				break;
-			case CONTROL_TEXTALIGN_BOTTOMLEFT:
-				printLeftText((float)pos[0] + 3 + offsetText[0], (float)pos[1] - textSize - 3 + (float)size[1] + offsetText[1], textSize, _text);
-				break;
-			case CONTROL_TEXTALIGN_BOTTOMCENTER:
-				printCenterText((float)pos[0] + (float)size[0] / 2 + offsetText[0], (float)pos[1] - textSize - 3 + (float)size[1] + offsetText[1], textSize, _text);
-				break;
-			case CONTROL_TEXTALIGN_BOTTOMRIGHT:
-				printRightText((float)pos[0] + (float)size[0] - 3 + offsetText[0], (float)pos[1] - textSize - 3 + (float)size[1] + offsetText[1], textSize, _text);
-				break;
-			}
-
-			if (haveFocus() && m_cursorAnim < .5f)
-			{
-				CString tmp("%s", s);
-				tmp.resize(m_cursorPos);
-				float posX = dkfGetStringWidth(textSize, tmp.s);
-
-				_text = "_";
-
-				switch (textAlign)
-				{
-				case CONTROL_TEXTALIGN_TOPLEFT:
-					printLeftText(posX + (float)pos[0] + 3 + offsetText[0], (float)pos[1] + 3 + offsetText[1], textSize, _text);
-					break;
-				case CONTROL_TEXTALIGN_TOPCENTER:
-					printCenterText(posX + (float)pos[0] + (float)size[0] / 2 + offsetText[0], (float)pos[1] + 3 + offsetText[1], textSize, _text);
-					break;
-				case CONTROL_TEXTALIGN_TOPRIGHT:
-					printRightText(posX + (float)pos[0] + (float)size[0] - 3 + offsetText[0], (float)pos[1] + 3 + offsetText[1], textSize, _text);
-					break;
-				case CONTROL_TEXTALIGN_MIDDLELEFT:
-					printLeftText(posX + (float)pos[0] + 3 + offsetText[0], (float)pos[1] + (float)size[1] / 2 - ((float)textSize / 2) + offsetText[1], textSize, _text);
-					break;
-				case CONTROL_TEXTALIGN_MIDDLECENTER:
-					printCenterText(posX + (float)pos[0] + (float)size[0] / 2 + offsetText[0], (float)pos[1] + (float)size[1] / 2 - ((float)textSize / 2) + offsetText[1], textSize, _text);
-					break;
-				case CONTROL_TEXTALIGN_MIDDLERIGHT:
-					printRightText(posX + (float)pos[0] + (float)size[0] - 3 + offsetText[0], (float)pos[1] + (float)size[1] / 2 - ((float)textSize / 2) + offsetText[1], textSize, _text);
-					break;
-				case CONTROL_TEXTALIGN_BOTTOMLEFT:
-					printLeftText(posX + (float)pos[0] + 3 + offsetText[0], (float)pos[1] - textSize - 3 + (float)size[1] + offsetText[1], textSize, _text);
-					break;
-				case CONTROL_TEXTALIGN_BOTTOMCENTER:
-					printCenterText(posX + (float)pos[0] + (float)size[0] / 2 + offsetText[0], (float)pos[1] - textSize - 3 + (float)size[1] + offsetText[1], textSize, _text);
-					break;
-				case CONTROL_TEXTALIGN_BOTTOMRIGHT:
-					printRightText(posX + (float)pos[0] + (float)size[0] - 3 + offsetText[0], (float)pos[1] - textSize - 3 + (float)size[1] + offsetText[1], textSize, _text);
-					break;
-				}
-			}
-
-			enableShadow = true;
-
-		glPopAttrib();
-	}
+	renderLook();
 
 	//--- Childs
-	for (int i=(int)children.size() - 1;i>=0;--i)
+	for (int i = (int)children.size() - 1; i >= 0; --i)
 	{
-		if (!children[i]->visible) continue;
+		if (!children[i]->visible)
+			continue;
 		children[i]->render();
 	}
 
 	if (parent)
 	{
+		// list rows (ROBO-263): the selected one with an amber bar, the hovered one lighter
 		if (parent->selectedChild == this)
-		{
-			glPushAttrib(GL_ENABLE_BIT);
-				glEnable(GL_COLOR_LOGIC_OP);
-				glLogicOp(GL_INVERT);
-				renderMenuQuad(pos[0], pos[1], size[0], size[1]);
-			glPopAttrib();
-		}
-		if (parent->hoveringChild == this)
-		{
-			glPushAttrib(GL_ENABLE_BIT);
-				glColor4f(1, 1, 0, .3f);
-				renderMenuQuad(pos[0], pos[1], size[0], size[1]);
-			glPopAttrib();
-		}
+			ui::kit::flat((float)pos[0], (float)pos[1], 4 * ui::kit::R, (float)size[1], ui::kit::AMBER);
+		else if (parent->hoveringChild == this)
+			ui::kit::flat((float)pos[0], (float)pos[1], (float)size[0], (float)size[1], ui::kit::INK, .07f);
 	}
 
 	glPopAttrib();
 }
 
+// The noir look of each style (ROBO-263, UiKit.h): geometry and behaviour stay the control's own
+void CControl::renderLook()
+{
+	namespace k = ui::kit;
+	const float x = (float)pos[0], y = (float)pos[1], w = (float)size[0], h = (float)size[1];
+	const bool hot = (menuManager.hoveringControl == this || menuManager.activeControl == this) && isHoverable && enable;
+	const k::State state = !enable ? k::DISABLED : haveFocus() ? k::FOCUS
+											   : hot		   ? k::HOVER
+															   : k::NORMAL;
 
+	// what the control shows: the text being typed while it has focus, stars for a password
+	CString shown = haveFocus() ? CString("%s", s) : text;
+	if (password)
+	{
+		const int n = shown.len();
+		shown = "";
+		for (int i = 0; i < n; ++i)
+			shown += "*";
+	}
+
+	bool drawText = !shown.isNull() || haveFocus();
+	if (!noFill)
+	{
+		if (style == "BUTTON" && look == LOOK_TAB)
+		{
+			// the current tab is the disabled one (CMainTab::showTab)
+			k::tab(text.s, x, y, w, !enable ? k::ACTIVE : hot ? k::HOVER
+															  : k::NORMAL,
+				   h * .68f);
+			drawText = false;
+		}
+		else if (style == "BUTTON")
+		{
+			CString label = text;
+			for (int i = 0; i < label.len(); ++i)
+				if (label.s[i] >= 'a' && label.s[i] <= 'z')
+					label.s[i] = (char)(label.s[i] - 'a' + 'A');
+			const k::Kind kind = look == LOOK_PRIMARY ? k::PRIMARY : look == LOOK_DESTRUCTIVE ? k::DESTRUCTIVE
+																							  : k::SECONDARY;
+			k::button(label.s, x, y, w, h, kind, check ? k::ACTIVE : state);
+			if (label.isNull() && !icon.isNull())
+			{
+				const float g = std::min(w, h) * .8f;
+				k::glyph(icon.s, x + (w - g) / 2, y + (h - g) / 2, g, enable ? k::INK : k::DIM);
+			}
+			drawText = false;
+		}
+		else if (style == "KEY")
+		{
+			k::chip(shown.s, x, y, w, h, state);
+			drawText = false;
+		}
+		else if (isCheckBox)
+		{
+			const float s27 = 27 * k::R;
+			k::check(x, y + (h - s27) / 2, check, state);
+			drawText = false;
+		}
+		else if (style == "EDIT")
+			k::field("", x, y, w, h, state);
+		else if (style == "SPIN")
+			k::field("", x, y, w, h, state, k::FIELD_NUMBER);
+		else if (style == "LISTBOX")
+			k::plate(x, y, w, h, k::PANEL, &k::STEEL, .88f);
+		else if (style == "FRAME")
+			k::plate(x, y, w, h, k::PANEL, &k::STEEL, .93f);
+		else if (style == "SEPARATOR" || style == "SEPARATOR_THIN")
+			k::line(x, y + h / 2, x + w);
+		else if (!frame3D && !frame2D && !slider && style != "LABEL")
+			k::flat(x, y, w, h, k::Colour{backColor[0], backColor[1], backColor[2]});
+	}
+
+	if (texture && !superPanel)
+	{
+		if (useTextureCorner)
+		{
+			glColor4f(imgColor[0], imgColor[1], imgColor[2], enable ? 1 : .15f);
+			glPushAttrib(GL_ENABLE_BIT);
+			glEnable(GL_TEXTURE_2D);
+			glBindTexture(GL_TEXTURE_2D, texture);
+			glBegin(GL_QUADS);
+			glTexCoord2f(0.0f, textureCorner[1]);
+			glVertex2i(pos[0], pos[1]);
+			glTexCoord2f(0.0f, 0.0f);
+			glVertex2i(pos[0], pos[1] + size[1]);
+			glTexCoord2f(textureCorner[0], 0.0f);
+			glVertex2i(pos[0] + size[0], pos[1] + size[1]);
+			glTexCoord2f(textureCorner[0], textureCorner[1]);
+			glVertex2i(pos[0] + size[0], pos[1]);
+			glEnd();
+			glPopAttrib();
+		}
+		else
+		{
+			glColor4f(imgColor[0], imgColor[1], imgColor[2], enable ? 1 : .15f);
+			if (perfectFitTexture)
+				renderTexturedQuad(pos[0], pos[1], size[0], size[1], texture);
+			else
+				renderTexturedQuadSmooth(pos[0], pos[1], size[0], size[1], texture);
+		}
+	}
+
+	if (listener)
+		listener->Paint(this);
+
+	if (slider)
+	{
+		const float f = valueMax > valueMin ? (float)(value - valueMin) / (float)(valueMax - valueMin) : 0;
+		k::slider(f, x, y + (h - 42 * k::R) / 2, w, state);
+		drawText = false;
+	}
+
+	if (!drawText)
+		return;
+
+	// legacy sizes were babo.tga line heights; titles (30 and up) take Teko, the rest Barlow
+	const bool title = textSize >= 30;
+	const float size = title ? textSize * .71f : textSize * .56f;
+	const k::Face face = title ? k::HEADING : k::BODY;
+	const float inset = (style == "EDIT" || style == "SPIN") ? 12 * k::R : 3;
+	const int column = textAlign % 3, row = textAlign / 3; // left, centre, right; top, middle, bottom
+	const float tx = column == 0 ? x + inset : column == 1 ? x + w / 2
+														   : x + w - inset;
+	const float ty = row == 0 ? y + 3 : row == 1 ? y + (h - 1.1f * size) / 2
+												 : y + h - 1.1f * size - 3;
+	const k::Align align = column == 0 ? k::LEFT : column == 1 ? k::CENTRE
+															   : k::RIGHT;
+	const k::Colour ink = !enable ? k::DIM : k::INK;
+	const float width = k::text(shown.s, tx, ty, size, face, ink, align);
+	if (haveFocus() && m_cursorAnim < .5f)
+	{
+		CString before("%s", s);
+		before.resize(m_cursorPos);
+		const float left = align == k::LEFT ? tx : align == k::CENTRE ? tx - width / 2
+																	  : tx - width;
+		k::text("_", left + k::textWidth(before.s, size, face), ty, size, face, k::AMBER);
+	}
+}
 
 void CControl::updateScrollBarPos()
 {

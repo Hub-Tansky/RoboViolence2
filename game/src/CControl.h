@@ -160,6 +160,17 @@ public:
 
 	int anchor; // ui::Anchor of a top-level control (ROBO-305); children follow their parent
 
+	// How a BUTTON looks (ROBO-263): a secondary button by default
+	enum Look
+	{
+		LOOK_SECONDARY,
+		LOOK_PRIMARY,
+		LOOK_DESTRUCTIVE,
+		LOOK_TAB
+	};
+	int look;
+	CString icon; // a textures/ui glyph drawn on a BUTTON without text (ROBO-263)
+
 public:
 	CControl();
 	CControl(
@@ -181,6 +192,7 @@ public:
 
 	//--- Render
 	void render();
+	void renderLook(); // the noir look of the style (ROBO-263, UiKit.h)
 
 	void updateScrollRect();
 	void updateScrollBarPos();

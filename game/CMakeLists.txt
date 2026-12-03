@@ -13,7 +13,6 @@ set(BV2_GAME_SOURCES
   src/CBrowser.cpp
   src/CClans.cpp
   src/CControl.cpp
-  src/CCredit.cpp
   src/CUrlData.cpp
   src/CEditor.cpp
   src/CFriends.cpp
@@ -27,7 +26,6 @@ set(BV2_GAME_SOURCES
   src/CMenuManager.cpp
   src/CMesh.cpp
   src/CMeshBuilder.cpp
-  src/CNews.cpp
   src/COption.cpp
   src/CPathNode.cpp
   src/CPing.cpp
@@ -92,6 +90,7 @@ set(BV2_GAME_SOURCES
   src/ServerSnD.cpp
   src/ServerValidator.cpp
   src/UiGrid.cpp
+  src/UiKit.cpp
   src/Weapon.cpp
   src/Write.cpp
   src/Writting.cpp

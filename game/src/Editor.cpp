@@ -175,10 +175,7 @@ Editor2::~Editor2()
 
 //	scene->createMenu();
 
-	delete scene->mainTab->host;
-	scene->mainTab->host = new CHost(scene->mainTab->parent, scene->mainTab->btn_news);//btn_userLogin);
-	scene->mainTab->host->setVisible(false);
-
+	scene->mainTab->recreateHost();
 
 	//--- Recreate the host tab
 }

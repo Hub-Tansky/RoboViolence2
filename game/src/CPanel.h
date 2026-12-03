@@ -82,13 +82,7 @@ public:
 	{
 		if (instance)
 		{
-			instance->visible=value;
-			if (value == true)
-			{
-				counterSound = 2;
-				animY = 600;
-				velY = -1200;
-			}
+			instance->visible = value; // no drop-in bounce since ROBO-263
 		}
 	}
 

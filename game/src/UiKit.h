@@ -1,0 +1,88 @@
+// The noir interface kit (ROBO-263, GUI round 7): palette, fonts, glyphs and the drawing of every control state, in
+// grid units (UiGrid.h). The round 7 mock-ups are drawn at 1080p reference pixels; R turns one into grid units, so a
+// mock-up's numbers port as R * n. Draw inside ui::pushOrtho(ui::ANCHOR_LEFT): x counts from the grid's left edge.
+#pragma once
+
+namespace ui
+{
+	namespace kit
+	{
+		const float R = 600.0f / 1080.0f; // grid units per 1080p reference pixel
+		const int PAGE_H = 456; // a legacy menu page: from under the header band to the footer
+
+		struct Colour
+		{
+			float r, g, b;
+		};
+		extern const Colour PANEL, RAISED, STEEL, INK, DIM, OUTLINE, AMBER, BLUE, RED, OIL;
+
+		enum Face
+		{
+			TITLE, // Teko Bold
+			HEADING, // Teko SemiBold: headings, tabs, buttons
+			BODY, // Barlow Semi Condensed Medium
+			BODY_STRONG // Barlow Semi Condensed SemiBold
+		};
+		enum Align
+		{
+			LEFT,
+			CENTRE,
+			RIGHT
+		};
+		enum Kind
+		{
+			PRIMARY,
+			SECONDARY,
+			DESTRUCTIVE
+		};
+		enum State
+		{
+			NORMAL,
+			HOVER,
+			ACTIVE, // selected
+			FOCUS, // keyboard focus
+			DISABLED
+		};
+		enum FieldKind
+		{
+			FIELD_TEXT,
+			FIELD_CYCLE, // < value >
+			FIELD_NUMBER // value with up and down steppers
+		};
+
+		// Loads the fonts (asset ids fonts/title, fonts/title-bold, fonts/body, fonts/body-strong; fonts/babo when the
+		// art pack lacks them) and frees them with the textures
+		void load();
+		void unload();
+
+		float hair(); // one window pixel in grid units: borders and lines
+
+		void flat(float x, float y, float w, float h, const Colour& c, float alpha = 1);
+		void border(float x, float y, float w, float h, const Colour& c);
+		void plate(float x, float y, float w, float h, const Colour& fill, const Colour* edge = &STEEL, float alpha = 1);
+		void line(float x1, float y, float x2, const Colour& c = STEEL);
+
+		// Text whose em is `size` grid units (a CSS font size), top at y as in the mock-ups (baseline at y + 0.83 size).
+		// outline draws the dark edge used over the live game. Returns the width.
+		float text(const char* s, float x, float y, float size, Face face = BODY, const Colour& c = INK, Align a = LEFT,
+				   bool outline = false);
+		float textWidth(const char* s, float size, Face face = BODY);
+
+		// Textures by asset id, loaded once; 0 when the id has no file
+		unsigned int texture(const char* id);
+		void image(unsigned int tex, float x, float y, float w, float h, float alpha = 1);
+		// A glyph (textures/ui/<name>, white on transparent) tinted with c
+		void glyph(const char* name, float x, float y, float size, const Colour& c = INK);
+		// The 16 px inset tile (textures/ui/inset, inset-amber) as a 9-slice square
+		void tile(float x, float y, float size, bool amber);
+
+		void button(const char* label, float x, float y, float w, float h, Kind kind, State state, const char* icon = nullptr);
+		void tab(const char* label, float x, float y, float w, State state, float size = 34 * R);
+		void field(const char* value, float x, float y, float w, float h, State state, FieldKind kind = FIELD_TEXT,
+				   bool placeholder = false);
+		void check(float x, float y, bool checked, State state);
+		void chip(const char* label, float x, float y, float w, float h, State state);
+		void optionRow(float x, float y, float w, float h, State state);
+		void slider(float fraction, float x, float y, float len, State state);
+	}
+}

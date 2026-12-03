@@ -16,6 +16,7 @@
 	BaboViolent 2 source code. If not, see http://www.gnu.org/licenses/.
 */
 
+#include "UiKit.h"
 #include "AssetRegistry.h"
 #include "FontCodes.h"
 
@@ -68,8 +69,7 @@ COption::COption(CControl * in_parent, CControl * in_alignTo)
 	parent = in_parent;
 
 	//--- Da big frame
-	instance = new CControl(parent, CVector2i(0,0), CVector2i(736, 506), "", this, "FRAME", in_alignTo, CONTROL_SNAP_BOTTOM);
-	instance->texture = dktCreateTextureFromFile(bv2::assetPath("textures/Menu4Back"), DKT_FILTER_LINEAR);
+	instance = new CControl(parent, CVector2i(0, 0), CVector2i(736, ui::kit::PAGE_H), "", this, "FRAME", in_alignTo, CONTROL_SNAP_BOTTOM);
 	instance->borderColor.set(1,.5f,.25f);
 
 	//--- Labels and controls

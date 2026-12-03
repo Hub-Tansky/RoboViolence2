@@ -983,14 +983,14 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			const char* name;
 			CControl* button;
 		} tabs[] = {
-			{"news", tab->btn_news}, {"profile", tab->btn_profile}, {"browser", tab->btn_browser}, {"host", tab->btn_create}, {"editor", tab->btn_editor}, {"options", tab->btn_option}, {"credits", tab->btn_credits}};
+			{"profile", tab->btn_profile}, {"browser", tab->btn_browser}, {"host", tab->btn_create}, {"editor", tab->btn_editor}, {"options", tab->btn_option}};
 		for (const auto& t : tabs)
 			if (tokenize == t.name)
 			{
 				tab->Click(t.button);
 				return;
 			}
-		add("\x9> usage: menutab news|profile|browser|host|editor|options|credits");
+		add("\x9> usage: menutab profile|browser|host|editor|options");
 		return;
 	}
 	// Clicks the editor's Open button, the open dialog's OK or Cancel, or picks a map in the Open list; then prints whether
