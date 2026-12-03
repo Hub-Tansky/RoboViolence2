@@ -30,11 +30,12 @@
 #	include "UiGrid.h"
 #	include "UiKit.h"
 #	include "ReleaseVersion.h"
+#	include "Autotest.h"
 
 CControl * btn_resume;
 
 extern Scene* scene;
-
+extern roboviolence2::Autotest* autotest; // main.cpp: the running --autotest, or null
 
 CMainTab::CMainTab(CControl * in_parent)
 {
@@ -52,7 +53,8 @@ CMainTab::CMainTab(CControl * in_parent)
 	host = new CHost(in_parent, pageAnchor);
 	editor = new CEditor(in_parent, pageAnchor);
 	option = new COption(in_parent, pageAnchor);
-	for (CControl* page : {option->instance, profile->instance, host->instance, editor->instance})
+	welcome = new CWelcome(in_parent, pageAnchor);
+	for (CControl* page : {option->instance, profile->instance, host->instance, editor->instance, welcome->instance})
 		page->noFill = true;
 
 	// Resume sits in the footer while a game runs (Client.cpp enables it)
@@ -83,11 +85,16 @@ CMainTab::CMainTab(CControl * in_parent)
 	host->setVisible(false);
 	editor->setVisible(false);
 	option->setVisible(false);
+	welcome->setVisible(false);
 
 	current = 0;
 	lastButtonPress = 0;
 	timeBrowseDelay = 0;
-	showBrowser(); // the menu opens on the Game Browser (ADR 0043)
+	// the menu opens on the Game Browser (ADR 0043), after the Welcome page on the first run
+	if (!gameVar.cl_welcomeShown && !autotest)
+		showTab(nullptr, welcome);
+	else
+		showBrowser();
 }
 
 void CMainTab::showTab(CControl* button, CPanel* tab)
@@ -95,7 +102,8 @@ void CMainTab::showTab(CControl* button, CPanel* tab)
 	if (current) current->setVisible(false);
 	current = tab;
 	if (lastButtonPress) lastButtonPress->enable = true;
-	button->enable = false;
+	if (button)
+		button->enable = false;
 	lastButtonPress = button;
 	current->setVisible(true);
 }

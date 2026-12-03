@@ -597,6 +597,8 @@ GameVar::GameVar()
 	dksvarRegister(CString("cl_glowSize [float : 0.25 to 0.5 (default 0.5)]"),&cl_glowSize,0.25,0.5, LIMIT_MIN | LIMIT_MAX,true);
 	cl_preciseCursor = true;
 	dksvarRegister(CString("cl_preciseCursor [bool : true | false (default true)]"),&cl_preciseCursor,true);
+	cl_welcomeShown = false;
+	dksvarRegister(CString("cl_welcomeShown [bool : true | false (default false)]"), &cl_welcomeShown, true);
 	cl_enableXBox360Controller = false;
 	dksvarRegister(CString("cl_enableXBox360Controller [bool : true | false (default false)]"), &cl_enableXBox360Controller, true);
 	cl_grassTextureForAllMaps = false;

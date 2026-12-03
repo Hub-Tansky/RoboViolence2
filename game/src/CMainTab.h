@@ -27,11 +27,9 @@
 #include "CControl.h"
 #include "CHost.h"
 #include "CEditor.h"
-#include "COption.h"
-#include "CMaster.h"
-
-
-
+#		include "CWelcome.h"
+#		include "COption.h"
+#		include "CMaster.h"
 
 class CMainTab : public CListener
 {
@@ -61,6 +59,7 @@ public:
 	CHost * host;
 	CEditor * editor;
 	COption * option;
+	CWelcome* welcome;
 
 	int timeBrowseDelay;
 

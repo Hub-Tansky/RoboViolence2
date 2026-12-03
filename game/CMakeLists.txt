@@ -14,6 +14,7 @@ set(BV2_GAME_SOURCES
   src/CClans.cpp
   src/CControl.cpp
   src/CUrlData.cpp
+  src/CWelcome.cpp
   src/CEditor.cpp
   src/CFriends.cpp
   src/CHost.cpp
