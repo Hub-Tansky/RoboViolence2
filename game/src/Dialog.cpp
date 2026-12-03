@@ -21,6 +21,10 @@
 #ifndef CONSOLE
 #include "Dialog.h"
 #include "CMenuManager.h"
+#	include "UiGrid.h"
+#	include "UiKit.h"
+
+#	include <algorithm>
 
 IDialog::IDialog(unsigned int font, CString dialogTitle, CVector2i size, DialogButtons buttons)
 	:	state(StateNothing)
@@ -31,64 +35,73 @@ IDialog::IDialog(unsigned int font, CString dialogTitle, CVector2i size, DialogB
 	m_sfxClic = dksCreateSoundFromFile(bv2::assetPath("sounds/Button"), false);
 	m_sfxOver = dksCreateSoundFromFile(bv2::assetPath("sounds/ControlOver"), false);
 
+	// GUI round 7 dialog (ROBO-263): a raised box over a dimmed screen, title, content, buttons on the right
+	using ui::kit::u;
+	title = dialogTitle;
 	dialogRoot = new CControl();
 	dialogRoot->font = font;
 	dialogRoot->size.set(800, 600);
-	dialogRoot->backColor.set(.3f,.5f,.8f);
-	dialogRoot->foreColor.set(1,1,1);
-	dialogRoot->textShadow = true;
 	dialogRoot->noFill = true;
+	dialogRoot->wide = true;
+	dialogRoot->listener = this;
 
-	CVector2i pos = (dialogRoot->size - size) / 2;
-	dialogFrameHeader = new CControl(dialogRoot,  pos - CVector2i(0, 35), CVector2i(size[0], 35), "", this, "FRAME");
+	const int margin = u(38), boxW = std::max(size[0] + 2 * margin, u(730)), boxH = u(99) + size[1] + u(100);
+	const CVector2i box((800 - boxW) / 2, (600 - boxH) / 2);
+	dialogFrameHeader = new CControl(dialogRoot, box, CVector2i(boxW, u(99)), "", this, "FRAME");
+	dialogFrame = new CControl(dialogRoot, CVector2i(box[0] + margin, box[1] + u(99)), size, "", this, "FRAME");
+	dialogFrameButtons = new CControl(dialogRoot, CVector2i(box[0], box[1] + u(99) + size[1]), CVector2i(boxW, u(100)), "", this, "FRAME");
+	for (CControl* frame : {dialogFrameHeader, dialogFrame, dialogFrameButtons})
+		frame->noFill = true;
 
-	CControl * temp = 0;
-	temp = new CControl(dialogFrameHeader, CVector2i(5, 5), CVector2i(size[0] - 10, 25), dialogTitle, this, "LABEL");
-	temp->textAlign = CONTROL_TEXTALIGN_MIDDLECENTER;
-
-	//dialogFrameHeader->backColor.set(0.25f, 0.25f, 0.25f);
-
-	dialogFrame = new CControl(dialogRoot, pos, size, "", this, "FRAME", dialogFrameHeader, CONTROL_SNAP_BOTTOM, 0);
-
-	dialogFrameButtons = new CControl(dialogRoot, CVector2i(pos[0], pos[1] + size[1]), CVector2i(size[0], 35), "", this, "FRAME", dialogFrame, CONTROL_SNAP_BOTTOM, 0);
-
-	int margin = 5;
-	int ctrlWidth = 0;
-	if (buttons == ButtonsOK)
-	{
-		ctrlWidth	= GetControlWidth(1, margin, size[0], 100);
-		btn_ok		= new CControl(dialogFrameButtons, CVector2i(size[0] - ctrlWidth - 2 * margin, 5), CVector2i(ctrlWidth, 25), "OK", this, "BUTTON");
-		btn_yes		= 0;
-		btn_no		= 0;
-		btn_cancel	= 0;
-	}
-	else if (buttons == ButtonsOKCancel)
-	{
-		ctrlWidth	= GetControlWidth(2, margin, size[0], 100);
-		btn_ok		= new CControl(dialogFrameButtons, CVector2i(size[0] - ctrlWidth * 2 - 3 * margin, 5),	CVector2i(ctrlWidth, 25), "OK", this, "BUTTON");
-		btn_yes		= 0;
-		btn_no		= 0;
-		btn_cancel	= new CControl(dialogFrameButtons, CVector2i(5, 5),	CVector2i(ctrlWidth, 25), "Cancel", this, "BUTTON", btn_ok, CONTROL_SNAP_RIGHT);
-	}
-	else if (buttons == ButtonsYesNo)
-	{
-		ctrlWidth	= GetControlWidth(2, margin, size[0], 100);
-		btn_ok		= 0;
-		btn_yes		= new CControl(dialogFrameButtons, CVector2i(size[0] - ctrlWidth * 2 - 3 * margin, 5),	CVector2i(ctrlWidth, 25), "Yes", this, "BUTTON");
-		btn_no		= new CControl(dialogFrameButtons, CVector2i(5, 5),	CVector2i(ctrlWidth, 25), "No", this, "BUTTON", btn_yes, CONTROL_SNAP_RIGHT);
-		btn_cancel	= 0;
-	}
-	else// if (buttons == ButtonsYesNoCancel)
-	{
-		ctrlWidth	= GetControlWidth(3, margin, size[0], 100);
-		btn_ok		= 0;
-		btn_yes		= new CControl(dialogFrameButtons, CVector2i(size[0] - ctrlWidth * 3 - 4 * margin, 5),	CVector2i(ctrlWidth, 25), "Yes", this, "BUTTON");
-		btn_no		= new CControl(dialogFrameButtons, CVector2i(5, 5),	CVector2i(ctrlWidth, 25), "No", this, "BUTTON", btn_yes, CONTROL_SNAP_RIGHT);
-		btn_cancel	= new CControl(dialogFrameButtons, CVector2i(5, 5),	CVector2i(ctrlWidth, 25), "Cancel", this, "BUTTON", btn_no, CONTROL_SNAP_RIGHT);
-	}
-
-	dialogFrameButtons->backColor.set(0.25f, 0.25f, 0.25f);
+	const bool ok = buttons == ButtonsOK || buttons == ButtonsOKCancel, cancel = buttons == ButtonsOKCancel || buttons == ButtonsYesNoCancel;
+	const bool yesNo = buttons == ButtonsYesNo || buttons == ButtonsYesNoCancel;
+	btn_ok = ok ? new CControl(dialogFrameButtons, CVector2i(0, 0), CVector2i(0, 0), "OK", this, "BUTTON") : 0;
+	btn_yes = yesNo ? new CControl(dialogFrameButtons, CVector2i(0, 0), CVector2i(0, 0), "Yes", this, "BUTTON") : 0;
+	btn_no = yesNo ? new CControl(dialogFrameButtons, CVector2i(0, 0), CVector2i(0, 0), "No", this, "BUTTON") : 0;
+	btn_cancel = cancel ? new CControl(dialogFrameButtons, CVector2i(0, 0), CVector2i(0, 0), "Cancel", this, "BUTTON") : 0;
+	layoutButtons();
 	menuManager.showDialog(this);
+}
+
+void IDialog::setLabels(const char* primary, const char* secondary)
+{
+	if (CControl* first = btn_ok ? btn_ok : btn_yes)
+		first->text = primary;
+	if (CControl* second = btn_cancel ? btn_cancel : btn_no)
+		if (secondary)
+			second->text = secondary;
+	layoutButtons();
+}
+
+void IDialog::layoutButtons()
+{
+	// right to left: the primary button, then No, then Cancel; each as wide as its label
+	using ui::kit::u;
+	int right = dialogFrameButtons->size[0] - u(38);
+	for (CControl* button : {btn_ok ? btn_ok : btn_yes, btn_no, btn_cancel})
+	{
+		if (!button)
+			continue;
+		const int w = std::max(u(120), (int)ui::kit::textWidth(button->text.s, 32 * ui::kit::R, ui::kit::HEADING) + u(56));
+		right -= w;
+		button->localPos.set(right, u(14));
+		button->size.set(w, u(54));
+		right -= u(16);
+	}
+	if (CControl* primary = btn_ok ? btn_ok : btn_yes)
+		primary->look = CControl::LOOK_PRIMARY;
+}
+
+void IDialog::Paint(CControl* control)
+{
+	namespace k = ui::kit;
+	if (control != dialogRoot)
+		return;
+	k::flat(0, 0, ui::gridWidth(), ui::GRID_H, k::PANEL, .77f);
+	const CControl* top = dialogFrameHeader;
+	const float x = (float)top->pos[0], y = (float)top->pos[1];
+	k::plate(x, y, (float)top->size[0], (float)(dialogFrameButtons->pos[1] + dialogFrameButtons->size[1] - top->pos[1]), k::RAISED);
+	k::text(title.s, x + 38 * k::R, y + 34 * k::R, 45 * k::R, k::HEADING);
 }
 
 IDialog::~IDialog()
@@ -98,6 +111,18 @@ IDialog::~IDialog()
 
 void IDialog::update(float delay)
 {
+	// Enter presses the default button, Escape cancels (ROBO-263)
+	for (CControl* button : {btn_ok, btn_yes, btn_no, btn_cancel})
+		if (button && button->defaultButton && dkiGetState(DIK_RETURN) == DKI_DOWN)
+		{
+			Click(button);
+			return;
+		}
+	if (btn_cancel && dkiGetState(DIK_ESCAPE) == DKI_DOWN)
+	{
+		Click(btn_cancel);
+		return;
+	}
 	menuManager.update(delay, dialogRoot);
 }
 
@@ -188,16 +213,6 @@ void IDialog::Finish()
 		if (state == StateNo && !onNoEvent.empty())
 			onNoEvent();
 	}
-}
-
-int IDialog::GetControlWidth(int numBtns, int margin, int width, int defCtrlWidth)
-{
-	int sumMargin = (numBtns + 1) * margin;
-
-	if (width >= (numBtns * defCtrlWidth) + sumMargin)
-		return defCtrlWidth;
-	else
-		return (int)((width - sumMargin) / (float)numBtns);
 }
 
 #endif //CONSOLE

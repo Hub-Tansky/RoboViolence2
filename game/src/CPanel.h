@@ -30,6 +30,7 @@ class CPanel : public CListener
 {
 public:
 	CControl * instance;
+	CControl* action = nullptr; // the page's footer button, a top-level control placed by CMainTab::renderShell (ROBO-263)
 	DksSound * m_sfxImpact;
 
 public:
@@ -83,6 +84,8 @@ public:
 		if (instance)
 		{
 			instance->visible = value; // no drop-in bounce since ROBO-263
+			if (action)
+				action->visible = value;
 		}
 	}
 

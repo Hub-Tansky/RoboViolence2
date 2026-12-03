@@ -49,6 +49,8 @@ public:
 	DksSound * m_sfxClic;
 	DksSound * m_sfxOver;
 
+	CString title;
+
 	// Dialog root control
 	CControl * dialogRoot;
 	// Dialog frames
@@ -61,7 +63,7 @@ public:
 	fastdelegate::FastDelegate0<> onYesEvent;
 	fastdelegate::FastDelegate0<> onNoEvent;
 
-protected:
+public:
 	// Dialog buttons
 	CControl * btn_ok;
 	CControl * btn_cancel;
@@ -79,8 +81,12 @@ public:
 	// render
 	virtual void render();
 
+	// Renames the primary button (OK or Yes) and the other one (Cancel or No), widths follow (ROBO-263)
+	void setLabels(const char* primary, const char* secondary = nullptr);
+
 	// CListener Events
 	virtual void MouseEnter(CControl * control);
+	void Paint(CControl* control) override;
 	virtual void Click(CControl * control);
 
 	// Clicks OK (or Cancel) as the mouse does, if the dialog has that button (console editorclick, tests)
@@ -100,7 +106,7 @@ protected:
 
 	void Finish();
 
-	int GetControlWidth(int numBtns, int margin, int width, int defCtrlWidth);
+	void layoutButtons();
 };
 
 #endif

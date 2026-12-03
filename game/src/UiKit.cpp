@@ -4,6 +4,7 @@
 #include "UiGrid.h"
 #include "Zeven.h"
 
+#include <algorithm>
 #include <map>
 #include <string>
 
@@ -333,6 +334,26 @@ namespace ui
 				flat(pos - 6 * R, y + 11 * R, 12 * R, 20 * R, INK, .3f);
 			if (state == FOCUS)
 				border(x - 3 * R, y + 5 * R, len + 6 * R, 32 * R, AMBER);
+		}
+
+		int pageWidth()
+		{
+			return u(std::min(gridWidth() / R - 180, 1540.f));
+		}
+
+		int pageLeft()
+		{
+			return (int)(LEGACY_W / 2) - pageWidth() / 2;
+		}
+
+		void pageTitle(const char* title, const char* description, float x, float y)
+		{
+			CString upper(title);
+			for (int i = 0; i < upper.len(); ++i)
+				if (upper.s[i] >= 'a' && upper.s[i] <= 'z')
+					upper.s[i] = (char)(upper.s[i] - 'a' + 'A');
+			text(upper.s, x, y + 25 * R, 72 * R, TITLE);
+			text(description, x, y + 102 * R, 27 * R, BODY, DIM);
 		}
 	}
 }

@@ -33,6 +33,7 @@ void Scene::createMenu()
 	menuManager.root->foreColor.set(1,1,1);
 	menuManager.root->textShadow = true;
 	menuManager.root->noFill = true;
+	menuManager.root->wide = true;
 
 	//--- Create the main tab container
 	mainTab = new CMainTab(menuManager.root);

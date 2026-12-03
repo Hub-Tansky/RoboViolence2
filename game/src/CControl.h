@@ -169,7 +169,14 @@ public:
 		LOOK_TAB
 	};
 	int look;
-	CString icon; // a textures/ui glyph drawn on a BUTTON without text (ROBO-263)
+	CString icon; // a textures/ui glyph on a BUTTON, before its text or alone (ROBO-263)
+	// Text in a kit face (ui::kit::Face) at this em size in grid units; 0 keeps the size from textSize (ROBO-263)
+	float fontSize = 0;
+	int fontFace = 2;
+	bool fontDim = false;
+	CString placeholder; // shown dim in an empty EDIT without focus
+	bool defaultButton = false; // drawn focused: Enter presses it in a dialog (ROBO-263)
+	bool wide = false; // its children may use the whole grid width, not only its 800 (the menu root, ROBO-263)
 
 public:
 	CControl();
@@ -192,6 +199,8 @@ public:
 
 	//--- Render
 	void render();
+	// A LABEL child in a kit face (ROBO-263); owned by this control
+	CControl* addText(CVector2i at, CVector2i extent, const CString& label, float em, int face = 2);
 	void renderLook(); // the noir look of the style (ROBO-263, UiKit.h)
 
 	void updateScrollRect();

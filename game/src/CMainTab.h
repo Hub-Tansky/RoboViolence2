@@ -55,7 +55,7 @@ public:
 
 	//--- Nos menus
 	CControl * lastButtonPress;
-	CListener * current;
+	CPanel* current;
 	CProfile * profile;
 	CBrowser * browser;
 	CHost * host;
@@ -65,7 +65,7 @@ public:
 	int timeBrowseDelay;
 
 	// Shows tab and presses its button, the one pressed before is released
-	void showTab(CControl * button, CListener * tab);
+	void showTab(CControl* button, CPanel* tab);
 	// The Game Browser tab; it also asks for the game list
 	void showBrowser();
 	void recreateHost(); // a fresh Host page, hidden, for maps the editor saved

@@ -43,7 +43,7 @@ CMainTab::CMainTab(CControl * in_parent)
 	parent = in_parent;
 
 	// Pages snap below this anchor, under the title band (ROBO-263)
-	pageAnchor = new CControl(parent, CVector2i(32, (int)(179 * ui::kit::R) - 5), CVector2i(0, 0), "", this, "LABEL");
+	pageAnchor = new CControl(parent, CVector2i(ui::kit::pageLeft(), ui::kit::PAGE_TOP), CVector2i(0, 0), "", this, "LABEL");
 	pageAnchor->visible = false;
 
 	profile = new CProfile(in_parent, pageAnchor);
@@ -89,8 +89,7 @@ CMainTab::CMainTab(CControl * in_parent)
 	showBrowser(); // the menu opens on the Game Browser (ADR 0043)
 }
 
-
-void CMainTab::showTab(CControl * button, CListener * tab)
+void CMainTab::showTab(CControl* button, CPanel* tab)
 {
 	if (current) current->setVisible(false);
 	current = tab;
@@ -140,6 +139,8 @@ void CMainTab::renderShell()
 	k::text(CString(gameVar.lang_version.s, g_releaseVersion).s, left + width, 1020 * R, 22 * R, k::BODY, k::DIM, k::RIGHT);
 	btn_resume->localPos.set((int)(left - ui::shift(ui::ANCHOR_CENTRE)), (int)(1007 * R));
 	btn_resume->visible = btn_resume->enable;
+	if (current && current->action)
+		current->action->localPos.set(btn_resume->localPos[0] + (btn_resume->visible ? k::u(215) : 0), btn_resume->localPos[1]);
 }
 
 CMainTab::~CMainTab()

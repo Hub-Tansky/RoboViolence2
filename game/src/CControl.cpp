@@ -398,8 +398,11 @@ void CControl::update(float delay)
 	//	pos = parent->pos + localPos - parent->scrollPos;
 	//	localPos = pos - parent->pos;
 	//	if (partOfScroll) pos = parent->pos + localPos;
-		pos = localPos + parent->pos - parent->scrollPos;
-		if (partOfScroll) pos = localPos + parent->pos;
+	pos = localPos + parent->pos;
+	if (!parent->wide) // the menu root never scrolls, though its pages reach past its 800 (ROBO-263)
+		pos -= parent->scrollPos;
+	if (partOfScroll)
+		pos = localPos + parent->pos;
 	}
 	else
 	{
@@ -428,9 +431,9 @@ void CControl::update(float delay)
 		bool canBeOver = true;
 		if (parent)
 		{
-			if (menuManager.mousePos[0] < parent->pos[0] ||
+			if ((!parent->wide && menuManager.mousePos[0] < parent->pos[0]) ||
 				menuManager.mousePos[1] < parent->pos[1] ||
-				menuManager.mousePos[0] > parent->pos[0] + parent->size[0] ||
+				(!parent->wide && menuManager.mousePos[0] > parent->pos[0] + parent->size[0]) ||
 				menuManager.mousePos[1] > parent->pos[1] + parent->size[1])
 			{
 				canBeOver = false;
@@ -751,6 +754,11 @@ void CControl::render()
 	Rect[2] = size[0];
 	Rect[3] = size[1];
 
+	if (wide)
+	{
+		Rect[0] = 0;
+		Rect[2] = (int)ui::gridWidth();
+	}
 	if (parent)
 	{
 		if (Rect[0] < parent->Rect[0])
@@ -807,6 +815,14 @@ void CControl::render()
 	glPopAttrib();
 }
 
+CControl* CControl::addText(CVector2i at, CVector2i extent, const CString& label, float em, int face)
+{
+	CControl* child = new CControl(this, at, extent, label, listener, "LABEL");
+	child->fontSize = em;
+	child->fontFace = face;
+	return child;
+}
+
 // The noir look of each style (ROBO-263, UiKit.h): geometry and behaviour stay the control's own
 void CControl::renderLook()
 {
@@ -815,6 +831,7 @@ void CControl::renderLook()
 	const bool hot = (menuManager.hoveringControl == this || menuManager.activeControl == this) && isHoverable && enable;
 	const k::State state = !enable ? k::DISABLED : haveFocus() ? k::FOCUS
 											   : hot		   ? k::HOVER
+											   : defaultButton ? k::FOCUS
 															   : k::NORMAL;
 
 	// what the control shows: the text being typed while it has focus, stars for a password
@@ -827,6 +844,9 @@ void CControl::renderLook()
 			shown += "*";
 	}
 
+	const bool hint = shown.isNull() && !haveFocus() && !placeholder.isNull();
+	if (hint)
+		shown = placeholder;
 	bool drawText = !shown.isNull() || haveFocus();
 	if (!noFill)
 	{
@@ -846,7 +866,7 @@ void CControl::renderLook()
 					label.s[i] = (char)(label.s[i] - 'a' + 'A');
 			const k::Kind kind = look == LOOK_PRIMARY ? k::PRIMARY : look == LOOK_DESTRUCTIVE ? k::DESTRUCTIVE
 																							  : k::SECONDARY;
-			k::button(label.s, x, y, w, h, kind, check ? k::ACTIVE : state);
+			k::button(label.s, x, y, w, h, kind, check ? k::ACTIVE : state, label.isNull() || icon.isNull() ? nullptr : icon.s);
 			if (label.isNull() && !icon.isNull())
 			{
 				const float g = std::min(w, h) * .8f;
@@ -924,8 +944,10 @@ void CControl::renderLook()
 
 	// legacy sizes were babo.tga line heights; titles (30 and up) take Teko, the rest Barlow
 	const bool title = textSize >= 30;
-	const float size = title ? textSize * .71f : textSize * .56f;
-	const k::Face face = title ? k::HEADING : k::BODY;
+	const float size = fontSize > 0 ? fontSize : title ? textSize * .71f
+													   : textSize * .56f;
+	const k::Face face = fontSize > 0 ? (k::Face)fontFace : title ? k::HEADING
+																  : k::BODY;
 	const float inset = (style == "EDIT" || style == "SPIN") ? 12 * k::R : 3;
 	const int column = textAlign % 3, row = textAlign / 3; // left, centre, right; top, middle, bottom
 	const float tx = column == 0 ? x + inset : column == 1 ? x + w / 2
@@ -934,7 +956,7 @@ void CControl::renderLook()
 												 : y + h - 1.1f * size - 3;
 	const k::Align align = column == 0 ? k::LEFT : column == 1 ? k::CENTRE
 															   : k::RIGHT;
-	const k::Colour ink = !enable ? k::DIM : k::INK;
+	const k::Colour ink = !enable || fontDim || hint ? k::DIM : k::INK;
 	const float width = k::text(shown.s, tx, ty, size, face, ink, align);
 	if (haveFocus() && m_cursorAnim < .5f)
 	{

@@ -8,7 +8,18 @@ namespace ui
 	namespace kit
 	{
 		const float R = 600.0f / 1080.0f; // grid units per 1080p reference pixel
-		const int PAGE_H = 456; // a legacy menu page: from under the header band to the footer
+		inline int u(float px)
+		{
+			return (int)(px * R + .5f);
+		} // a mock-up length in whole grid units
+
+		// A menu page fills the content column between the header band (179 px) and the footer (992 px); the column is
+		// min(W - 180, 1540) px wide, centred. pageLeft is in the 800 wide layout's x, which top-level controls centre.
+		const int PAGE_TOP = 99, PAGE_H = 452;
+		int pageWidth();
+		int pageLeft();
+		// The page's title and description, as in the round 7 shell (top-left of the page at x, y)
+		void pageTitle(const char* title, const char* description, float x, float y);
 
 		struct Colour
 		{
