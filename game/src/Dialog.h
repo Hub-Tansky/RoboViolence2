@@ -84,6 +84,8 @@ public:
 	// Round 7 dialogs (ROBO-263): Quit game? (S15), Quit focused; Server password (S03), Join connects to address
 	static void showQuit(unsigned int font);
 	static void askPassword(unsigned int font, const CString& server, const CString& address);
+	// New map (S09): name, author and size, then the editor opens
+	static void askNewMap(unsigned int font);
 
 	// Renames the primary button (OK or Yes) and the other one (Cancel or No), widths follow (ROBO-263)
 	void setLabels(const char* primary, const char* secondary = nullptr);

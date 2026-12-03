@@ -147,6 +147,8 @@ void CMainTab::renderShell()
 	btn_resume->visible = btn_resume->enable;
 	if (current && current->action)
 		current->action->localPos.set(btn_resume->localPos[0] + (btn_resume->visible ? k::u(215) : 0), btn_resume->localPos[1]);
+	if (current && current->action && current->secondaryAction)
+		current->secondaryAction->localPos.set(current->action->localPos[0] + current->action->size[0] + k::u(17), btn_resume->localPos[1]);
 }
 
 CMainTab::~CMainTab()

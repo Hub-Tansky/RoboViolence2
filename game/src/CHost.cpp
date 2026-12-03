@@ -38,11 +38,12 @@ extern Scene * scene;
 
 CVector2i g_size;
 CVector2f g_sizeReal;
-
+char g_mapAuthor[25];
 
 unsigned int loadMapPreview(CString mapFilename)
 {
 	if (mapFilename.len() > 15) mapFilename.resize(15);
+	g_mapAuthor[0] = 0;
 
 	// Ses cells
 	map_cell * cells = 0;
@@ -112,6 +113,8 @@ unsigned int loadMapPreview(CString mapFilename)
 		case 20202:
 			{
 				char * author_name_buffer = file.getByteArray(25);
+				author_name_buffer[24] = '\0';
+				snprintf(g_mapAuthor, sizeof(g_mapAuthor), "%s", author_name_buffer);
 				delete[] author_name_buffer;
 				int theme = file.getInt();
 				int weather = file.getInt();

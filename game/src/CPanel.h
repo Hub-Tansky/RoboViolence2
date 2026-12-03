@@ -31,6 +31,7 @@ class CPanel : public CListener
 public:
 	CControl * instance;
 	CControl* action = nullptr; // the page's footer button, a top-level control placed by CMainTab::renderShell (ROBO-263)
+	CControl* secondaryAction = nullptr; // the footer's second button, right of action
 	const char* statusLine = nullptr; // the strip over the footer while the page shows
 	DksSound * m_sfxImpact;
 
@@ -87,6 +88,8 @@ public:
 			instance->visible = value; // no drop-in bounce since ROBO-263
 			if (action)
 				action->visible = value;
+			if (secondaryAction)
+				secondaryAction->visible = value;
 		}
 	}
 

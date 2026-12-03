@@ -26,6 +26,8 @@
 
 #	include <algorithm>
 #	include "Console.h"
+#	include "GameVar.h"
+#	include "Scene.h"
 
 namespace
 {
@@ -73,6 +75,74 @@ namespace
 		}
 		void OnCancel() override { menuManager.hideDialog(true); }
 	};
+}
+
+extern Scene* scene;
+
+namespace
+{
+	class NewMapDialog : public IDialog
+	{
+		CControl* name;
+		CControl* author;
+		CControl* width;
+		CControl* height;
+
+		CControl* spin(int x, int y, int w)
+		{
+			CControl* control = new CControl(dialogFrame, CVector2i(x, y), CVector2i(w, ui::kit::u(46)), "32", this, "SPIN");
+			control->value = 32;
+			control->valueMin = 16;
+			control->valueMax = 64;
+			control->fontSize = 24 * ui::kit::R;
+			return control;
+		}
+
+	public:
+		explicit NewMapDialog(unsigned int font)
+			: IDialog(font, "New map", CVector2i(ui::kit::u(654), ui::kit::u(254)), ButtonsOKCancel)
+		{
+			using ui::kit::u;
+			const float R = ui::kit::R;
+			setLabels("Create map");
+			const int w = dialogFrame->size[0], col = (w - u(20)) / 2;
+			dialogFrame->addText(CVector2i(0, 0), CVector2i(col, u(28)), "Map name", 22 * R);
+			dialogFrame->addText(CVector2i(col + u(20), 0), CVector2i(col, u(28)), "Author", 22 * R);
+			name = new CControl(dialogFrame, CVector2i(0, u(30)), CVector2i(col, u(46)), "", this, "EDIT");
+			name->SetMaxCarac(15);
+			author = new CControl(dialogFrame, CVector2i(col + u(20), u(30)), CVector2i(col, u(46)), gameVar.cl_mapAuthorName, this, "EDIT");
+			author->SetMaxCarac(24);
+			dialogFrame->addText(CVector2i(0, u(100)), CVector2i(w, u(34)), "Enter 16-64 tiles for each side.", 25 * R);
+			dialogFrame->addText(CVector2i(0, u(146)), CVector2i(col, u(28)), "Width", 22 * R);
+			dialogFrame->addText(CVector2i(col + u(20), u(146)), CVector2i(col, u(28)), "Height", 22 * R);
+			width = spin(0, u(176), col);
+			height = spin(col + u(20), u(176), col);
+			for (CControl* field : {name, author})
+				field->fontSize = 24 * R;
+			name->set("");
+			name->giveFocus();
+		}
+
+	protected:
+		void OnOk() override
+		{
+			CString map("%s", name->haveFocus() ? name->s : name->text.s);
+			map.resize(15);
+			map.trim(' ');
+			if (map.isNull())
+				return;
+			gameVar.cl_mapAuthorName.set("%.24s", author->haveFocus() ? author->s : author->text.s);
+			const int w = width->value, h = height->value;
+			menuManager.hideDialog(true); // deletes this dialog
+			scene->edit(map, w, h); // not the console's edit command: it splits names at spaces
+		}
+		void OnCancel() override { menuManager.hideDialog(true); }
+	};
+}
+
+void IDialog::askNewMap(unsigned int font)
+{
+	new NewMapDialog(font);
 }
 
 void IDialog::showQuit(unsigned int font)

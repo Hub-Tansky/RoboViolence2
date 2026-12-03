@@ -22,8 +22,13 @@
 #ifndef CONSOLE
 
 #include "CEditor.h"
-#include "Scene.h"
-#include "GameVar.h"
+#	include "CHost.h"
+#	include "CMenuManager.h"
+#	include "Dialog.h"
+#	include "Scene.h"
+#	include "GameVar.h"
+#	include "Map.h"
+#	include <algorithm>
 
 extern Scene * scene;
 
@@ -34,52 +39,37 @@ CEditor::CEditor(CControl * in_parent, CControl * in_alignTo)
 
 	parent = in_parent;
 
-	//--- Da big frame
+	// mock-up lengths are 1080p pixels from the page's top-left (UiKit.h)
+	using ui::kit::u;
 	instance = new CControl(parent, CVector2i(0, 0), CVector2i(ui::kit::pageWidth(), ui::kit::PAGE_H), "", this, "FRAME", in_alignTo, CONTROL_SNAP_BOTTOM);
-	instance->borderColor.set(1,.5f,.25f);
+	instance->noFill = true;
+	instance->scrolls = false;
 
-	btn_edit = new CControl(instance, CVector2i(20,10), CVector2i(75, 25), "Edit", this, "BUTTON");
-	btn_edit->toolTips = "Edit the specified map. If no map of that name exists, one will be created.";
+	const int lx = u(24), lw = u(532);
+	txt_filter = new CControl(instance, CVector2i(lx, u(245)), CVector2i(lw, u(46)), "", this, "EDIT");
+	txt_filter->placeholder = "Filter by name";
+	txt_filter->fontSize = 24 * ui::kit::R;
+	pnl_list = new CControl(instance, CVector2i(lx, u(245 + 61)), CVector2i(lw, u(407)), "", this, "FRAME");
+	pnl_list->noFill = true;
 
-	//--- Labels and controls
-	CControl * label1 = new CControl(instance, CVector2i(20,10), CVector2i(150,25),"Author name:", this, "LABEL", btn_edit, CONTROL_SNAP_BOTTOM, 10);
-	label1->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
-	label1->toolTips = "Author name (maximum 24 characters)";
-	txt_authorName = new CControl(instance, CVector2i(10,10), CVector2i(300,25), gameVar.cl_mapAuthorName, this, "EDIT", label1, CONTROL_SNAP_RIGHT);
+	GetMapList(mapNames);
+	std::sort(mapNames.begin(), mapNames.end(), [](const CString& a, const CString& b)
+			  { return strcmp(a.s, b.s) < 0; });
+	const int rowW = (int)mapNames.size() * u(38) > pnl_list->size[1] ? lw - u(40) : lw;
+	for (int i = 0; i < (int)mapNames.size(); ++i)
+	{
+		rows.push_back(new CControl(pnl_list, CVector2i(0, i * u(38)), CVector2i(rowW, u(38)), "", this, "BUTTON"));
+		rows.back()->noFill = true;
+	}
+	preview = 0;
+	selected = -1;
+	select(0);
 
-	label1 = new CControl(instance, CVector2i(10,10), CVector2i(150,25),"Map name:", this, "LABEL", label1, CONTROL_SNAP_BOTTOM);
-	label1->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
-	label1->toolTips = "Map name (maximum 15 characters)";
-	txt_mapName = new CControl(instance, CVector2i(10,10), CVector2i(300,25),"", this, "EDIT", label1, CONTROL_SNAP_RIGHT);
-
-	label1 = new CControl(instance, CVector2i(10,10), CVector2i(150,40),"Width:", this, "LABEL", label1, CONTROL_SNAP_BOTTOM);
-	label1->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
-	label1->toolTips = "Width of map.";
-	txt_width = new CControl(instance, CVector2i(10,10), CVector2i(100,40),"32", this, "SLIDER", label1, CONTROL_SNAP_RIGHT);
-	txt_width->value = 32;
-	txt_width->valueMin = 16;
-	txt_width->valueMax = 64;
-	btn_widthPreset[0] = new CControl(instance, CVector2i(10,10), CVector2i(40,40),"16", this, "BUTTON", txt_width, CONTROL_SNAP_RIGHT);
-	btn_widthPreset[1] = new CControl(instance, CVector2i(10,10), CVector2i(40,40),"24", this, "BUTTON", btn_widthPreset[0], CONTROL_SNAP_RIGHT);
-	btn_widthPreset[2] = new CControl(instance, CVector2i(10,10), CVector2i(40,40),"32", this, "BUTTON", btn_widthPreset[1], CONTROL_SNAP_RIGHT);
-	btn_widthPreset[3] = new CControl(instance, CVector2i(10,10), CVector2i(40,40),"48", this, "BUTTON", btn_widthPreset[2], CONTROL_SNAP_RIGHT);
-	btn_widthPreset[4] = new CControl(instance, CVector2i(10,10), CVector2i(40,40),"64", this, "BUTTON", btn_widthPreset[3], CONTROL_SNAP_RIGHT);
-
-	label1 = new CControl(instance, CVector2i(10,10), CVector2i(150,40),"Height:", this, "LABEL", label1, CONTROL_SNAP_BOTTOM);
-	label1->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
-	label1->toolTips = "Height of map.";
-	txt_height = new CControl(instance, CVector2i(10,10), CVector2i(100,40),"32", this, "SLIDER", label1, CONTROL_SNAP_RIGHT);
-	txt_height->value = 32;
-	txt_height->valueMin = 16;
-	txt_height->valueMax = 64;
-	btn_heightPreset[0] = new CControl(instance, CVector2i(10,10), CVector2i(40,40),"16", this, "BUTTON", txt_height, CONTROL_SNAP_RIGHT);
-	btn_heightPreset[1] = new CControl(instance, CVector2i(10,10), CVector2i(40,40),"24", this, "BUTTON", btn_heightPreset[0], CONTROL_SNAP_RIGHT);
-	btn_heightPreset[2] = new CControl(instance, CVector2i(10,10), CVector2i(40,40),"32", this, "BUTTON", btn_heightPreset[1], CONTROL_SNAP_RIGHT);
-	btn_heightPreset[3] = new CControl(instance, CVector2i(10,10), CVector2i(40,40),"48", this, "BUTTON", btn_heightPreset[2], CONTROL_SNAP_RIGHT);
-	btn_heightPreset[4] = new CControl(instance, CVector2i(10,10), CVector2i(40,40),"64", this, "BUTTON", btn_heightPreset[3], CONTROL_SNAP_RIGHT);
-
-	instance->backColor.set(0,.3f,.7f);
-	instance->imgColor = instance->backColor;
+	btn_open = new CControl(parent, CVector2i(0, 0), CVector2i(u(198), u(55)), "Open map", this, "BUTTON");
+	btn_open->look = CControl::LOOK_PRIMARY;
+	action = btn_open;
+	btn_new = new CControl(parent, CVector2i(0, 0), CVector2i(u(159), u(55)), "New map", this, "BUTTON");
+	secondaryAction = btn_new;
 
 	animY = 0;
 	velY = 0;
@@ -88,107 +78,101 @@ CEditor::CEditor(CControl * in_parent, CControl * in_alignTo)
 
 CEditor::~CEditor()
 {
+	dktDeleteTexture(&preview);
 	dksDeleteSound(m_sfxClic);
 	dksDeleteSound(m_sfxOver);
 }
 
+void CEditor::select(int index)
+{
+	if (index == selected || index >= (int)mapNames.size())
+		return;
+	selected = index;
+	dktDeleteTexture(&preview);
+	preview = loadMapPreview(mapNames[index]);
+	previewSize = g_size;
+	previewCorner = g_sizeReal;
+	previewAuthor = g_mapAuthor;
+}
 
-void CEditor::MouseEnter(CControl * control)
+void CEditor::MouseEnter(CControl* control)
 {
-	if (control->style == "BUTTON" || control->style == "LISTBOX" || control->style == "CHECK")
-	{
+	if (control->style == "BUTTON")
 		dksPlaySound(m_sfxOver, -1, 200);
-	}
 }
-void CEditor::MouseLeave(CControl * control)
-{
-}
-void CEditor::MouseDown(CControl * control)
-{
-}
-void CEditor::MouseUp(CControl * control)
-{
-}
-void CEditor::MouseMove(CControl * control)
-{
-}
+
 void CEditor::Click(CControl * control)
 {
-	if (control->style == "BUTTON" || control->style == "LISTBOX" || control->style == "CHECK")
-	{
+	if (control->style == "BUTTON")
 		dksPlaySound(m_sfxClic, -1, 200);
-	}
-	gameVar.cl_mapAuthorName.set("%.24s", txt_authorName->text.s);
-	if (control == btn_widthPreset[0])
-	{
-		txt_width->value = 16;
-		txt_width->text = CString("") + txt_width->value;
-	}
-	if (control == btn_widthPreset[1])
-	{
-		txt_width->value = 24;
-		txt_width->text = CString("") + txt_width->value;
-	}
-	if (control == btn_widthPreset[2])
-	{
-		txt_width->value = 32;
-		txt_width->text = CString("") + txt_width->value;
-	}
-	if (control == btn_widthPreset[3])
-	{
-		txt_width->value = 48;
-		txt_width->text = CString("") + txt_width->value;
-	}
-	if (control == btn_widthPreset[4])
-	{
-		txt_width->value = 64;
-		txt_width->text = CString("") + txt_width->value;
-	}
-	if (control == btn_heightPreset[0])
-	{
-		txt_height->value = 16;
-		txt_height->text = CString("") + txt_height->value;
-	}
-	if (control == btn_heightPreset[1])
-	{
-		txt_height->value = 24;
-		txt_height->text = CString("") + txt_height->value;
-	}
-	if (control == btn_heightPreset[2])
-	{
-		txt_height->value = 32;
-		txt_height->text = CString("") + txt_height->value;
-	}
-	if (control == btn_heightPreset[3])
-	{
-		txt_height->value = 48;
-		txt_height->text = CString("") + txt_height->value;
-	}
-	if (control == btn_heightPreset[4])
-	{
-		txt_height->value = 64;
-		txt_height->text = CString("") + txt_height->value;
-	}
-	if (control == btn_edit)
-	{
-		// Ensure map name is 15 chars or less
-		CString name ("%s", txt_mapName->text.s);
-		name.resize(15);
-		name.trim(' ');
-		if (name.isNull()) return;
-
-		scene->edit(name, txt_width->value, txt_height->value); // not the console's edit command: it splits names at spaces
-	}
+	for (int i = 0; i < (int)rows.size(); ++i)
+		if (control == rows[i])
+			select(i);
+	if (control == btn_new)
+		IDialog::askNewMap(scene->font);
+	if (control == btn_open && selected >= 0)
+		scene->edit(mapNames[selected], 32, 32); // an installed map keeps its own size
 }
-void CEditor::Validate(CControl * control)
+
+void CEditor::DbClick(CControl* control)
 {
-	if (control->style == "EDIT")
+	for (int i = 0; i < (int)rows.size(); ++i)
+		if (control == rows[i])
+			scene->edit(mapNames[i], 32, 32);
+}
+
+void CEditor::Paint(CControl* control)
+{
+	namespace k = ui::kit;
+	const float R = k::R, x = (float)control->pos[0], y = (float)control->pos[1], w = (float)control->size[0], h = (float)control->size[1];
+	if (control == instance)
 	{
-		dksPlaySound(m_sfxClic, -1, 200);
+		k::pageTitle("Map editor", "Create a blank map or open an installed map to edit.", x, y);
+		k::plate(x, y + 167 * R, 580 * R, 570 * R, k::PANEL, &k::STEEL, .93f);
+		k::text("Installed maps", x + 24 * R, y + 184 * R, 37 * R, k::HEADING);
+		k::line(x + 24 * R, y + 229 * R, x + 556 * R);
+
+		// the filter hides the rows whose name lacks its text, and closes the gaps
+		CString filter("%s", txt_filter->haveFocus() ? txt_filter->s : txt_filter->text.s);
+		filter.toLower();
+		int shown = 0;
+		for (int i = 0; i < (int)rows.size(); ++i)
+		{
+			CString name("%s", mapNames[i].s);
+			name.toLower();
+			rows[i]->visible = filter.isNull() || strstr(name.s, filter.s);
+			if (rows[i]->visible)
+				rows[i]->localPos[1] = shown++ * ui::kit::u(38);
+		}
+
+		const float px = x + 605 * R, pw = w - 605 * R, ix = px + 24 * R, iw = pw - 48 * R, iy = y + 245 * R;
+		k::plate(px, y + 167 * R, pw, 570 * R, k::PANEL, &k::STEEL, .93f);
+		k::text("Map preview", ix, y + 184 * R, 37 * R, k::HEADING);
+		k::line(ix, y + 229 * R, ix + iw);
+		k::plate(ix, iy, iw, 273 * R, k::RAISED);
+		if (selected < 0)
+			return;
+		const float fw = iw - 40 * R, fh = 235 * R, mw = (float)previewSize[0], mh = (float)previewSize[1];
+		const float scale = std::min(fw / mw, fh / mh);
+		k::imagePart(preview, ix + 20 * R + (fw - mw * scale) / 2, iy + 18 * R + (fh - mh * scale) / 2, mw * scale, mh * scale, 0, 1 - previewCorner[1],
+					 previewCorner[0], 1);
+		k::text(mapNames[selected].s, ix, iy + 289 * R, 37 * R, k::HEADING);
+		k::text("Author", ix, iy + 335 * R, 22 * R, k::BODY, k::DIM);
+		k::text(previewAuthor.isNull() ? "Unknown" : previewAuthor.s, ix + 172 * R, iy + 333 * R, 25 * R);
+		k::text("Size", ix, iy + 376 * R, 22 * R, k::BODY, k::DIM);
+		k::text(CString("%i x %i tiles", previewSize[0], previewSize[1]).s, ix + 172 * R, iy + 374 * R, 25 * R);
+		return;
 	}
-	gameVar.cl_mapAuthorName.set("%.24s", txt_authorName->text.s);
+	for (int i = 0; i < (int)rows.size(); ++i)
+		if (control == rows[i])
+		{
+			const bool active = i == selected;
+			k::optionRow(x, y, w, h, active ? k::ACTIVE : menuManager.hoveringControl == control ? k::HOVER
+																								 : k::NORMAL);
+			k::text(mapNames[i].s, x + 14 * R, y + 3 * R, 24 * R, active ? k::BODY_STRONG : k::BODY);
+			return;
+		}
 }
 
 
 #endif
-

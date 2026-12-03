@@ -23,6 +23,12 @@
 
 #include "CPanel.h"
 
+// A map's walls as a texture (0 if the map can't be read); sets g_size (tiles), g_sizeReal (the used texture part)
+// and g_mapAuthor
+unsigned int loadMapPreview(CString mapFilename);
+extern CVector2i g_size;
+extern CVector2f g_sizeReal;
+extern char g_mapAuthor[25];
 
 class CHost : public CPanel
 {
