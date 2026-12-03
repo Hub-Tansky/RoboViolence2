@@ -697,7 +697,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 		add("listbluespawns listredspawns");
 #else
 		add("connect remoteAdmin host edit sayteam vote savemap savemapforce");
-		add("rebuildmap refreshgames menutab scoreboard screenshot editorclick welcomeclick getvar");
+		add("rebuildmap refreshgames menutab scoreboard screenshot editorclick getvar");
 #endif
 		return;
 	}
@@ -1005,13 +1005,6 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				return;
 			}
 		add("\x9> usage: menutab profile|browser|host|editor|options|controls|video|hud|welcome");
-		return;
-	}
-	// Clicks the Welcome page's Start playing (tests/autotest/welcome-hint.txt, ROBO-263)
-	if (command == "welcomeclick")
-	{
-		if (scene->mainTab)
-			scene->mainTab->welcome->Click(scene->mainTab->welcome->btn_start);
 		return;
 	}
 	// Prints a variable's value, for autotest expects (secret ones as ***)

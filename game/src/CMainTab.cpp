@@ -90,9 +90,12 @@ CMainTab::CMainTab(CControl * in_parent)
 	current = 0;
 	lastButtonPress = 0;
 	timeBrowseDelay = 0;
-	// the menu opens on the Game Browser (ADR 0043), after the Welcome page on the first run
-	if (!gameVar.cl_welcomeShown && !autotest)
+	// the menu opens on the Game Browser (ADR 0043), after the Welcome page on the first 3 runs
+	if (gameVar.cl_welcomeRuns < 3 && !autotest)
+	{
+		++gameVar.cl_welcomeRuns;
 		showTab(nullptr, welcome);
+	}
 	else
 		showBrowser();
 }

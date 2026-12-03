@@ -1,4 +1,4 @@
-// S01 Welcome (ROBO-263): how to play and the game modes, shown once on the first run (cl_welcomeShown).
+// S01 Welcome (ROBO-263): how to play and the game modes, shown on the first 3 runs (cl_welcomeRuns).
 #pragma once
 
 #	include "CPanel.h"

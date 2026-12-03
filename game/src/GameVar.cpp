@@ -597,8 +597,8 @@ GameVar::GameVar()
 	dksvarRegister(CString("cl_glowSize [float : 0.25 to 0.5 (default 0.5)]"),&cl_glowSize,0.25,0.5, LIMIT_MIN | LIMIT_MAX,true);
 	cl_preciseCursor = true;
 	dksvarRegister(CString("cl_preciseCursor [bool : true | false (default true)]"),&cl_preciseCursor,true);
-	cl_welcomeShown = false;
-	dksvarRegister(CString("cl_welcomeShown [bool : true | false (default false)]"), &cl_welcomeShown, true);
+	cl_welcomeRuns = 0;
+	dksvarRegister(CString("cl_welcomeRuns [int : runs that opened on the Welcome page, shown while under 3 (default 0)]"), &cl_welcomeRuns, 0, 0, LIMIT_MIN, true);
 	cl_matchMenuHint = true;
 	dksvarRegister(CString("cl_matchMenuHint [bool : true | false (default true)]"), &cl_matchMenuHint, true);
 	cl_enableXBox360Controller = false;

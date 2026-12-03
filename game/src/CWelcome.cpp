@@ -77,7 +77,6 @@ void CWelcome::Click(CControl* control)
 {
 	if (control != btn_start)
 		return;
-	gameVar.cl_welcomeShown = true;
 	scene->mainTab->showBrowser();
 }
 

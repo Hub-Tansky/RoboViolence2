@@ -384,7 +384,7 @@ void COption::Paint(CControl* control)
 			value = quickMessage(i)->s[0] == 'a' ? "Everyone" : "Team";
 	CString resolution;
 	if (control == fld_displayMode)
-		value = gameVar.r_fullScreen ? "Fullscreen" : "Windowed";
+		value = gameVar.r_fullScreen ? "Fullscreen (borderless)" : "Windowed";
 	if (control == fld_resolution)
 	{
 		const int row = resolutionRow();

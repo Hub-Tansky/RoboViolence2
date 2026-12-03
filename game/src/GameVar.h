@@ -198,7 +198,7 @@ public:
 	float cl_glowSize;
 	bool cl_grassTextureForAllMaps;
 	bool cl_preciseCursor;
-	bool cl_welcomeShown; // the Welcome page showed once (ROBO-263)
+	int cl_welcomeRuns; // runs that opened on the Welcome page (ROBO-263)
 	bool cl_matchMenuHint; // the HUD shows the match menu key (ROBO-262)
 	bool cl_enableXBox360Controller;
 	bool cl_enableVSync;

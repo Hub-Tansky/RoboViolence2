@@ -350,7 +350,7 @@ void CHost::Click(CControl * control)
 	// a cycle's left third steps back
 	const int step = menuManager.mousePos[0] < control->pos[0] + control->size[0] / 3 ? -1 : 1;
 	if (control == fld_mode)
-		gameVar.sv_gameType = (gameVar.sv_gameType + step + 4) % 4;
+		gameVar.sv_gameType = (gameVar.sv_gameType + step + 3) % 3; // Champion is not offered (ROBO-263)
 	if (control == fld_spawnType)
 		gameVar.sv_spawnType = 1 - gameVar.sv_spawnType;
 	if (control == fld_ruleset)
