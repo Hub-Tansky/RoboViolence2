@@ -19,6 +19,7 @@
 #ifndef CONSOLE
 #include "Paths.h"
 #	include "UiGrid.h"
+#	include "UiKit.h"
 #	include "Editor.h"
 #	include "Console.h"
 #	include "CMenuManager.h"
@@ -95,62 +96,53 @@ Editor2::Editor2(CString mapName, unsigned int font, int sizeX, int sizeY)
 	editorRoot->textShadow = true;
 	editorRoot->noFill = true;
 
-	// Create the menu items and their hotkeys
-	CControl* spacer = 0;
-	frameMain = new CControl(editorRoot, CVector2i(0, 0), CVector2i(800, 50), "", this, "FRAME", 0, CONTROL_SNAP_TOP, 0, true);
-	btn_file    = new CControl(frameMain, CVector2i(10, 10), CVector2i( 70, 30), "File",    this, "BUTTON");
-	spacer      = new CControl(frameMain, CVector2i( 5, 10), CVector2i( 10, 30), "",        this, "LABEL",  btn_file,    CONTROL_SNAP_RIGHT);
-	btn_terrain = new CControl(frameMain, CVector2i(10, 10), CVector2i( 70, 30), "Terrain", this, "BUTTON", spacer,      CONTROL_SNAP_RIGHT);
-	spacer      = new CControl(frameMain, CVector2i( 5, 10), CVector2i( 10, 30), "",        this, "LABEL",  btn_terrain, CONTROL_SNAP_RIGHT);
-	btn_objects = new CControl(frameMain, CVector2i(10, 10), CVector2i( 70, 30), "Objects", this, "BUTTON", spacer,      CONTROL_SNAP_RIGHT);
-	spacer      = new CControl(frameMain, CVector2i( 5, 10), CVector2i( 10, 30), "",        this, "LABEL",  btn_objects, CONTROL_SNAP_RIGHT);
-	btn_size    = new CControl(frameMain, CVector2i(10, 10), CVector2i( 70, 30), "Size",    this, "BUTTON", spacer,      CONTROL_SNAP_RIGHT);
-	spacer      = new CControl(frameMain, CVector2i( 5, 10), CVector2i( 10, 30), "",        this, "LABEL",  btn_size,    CONTROL_SNAP_RIGHT);
-	btn_misc    = new CControl(frameMain, CVector2i(10, 10), CVector2i( 70, 30), "Misc",    this, "BUTTON", spacer,      CONTROL_SNAP_RIGHT);
-	spacer      = new CControl(frameMain, CVector2i( 5, 10), CVector2i(300, 30), "",        this, "LABEL",  btn_misc,    CONTROL_SNAP_RIGHT);
-	btn_quit    = new CControl(frameMain, CVector2i(10, 10), CVector2i( 30, 30), "\x4X",    this, "BUTTON", spacer,      CONTROL_SNAP_RIGHT);
+	// GUI round 7, S10 (ROBO-263): the map fills the screen, the tools sit in a panel on the right
+	using ui::kit::u;
+	editorRoot->wide = true;
+	editorRoot->listener = this;
+	frameMain = new CControl(editorRoot, CVector2i(800 - u(652), u(33)), CVector2i(u(616), u(1014)), "", this, "FRAME");
+	btn_file = new CControl(frameMain, CVector2i(u(343), u(24)), CVector2i(u(79), u(45)), "File", this, "BUTTON");
+	btn_quit = new CControl(frameMain, CVector2i(u(433), u(24)), CVector2i(u(154), u(45)), "Exit editor", this, "BUTTON");
+	btn_terrain = new CControl(frameMain, CVector2i(u(29), u(94)), CVector2i(u(119), u(44)), "Terrain", this, "BUTTON");
+	btn_objects = new CControl(frameMain, CVector2i(u(153), u(94)), CVector2i(u(141), u(44)), "Gameplay", this, "BUTTON");
+	btn_size = new CControl(frameMain, CVector2i(u(299), u(94)), CVector2i(u(166), u(44)), "Map settings", this, "BUTTON");
+	for (CControl* tab : {btn_terrain, btn_objects, btn_size})
+		tab->look = CControl::LOOK_TAB;
 
-	frameFile = new CControl(editorRoot, CVector2i(0, 50), CVector2i(90, 160), "", this, "FRAME", 0, CONTROL_SNAP_TOP, 10, true);
-	btn_new    = new CControl(frameFile, CVector2i(10, 10), CVector2i(70, 30), "New",     this, "BUTTON");
-	btn_open   = new CControl(frameFile, CVector2i(10, 10), CVector2i(70, 30), "Open",    this, "BUTTON", btn_new,  CONTROL_SNAP_BOTTOM);
-	btn_save   = new CControl(frameFile, CVector2i(10, 10), CVector2i(70, 30), "Save",    this, "BUTTON", btn_open, CONTROL_SNAP_BOTTOM);
-	btn_saveAs = new CControl(frameFile, CVector2i(10, 10), CVector2i(70, 30), "Save As", this, "BUTTON", btn_save, CONTROL_SNAP_BOTTOM);
+	// one page per tab; Map settings shows frameSize and frameMisc
+	for (CControl** frame : {&frameTerrain, &frameObjects, &frameSize, &frameMisc})
+	{
+		*frame = new CControl(frameMain, CVector2i(0, 0), frameMain->size, "", this, "FRAME");
+		(*frame)->scrolls = false;
+	}
+	CControl** rows[] = {&btn_ground, &btn_alternative, &btn_block1, &btn_block2, &btn_block3, &btn_block4, &btn_block5,
+						 &btn_spawn, &btn_blueSpawn, &btn_redSpawn, &btn_blueFlag, &btn_redFlag, &btn_bombSite1, &btn_bombSite2,
+						 &btn_insertLineH, &btn_insertLineV, &btn_removeLineH, &btn_removeLineV};
+	for (int i = 0; i < 18; ++i)
+	{
+		CControl* frame = i < 7 ? frameTerrain : i < 14 ? frameObjects
+														: frameSize;
+		const int row = i < 7 ? i : i < 14 ? i - 7
+										   : i - 14,
+				  top = i < 14 ? u(241) : u(400);
+		*rows[i] = new CControl(frame, CVector2i(u(29), top + row * u(65)), CVector2i(u(558), u(54)), "", this, "BUTTON");
+	}
+	btn_theme = new CControl(frameMisc, CVector2i(u(29), u(260)), CVector2i(u(558), u(46)), "", this, "BUTTON");
+	btn_clearMap = new CControl(frameMisc, CVector2i(u(29), u(680)), CVector2i(u(180), u(48)), "Clear map", this, "BUTTON");
+	btn_clearMap->look = CControl::LOOK_DESTRUCTIVE;
 
-	frameTerrain = new CControl(editorRoot, CVector2i(0, 50), CVector2i(110, 260), "", this, "FRAME", 0, CONTROL_SNAP_TOP, 10, true);
-	btn_ground      = new CControl(frameTerrain, CVector2i(10, 10), CVector2i(90, 30), "Ground",      this, "BUTTON");
-	btn_alternative = new CControl(frameTerrain, CVector2i(10, 10), CVector2i(90, 30), "Alternative", this, "BUTTON", btn_ground,      CONTROL_SNAP_BOTTOM);
-	btn_block1      = new CControl(frameTerrain, CVector2i(10, 10), CVector2i(90, 30), "Wall 1",      this, "BUTTON", btn_alternative, CONTROL_SNAP_BOTTOM);
-	btn_block2      = new CControl(frameTerrain, CVector2i(10, 10), CVector2i(90, 30), "Wall 2",      this, "BUTTON", btn_block1,      CONTROL_SNAP_BOTTOM);
-	btn_block3      = new CControl(frameTerrain, CVector2i(10, 10), CVector2i(90, 30), "Wall 3",      this, "BUTTON", btn_block2,      CONTROL_SNAP_BOTTOM);
-	btn_block4      = new CControl(frameTerrain, CVector2i(10, 10), CVector2i(90, 30), "Wall 4",      this, "BUTTON", btn_block3,      CONTROL_SNAP_BOTTOM);
-	btn_block5      = new CControl(frameTerrain, CVector2i(10, 10), CVector2i(90, 30), "Wall 5",      this, "BUTTON", btn_block4,      CONTROL_SNAP_BOTTOM);
+	// the File menu opens under its button
+	frameFile = new CControl(frameMain, CVector2i(u(343), u(73)), CVector2i(u(180), u(192)), "", this, "FRAME");
+	btn_new = new CControl(frameFile, CVector2i(u(8), u(8)), CVector2i(u(164), u(40)), "", this, "BUTTON");
+	btn_open = new CControl(frameFile, CVector2i(u(8), u(52)), CVector2i(u(164), u(40)), "", this, "BUTTON");
+	btn_save = new CControl(frameFile, CVector2i(u(8), u(96)), CVector2i(u(164), u(40)), "", this, "BUTTON");
+	btn_saveAs = new CControl(frameFile, CVector2i(u(8), u(140)), CVector2i(u(164), u(40)), "", this, "BUTTON");
 
-	frameObjects = new CControl(editorRoot, CVector2i(0, 50), CVector2i(90, 260), "", this, "FRAME", 0, CONTROL_SNAP_TOP, 10, true);
-	btn_blueFlag  = new CControl(frameObjects, CVector2i(10, 10), CVector2i(70, 30), "{\x01 flag", this, "BUTTON");
-	btn_redFlag   = new CControl(frameObjects, CVector2i(10, 10), CVector2i(70, 30), "}\x04 flag", this, "BUTTON", btn_blueFlag,  CONTROL_SNAP_BOTTOM);
-	btn_bombSite1 = new CControl(frameObjects, CVector2i(10, 10), CVector2i(70, 30), "Bomb 1",     this, "BUTTON", btn_redFlag,   CONTROL_SNAP_BOTTOM);
-	btn_bombSite2 = new CControl(frameObjects, CVector2i(10, 10), CVector2i(70, 30), "Bomb 2",     this, "BUTTON", btn_bombSite1, CONTROL_SNAP_BOTTOM);
-	btn_spawn     = new CControl(frameObjects, CVector2i(10, 10), CVector2i(70, 30), "\x05Spawn",  this, "BUTTON", btn_bombSite2, CONTROL_SNAP_BOTTOM);
-	btn_blueSpawn = new CControl(frameObjects, CVector2i(10, 10), CVector2i(70, 30), "\x01Spawn",  this, "BUTTON", btn_spawn,     CONTROL_SNAP_BOTTOM);
-	btn_redSpawn  = new CControl(frameObjects, CVector2i(10, 10), CVector2i(70, 30), "\x04Spawn",  this, "BUTTON", btn_blueSpawn, CONTROL_SNAP_BOTTOM);
-
-	frameSize = new CControl(editorRoot, CVector2i(0, 50), CVector2i(190, 160), "", this, "FRAME", 0, CONTROL_SNAP_TOP, 10, true);
-	btn_insertLineH = new CControl(frameSize, CVector2i(10, 10), CVector2i(170, 30), "Insert horizontal line", this, "BUTTON");
-	btn_insertLineV = new CControl(frameSize, CVector2i(10, 10), CVector2i(170, 30), "Insert vertical line",   this, "BUTTON", btn_insertLineH, CONTROL_SNAP_BOTTOM);
-	btn_removeLineH = new CControl(frameSize, CVector2i(10, 10), CVector2i(170, 30), "Remove horizontal line", this, "BUTTON", btn_insertLineV, CONTROL_SNAP_BOTTOM);
-	btn_removeLineV = new CControl(frameSize, CVector2i(10, 10), CVector2i(170, 30), "Remove vertical line",   this, "BUTTON", btn_removeLineH, CONTROL_SNAP_BOTTOM);
-
-	frameMisc = new CControl(editorRoot, CVector2i(0, 50), CVector2i(90, 90), "", this, "FRAME", 0, CONTROL_SNAP_TOP, 10, true);
-	btn_theme    = new CControl(frameMisc, CVector2i(10, 10), CVector2i(70, 30), "Theme",      this, "BUTTON");
-	btn_clearMap = new CControl(frameMisc, CVector2i(10, 10), CVector2i(70, 30), "Clear map",  this, "BUTTON", btn_theme, CONTROL_SNAP_BOTTOM);
-
-	// Set different background for frames
-	frameMain->backColor.set(.25f,.25f,.25f);
-	frameFile->backColor.set(.25f,.25f,.25f);
-	frameTerrain->backColor.set(.25f,.25f,.25f);
-	frameObjects->backColor.set(.25f,.25f,.25f);
-	frameSize->backColor.set(.25f,.25f,.25f);
-	frameMisc->backColor.set(.25f,.25f,.25f);
+	for (CControl* control : {frameMain, frameTerrain, frameObjects, frameSize, frameMisc, frameFile, btn_ground, btn_alternative, btn_block1,
+							  btn_block2, btn_block3, btn_block4, btn_block5, btn_spawn, btn_blueSpawn, btn_redSpawn, btn_blueFlag, btn_redFlag, btn_bombSite1,
+							  btn_bombSite2, btn_insertLineH, btn_insertLineV, btn_removeLineH, btn_removeLineV, btn_theme, btn_new, btn_open, btn_save, btn_saveAs})
+		control->noFill = true; // drawn by Paint
+	ShowFrame(frameTerrain);
 	ShowFrame(0);
 
 	if((0 <= active) && (active <= tools.size()))
@@ -206,19 +198,7 @@ bool Editor2::isCursorInControl(CControl * control) const
 bool Editor2::isCursorInFrame(float delay)
 {
 	inFrameFor += delay;
-	bool inFrame =
-		// In main frame
-		isCursorInControl(frameMain) ||
-		// In file frame
-		isCursorInControl(frameFile) ||
-		// In terrain frame
-		isCursorInControl(frameTerrain) ||
-		// In objects frame
-		isCursorInControl(frameObjects) ||
-		// In size frame
-		isCursorInControl(frameSize) ||
-		// In misc frame
-		isCursorInControl(frameMisc);
+	bool inFrame = isCursorInControl(frameMain) || isCursorInControl(frameFile);
 	if(inFrame)
 	{
 		inFrameFor = 0.0f;
@@ -228,13 +208,18 @@ bool Editor2::isCursorInFrame(float delay)
 
 void Editor2::ShowFrame(CControl * frame)
 {
-	frameMain->visible = true;
-	frameFile->visible = false;
-	frameTerrain->visible = false;
-	frameObjects->visible = false;
-	frameSize->visible = false;
-	frameMisc->visible = false;
-	if(frame) frame->visible = true;
+	// the File menu toggles, a tab's page replaces the current one; 0 closes the File menu
+	if (!frameFile)
+		return; // before the panel exists
+	frameFile->visible = frame == frameFile;
+	if (!frame || frame == frameFile)
+		return;
+	frameTerrain->visible = frame == frameTerrain;
+	frameObjects->visible = frame == frameObjects;
+	frameSize->visible = frameMisc->visible = frame == frameSize;
+	btn_terrain->enable = !frameTerrain->visible; // the current tab is the disabled one
+	btn_objects->enable = !frameObjects->visible;
+	btn_size->enable = !frameSize->visible;
 }
 
 void Editor2::update(float delay)
@@ -498,21 +483,10 @@ void Editor2::render()
 			if((0 <= active) && (active < tools.size()))
 				tools.at(active)->render(this);
 
-			// Render cursor position
-			glClear(GL_DEPTH_BUFFER_BIT);
-			ui::pushOrtho(ui::ANCHOR_RIGHT);
-			glPushAttrib(GL_ENABLE_BIT);
-			glDisable(GL_DEPTH_TEST);
-			glEnable(GL_BLEND);
-			glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-			printRightText(796, 564, 32, CString("(%d; %d)", cellCursor[0], cellCursor[1]));
-			glPopAttrib();
-			ui::popOrtho();
 		}
 	}
 
 	menuManager.render(editorRoot);
-	renderSelection();
 	/*if(activeDialog != 0)
 	{
 		activeDialog->render();
@@ -559,80 +533,6 @@ void Editor2::renderMiniMap()
 		glEnd();
 	}
 			glPopMatrix();
-		glPopAttrib();
-		ui::popOrtho();
-}
-
-void Editor2::renderSquare(const CControl * control, int distance, const CColor4f & color) const
-{
-	if(control->visible)
-	{
-		glColor4fv(color.s);
-		glBegin(GL_LINE_LOOP);
-			glVertex2i(control->pos[0] - distance,                    control->pos[1] - distance);
-			glVertex2i(control->pos[0] - distance,                    control->pos[1] + control->size[1] + distance);
-			glVertex2i(control->pos[0] + control->size[0] + distance, control->pos[1] + control->size[1] + distance);
-			glVertex2i(control->pos[0] + control->size[0] + distance, control->pos[1] - distance);
-		glEnd();
-	}
-}
-
-void Editor2::renderSelection() const
-{
-	ui::pushOrtho(ui::ANCHOR_LEFT); // control positions carry their anchor
-	glPushAttrib((GLbitfield)GL_ENABLE_BIT | (GLbitfield)GL_CURRENT_BIT);
-	glDisable(GL_DEPTH_TEST);
-	glEnable(GL_BLEND);
-	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-	glLineWidth(2);
-	// Render selected menu buttons
-	if (frameFile->visible)
-	{
-		renderSquare(btn_file, 5, CColor4f(0.0f, 1.0f, 0.0f, 1.0f));
-	}
-			if(frameTerrain->visible)
-			{
-				renderSquare(btn_terrain, 5, CColor4f(0.0f, 1.0f, 0.0f, 1.0f));
-				switch(active)
-				{
-				case  0: renderSquare(btn_ground,       3, CColor4f(0.0f, 1.0f, 0.0f, 1.0f)); break;
-				case  1: renderSquare(btn_alternative,  3, CColor4f(0.0f, 1.0f, 0.0f, 1.0f)); break;
-				case  2: renderSquare(btn_block1,       3, CColor4f(0.0f, 1.0f, 0.0f, 1.0f)); break;
-				case  3: renderSquare(btn_block2,       3, CColor4f(0.0f, 1.0f, 0.0f, 1.0f)); break;
-				case  4: renderSquare(btn_block3,       3, CColor4f(0.0f, 1.0f, 0.0f, 1.0f)); break;
-				case  5: renderSquare(btn_block4,       3, CColor4f(0.0f, 1.0f, 0.0f, 1.0f)); break;
-				case  6: renderSquare(btn_block5,       3, CColor4f(0.0f, 1.0f, 0.0f, 1.0f)); break;
-				}
-			}
-			if(frameObjects->visible)
-			{
-				renderSquare(btn_objects, 5, CColor4f(0.0f, 1.0f, 0.0f, 1.0f));
-				switch(active)
-				{
-				case  7: renderSquare(btn_redFlag,      3, CColor4f(0.0f, 1.0f, 0.0f, 1.0f)); break;
-				case  8: renderSquare(btn_blueFlag,     3, CColor4f(0.0f, 1.0f, 0.0f, 1.0f)); break;
-				case  9: renderSquare(btn_bombSite1,    3, CColor4f(0.0f, 1.0f, 0.0f, 1.0f)); break;
-				case 10: renderSquare(btn_bombSite2,    3, CColor4f(0.0f, 1.0f, 0.0f, 1.0f)); break;
-				case 11: renderSquare(btn_spawn,        3, CColor4f(0.0f, 1.0f, 0.0f, 1.0f)); break;
-				case 12: renderSquare(btn_redSpawn,     3, CColor4f(0.0f, 1.0f, 0.0f, 1.0f)); break;
-				case 13: renderSquare(btn_blueSpawn,    3, CColor4f(0.0f, 1.0f, 0.0f, 1.0f)); break;
-				}
-			}
-			if(frameSize->visible)
-			{
-				renderSquare(btn_size, 5, CColor4f(0.0f, 1.0f, 0.0f, 1.0f));
-				switch(active)
-				{
-				case 14: renderSquare(btn_insertLineH,  3, CColor4f(0.0f, 1.0f, 0.0f, 1.0f)); break;
-				case 15: renderSquare(btn_insertLineV,  3, CColor4f(0.0f, 1.0f, 0.0f, 1.0f)); break;
-				case 16: renderSquare(btn_removeLineH,  3, CColor4f(0.0f, 1.0f, 0.0f, 1.0f)); break;
-				case 17: renderSquare(btn_removeLineV,  3, CColor4f(0.0f, 1.0f, 0.0f, 1.0f)); break;
-				}
-			}
-			if(frameMisc->visible)
-			{
-				renderSquare(btn_misc, 5, CColor4f(0.0f, 1.0f, 0.0f, 1.0f));
-			}
 		glPopAttrib();
 		ui::popOrtho();
 }
@@ -769,33 +669,124 @@ bool Editor2::Save(CString mapName)
 	return true;
 }
 
-void Editor2::Click(CControl * control)
+namespace
+{
+	// The tool rows of the panel (S10): the button, its tool, label, hotkey and mark (colour 1 blue, 2 red)
+	struct ToolRow
+	{
+		CControl* Editor2::* button;
+		size_t tool;
+		const char* label;
+		const char* key;
+		const char* mark;
+		int colour;
+	};
+	const ToolRow TOOL_ROWS[] = {{&Editor2::btn_ground, 0, "Flatten to ground", "G", "erase", 0},
+								 {&Editor2::btn_alternative, 1, "Paint terrain texture", "H", "brush", 0},
+								 {&Editor2::btn_block1, 2, "Wall height 1", "1", "brush", 0},
+								 {&Editor2::btn_block2, 3, "Wall height 2", "2", "brush", 0},
+								 {&Editor2::btn_block3, 4, "Wall height 3", "3", "brush", 0},
+								 {&Editor2::btn_block4, 5, "Wall height 4", "4", "brush", 0},
+								 {&Editor2::btn_block5, 6, "Wall height 5", "5", "brush", 0},
+								 {&Editor2::btn_spawn, 11, "Shared spawn", "U", "player", 0},
+								 {&Editor2::btn_blueSpawn, 13, "Blue spawn", "J", "player", 1},
+								 {&Editor2::btn_redSpawn, 12, "Red spawn", "M", "player", 2},
+								 {&Editor2::btn_blueFlag, 8, "Blue flag", "B", "flag", 1},
+								 {&Editor2::btn_redFlag, 7, "Red flag", "N", "flag", 2},
+								 {&Editor2::btn_bombSite1, 9, "Bomb site 1", "T", "diamond", 0},
+								 {&Editor2::btn_bombSite2, 10, "Bomb site 2", "Y", "diamond", 0},
+								 {&Editor2::btn_insertLineH, 14, "Insert a row", "", "up", 0},
+								 {&Editor2::btn_insertLineV, 15, "Insert a column", "", "right", 0},
+								 {&Editor2::btn_removeLineH, 16, "Remove a row", "", "down", 0},
+								 {&Editor2::btn_removeLineV, 17, "Remove a column", "", "left", 0}};
+	const char* const FILE_ROWS[4] = {"New", "Open", "Save", "Save as"};
+}
+
+void Editor2::Paint(CControl* control)
+{
+	namespace k = ui::kit;
+	const float R = k::R, x = (float)control->pos[0], y = (float)control->pos[1], w = (float)control->size[0], h = (float)control->size[1];
+	const bool hot = menuManager.hoveringControl == control;
+	if (control == editorRoot)
+	{
+		// the panel keeps 36 px from the right edge (the root sits at the centre anchor)
+		frameMain->localPos[0] = (int)(ui::gridWidth() - 652 * R) - control->pos[0];
+		// top-left: the map, the cursor tile and the pan keys, over the live map
+		k::text(map->mapName.s, 53 * R, 46 * R, 49 * R, k::HEADING, k::INK, k::LEFT, true);
+		k::text(CString("Cursor tile %i, %i", cellCursor[0], cellCursor[1]).s, 54 * R, 106 * R, 23 * R, k::BODY, k::INK, k::LEFT, true);
+		const char* keys[4] = {"W", "A", "S", "D"};
+		for (int i = 0; i < 4; ++i)
+			k::chip(keys[i], (54.f + (float)i * 47) * R, 145 * R, 39 * R, 37 * R, k::NORMAL);
+		k::text("Pan", 246 * R, 150 * R, 23 * R, k::BODY, k::INK, k::LEFT, true);
+		return;
+	}
+	if (control == frameMain)
+	{
+		k::plate(x, y, w, h, k::PANEL, &k::STEEL, .975f);
+		k::text("Map editor", x + 29 * R, y + 25 * R, 43 * R, k::HEADING);
+		k::line(x + 29 * R, y + 145 * R, x + w - 29 * R);
+		const char* section = frameTerrain->visible ? "Terrain" : frameObjects->visible ? "Gameplay"
+																						: "Map settings";
+		k::text(section, x + 29 * R, y + 176 * R, 37 * R, k::HEADING);
+		k::line(x + 29 * R, y + 219 * R, x + w - 29 * R);
+		if (frameSize->visible)
+		{
+			k::text("Map look", x + 29 * R, y + 230 * R, 22 * R);
+			k::text("Map size", x + 29 * R, y + 330 * R, 22 * R);
+			k::text(CString("%i x %i tiles", map->size[0], map->size[1]).s, x + 29 * R, y + 356 * R, 25 * R);
+		}
+		return;
+	}
+	if (control == frameFile)
+	{
+		if (frameFile->visible)
+			k::plate(x, y, w, h, k::RAISED);
+		return;
+	}
+	CControl* files[4] = {btn_new, btn_open, btn_save, btn_saveAs};
+	for (int i = 0; i < 4; ++i)
+		if (control == files[i])
+		{
+			k::optionRow(x, y, w, h, hot ? k::HOVER : k::NORMAL);
+			k::text(FILE_ROWS[i], x + 12 * R, y + 6 * R, 24 * R, k::BODY, i == 2 && !isDirty ? k::DIM : k::INK);
+			return;
+		}
+	if (control == btn_theme)
+	{
+		k::field(bv2::LOOK_LABELS[bv2::themeLook(map->theme)], x, y, w, h, hot ? k::HOVER : k::NORMAL, k::FIELD_CYCLE);
+		return;
+	}
+	for (const ToolRow& row : TOOL_ROWS)
+		if (control == this->*row.button)
+		{
+			const bool current = active == row.tool;
+			k::optionRow(x, y, w, h, current ? k::ACTIVE : hot ? k::HOVER
+															   : k::NORMAL);
+			const k::Colour& mark = row.colour == 1 ? k::BLUE : row.colour == 2 ? k::RED
+															: current			? k::AMBER
+																				: k::INK;
+			k::glyph(row.mark, x + 13 * R, y + 13 * R, 27 * R, mark);
+			k::text(row.label, x + 54 * R, y + 11 * R, 26 * R);
+			if (*row.key)
+				k::chip(row.key, x + w - 56 * R, y + 8 * R, 40 * R, 37 * R, k::NORMAL);
+			return;
+		}
+}
+
+void Editor2::Click(CControl* control)
 {
 	if (control == btn_file)
 	{
 		ShowFrame(frameFile->visible ? 0 : frameFile);
 		return;
 	}
-	if (control == btn_terrain)
+	if (control == btn_terrain || control == btn_objects || control == btn_size)
 	{
-		ShowFrame(frameTerrain->visible ? 0 : frameTerrain);
+		ShowFrame(control == btn_terrain ? frameTerrain : control == btn_objects ? frameObjects
+																				 : frameSize);
 		return;
 	}
-	if (control == btn_objects)
-	{
-		ShowFrame(frameObjects->visible ? 0 : frameObjects);
-		return;
-	}
-	if (control == btn_size)
-	{
-		ShowFrame(frameSize->visible ? 0 : frameSize);
-		return;
-	}
-	if (control == btn_misc)
-	{
-		ShowFrame(frameMisc->visible ? 0 : frameMisc);
-		return;
-	}
+	ShowFrame(0); // any other click closes the File menu
 	if (control == btn_new)
 	{
 		activeDialog = new NewMapDialog(this, editorRoot->font, gameVar.cl_mapAuthorName);
