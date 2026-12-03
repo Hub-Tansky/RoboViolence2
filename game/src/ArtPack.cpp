@@ -11,10 +11,10 @@ namespace fs = std::filesystem;
 
 // Pinned per release by the art drop (ADR ROBO-260): Hub-Tansky/rv2-art release, built by its tools/build-release.sh. URL form:
 // https://github.com/Hub-Tansky/rv2-art/releases/download/rv2-art-<version>/rv2-art-<version>.tar.gz
-#define RV2_ART_PACK_VERSION "14"
-#define RV2_ART_PACK_URL "https://github.com/Hub-Tansky/rv2-art/releases/download/rv2-art-14/rv2-art-14.tar.gz"
-#define RV2_ART_PACK_SHA256 "f13f4ecd96962b53c5e419db79d6768754af18f4bdaf6d4df9e7fbe73cae6ad3"
-#define RV2_ART_PACK_BYTES 40903574.0
+#define RV2_ART_PACK_VERSION "15"
+#define RV2_ART_PACK_URL "https://github.com/Hub-Tansky/rv2-art/releases/download/rv2-art-15/rv2-art-15.tar.gz"
+#define RV2_ART_PACK_SHA256 "3d02558772acd27c9d5ac2ff0cc51cb0c8542f3fb36b8c18e4fb701a3269236e"
+#define RV2_ART_PACK_BYTES 43253229.0
 
 namespace
 {
