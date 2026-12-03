@@ -1,0 +1,17 @@
+# Start playing on the Welcome page saves cl_welcomeShown; closing a connected client clears the HUD's match menu
+# hint (ROBO-263, ROBO-262).
+expect-scene menu
+getvar cl_welcomeShown
+expect-console cl_welcomeShown false
+menutab welcome
+welcomeclick
+getvar cl_welcomeShown
+expect-console cl_welcomeShown true
+getvar cl_matchMenuHint
+expect-console cl_matchMenuHint true
+host CTF-Placeholder
+expect-scene game
+disconnect
+expect-scene menu
+getvar cl_matchMenuHint
+expect-console cl_matchMenuHint false

@@ -697,7 +697,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 		add("listbluespawns listredspawns");
 #else
 		add("connect remoteAdmin host edit sayteam vote savemap savemapforce");
-		add("rebuildmap refreshgames menutab scoreboard screenshot editorclick");
+		add("rebuildmap refreshgames menutab scoreboard screenshot editorclick welcomeclick getvar");
 #endif
 		return;
 	}
@@ -1005,6 +1005,19 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				return;
 			}
 		add("\x9> usage: menutab profile|browser|host|editor|options|controls|video|hud|welcome");
+		return;
+	}
+	// Clicks the Welcome page's Start playing (tests/autotest/welcome-hint.txt, ROBO-263)
+	if (command == "welcomeclick")
+	{
+		if (scene->mainTab)
+			scene->mainTab->welcome->Click(scene->mainTab->welcome->btn_start);
+		return;
+	}
+	// Prints a variable's value, for autotest expects (secret ones as ***)
+	if (command == "getvar")
+	{
+		add(CString("> %s %s", tokenize.s, dksvarIsSecret(tokenize.s) ? "***" : dksvarGetValue(tokenize.s).s));
 		return;
 	}
 	// Clicks the editor's Open button, the open dialog's OK or Cancel, or picks a map in the Open list; then prints whether

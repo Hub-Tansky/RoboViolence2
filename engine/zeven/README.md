@@ -10,7 +10,7 @@ Engine utilities behind small C APIs with a `dk` prefix.
 | `dkt_console.cpp` | no-op `dkt` for the headless server | `zeven_console` |
 | `dkw` | SDL3 window, GL 2.1 compatibility context host, event pump, window icon, visibility and focus, screen saver | `zeven_client` |
 | `dki` | keyboard (`DIK_*` IDs, `dikeys.h`), mouse and gamepad state | `zeven_client` |
-| `dkgl`, `dkt`, `dkf`/`CFont`, `dkp`/`CParticle` | GL state, textures (TGA, PNG; decoding in `dkt_image`), fonts (`babo.tga` atlas, or a `.ttf` baked by `dkf_ttf`; glyph bytes in `FontCodes.h`), particles | `zeven_client` |
+| `dkgl`, `dkt`, `dkf`/`CFont`, `dkp`/`CParticle` | GL state, textures (TGA, PNG; decoding in `dkt_image`), fonts (`babo.tga` atlas, or a `.ttf` baked by `dkf_ttf`, narrowed to `babo.tga` widths or at natural width with ascent and em metrics; glyph bytes in `FontCodes.h`), particles | `zeven_client` |
 | `dks` | miniaudio effects and music | `zeven_client` |
 
 - **Headers:** `include/` (public), `src/*i.h` (module internals). `dkt_image.h` is public so `tests/test_dkt_image.cpp` can decode without a GL context. `platform.h` is force-included by CMake. `glheaders.h` is the only place that includes OpenGL (glad from `third_party/glad`, then GLU).
