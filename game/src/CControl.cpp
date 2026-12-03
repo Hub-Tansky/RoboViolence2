@@ -334,14 +334,14 @@ CControl::CControl(CControl * in_parent,
 	//--- Create now his spin buttons
 	if (style == "SPIN")
 	{
-		spinU = new CControl(this, CVector2i(size[0] - 20, 0), CVector2i(20,size[1]/2),"",this,"BUTTON",0,1,5,false);
-		spinU->backColor = backColor * 1.4f;
-		spinU->icon = "up";
+		// the field draws the round 7 steppers (UiKit.h field); the buttons over them only take the clicks
+		const int sw = ui::kit::u(35);
+		spinU = new CControl(this, CVector2i(size[0] - sw, 0), CVector2i(sw, size[1] / 2), "", this, "BUTTON", 0, 1, 5, false);
+		spinU->noFill = true;
 		spinU->visible = true;
 
-		spinD = new CControl(this, CVector2i(size[0] - 20, size[1]/2), CVector2i(20,size[1]/2),"",this,"BUTTON",0,1,5,false);
-		spinD->backColor = backColor * 1.4f;
-		spinD->icon = "down";
+		spinD = new CControl(this, CVector2i(size[0] - sw, size[1] / 2), CVector2i(sw, size[1] / 2), "", this, "BUTTON", 0, 1, 5, false);
+		spinD->noFill = true;
 		spinD->visible = true;
 	}
 

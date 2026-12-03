@@ -35,42 +35,51 @@ public:
 	// Le son pour quand on passe au dessus
 	DksSound * m_sfxOver;
 
+	// GUI round 7, S08 (ROBO-263)
 	CControl * btn_start;
+	CControl* btn_advanced;
+	bool advanced;
 
-	//--- Some controls (Login and create acount)
+	// Match
+	CControl* fld_mode;
+	CControl* spn_scoreLimit;
+	CControl* spn_winLimit;
+	CControl* spn_timeLimit;
+	CControl* fld_spawnType;
+	CControl* chk_ff;
+	CControl* chk_ffReflect;
+
+	// Map rotation: the thumbnails, and the picked maps in rotation order
+	CControl* pnl_rotation;
+	std::vector<CControl*> thumbs;
+	std::vector<CString> mapNames;
+	std::vector<unsigned int> mapTextures;
+	std::vector<CVector2i> mapSizes;
+	std::vector<CVector2f> mapCorners;
+	std::vector<int> rotation;
+
+	// Session
+	CControl* pnl_session;
 	CControl * txt_gameName;
+	CControl* spn_maxPlayer;
 	CControl * txt_password;
-	CControl * lst_gameType;
-   CControl * lst_serverType;
-   CControl * lst_spawnType;
-	CControl * txt_maxPlayer; CControl * btn_maxPlayerPreset[4];
-	CControl * txt_port;
 
-	CControl * txt_scoreLimit;
-	CControl * txt_winLimit;
-	CControl * txt_gameTimeLimit; CControl * btn_gameTimePreset[4];
-	CControl * txt_timeToSpawn;
-	CControl * txt_roundTimeLimit;
-	CControl * txt_bombTime;
+	// Advanced settings
+	CControl* pnl_advanced;
+	CControl* fld_ruleset;
+	CControl* spn_bots;
+	CControl* spn_timeToSpawn;
+	CControl* chk_forceRespawn;
+	CControl* spn_immunity;
+	CControl* spn_port;
 
-	CControl * chk_ff;
-	CControl * chk_ffReflect;
-	CControl * chk_forceRespawn;
-
-	//--- Map list!
-	std::vector<CControl *> chk_maps;
-
-public:
 	CHost(CControl * in_parent, CControl * in_alignTo);
 	virtual ~CHost();
 
 	void MouseEnter(CControl * control);
-	void MouseLeave(CControl * control);
-	void MouseDown(CControl * control);
-	void MouseUp(CControl * control);
-	void MouseMove(CControl * control);
 	void Click(CControl * control);
 	void Validate(CControl * control);
+	void Paint(CControl* control);
 };
 
 

@@ -31,6 +31,7 @@ class CPanel : public CListener
 public:
 	CControl * instance;
 	CControl* action = nullptr; // the page's footer button, a top-level control placed by CMainTab::renderShell (ROBO-263)
+	const char* statusLine = nullptr; // the strip over the footer while the page shows
 	DksSound * m_sfxImpact;
 
 public:

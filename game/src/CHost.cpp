@@ -30,7 +30,8 @@
 #include "FileIO.h"
 #include "Scene.h"
 #include "Console.h"
-
+#	include "CMenuManager.h"
+#	include <algorithm>
 
 extern Scene * scene;
 
@@ -201,264 +202,122 @@ unsigned int loadMapPreview(CString mapFilename)
 	return texMap;
 }
 
+namespace
+{
+	const char* const MODES[4] = {"Free for all", "Team deathmatch", "Capture the flag", "Champion"};
+	const char* const SCORE_LABELS[4] = {"Player score limit", "Team score limit", "Capture limit", "Player score limit"};
+	const char* const SPAWN_TYPES[2] = {"Normal", "Ladder"};
+	const char* const RULESETS[2] = {"Normal", "Pro"};
 
+	// A round 7 block: a plate with a heading and a rule (as in COption.cpp)
+	void block(float x, float y, float w, float h, const char* label)
+	{
+		namespace k = ui::kit;
+		k::plate(x, y, w, h, k::PANEL, &k::STEEL, .93f);
+		k::text(label, x + 24 * k::R, y + 17 * k::R, 37 * k::R, k::HEADING);
+		k::line(x + 24 * k::R, y + 62 * k::R, x + w - 24 * k::R);
+	}
 
-CHost::CHost(CControl * in_parent, CControl * in_alignTo)
+	CControl* spin(CControl* parent, CVector2i at, int width, int value, int low, int high, CListener* listener)
+	{
+		CControl* control = new CControl(parent, at, CVector2i(width, ui::kit::u(46)), CString("%i", value), listener, "SPIN");
+		control->value = value;
+		control->valueMin = low;
+		control->valueMax = high;
+		control->fontSize = 24 * ui::kit::R;
+		return control;
+	}
+
+	CControl* cycle(CControl* parent, CVector2i at, int width, CListener* listener)
+	{
+		CControl* control = new CControl(parent, at, CVector2i(width, ui::kit::u(46)), "", listener, "BUTTON");
+		control->noFill = true;
+		return control;
+	}
+}
+
+CHost::CHost(CControl* in_parent, CControl* in_alignTo)
 {
 	m_sfxClic = dksCreateSoundFromFile(bv2::assetPath("sounds/Button"), false);
 	m_sfxOver = dksCreateSoundFromFile(bv2::assetPath("sounds/ControlOver"), false);
 
 	parent = in_parent;
 
-	//--- Da big frame
-	instance = new CControl(parent, CVector2i(0, 0), CVector2i(ui::kit::pageWidth(), ui::kit::PAGE_H), "", this, "FRAME", in_alignTo, CONTROL_SNAP_BOTTOM);
-	instance->borderColor.set(1,.5f,.25f);
+	// GUI round 7, S08 (ROBO-263): mock-up lengths are 1080p pixels from the page's top-left (UiKit.h)
+	using ui::kit::u;
+	const float R = ui::kit::R;
+	const int w = ui::kit::pageWidth();
+	instance = new CControl(parent, CVector2i(0, 0), CVector2i(w, ui::kit::PAGE_H), "", this, "FRAME", in_alignTo, CONTROL_SNAP_BOTTOM);
+	instance->noFill = true;
+	instance->scrolls = false;
 
-	//--- Labels and controls
-	btn_start = new CControl(instance, CVector2i(20,10), CVector2i(75, 25), "Start", this, "BUTTON");
-	btn_start->toolTips = "Start the game.\nIf you choose no map, daivuk will be the default.";
+	//--- Match, on the left
+	const int lx = u(24), ly = u(245), lw = u(382);
+	fld_mode = cycle(instance, CVector2i(lx, ly + u(30)), lw, this);
+	spn_scoreLimit = spin(instance, CVector2i(lx, ly + u(127)), lw, gameVar.sv_scoreLimit, 0, 500, this);
+	spn_winLimit = spin(instance, CVector2i(lx, ly + u(222)), u(176), gameVar.sv_winLimit, 0, 500, this);
+	spn_timeLimit = spin(instance, CVector2i(lx + u(202), ly + u(222)), u(180), (int)(gameVar.sv_gameTimeLimit / 60.0f), 0, 120, this);
+	fld_spawnType = cycle(instance, CVector2i(lx, ly + u(318)), lw, this);
+	chk_ff = new CControl(instance, CVector2i(lx, ly + u(390)), CVector2i(u(170), u(27)), "Friendly fire", this, "CHECK");
+	chk_ff->check = gameVar.sv_friendlyFire;
+	chk_ffReflect = new CControl(instance, CVector2i(lx + u(181), ly + u(390)), CVector2i(u(200), u(27)), "Reflect damage", this, "CHECK");
+	chk_ffReflect->check = gameVar.sv_reflectedDamage;
 
-	//--- GENERAL GAME OPTIONS
-	CControl * separator = new CControl(instance, CVector2i(10,20), CVector2i(200,25),"General game options", this, "SEPARATOR",btn_start, CONTROL_SNAP_BOTTOM, 15);
+	btn_advanced = new CControl(instance, CVector2i(0, u(689)), CVector2i(u(283), u(53)), "Advanced settings", this, "BUTTON");
+	btn_advanced->icon = "down";
+	advanced = false;
 
-		//--- Game name
-		CControl * label1 = new CControl(instance, CVector2i(20,10), CVector2i(150,25),"Game name:", this, "LABEL", separator, CONTROL_SNAP_BOTTOM, 15);
-		label1->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
-		label1->toolTips = "The game name shown into the browse list.";
-		txt_gameName = new CControl(instance, CVector2i(10,10), CVector2i(300,25),gameVar.sv_gameName, this, "EDIT", label1, CONTROL_SNAP_RIGHT);
-
-		//--- Password
-		label1 = new CControl(instance, CVector2i(10,10), CVector2i(150,25),"Password:", this, "LABEL", label1, CONTROL_SNAP_BOTTOM);
-		label1->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
-		label1->toolTips = "Password your game to make it private.";
-		txt_password = new CControl(instance, CVector2i(10,10), CVector2i(200,25),gameVar.sv_password, this, "EDIT", label1, CONTROL_SNAP_RIGHT);
-		txt_password->password = true;
-
-		//--- Game type
-		label1 = new CControl(instance, CVector2i(10,10), CVector2i(150,120),"Game type:", this, "LABEL", label1, CONTROL_SNAP_BOTTOM);
-		label1->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
-		label1->toolTips = "Choose a game type for your game.";
-		lst_gameType = new CControl(instance, CVector2i(10,10), CVector2i(200,120),"", this, "LISTBOX", label1, CONTROL_SNAP_RIGHT);
-			CControl * item = new CControl(lst_gameType, CVector2i(10,10), CVector2i(150,20),"Free for all", this, "LABEL");
-			item->toolTips = "No teams, everyone against all the others.\nThe player with the more kills wins.";
-			item = new CControl(lst_gameType, CVector2i(10,10), CVector2i(150,20),"Team deathmatch", this, "LABEL", item, CONTROL_SNAP_BOTTOM);
-			item->toolTips = "Play as a team and kill the oponent team.\nThe team with the more kills wins.";
-			item = new CControl(lst_gameType, CVector2i(10,10), CVector2i(150,20),"Capture the flag", this, "LABEL", item, CONTROL_SNAP_BOTTOM);
-			item->toolTips = "Capture the enemy\'s flag and return it to your base.\nThe team with the more captures wins.";
-			//item = new CControl(lst_gameType, CVector2i(10,10), CVector2i(150,20),"Counter Baborist", this, "LABEL", item, CONTROL_SNAP_BOTTOM);
-			//item->toolTips = "Red team plank the bomb,\nblue team should deactivate it in time!.";
-			item = new CControl(lst_gameType, CVector2i(10,10), CVector2i(150,20),"Champion", this, "LABEL", item, CONTROL_SNAP_BOTTOM);
-			item->toolTips = "1v1 Duel your way to the top!.";
-		lst_gameType->selectChild(gameVar.sv_gameType);
-
-
-		//--- Spawn type
-		label1 = new CControl(instance, CVector2i(10,10), CVector2i(150,60),"Server type:", this, "LABEL", label1, CONTROL_SNAP_BOTTOM);
-		label1->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
-		label1->toolTips = "Choose a server type for your game.";
-		lst_serverType = new CControl(instance, CVector2i(10,10), CVector2i(200,60),"", this, "LISTBOX", label1, CONTROL_SNAP_RIGHT);
-			item = new CControl(lst_serverType, CVector2i(10,10), CVector2i(150,20),"Normal Server", this, "LABEL");
-			item->toolTips = "Standard Game Rules and Balance.";
-			item = new CControl(lst_serverType, CVector2i(10,10), CVector2i(150,20),"Pro Server", this, "LABEL", item, CONTROL_SNAP_BOTTOM);
-			item->toolTips = "Pro Game Rules and Balance.";
-		lst_serverType->selectChild(gameVar.sv_serverType);
-
-
-		//--- Spawn type
-		label1 = new CControl(instance, CVector2i(10,10), CVector2i(150,60),"Spawn type:", this, "LABEL", label1, CONTROL_SNAP_BOTTOM);
-		label1->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
-		label1->toolTips = "Choose a spawn type for your game.";
-		lst_spawnType = new CControl(instance, CVector2i(10,10), CVector2i(200,60),"", this, "LISTBOX", label1, CONTROL_SNAP_RIGHT);
-			item = new CControl(lst_spawnType, CVector2i(10,10), CVector2i(150,20),"Normal Style", this, "LABEL");
-			item->toolTips = "Standard Random Spawns.";
-			item = new CControl(lst_spawnType, CVector2i(10,10), CVector2i(150,20),"Ladder Style", this, "LABEL", item, CONTROL_SNAP_BOTTOM);
-			item->toolTips = "Initially spawn happen on the team flag.";
-		lst_spawnType->selectChild(gameVar.sv_spawnType);
-
-		//--- Max player
-		label1 = new CControl(instance, CVector2i(10,10), CVector2i(150,40),"Max player:", this, "LABEL", label1, CONTROL_SNAP_BOTTOM);
-		label1->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
-		label1->toolTips = "Max number of players allowed in the game.";
-		txt_maxPlayer = new CControl(instance, CVector2i(10,10), CVector2i(100,40),"8", this, "SLIDER", label1, CONTROL_SNAP_RIGHT);
-		txt_maxPlayer->value = gameVar.sv_maxPlayer;
-		txt_maxPlayer->valueMin = 1;
-		txt_maxPlayer->valueMax = 32;
-		btn_maxPlayerPreset[0] = new CControl(instance, CVector2i(10,10), CVector2i(40,40),"4", this, "BUTTON", txt_maxPlayer, CONTROL_SNAP_RIGHT);
-		btn_maxPlayerPreset[1] = new CControl(instance, CVector2i(10,10), CVector2i(40,40),"8", this, "BUTTON", btn_maxPlayerPreset[0], CONTROL_SNAP_RIGHT);
-		btn_maxPlayerPreset[2] = new CControl(instance, CVector2i(10,10), CVector2i(40,40),"16", this, "BUTTON", btn_maxPlayerPreset[1], CONTROL_SNAP_RIGHT);
-		btn_maxPlayerPreset[3] = new CControl(instance, CVector2i(10,10), CVector2i(40,40),"32", this, "BUTTON", btn_maxPlayerPreset[2], CONTROL_SNAP_RIGHT);
-
-		//--- TCP/UDP post
-		label1 = new CControl(instance, CVector2i(10,10), CVector2i(150,40),"TCP/UDP port:", this, "LABEL", label1, CONTROL_SNAP_BOTTOM);
-		label1->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
-		label1->toolTips = "If you want people to join your game,\nyou need to forward this port both TCP/UDP\non your router and your firewall.";
-		txt_port = new CControl(instance, CVector2i(10,10), CVector2i(100,40),CString("%i", gameVar.sv_port), this, "SPIN", label1, CONTROL_SNAP_RIGHT);
-		txt_port->value = gameVar.sv_port;
-		txt_port->valueMin = 1000;
-		txt_port->valueMax = 65000;
-
-	//--- GAME LIMITS
-	separator = new CControl(instance, CVector2i(10,10), CVector2i(150,25),"Game limits", this, "SEPARATOR", txt_port, CONTROL_SNAP_BOTTOM, 15);
-
-		//--- Score limit
-		label1 = new CControl(instance, CVector2i(10,10), CVector2i(150,40),"Score limit:", this, "LABEL", separator, CONTROL_SNAP_BOTTOM, 15);
-		label1->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
-		label1->toolTips = "The frags limit for FFA and TDM.\n0 = infinite";
-		txt_scoreLimit = new CControl(instance, CVector2i(10,10), CVector2i(500,40),"No limits", this, "SLIDER", label1, CONTROL_SNAP_RIGHT);
-		txt_scoreLimit->value = gameVar.sv_scoreLimit;
-		txt_scoreLimit->valueMin = 0;
-		txt_scoreLimit->valueMax = 500;
-
-		//--- Win limits
-		label1 = new CControl(instance, CVector2i(10,10), CVector2i(150,40),"Win limit:", this, "LABEL", label1, CONTROL_SNAP_BOTTOM);
-		label1->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
-		label1->toolTips = "The wins limit for CTF and CB.\n0 = infinite";
-		txt_winLimit = new CControl(instance, CVector2i(10,10), CVector2i(500,40),"No limits", this, "SLIDER", label1, CONTROL_SNAP_RIGHT);
-		txt_winLimit->value = gameVar.sv_winLimit;
-		txt_winLimit->valueMin = 0;
-		txt_winLimit->valueMax = 500;
-
-		//--- Game time limit
-		label1 = new CControl(instance, CVector2i(10,10), CVector2i(150,40),"Game time limit:", this, "LABEL", label1, CONTROL_SNAP_BOTTOM);
-		label1->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
-		label1->toolTips = "The total game time limit for FFA, TDM, CTF in minute.\n0 = infinite";
-		txt_gameTimeLimit = new CControl(instance, CVector2i(10,10), CVector2i(300,40),"15", this, "SLIDER", label1, CONTROL_SNAP_RIGHT);
-		txt_gameTimeLimit->value = (int)(gameVar.sv_gameTimeLimit / 60.0f);
-		txt_gameTimeLimit->valueMin = 0;
-		txt_gameTimeLimit->valueMax = 120;
-		btn_gameTimePreset[0] = new CControl(instance, CVector2i(10,10), CVector2i(60,40),"10mins", this, "BUTTON", txt_gameTimeLimit, CONTROL_SNAP_RIGHT);
-		btn_gameTimePreset[1] = new CControl(instance, CVector2i(10,10), CVector2i(60,40),"15mins", this, "BUTTON", btn_gameTimePreset[0], CONTROL_SNAP_RIGHT);
-		btn_gameTimePreset[2] = new CControl(instance, CVector2i(10,10), CVector2i(60,40),"30mins", this, "BUTTON", btn_gameTimePreset[1], CONTROL_SNAP_RIGHT);
-		btn_gameTimePreset[3] = new CControl(instance, CVector2i(10,10), CVector2i(60,40),"1hour", this, "BUTTON", btn_gameTimePreset[2], CONTROL_SNAP_RIGHT);
-
-		//--- Time to spawn
-		label1 = new CControl(instance, CVector2i(10,10), CVector2i(150,40),"Time to spawn:", this, "LABEL", label1, CONTROL_SNAP_BOTTOM);
-		label1->toolTips = "The time babos wait before respawning in second.";
-		label1->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
-		txt_timeToSpawn = new CControl(instance, CVector2i(10,10), CVector2i(100,40),"7", this, "SLIDER", label1, CONTROL_SNAP_RIGHT);
-		txt_timeToSpawn->value = (int)gameVar.sv_timeToSpawn;
-		txt_timeToSpawn->valueMin = 0;
-		txt_timeToSpawn->valueMax = 60;
-
-		//--- Round time
-		label1 = new CControl(instance, CVector2i(10,10), CVector2i(150,40),"Round time limit:", this, "LABEL", label1, CONTROL_SNAP_BOTTOM);
-		label1->toolTips = "The time the red team has to plank the bomb in minute.";
-		label1->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
-		txt_roundTimeLimit = new CControl(instance, CVector2i(10,10), CVector2i(200,40),"3", this, "SLIDER", label1, CONTROL_SNAP_RIGHT);
-		txt_roundTimeLimit->value = (int)(gameVar.sv_roundTimeLimit / 60.0f);
-		txt_roundTimeLimit->valueMin = 1;
-		txt_roundTimeLimit->valueMax = 120;
-
-		//--- Bomb time
-		label1 = new CControl(instance, CVector2i(10,10), CVector2i(150,40),"Bomb time:", this, "LABEL", label1, CONTROL_SNAP_BOTTOM);
-		label1->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
-		label1->toolTips = "The time the blue team has to deactivate the bomb before it exploses in second.";
-		txt_bombTime = new CControl(instance, CVector2i(10,10), CVector2i(100,40),"60", this, "SPIN", label1, CONTROL_SNAP_RIGHT);
-		txt_bombTime->value = (int)gameVar.sv_bombTime;
-		txt_bombTime->valueMin = 10;
-		txt_bombTime->valueMax = 1200;
-
-	//--- FRIENDLY FIRE
-	separator = new CControl(instance, CVector2i(10,10), CVector2i(150,25),"Friendly Fire Setup", this, "SEPARATOR", label1, CONTROL_SNAP_BOTTOM, 15);
-
-		//--- Friendly fire
-		label1 = new CControl(instance, CVector2i(10,10), CVector2i(150,40),"Friendly fire:", this, "LABEL", separator, CONTROL_SNAP_BOTTOM);
-		label1->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
-		label1->toolTips = "Enable friendly fire.\nMeans you can kill teammate. (Not very babolike)";
-		chk_ff = new CControl(instance, CVector2i(10,10), CVector2i(25,25),"", this, "CHECK", label1, CONTROL_SNAP_RIGHT);
-		chk_ff->check = gameVar.sv_friendlyFire;
-
-		//--- Reflect damage
-		label1 = new CControl(instance, CVector2i(10,10), CVector2i(150,40),"Reflect damage:", this, "LABEL", label1, CONTROL_SNAP_BOTTOM);
-		label1->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
-		label1->toolTips = "You receive damage when hitting a teammate. (Not very babolike)";
-		chk_ffReflect = new CControl(instance, CVector2i(10,10), CVector2i(25,25),"", this, "CHECK", label1, CONTROL_SNAP_RIGHT);
-		chk_ffReflect->check = gameVar.sv_reflectedDamage;
-
-		//--- Force respawn
-		label1 = new CControl(instance, CVector2i(10,10), CVector2i(150,40),"Force respawn:", this, "LABEL", label1, CONTROL_SNAP_BOTTOM);
-		label1->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
-		label1->toolTips = "The player will not be prompted to press use key\nto respawn.";
-		chk_forceRespawn = new CControl(instance, CVector2i(10,10), CVector2i(25,25),"", this, "CHECK", label1, CONTROL_SNAP_RIGHT);
-		chk_forceRespawn->check = gameVar.sv_forceRespawn;
-
-	//--- MAPS
-	separator = new CControl(instance, CVector2i(10,10), CVector2i(150,25),"Map list", this, "SEPARATOR", label1, CONTROL_SNAP_BOTTOM, 15);
-
-	std::vector<CString> mapList;
-	GetMapList(mapList);
-
-	label1 = new CControl(instance, CVector2i(10,10), CVector2i(600,40),"Check the maps you want to include on this server.", this, "LABEL", separator, CONTROL_SNAP_BOTTOM,15);
-
-	if (!mapList.empty())
+	//--- Map rotation in the middle: every installed map, the picked ones numbered in play order
+	const int sessionW = u(406), ax = u(454), aw = w - ax - u(24) - sessionW;
+	pnl_rotation = new CControl(instance, CVector2i(ax + u(24), ly), CVector2i(aw - u(48), u(401)), "", this, "FRAME");
+	pnl_rotation->noFill = true;
+	// three columns at full width, beside the scroll bar
+	const int inner = aw - u(48) - u(40), columns = std::max(1, (inner + u(9)) / u(184)), tw = (inner - (columns - 1) * u(9)) / columns;
+	GetMapList(mapNames);
+	for (int i = 0; i < (int)mapNames.size(); ++i)
 	{
-		CString filename = mapList[0];
-
-		int tileX, tileY;
-		int topH;
-		tileX = label1->localPos[0] + 15;
-		tileY = label1->localPos[1] + label1->size[1] + 15;
-
-		//--- Map
-	//	label1 = new CControl(instance, CVector2i(10,10), CVector2i(200,64),filename, this, "LABEL", label1, CONTROL_SNAP_BOTTOM);
-	//	label1->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
-		CControl * mapImg = new CControl(instance, CVector2i(tileX,tileY), CVector2i(64,64),filename, this, "CHECK");
-		mapImg->imgColor.set(1,1,1);
-//		mapImg->perfectFitTexture = true;
-		mapImg->texture = loadMapPreview(filename);
-		mapImg->textureCorner = g_sizeReal;
-		mapImg->useTextureCorner = true;
-		mapImg->size = g_size * 5;
-		mapImg->foreColor.set(1,1,1);
-		chk_maps.push_back(mapImg);
-		topH = mapImg->size[1] + 15;
-		tileX = label1->localPos[0] + 15;
-		tileX += mapImg->size[0] + 15;
-
-
-
-		//--- We tile it
-
-		for (size_t mi = 1; mi < mapList.size(); ++mi)
-		{
-			{
-				CString filename = mapList[mi];
-
-
-				//--- Map
-			//	label1 = new CControl(instance, CVector2i(10,10), CVector2i(200,64),filename, this, "LABEL", label1, CONTROL_SNAP_BOTTOM);
-			//	label1->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
-				mapImg = new CControl(instance, CVector2i(10,10), CVector2i(64,64),filename, this, "CHECK");
-				mapImg->imgColor.set(1,1,1);
-		//		mapImg->perfectFitTexture = true;
-				mapImg->texture = loadMapPreview(filename);
-				mapImg->size = g_size * 5;
-				mapImg->textureCorner = g_sizeReal;
-				mapImg->useTextureCorner = true;
-
-				if (tileX + mapImg->size[0] > 700)
-				{
-					tileX = label1->localPos[0] + 15;
-					tileY += topH;
-					topH = 0;
-				}
-				mapImg->localPos[0] = tileX;
-				mapImg->localPos[1] = tileY;
-
-				mapImg->foreColor.set(1,1,1);
-				chk_maps.push_back(mapImg);
-
-				mapImg->localPos[0] = tileX;
-				mapImg->localPos[1] = tileY;
-				tileX += mapImg->size[0] + 15;
-				if (topH < mapImg->size[1] + 15) topH = mapImg->size[1] + 15;
-			}
-		}
+		CControl* thumb = new CControl(pnl_rotation, CVector2i(i % columns * (tw + u(9)), i / columns * u(130)), CVector2i(tw, u(116)), "", this, "BUTTON");
+		thumb->noFill = true;
+		thumbs.push_back(thumb);
+		mapTextures.push_back(loadMapPreview(mapNames[i]));
+		mapSizes.push_back(g_size);
+		mapCorners.push_back(g_sizeReal);
 	}
+	if (!mapNames.empty())
+		rotation.push_back(0);
 
+	//--- Session, on the right
+	pnl_session = new CControl(instance, CVector2i(0, 0), instance->size, "", this, "FRAME");
+	pnl_session->noFill = true;
+	pnl_session->scrolls = false;
+	const int sx = w - sessionW + u(24), sw = sessionW - u(48);
+	txt_gameName = new CControl(pnl_session, CVector2i(sx, ly + u(30)), CVector2i(sw, u(46)), gameVar.sv_gameName, this, "EDIT");
+	spn_maxPlayer = spin(pnl_session, CVector2i(sx, ly + u(129)), sw, gameVar.sv_maxPlayer, 1, 32, this);
+	txt_password = new CControl(pnl_session, CVector2i(sx, ly + u(233)), CVector2i(sw, u(46)), gameVar.sv_password, this, "EDIT");
+	txt_password->password = true;
+	txt_password->placeholder = "Optional";
 
-	instance->backColor.set(0,.3f,.7f);
-	instance->imgColor = instance->backColor;
+	//--- Advanced settings, in place of the map rotation and the session
+	pnl_advanced = new CControl(instance, CVector2i(0, 0), instance->size, "", this, "FRAME");
+	pnl_advanced->noFill = true;
+	pnl_advanced->scrolls = false;
+	pnl_advanced->visible = false;
+	const int vx = ax + u(24), vw = (w - ax - u(48) - u(26)) / 2, c2 = vx + vw + u(26);
+	fld_ruleset = cycle(pnl_advanced, CVector2i(vx, ly + u(30)), vw, this);
+	spn_bots = spin(pnl_advanced, CVector2i(vx, ly + u(128)), vw, gameVar.sv_bots, 0, 32, this);
+	spn_timeToSpawn = spin(pnl_advanced, CVector2i(vx, ly + u(226)), vw, (int)gameVar.sv_timeToSpawn, 0, 60, this);
+	chk_forceRespawn = new CControl(pnl_advanced, CVector2i(vx, ly + u(308)), CVector2i(vw, u(27)), "Automatic respawn", this, "CHECK");
+	chk_forceRespawn->check = gameVar.sv_forceRespawn;
+	spn_immunity = spin(pnl_advanced, CVector2i(c2, ly + u(30)), vw, (int)gameVar.sv_spawnImmunityTime, 0, 3, this);
+	spn_port = spin(pnl_advanced, CVector2i(c2, ly + u(128)), vw, gameVar.sv_port, 1000, 65000, this);
+
+	for (CControl* field : {txt_gameName, txt_password})
+		field->fontSize = 24 * R;
+
+	btn_start = new CControl(parent, CVector2i(0, 0), CVector2i(u(224), u(55)), "Start and join", this, "BUTTON");
+	btn_start->look = CControl::LOOK_PRIMARY;
+	action = btn_start;
+	statusLine = "The server stops when you disconnect.";
 
 	animY = 0;
 	velY = 0;
@@ -467,6 +326,8 @@ CHost::CHost(CControl * in_parent, CControl * in_alignTo)
 
 CHost::~CHost()
 {
+	for (unsigned int& texture : mapTextures)
+		dktDeleteTexture(&texture);
 	dksDeleteSound(m_sfxClic);
 	dksDeleteSound(m_sfxOver);
 }
@@ -474,164 +335,140 @@ CHost::~CHost()
 
 void CHost::MouseEnter(CControl * control)
 {
-	if (control->style == "BUTTON" || control->style == "LISTBOX" || control->style == "CHECK")
-	{
+	if (control->style == "BUTTON" || control->style == "CHECK")
 		dksPlaySound(m_sfxOver, -1, 200);
-	}
 }
-void CHost::MouseLeave(CControl * control)
-{
-}
-void CHost::MouseDown(CControl * control)
-{
-}
-void CHost::MouseUp(CControl * control)
-{
-}
-void CHost::MouseMove(CControl * control)
-{
-}
+
 void CHost::Click(CControl * control)
 {
-	if (control->style == "BUTTON" || control->style == "LISTBOX" || control->style == "CHECK")
-	{
+	if (control->style == "BUTTON" || control->style == "CHECK")
 		dksPlaySound(m_sfxClic, -1, 200);
-	}
-	if (control == btn_maxPlayerPreset[0])
+
+	// a cycle's left third steps back
+	const int step = menuManager.mousePos[0] < control->pos[0] + control->size[0] / 3 ? -1 : 1;
+	if (control == fld_mode)
+		gameVar.sv_gameType = (gameVar.sv_gameType + step + 4) % 4;
+	if (control == fld_spawnType)
+		gameVar.sv_spawnType = 1 - gameVar.sv_spawnType;
+	if (control == fld_ruleset)
+		gameVar.sv_serverType = 1 - gameVar.sv_serverType;
+	if (control == btn_advanced)
 	{
-		txt_maxPlayer->value = 4;
-		txt_maxPlayer->text = CString("") + txt_maxPlayer->value;
+		advanced = !advanced;
+		btn_advanced->icon = advanced ? "up" : "down";
+		pnl_advanced->visible = advanced;
+		pnl_rotation->visible = pnl_session->visible = !advanced;
 	}
-	if (control == btn_maxPlayerPreset[1])
-	{
-		txt_maxPlayer->value = 8;
-		txt_maxPlayer->text = CString("") + txt_maxPlayer->value;
-	}
-	if (control == btn_maxPlayerPreset[2])
-	{
-		txt_maxPlayer->value = 16;
-		txt_maxPlayer->text = CString("") + txt_maxPlayer->value;
-	}
-	if (control == btn_maxPlayerPreset[3])
-	{
-		txt_maxPlayer->value = 32;
-		txt_maxPlayer->text = CString("") + txt_maxPlayer->value;
-	}
-	if (control == btn_gameTimePreset[0])
-	{
-		txt_gameTimeLimit->value = 10;
-		txt_gameTimeLimit->text = CString("") + txt_gameTimeLimit->value;
-	}
-	if (control == btn_gameTimePreset[1])
-	{
-		txt_gameTimeLimit->value = 15;
-		txt_gameTimeLimit->text = CString("") + txt_gameTimeLimit->value;
-	}
-	if (control == btn_gameTimePreset[2])
-	{
-		txt_gameTimeLimit->value = 30;
-		txt_gameTimeLimit->text = CString("") + txt_gameTimeLimit->value;
-	}
-	if (control == btn_gameTimePreset[3])
-	{
-		txt_gameTimeLimit->value = 60;
-		txt_gameTimeLimit->text = CString("") + txt_gameTimeLimit->value;
-	}
+	for (int i = 0; i < (int)thumbs.size(); ++i)
+		if (control == thumbs[i])
+		{
+			auto picked = std::find(rotation.begin(), rotation.end(), i);
+			if (picked == rotation.end())
+				rotation.push_back(i);
+			else
+				rotation.erase(picked);
+		}
+
 	if (control == btn_start)
 	{
 		//--- We firstly save the options
 		gameVar.sv_gameName = txt_gameName->text;
 		gameVar.sv_password = txt_password->text;
-		gameVar.sv_gameType = lst_gameType->selectedIndex;
-      gameVar.sv_serverType = lst_serverType->selectedIndex;
-      gameVar.sv_spawnType = lst_spawnType->selectedIndex;
-		gameVar.sv_maxPlayer = txt_maxPlayer->value;      
-		gameVar.sv_port = txt_port->value;
-
-		gameVar.sv_scoreLimit = txt_scoreLimit->value;
-		gameVar.sv_winLimit = txt_winLimit->value;
-		gameVar.sv_gameTimeLimit = (float)txt_gameTimeLimit->value * 60;
-		gameVar.sv_timeToSpawn = (float)txt_timeToSpawn->value;
-		gameVar.sv_roundTimeLimit = (float)txt_roundTimeLimit->value * 60;
-		gameVar.sv_bombTime = (float)txt_bombTime->value;
-
+		gameVar.sv_maxPlayer = spn_maxPlayer->value;
+		gameVar.sv_port = spn_port->value;
+		gameVar.sv_scoreLimit = spn_scoreLimit->value;
+		gameVar.sv_winLimit = spn_winLimit->value;
+		gameVar.sv_gameTimeLimit = (float)spn_timeLimit->value * 60;
+		gameVar.sv_timeToSpawn = (float)spn_timeToSpawn->value;
+		gameVar.sv_spawnImmunityTime = (float)spn_immunity->value;
+		gameVar.sv_bots = spn_bots->value;
 		gameVar.sv_friendlyFire = chk_ff->check;
 		gameVar.sv_reflectedDamage = chk_ffReflect->check;
 		gameVar.sv_forceRespawn = chk_forceRespawn->check;
 
-		//--- We launch the server, then add the maps
-		// On colle la première map
-		CString command = "host ";
-		bool firstCheck = true;
-
-		// On ajoute les maps
-		for (int i=0;i<(int)chk_maps.size();++i)
-		{
-			if (chk_maps[i]->check)
-			{
-				if (firstCheck)
-				{
-					command += chk_maps[i]->text;
-					console->sendCommand(command);
-					firstCheck = false;
-				}
-				else
-				{
-					command = CString("addmap ") + chk_maps[i]->text;
-					console->sendCommand(command);
-				}
-			}
-		}
-
-		if (firstCheck)
-		{
-			console->sendCommand("host CTF-Daivuk");
-			console->add("\x9> Warning : No map selected, default CTF-Daivuk launched.");
-		}
-
-		//--- That's it
+		//--- We launch the server on the first map of the rotation, then add the others
+		if (rotation.empty() && !mapNames.empty())
+			rotation.push_back(0);
+		for (int i = 0; i < (int)rotation.size(); ++i)
+			console->sendCommand(CString(i == 0 ? "host " : "addmap ") + mapNames[rotation[i]]);
 	}
 }
+
 void CHost::Validate(CControl * control)
 {
 	if (control->style == "EDIT")
-	{
 		dksPlaySound(m_sfxClic, -1, 200);
-	}
-
-	if (control == txt_gameTimeLimit)
-	{
-		int value = txt_gameTimeLimit->text.toInt();
-		if (txt_gameTimeLimit->text == "No limits") return;
-		if (value <= 0) {txt_gameTimeLimit->text = "No limits"; return;}
-		if (value > 65000) value = 65000;
-		txt_gameTimeLimit->text = CString("") + value;
-	}
-	if (control == txt_port)
-	{
-		int value = txt_port->text.toInt();
-		if (value < 1000) value = 1000;
-		if (value > 65000) value = 65000;
-		txt_port->text = CString("") + value;
-	}
-	if (control == txt_scoreLimit)
-	{
-		int value = txt_scoreLimit->text.toInt();
-		if (txt_scoreLimit->text == "No limits") return;
-		if (value <= 0) {txt_scoreLimit->text = "No limits"; return;}
-		if (value > 65000) value = 65000;
-		txt_scoreLimit->text = CString("") + value;
-	}
-	if (control == txt_winLimit)
-	{
-		int value = txt_winLimit->text.toInt();
-		if (txt_winLimit->text == "No limits") return;
-		if (value <= 0) {txt_winLimit->text = "No limits"; return;}
-		if (value > 65000) value = 65000;
-		txt_winLimit->text = CString("") + value;
-	}
 }
 
+void CHost::Paint(CControl* control)
+{
+	namespace k = ui::kit;
+	const float R = k::R, x = (float)control->pos[0], y = (float)control->pos[1], w = (float)control->size[0], h = (float)control->size[1];
+	const k::State state = menuManager.hoveringControl == control ? k::HOVER : k::NORMAL;
+	if (control == instance)
+	{
+		k::pageTitle("Host game", "Set up a match, choose its maps and decide how players can join.", x, y);
+		block(x, y + 167 * R, 430 * R, 503 * R, "Match");
+		const float lx = x + 24 * R, ly = y + 245 * R;
+		k::text("Mode", lx, ly, 22 * R);
+		k::text(SCORE_LABELS[gameVar.sv_gameType], lx, ly + 97 * R, 22 * R);
+		k::text("Win limit", lx, ly + 192 * R, 22 * R);
+		k::text("Time limit (min)", lx + 202 * R, ly + 192 * R, 22 * R);
+		k::text("Spawn type", lx, ly + 288 * R, 22 * R);
+		const float sessionW = 406 * R, ax = x + 454 * R;
+		if (advanced)
+		{
+			const float vw = (w - 454 * R - 74 * R) / 2, vx = ax + 24 * R, c2 = vx + vw + 26 * R;
+			block(ax, y + 167 * R, w - 454 * R, 570 * R, "Advanced settings");
+			k::text("Ruleset", vx, ly, 22 * R);
+			k::text("Fill slots with bots", vx, ly + 98 * R, 22 * R);
+			k::text("Respawn delay (s)", vx, ly + 196 * R, 22 * R);
+			k::text("Spawn protection (s)", c2, ly, 22 * R);
+			k::text("Server port", c2, ly + 98 * R, 22 * R);
+		}
+		else
+		{
+			block(ax, y + 167 * R, x + w - ax - 24 * R - sessionW, 503 * R, "Map rotation");
+			const float sx = x + w - sessionW;
+			block(sx, y + 167 * R, sessionW, 503 * R, "Session");
+			k::text("Server name", sx + 24 * R, ly, 22 * R);
+			k::text("Player slots", sx + 24 * R, ly + 99 * R, 22 * R);
+			k::text("Join password", sx + 24 * R, ly + 203 * R, 22 * R);
+		}
+		return;
+	}
+	for (int i = 0; i < (int)thumbs.size(); ++i)
+		if (control == thumbs[i])
+		{
+			const int order = (int)(std::find(rotation.begin(), rotation.end(), i) - rotation.begin()) + 1;
+			const bool picked = order <= (int)rotation.size();
+			k::plate(x, y, w, h, state == k::HOVER ? k::RAISED : k::PANEL);
+			if (picked)
+				k::flat(x, y, 4 * R, h, k::AMBER);
+			// the map's walls, fitted into the space above the name
+			const float fw = w - 16 * R, fh = h - 37 * R, mw = (float)mapSizes[i][0], mh = (float)mapSizes[i][1];
+			const float scale = std::min(fw / mw, fh / mh);
+			k::imagePart(mapTextures[i], x + 8 * R + (fw - mw * scale) / 2, y + 5 * R + (fh - mh * scale) / 2, mw * scale, mh * scale, 0, 1 - mapCorners[i][1],
+						 mapCorners[i][0], 1);
+			k::text(mapNames[i].s, x + 11 * R, y + h - 28 * R, 21 * R);
+			if (picked)
+			{
+				k::flat(x + w - 52 * R, y + 5 * R, 22 * R, 22 * R, k::AMBER);
+				k::glyph("check", x + w - 50 * R, y + 7 * R, 18 * R, k::OIL);
+				k::flat(x + w - 28 * R, y + 5 * R, 23 * R, 22 * R, k::AMBER);
+				k::text(CString("%i", order).s, x + w - 16.5f * R, y + 4 * R, 21 * R, k::BODY_STRONG, k::OIL, k::CENTRE);
+			}
+			return;
+		}
+	const char* value = nullptr;
+	if (control == fld_mode)
+		value = MODES[gameVar.sv_gameType];
+	if (control == fld_spawnType)
+		value = SPAWN_TYPES[gameVar.sv_spawnType];
+	if (control == fld_ruleset)
+		value = RULESETS[gameVar.sv_serverType];
+	if (value)
+		k::field(value, x, y, w, h, state, k::FIELD_CYCLE);
+}
 
 #endif
-

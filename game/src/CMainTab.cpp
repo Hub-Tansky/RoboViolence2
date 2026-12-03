@@ -135,6 +135,11 @@ void CMainTab::renderShell()
 
 	// footer: the version on the right of the content column, Resume on its left while a game runs
 	const float width = std::min(W - 180 * R, 1540 * R), left = (W - width) / 2;
+	if (current && current->statusLine)
+	{
+		k::flat(0, 950 * R, W, 42 * R, k::PANEL, .94f);
+		k::text(current->statusLine, left, 956 * R, 23 * R, k::BODY_STRONG);
+	}
 	k::flat(0, 992 * R, W, H - 992 * R, k::RAISED);
 	k::line(0, 992 * R, W);
 	k::text(CString(gameVar.lang_version.s, g_releaseVersion).s, left + width, 1020 * R, 22 * R, k::BODY, k::DIM, k::RIGHT);
