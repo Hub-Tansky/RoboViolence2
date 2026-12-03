@@ -1,5 +1,4 @@
 // S01 Welcome (ROBO-263): menu-screens.js welcomeScreen. Static text, so the page draws it all in Paint.
-#ifndef CONSOLE
 
 #	include "CWelcome.h"
 #	include "GameVar.h"
@@ -139,5 +138,3 @@ void CWelcome::Paint(CControl* control)
 			k::line(mx + 24 * R, my + 118 * R, mx + mw - 24 * R);
 	}
 }
-
-#endif

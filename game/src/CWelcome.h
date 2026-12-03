@@ -1,6 +1,5 @@
 // S01 Welcome (ROBO-263): how to play and the game modes, shown once on the first run (cl_welcomeShown).
-#ifndef CONSOLE
-#	pragma once
+#pragma once
 
 #	include "CPanel.h"
 
@@ -13,5 +12,3 @@ public:
 	void Click(CControl* control) override;
 	void Paint(CControl* control) override;
 };
-
-#endif

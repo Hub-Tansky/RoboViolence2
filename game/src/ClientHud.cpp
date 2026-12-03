@@ -1,7 +1,6 @@
 // The in-game HUD (ROBO-262, round 7 S13/S14, match-and-editor.js hudScreen): no frames, outlined text over the game.
 // Scores top-left, the match menu hint top-right, health, counters and bars bottom-right, the event feed and chat
 // beside the minimap (Game::renderMiniMap). Lengths are 1080p mock-up pixels times R, on the whole grid.
-#ifndef CONSOLE
 
 #	include "Client.h"
 #	include "KeyManager.h"
@@ -176,5 +175,3 @@ void Client::renderHud()
 	glPopAttrib();
 	ui::popOrtho();
 }
-
-#endif
