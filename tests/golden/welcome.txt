@@ -1,4 +1,4 @@
-# The Welcome page (ROBO-263), opened by hand: autotest runs skip it on the first run
+# The Welcome page (ROBO-263), opened by hand: autotest runs skip it on the first runs
 expect-scene menu
 menutab welcome
 wait 1
