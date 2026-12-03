@@ -19,7 +19,7 @@
 #ifndef CONSOLE
 #include "Game.h"
 #include "Helper.h"
-
+#	include "UiGrid.h"
 
 void renderStatsSlice(const CVector4f & sliceColor, char * text1, char* c1, char* c2, char* c3, char* c4, char* c5, char * pingText, int & vPos)
 {
@@ -206,85 +206,91 @@ void Game::renderSpectator(std::vector<Player*> & spectatorTeam, int & vPos)
 //
 void Game::renderStats()
 {
-	CVector2i res(800,600);// = dkwGetResolution();
-	dkglPushOrtho((float)res[0], (float)res[1]);
-		glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT);
-			glEnable(GL_BLEND);
-			glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-			glBegin(GL_QUADS);
-				glColor4f(0,0,0,1);
-				glVertex2f(0,0);
-				glColor4f(0,0,0,0);
-				glVertex2f(0,300);
-				glVertex2f(800,300);
-				glColor4f(0,0,0,1);
-				glVertex2f(800,0);
-			glEnd();
-			glBegin(GL_QUADS);
-				glColor4f(0,0,0,0);
-				glVertex2f(0,300);
-				glColor4f(0,0,0,1);
-				glVertex2f(0,600);
-				glVertex2f(800,600);
-				glColor4f(0,0,0,0);
-				glVertex2f(800,300);
-			glEnd();
-			glEnable(GL_TEXTURE_2D);
+	ui::pushOrtho(ui::ANCHOR_CENTRE); // the board is 800 wide at the grid centre
+	const float left = -ui::shift(ui::ANCHOR_CENTRE), right = ui::gridWidth() + left; // the backdrop spans the grid
+	glPushAttrib((GLbitfield)GL_ENABLE_BIT | (GLbitfield)GL_CURRENT_BIT);
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glBegin(GL_QUADS);
+	glColor4f(0, 0, 0, 1);
+	glVertex2f(left, 0);
+	glColor4f(0, 0, 0, 0);
+	glVertex2f(left, 300);
+	glVertex2f(right, 300);
+	glColor4f(0, 0, 0, 1);
+	glVertex2f(right, 0);
+	glEnd();
+	glBegin(GL_QUADS);
+	glColor4f(0, 0, 0, 0);
+	glVertex2f(left, 300);
+	glColor4f(0, 0, 0, 1);
+	glVertex2f(left, 600);
+	glVertex2f(right, 600);
+	glColor4f(0, 0, 0, 0);
+	glVertex2f(right, 300);
+	glEnd();
+	glEnable(GL_TEXTURE_2D);
 
-			// On construit la blue team vector et la red team vector puis on tri
-			std::vector<Player*> blueTeam;
-			std::vector<Player*> redTeam;
-			std::vector<Player*> ffaTeam;
-			std::vector<Player*> spectatorTeam;
-			spectatorPing=0;
-			bluePing = 0;
-			redPing = 0;
-			ffaPing = 0;
-			int j;
-			for (int i=0;i<MAX_PLAYER;++i)
+	// On construit la blue team vector et la red team vector puis on tri
+	std::vector<Player*> blueTeam;
+	std::vector<Player*> redTeam;
+	std::vector<Player*> ffaTeam;
+	std::vector<Player*> spectatorTeam;
+	spectatorPing = 0;
+	bluePing = 0;
+	redPing = 0;
+	ffaPing = 0;
+	int j;
+	for (int i = 0; i < MAX_PLAYER; ++i)
+	{
+		if (players[i])
+		{
+			switch (players[i]->teamID)
 			{
-				if (players[i])
-				{
-					switch (players[i]->teamID)
+				case PLAYER_TEAM_BLUE:
+					for (j = 0; j < (int)blueTeam.size(); ++j)
 					{
-					case PLAYER_TEAM_BLUE:
-						for (j=0;j<(int)blueTeam.size();++j)
-						{
-							if (players[i]->kills > blueTeam[j]->kills) break;
-						}
-						bluePing+=players[i]->ping;
-						blueTeam.insert(blueTeam.begin()+j, players[i]);
-						break;
-					case PLAYER_TEAM_RED:
-						for (j=0;j<(int)redTeam.size();++j)
-						{
-							if (players[i]->kills > redTeam[j]->kills) break;
-						}
-						redPing+=players[i]->ping;
-						redTeam.insert(redTeam.begin()+j, players[i]);
-						break;
-					case PLAYER_TEAM_SPECTATOR:
-						for (j=0;j<(int)spectatorTeam.size();++j)
-						{
-							if (players[i]->kills > spectatorTeam[j]->kills) break;
-						}
-						spectatorPing+=players[i]->ping;
-						spectatorTeam.insert(spectatorTeam.begin()+j, players[i]);
-						break;
+						if (players[i]->kills > blueTeam[j]->kills)
+							break;
 					}
-
-					// On les class tous dans le ffa (sauf spectator)
-					if (players[i]->teamID != PLAYER_TEAM_SPECTATOR)
+					bluePing += players[i]->ping;
+					blueTeam.insert(blueTeam.begin() + j, players[i]);
+					break;
+				case PLAYER_TEAM_RED:
+					for (j = 0; j < (int)redTeam.size(); ++j)
 					{
-						for (j=0;j<(int)ffaTeam.size();++j)
-						{
-							if (players[i]->score > ffaTeam[j]->score) break;
-						}
-						ffaPing+=players[i]->ping;
-						ffaTeam.insert(ffaTeam.begin()+j, players[i]);
+						if (players[i]->kills > redTeam[j]->kills)
+							break;
 					}
-				}
+					redPing += players[i]->ping;
+					redTeam.insert(redTeam.begin() + j, players[i]);
+					break;
+				case PLAYER_TEAM_SPECTATOR:
+					for (j = 0; j < (int)spectatorTeam.size(); ++j)
+					{
+						if (players[i]->kills > spectatorTeam[j]->kills)
+							break;
+					}
+					spectatorPing += players[i]->ping;
+					spectatorTeam.insert(spectatorTeam.begin() + j, players[i]);
+					break;
+				default:
+					break;
 			}
+
+			// On les class tous dans le ffa (sauf spectator)
+			if (players[i]->teamID != PLAYER_TEAM_SPECTATOR)
+			{
+				for (j = 0; j < (int)ffaTeam.size(); ++j)
+				{
+					if (players[i]->score > ffaTeam[j]->score)
+						break;
+				}
+				ffaPing += players[i]->ping;
+				ffaTeam.insert(ffaTeam.begin() + j, players[i]);
+			}
+		}
+	}
 
 			if (blueTeam.size() > 0) bluePing /= (int)blueTeam.size();
 			if (redTeam.size() > 0) redPing /= (int)redTeam.size();
@@ -344,7 +350,7 @@ void Game::renderStats()
 			spectatorTeam.clear();
 			ffaTeam.clear();
 		glPopAttrib();
-	dkglPopOrtho();
+		ui::popOrtho();
 }
 #endif
 

@@ -12,7 +12,7 @@
 - **Grid:** 600 units high, `600 x viewport aspect` wide, never under 800 (`ui::gridWidth`). One unit is square; 1 unit = 1.8 px at 1080p. Mouse positions map through the same viewport (`ui::cursorX/Y`), so clicks land on what is drawn.
 - **Anchors:** a layout written for the 800 grid sits at `ui::anchorShift`: 0 (left), `(W-800)/2` (centre), `W-800` (right). Top-level `CControl`s carry `anchor` (default centre) in `pos`, so their children, hit tests and scissors follow; immediate-mode drawing pushes `ui::pushOrtho(anchor)`. The HUD's health, heat and counters anchor right, the rest of the old HUD centre; the editor's cell readout right, its minimap left.
 - **Text:** the TTF atlas has 8 texels between glyph cells and trilinear mip filtering with a -0.5 LOD bias, so 14-24 px text blends mip levels instead of snapping to a soft one, with no bleed down to quarter size.
-- **Widescreen (Bars)** leaves the Options list (shown as Stretch); `r_widescreen 2` still works, and its 4:3 viewport is simply an 800 grid.
+- **Widescreen (Bars)** leaves the Options list (shown as Stretch); `r_widescreen 2` still works from the console or config, and its 4:3 viewport is simply an 800 grid; applying Options saves it as 1.
 
 ## Consequences
 - Existing pages keep their layout and lose only the stretch; at 16:9 they sit centred with the sides free, which ROBO-262 and ROBO-263 fill.

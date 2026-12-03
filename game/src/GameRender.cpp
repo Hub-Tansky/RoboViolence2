@@ -22,6 +22,7 @@
 #	include "Console.h"
 #	include "Scene.h"
 #	include "ViewGeometry.h"
+#	include "UiGrid.h"
 
 extern Scene * scene;
 
@@ -648,7 +649,7 @@ void Game::render()
 //
 void Game::renderMiniMap()
 {
-	CVector2i res(800,600);// = dkwGetResolution();
+	CVector2f res(ui::gridWidth(), ui::GRID_H); // ROBO-305: the UI grid, minimap at its left edge
 
 	dkglPushOrtho((float)res[0], (float)res[1]);
 		glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT);
