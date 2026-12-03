@@ -1,8 +1,6 @@
 // The interface grid of this frame's viewport (ROBO-305, UiGrid.h)
-#ifndef CONSOLE
-
-#	include "UiGrid.h"
-#	include "Zeven.h"
+#include "UiGrid.h"
+#include "Zeven.h"
 
 namespace ui
 {
@@ -15,12 +13,6 @@ namespace ui
 	float shift(Anchor a)
 	{
 		return anchorShift(a, gridWidth());
-	}
-
-	float pixel()
-	{
-		const view::Rect v = view::current();
-		return v.h > 0 ? GRID_H / (float)v.h : 1;
 	}
 
 	int cursorX()
@@ -46,10 +38,7 @@ namespace ui
 
 	void scissor(float x, float y, float w, float h)
 	{
-		const view::Rect v = view::current();
-		const float s = (float)v.h / GRID_H;
-		glScissor((GLint)((float)v.x + x * s), (GLint)((float)v.h - (y + h) * s), (GLsizei)(w * s + 1), (GLsizei)(h * s + 1));
+		const PixelRect r = toPixels(x, y, w, h, view::current());
+		glScissor((GLint)r.x, (GLint)r.y, (GLsizei)(r.w + 1), (GLsizei)(r.h + 1));
 	}
 }
-
-#endif

@@ -46,10 +46,21 @@ namespace ui
 		return v.h > 0 ? py * GRID_H / v.h : 0;
 	}
 
+	// Window pixel rectangle (x, y from the bottom, w, h) of a grid rectangle (y from the top), as glScissor takes it
+	struct PixelRect
+	{
+		float x, y, w, h;
+	};
+	inline PixelRect toPixels(float x, float y, float w, float h, const view::Rect& v)
+	{
+		const float sx = static_cast<float>(v.w) / gridWidth(v.w, v.h);
+		const float sy = static_cast<float>(v.h) / GRID_H;
+		return {static_cast<float>(v.x) + x * sx, static_cast<float>(v.h) - (y + h) * sy, w * sx, h * sy};
+	}
+
 	// This frame's grid (client only, UiGrid.cpp)
 	float gridWidth();
 	float shift(Anchor a);
-	float pixel(); // grid units per window pixel: a 1 pixel line is pixel() units wide
 
 	// Cursor in grid units (no anchor shift)
 	int cursorX();

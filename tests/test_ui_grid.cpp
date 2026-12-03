@@ -39,6 +39,13 @@ int main()
 	check(near(ui::gridWidth(bars.w, bars.h), 800), "bars viewport is the 800 grid");
 	check(near(ui::toGridX(bars.x, bars), 0), "bars: x is counted from the viewport");
 
+	// the scissor lands where the ortho draws, also when a window narrower than 4:3 keeps the 800 grid
+	const view::Rect tall = view::rect(1280, 1024, 1);
+	const ui::PixelRect r = ui::toPixels(400, 0, 100, 600, tall);
+	check(near(r.x, 640) && near(r.w, 160) && near(r.y, 0) && near(r.h, 1024), "5:4 scissor follows the 800 grid");
+	const ui::PixelRect c = ui::toPixels(0, 0, w, 600, full);
+	check(near(c.x, 0) && near(c.w, 1920) && near(c.h, 1080), "16:9 scissor spans the window");
+
 	if (failures == 0)
 		std::printf("ok\n");
 	return failures ? 1 : 0;
