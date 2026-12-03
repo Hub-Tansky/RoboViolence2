@@ -891,6 +891,8 @@ void CControl::renderLook()
 		{
 			const float s27 = 27 * k::R;
 			k::check(x, y + (h - s27) / 2, check, state);
+			if (!text.isNull()) // a round 7 check carries its label on the right (ROBO-263)
+				k::text(text.s, x + 39 * k::R, y + (h - s27) / 2 - k::R, 24 * k::R, k::BODY, enable ? k::INK : k::DIM);
 			drawText = false;
 		}
 		else if (style == "EDIT")

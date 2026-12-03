@@ -990,7 +990,16 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				tab->Click(t.button);
 				return;
 			}
-		add("\x9> usage: menutab profile|browser|host|editor|options");
+		// the Options sub-pages (ROBO-263)
+		const char* subs[COption::SUBS] = {"controls", "video", "hud"};
+		for (int i = 0; i < COption::SUBS; ++i)
+			if (tokenize == subs[i])
+			{
+				tab->Click(tab->btn_option);
+				tab->option->showSub(i);
+				return;
+			}
+		add("\x9> usage: menutab profile|browser|host|editor|options|controls|video|hud");
 		return;
 	}
 	// Clicks the editor's Open button, the open dialog's OK or Cancel, or picks a map in the Open list; then prints whether
