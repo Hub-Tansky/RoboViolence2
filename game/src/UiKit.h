@@ -82,6 +82,8 @@ namespace ui
 		// Textures by asset id, loaded once; 0 when the id has no file
 		unsigned int texture(const char* id);
 		void image(unsigned int tex, float x, float y, float w, float h, float alpha = 1);
+		// The part u0..u1, v0..v1 of a texture (v from the top)
+		void imagePart(unsigned int tex, float x, float y, float w, float h, float u0, float v0, float u1, float v1);
 		// A glyph (textures/ui/<name>, white on transparent) tinted with c
 		void glyph(const char* name, float x, float y, float size, const Colour& c = INK);
 		// The 16 px inset tile (textures/ui/inset, inset-amber) as a 9-slice square

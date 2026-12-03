@@ -69,7 +69,7 @@ COption::COption(CControl * in_parent, CControl * in_alignTo)
 	parent = in_parent;
 
 	//--- Da big frame
-	instance = new CControl(parent, CVector2i(0, 0), CVector2i(736, ui::kit::PAGE_H), "", this, "FRAME", in_alignTo, CONTROL_SNAP_BOTTOM);
+	instance = new CControl(parent, CVector2i(0, 0), CVector2i(ui::kit::pageWidth(), ui::kit::PAGE_H), "", this, "FRAME", in_alignTo, CONTROL_SNAP_BOTTOM);
 	instance->borderColor.set(1,.5f,.25f);
 
 	//--- Labels and controls

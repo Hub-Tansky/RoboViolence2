@@ -35,7 +35,7 @@ CEditor::CEditor(CControl * in_parent, CControl * in_alignTo)
 	parent = in_parent;
 
 	//--- Da big frame
-	instance = new CControl(parent, CVector2i(0, 0), CVector2i(736, ui::kit::PAGE_H), "", this, "FRAME", in_alignTo, CONTROL_SNAP_BOTTOM);
+	instance = new CControl(parent, CVector2i(0, 0), CVector2i(ui::kit::pageWidth(), ui::kit::PAGE_H), "", this, "FRAME", in_alignTo, CONTROL_SNAP_BOTTOM);
 	instance->borderColor.set(1,.5f,.25f);
 
 	btn_edit = new CControl(instance, CVector2i(20,10), CVector2i(75, 25), "Edit", this, "BUTTON");

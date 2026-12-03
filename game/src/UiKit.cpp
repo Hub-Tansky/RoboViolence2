@@ -176,6 +176,25 @@ namespace ui
 			glEnd();
 		}
 
+		void imagePart(unsigned int tex, float x, float y, float w, float h, float u0, float v0, float u1, float v1)
+		{
+			if (!tex)
+				return;
+			glEnable(GL_TEXTURE_2D);
+			glBindTexture(GL_TEXTURE_2D, tex);
+			glColor4f(1, 1, 1, 1);
+			glBegin(GL_QUADS);
+			glTexCoord2f(u0, 1 - v0);
+			glVertex2f(x, y);
+			glTexCoord2f(u0, 1 - v1);
+			glVertex2f(x, y + h);
+			glTexCoord2f(u1, 1 - v1);
+			glVertex2f(x + w, y + h);
+			glTexCoord2f(u1, 1 - v0);
+			glVertex2f(x + w, y);
+			glEnd();
+		}
+
 		void glyph(const char* name, float x, float y, float size, const Colour& c)
 		{
 			const unsigned int tex = texture((std::string("textures/ui/") + name).c_str());

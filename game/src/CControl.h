@@ -176,6 +176,7 @@ public:
 	bool fontDim = false;
 	CString placeholder; // shown dim in an empty EDIT without focus
 	bool defaultButton = false; // drawn focused: Enter presses it in a dialog (ROBO-263)
+	bool scrolls = true; // false: never shows scroll bars, children past its edge are clipped (ROBO-263)
 	bool wide = false; // its children may use the whole grid width, not only its 800 (the menu root, ROBO-263)
 
 public:

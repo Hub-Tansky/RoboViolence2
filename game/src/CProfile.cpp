@@ -31,7 +31,7 @@ CProfile::CProfile(CControl * in_parent, CControl * in_alignTo)
 	parent = in_parent;
 
 	//--- Da big frame
-	instance = new CControl(parent, CVector2i(0, 0), CVector2i(736, ui::kit::PAGE_H), "", this, "FRAME", in_alignTo, CONTROL_SNAP_BOTTOM);
+	instance = new CControl(parent, CVector2i(0, 0), CVector2i(ui::kit::pageWidth(), ui::kit::PAGE_H), "", this, "FRAME", in_alignTo, CONTROL_SNAP_BOTTOM);
 	//instance->texture = dktCreateTextureFromFile("main/textures/Menu3Back.tga", DKT_FILTER_LINEAR);
 	//instance->borderColor.set(1,.5f,.25f);
 
@@ -50,6 +50,7 @@ CProfile::CProfile(CControl * in_parent, CControl * in_alignTo)
 	btn_clans = new CControl(instance, CVector2i(10,0),CVector2i(90,25),"Clans",this,"BUTTON", btn_registerClan, CONTROL_SNAP_RIGHT);
 	btn_clans->toolTips = "View list of registered clans.";
 
+	instance->scrolls = false; // the hidden account pages reach past it (ADR 0038)
 	userLogin = new CUserLogin(instance, btn_baboProfile);
 	friends = new CFriends(instance, btn_baboProfile);
 	account = new CAccount(instance, btn_baboProfile);

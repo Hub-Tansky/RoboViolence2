@@ -673,6 +673,14 @@ void CControl::update(float delay)
 
 void CControl::updateScrollRect()
 {
+	if (!scrolls)
+	{
+		if (vscroll)
+			vscroll->visible = false;
+		if (hscroll)
+			hscroll->visible = false;
+		return;
+	}
 	if (!partOfScroll)
 	{
 		scrollSize.set(0,0);
