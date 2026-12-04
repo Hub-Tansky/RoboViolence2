@@ -162,7 +162,7 @@ void CBrowser::Paint(CControl* control)
 		k::pageTitle("Game browser", "Select a server and join a match.", x, y);
 		k::text("Servers", x, y + 165 * R, 37 * R, k::HEADING);
 		k::flat(x, y + 220 * R, w, 48 * R, k::RAISED);
-		const char* heads[4] = {"Server name", "Mode", "Players", "Ping"};
+		const char* heads[4] = {"Server", "Mode", "Players", "Ping"};
 		const float columns[4] = {x + 23 * R, x + 625 * R, x + w - 298 * R, x + w - 23 * R};
 		for (int i = 0; i < 4; ++i)
 			k::text(heads[i], columns[i], y + 231 * R, 22 * R, k::BODY_STRONG, k::DIM, i == 3 ? k::RIGHT : k::LEFT);

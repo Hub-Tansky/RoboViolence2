@@ -56,6 +56,8 @@ Client::Client(Game * pGame)
 	isServer = false;
 	isChattingTeam = false;
 	isConnected = false;
+	connectWait = 0;
+	linkUp = false;
 	gotGameState = false;
 
 	proServer = false;
@@ -425,9 +427,7 @@ void Client::update(float delay)
 		//	scene->menu->currentMenu = MENU_SERVER_SHUTDOWN;
 		}
 		else if (result == 3)
-		{
-	//		isConnected = true;
-		}
+			linkUp = true;
 
 		// Si on pèse sur T, on tombe en mode chatting
 		/*if(game->roundState != GAME_PLAYING)
@@ -644,8 +644,14 @@ void Client::update(float delay)
 		needToShutDown = true;
 	}
 	else if (result == 3)
+		linkUp = true;
+	else if (!linkUp)
+		connectWait += delay;
+	if (!linkUp && connectWait > CONNECT_TIMEOUT && !needToShutDown)
 	{
-	//	isConnected = true;
+		// a blocked or silent address never answers the connect, and the client would wait forever
+		console->add(CString("\x3> Error : the server did not answer in %i seconds", (int)CONNECT_TIMEOUT));
+		needToShutDown = true;
 	}
 
 	if (game)

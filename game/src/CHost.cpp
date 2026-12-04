@@ -209,7 +209,6 @@ namespace
 {
 	const char* const MODES[4] = {"Free for all", "Team deathmatch", "Capture the flag", "Champion"};
 	const char* const SCORE_LABELS[4] = {"Player score limit", "Team score limit", "Capture limit", "Player score limit"};
-	const char* const SPAWN_TYPES[2] = {"Normal", "Ladder"};
 	const char* const RULESETS[2] = {"Normal", "Pro"};
 
 	// A round 7 block: a plate with a heading and a rule (as in COption.cpp)
@@ -258,13 +257,8 @@ CHost::CHost(CControl* in_parent, CControl* in_alignTo)
 	const int lx = u(24), ly = u(245), lw = u(382);
 	fld_mode = cycle(instance, CVector2i(lx, ly + u(30)), lw, this);
 	spn_scoreLimit = spin(instance, CVector2i(lx, ly + u(127)), lw, gameVar.sv_scoreLimit, 0, 500, this);
-	spn_winLimit = spin(instance, CVector2i(lx, ly + u(222)), u(176), gameVar.sv_winLimit, 0, 500, this);
-	spn_timeLimit = spin(instance, CVector2i(lx + u(202), ly + u(222)), u(180), (int)(gameVar.sv_gameTimeLimit / 60.0f), 0, 120, this);
-	fld_spawnType = cycle(instance, CVector2i(lx, ly + u(318)), lw, this);
-	chk_ff = new CControl(instance, CVector2i(lx, ly + u(390)), CVector2i(u(170), u(27)), "Friendly fire", this, "CHECK");
-	chk_ff->check = gameVar.sv_friendlyFire;
-	chk_ffReflect = new CControl(instance, CVector2i(lx + u(181), ly + u(390)), CVector2i(u(200), u(27)), "Reflect damage", this, "CHECK");
-	chk_ffReflect->check = gameVar.sv_reflectedDamage;
+	spn_winLimit = spin(instance, CVector2i(lx, ly + u(127)), lw, gameVar.sv_winLimit, 0, 500, this);
+	spn_timeLimit = spin(instance, CVector2i(lx, ly + u(222)), lw, (int)(gameVar.sv_gameTimeLimit / 60.0f), 0, 120, this);
 
 	btn_advanced = new CControl(instance, CVector2i(0, u(689)), CVector2i(u(283), u(53)), "Advanced settings", this, "BUTTON");
 	btn_advanced->icon = "down";
@@ -313,6 +307,14 @@ CHost::CHost(CControl* in_parent, CControl* in_alignTo)
 	chk_forceRespawn->check = gameVar.sv_forceRespawn;
 	spn_immunity = spin(pnl_advanced, CVector2i(c2, ly + u(30)), vw, (int)gameVar.sv_spawnImmunityTime, 0, 3, this);
 	spn_port = spin(pnl_advanced, CVector2i(c2, ly + u(128)), vw, gameVar.sv_port, 1000, 65000, this);
+	// Team rules, in team modes only
+	chk_ff = new CControl(pnl_advanced, CVector2i(c2, ly + u(232)), CVector2i(vw, u(27)), "Friendly fire", this, "CHECK");
+	chk_ff->check = gameVar.sv_friendlyFire;
+	chk_ffReflect = new CControl(pnl_advanced, CVector2i(c2, ly + u(274)), CVector2i(vw, u(27)), "Reflect teammate damage", this, "CHECK");
+	chk_ffReflect->check = gameVar.sv_reflectedDamage;
+	chk_autoBalance = new CControl(pnl_advanced, CVector2i(c2, ly + u(316)), CVector2i(vw, u(27)), "Auto-balance teams", this, "CHECK");
+	chk_autoBalance->check = gameVar.sv_autoBalance;
+	showModeFields();
 
 	for (CControl* field : {txt_gameName, txt_password})
 		field->fontSize = 24 * R;
@@ -350,9 +352,10 @@ void CHost::Click(CControl * control)
 	// a cycle's left third steps back
 	const int step = menuManager.mousePos[0] < control->pos[0] + control->size[0] / 3 ? -1 : 1;
 	if (control == fld_mode)
+	{
 		gameVar.sv_gameType = (gameVar.sv_gameType + step + 3) % 3; // Champion is not offered (ROBO-263)
-	if (control == fld_spawnType)
-		gameVar.sv_spawnType = 1 - gameVar.sv_spawnType;
+		showModeFields();
+	}
 	if (control == fld_ruleset)
 		gameVar.sv_serverType = 1 - gameVar.sv_serverType;
 	if (control == btn_advanced)
@@ -387,6 +390,8 @@ void CHost::Click(CControl * control)
 		gameVar.sv_bots = spn_bots->value;
 		gameVar.sv_friendlyFire = chk_ff->check;
 		gameVar.sv_reflectedDamage = chk_ffReflect->check;
+		gameVar.sv_autoBalance = chk_autoBalance->check;
+		gameVar.sv_spawnType = 0; // regular map spawns; Ladder stays a console option (host-menu-requirements)
 		gameVar.sv_forceRespawn = chk_forceRespawn->check;
 
 		//--- We launch the server on the first map of the rotation, then add the others
@@ -395,6 +400,14 @@ void CHost::Click(CControl * control)
 		for (int i = 0; i < (int)rotation.size(); ++i)
 			console->sendCommand(CString(i == 0 ? "host " : "addmap ") + mapNames[rotation[i]]);
 	}
+}
+
+void CHost::showModeFields()
+{
+	const bool ctf = gameVar.sv_gameType == GAME_TYPE_CTF, teams = gameVar.sv_gameType != GAME_TYPE_DM;
+	spn_scoreLimit->visible = !ctf;
+	spn_winLimit->visible = ctf;
+	chk_ff->visible = chk_ffReflect->visible = chk_autoBalance->visible = teams;
 }
 
 void CHost::Validate(CControl * control)
@@ -415,9 +428,7 @@ void CHost::Paint(CControl* control)
 		const float lx = x + 24 * R, ly = y + 245 * R;
 		k::text("Mode", lx, ly, 22 * R);
 		k::text(SCORE_LABELS[gameVar.sv_gameType], lx, ly + 97 * R, 22 * R);
-		k::text("Win limit", lx, ly + 192 * R, 22 * R);
-		k::text("Time limit (min)", lx + 202 * R, ly + 192 * R, 22 * R);
-		k::text("Spawn type", lx, ly + 288 * R, 22 * R);
+		k::text("Time limit (min)", lx, ly + 192 * R, 22 * R);
 		const float sessionW = 406 * R, ax = x + 454 * R;
 		if (advanced)
 		{
@@ -428,6 +439,8 @@ void CHost::Paint(CControl* control)
 			k::text("Respawn delay (s)", vx, ly + 196 * R, 22 * R);
 			k::text("Spawn protection (s)", c2, ly, 22 * R);
 			k::text("Server port", c2, ly + 98 * R, 22 * R);
+			if (gameVar.sv_gameType != GAME_TYPE_DM)
+				k::text("Team rules", c2, ly + 196 * R, 22 * R);
 		}
 		else
 		{
@@ -466,8 +479,6 @@ void CHost::Paint(CControl* control)
 	const char* value = nullptr;
 	if (control == fld_mode)
 		value = MODES[gameVar.sv_gameType];
-	if (control == fld_spawnType)
-		value = SPAWN_TYPES[gameVar.sv_spawnType];
 	if (control == fld_ruleset)
 		value = RULESETS[gameVar.sv_serverType];
 	if (value)

@@ -51,9 +51,11 @@ public:
 	CControl* spn_scoreLimit;
 	CControl* spn_winLimit;
 	CControl* spn_timeLimit;
-	CControl* fld_spawnType;
 	CControl* chk_ff;
 	CControl* chk_ffReflect;
+	CControl* chk_autoBalance;
+	// Shows the fields of the current mode (host-menu-requirements: one limit per mode, team rules in team modes)
+	void showModeFields();
 
 	// Map rotation: the thumbnails, and the picked maps in rotation order
 	CControl* pnl_rotation;

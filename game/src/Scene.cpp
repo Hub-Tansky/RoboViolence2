@@ -25,7 +25,6 @@
 #include "Console.h"
 #include "GameVar.h"
 #include "Helper.h"
-#include "CStatus.h"
 #ifndef CONSOLE
 	#include "JoinGame.h"
 #endif
@@ -276,21 +275,6 @@ void Scene::render()
 				dkfBindFont(font);
 
 				glColor3f(1,1,1);
-				//--- Render if logged in or not
-				if (status)
-				{
-					if (status->get() == CStatus::ONLINE)
-					{
-						glColor3f(0,1,0);
-						printLeftText(10, (float)res[1] - 20, 20, CString("\x2 Current user: ") + gameVar.cl_accountUsername);
-					}
-					else if (status->get() == CStatus::OFFLINE)
-					{
-						glColor3f(1,0,0);
-						printLeftText(10, (float)res[1] - 20, 20, " Offline");
-					}
-				}
-
 				glColor3f(1,1,1);
 				if (gameVar.r_showStats)
 				{

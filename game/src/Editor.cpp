@@ -109,8 +109,16 @@ Editor2::Editor2(CString mapName, unsigned int font, int sizeX, int sizeY)
 	for (CControl* tab : {btn_terrain, btn_objects, btn_size})
 		tab->look = CControl::LOOK_TAB;
 
-	// one page per tab; Map settings shows frameSize and frameMisc
-	for (CControl** frame : {&frameTerrain, &frameObjects, &frameSize, &frameMisc})
+	// the File menu opens under its button. It and the tabs come before the pages: children take the mouse in order,
+	// and a page covers the whole panel
+	frameFile = new CControl(frameMain, CVector2i(u(343), u(73)), CVector2i(u(180), u(192)), "", this, "FRAME");
+	btn_new = new CControl(frameFile, CVector2i(u(8), u(8)), CVector2i(u(164), u(40)), "", this, "BUTTON");
+	btn_open = new CControl(frameFile, CVector2i(u(8), u(52)), CVector2i(u(164), u(40)), "", this, "BUTTON");
+	btn_save = new CControl(frameFile, CVector2i(u(8), u(96)), CVector2i(u(164), u(40)), "", this, "BUTTON");
+	btn_saveAs = new CControl(frameFile, CVector2i(u(8), u(140)), CVector2i(u(164), u(40)), "", this, "BUTTON");
+
+	// one page per tab
+	for (CControl** frame : {&frameTerrain, &frameObjects, &frameSize})
 	{
 		*frame = new CControl(frameMain, CVector2i(0, 0), frameMain->size, "", this, "FRAME");
 		(*frame)->scrolls = false;
@@ -127,18 +135,11 @@ Editor2::Editor2(CString mapName, unsigned int font, int sizeX, int sizeY)
 				  top = i < 14 ? u(241) : u(400);
 		*rows[i] = new CControl(frame, CVector2i(u(29), top + row * u(65)), CVector2i(u(558), u(54)), "", this, "BUTTON");
 	}
-	btn_theme = new CControl(frameMisc, CVector2i(u(29), u(260)), CVector2i(u(558), u(46)), "", this, "BUTTON");
-	btn_clearMap = new CControl(frameMisc, CVector2i(u(29), u(680)), CVector2i(u(180), u(48)), "Clear map", this, "BUTTON");
+	btn_theme = new CControl(frameSize, CVector2i(u(29), u(260)), CVector2i(u(558), u(46)), "", this, "BUTTON");
+	btn_clearMap = new CControl(frameSize, CVector2i(u(29), u(680)), CVector2i(u(180), u(48)), "Clear map", this, "BUTTON");
 	btn_clearMap->look = CControl::LOOK_DESTRUCTIVE;
 
-	// the File menu opens under its button
-	frameFile = new CControl(frameMain, CVector2i(u(343), u(73)), CVector2i(u(180), u(192)), "", this, "FRAME");
-	btn_new = new CControl(frameFile, CVector2i(u(8), u(8)), CVector2i(u(164), u(40)), "", this, "BUTTON");
-	btn_open = new CControl(frameFile, CVector2i(u(8), u(52)), CVector2i(u(164), u(40)), "", this, "BUTTON");
-	btn_save = new CControl(frameFile, CVector2i(u(8), u(96)), CVector2i(u(164), u(40)), "", this, "BUTTON");
-	btn_saveAs = new CControl(frameFile, CVector2i(u(8), u(140)), CVector2i(u(164), u(40)), "", this, "BUTTON");
-
-	for (CControl* control : {frameMain, frameTerrain, frameObjects, frameSize, frameMisc, frameFile, btn_ground, btn_alternative, btn_block1,
+	for (CControl* control : {frameMain, frameTerrain, frameObjects, frameSize, frameFile, btn_ground, btn_alternative, btn_block1,
 							  btn_block2, btn_block3, btn_block4, btn_block5, btn_spawn, btn_blueSpawn, btn_redSpawn, btn_blueFlag, btn_redFlag, btn_bombSite1,
 							  btn_bombSite2, btn_insertLineH, btn_insertLineV, btn_removeLineH, btn_removeLineV, btn_theme, btn_new, btn_open, btn_save, btn_saveAs})
 		control->noFill = true; // drawn by Paint
@@ -216,7 +217,7 @@ void Editor2::ShowFrame(CControl * frame)
 		return;
 	frameTerrain->visible = frame == frameTerrain;
 	frameObjects->visible = frame == frameObjects;
-	frameSize->visible = frameMisc->visible = frame == frameSize;
+	frameSize->visible = frame == frameSize;
 	btn_terrain->enable = !frameTerrain->visible; // the current tab is the disabled one
 	btn_objects->enable = !frameObjects->visible;
 	btn_size->enable = !frameSize->visible;

@@ -95,6 +95,10 @@ public:
 
 	// Si on est connecté
 	bool isConnected;
+	// Seconds spent waiting for the server to answer the connect; the link is given up after CONNECT_TIMEOUT
+	float connectWait;
+	bool linkUp;
+	static constexpr float CONNECT_TIMEOUT = 15;
 
 	CString server_ip;
 

@@ -36,16 +36,21 @@ namespace
 		digits(CString("%i", count).s, right, y, size, count > 0 ? k::INK : k::DIM, k::RIGHT);
 	}
 	// A chat or event line: the outline from the text without its colour codes (a code sets the colour, also of the
-	// outline passes), then the coloured text over it
-	void feedLine(const char* s, float x, float y, float size, k::Face face)
+	// outline passes), then the coloured text over it. Events mark a name's team with { (blue) or }, glyphs of the old
+	// bitmap font; the TTF fonts draw them as braces, so an event line drops them.
+	void feedLine(const char* s, float x, float y, float size, k::Face face, bool event = false)
 	{
-		std::string plain;
+		std::string text, plain;
 		for (const char* c = s; *c; ++c)
-			if ((unsigned char)*c >= 32)
-				plain += *c;
+			if (!event || (*c != '{' && *c != '}'))
+			{
+				text += *c;
+				if ((unsigned char)*c >= 32)
+					plain += *c;
+			}
 		k::text(plain.c_str(), x, y, size, face, k::INK, k::LEFT, true);
-		if (plain != s)
-			k::text(s, x, y, size, face);
+		if (plain != text)
+			k::text(text.c_str(), x, y, size, face);
 	}
 } // namespace
 
@@ -170,7 +175,7 @@ void Client::renderHud()
 		y -= 22 * R;
 	if (gameVar.r_showEventText)
 		for (int i = (int)eventMessages.size() - 1; i >= 0; --i, y -= eventSize * 1.42f)
-			feedLine(eventMessages[i].message.s, fx, y, eventSize, k::BODY_STRONG);
+			feedLine(eventMessages[i].message.s, fx, y, eventSize, k::BODY_STRONG, true);
 
 	glPopAttrib();
 	ui::popOrtho();

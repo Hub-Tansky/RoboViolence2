@@ -37,7 +37,7 @@ namespace
 		explicit QuitDialog(unsigned int font) : IDialog(font, "Quit game?", CVector2i(ui::kit::u(614), 0), ButtonsOKCancel)
 		{
 			setLabels("Quit");
-			btn_ok->look = CControl::LOOK_DESTRUCTIVE;
+			btn_ok->look = CControl::LOOK_PRIMARY;
 			btn_ok->defaultButton = true;
 		}
 

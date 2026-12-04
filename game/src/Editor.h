@@ -98,7 +98,6 @@ public:
 	CControl * btn_removeLineH;
 	CControl * btn_removeLineV;
 
-	CControl * frameMisc;
 	CControl * btn_theme;
 	CControl * btn_clearMap;
 	

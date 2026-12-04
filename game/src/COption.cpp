@@ -186,11 +186,11 @@ COption::COption(CControl * in_parent, CControl * in_alignTo)
 	const int half = (w - u(24)) / 2, inner = half - u(48);
 	const int lx = u(24), rx = half + u(24) + u(24);
 	const int top = u(220 + 78);
-	fld_displayMode = new CControl(page, CVector2i(lx, top + u(30)), CVector2i(inner, u(46)), "", this, "BUTTON");
-	fld_resolution = new CControl(page, CVector2i(lx, top + u(142)), CVector2i(inner, u(46)), "", this, "BUTTON");
-	chk_mapEffects = new CControl(page, CVector2i(rx, top), CVector2i(inner, u(27)), "Map effects", this, "CHECK");
+	fld_displayMode = new CControl(page, CVector2i(lx, top + u(70)), CVector2i(inner, u(46)), "", this, "BUTTON");
+	fld_resolution = new CControl(page, CVector2i(lx, top + u(182)), CVector2i(inner, u(46)), "", this, "BUTTON");
+	chk_mapEffects = new CControl(page, CVector2i(rx, top), CVector2i(inner, u(27)), "Show map-specific effects such as snow, sandstorms and lava", this, "CHECK");
 	chk_mapEffects->check = gameVar.r_mapLighting;
-	chk_groundMark = new CControl(page, CVector2i(rx, top + u(48)), CVector2i(inner, u(27)), "Ground marks", this, "CHECK");
+	chk_groundMark = new CControl(page, CVector2i(rx, top + u(48)), CVector2i(inner, u(27)), "Show blood and explosion marks on the ground", this, "CHECK");
 	chk_groundMark->check = gameVar.r_showGroundMark;
 	chk_halo = new CControl(page, CVector2i(rx, top + u(96)), CVector2i(inner, u(27)), "Halo on teammates", this, "CHECK");
 	chk_halo->check = gameVar.cl_teamIndicatorType == 2;
@@ -352,9 +352,9 @@ void COption::Paint(CControl* control)
 		else if (sub == SUB_VIDEO)
 		{
 			const float top = block(x, y + 220 * R, half, 503 * R, "Display");
-			k::text("Display mode", x + 24 * R, top, 22 * R);
-			k::text("Resolution", x + 24 * R, top + 112 * R, 22 * R);
-			k::text("Display changes apply when you restart the game.", x + 24 * R, top + 200 * R, 22 * R, k::BODY, k::DIM);
+			k::text("Display changes apply when you restart the game", x + 24 * R, top, 22 * R, k::BODY, k::DIM);
+			k::text("Display mode", x + 24 * R, top + 40 * R, 22 * R);
+			k::text("Resolution", x + 24 * R, top + 152 * R, 22 * R);
 			block(rx, y + 220 * R, half, 261 * R, "Graphics");
 			block(rx, y + 501 * R, half, 222 * R, "Audio");
 		}
