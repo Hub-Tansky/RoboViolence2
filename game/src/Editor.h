@@ -144,7 +144,7 @@ public:
 	void Click(CControl * control);
 
 	// The round 7 panel (S10, ROBO-263)
-	void Paint(CControl* control) override;
+	void Paint(CControl* control);
 };
 
 typedef Editor2 Editor;

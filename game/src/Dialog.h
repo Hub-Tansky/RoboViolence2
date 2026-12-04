@@ -92,7 +92,7 @@ public:
 
 	// CListener Events
 	virtual void MouseEnter(CControl * control);
-	void Paint(CControl* control) override;
+	void Paint(CControl* control);
 	virtual void Click(CControl * control);
 
 	// Clicks OK (or Cancel) as the mouse does, if the dialog has that button (console editorclick, tests)

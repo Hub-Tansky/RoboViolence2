@@ -119,7 +119,7 @@ public:
 	void onClick(Control * control);
 	void Click(CControl * control);
 	// The round 7 match menu (S11, S12; ROBO-263): lays the controls out on this frame's grid and draws their looks
-	void Paint(CControl* control) override;
+	void Paint(CControl* control);
 
 	// Si il cohabite avec un server
 	bool isServer;
