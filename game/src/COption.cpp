@@ -146,6 +146,10 @@ COption::COption(CControl * in_parent, CControl * in_alignTo)
 		tabs[i] = new CControl(instance, CVector2i(at, u(144)), CVector2i(u(SUB_WIDTHS[i]), u(47)), SUB_NAMES[i], this, "BUTTON");
 		tabs[i]->look = CControl::LOOK_TAB;
 		at += u(SUB_WIDTHS[i] + 12);
+	}
+	// the pages after the tabs: children take the mouse in order, and a page covers the whole frame
+	for (int i = 0; i < SUBS; ++i)
+	{
 		subs[i] = new CControl(instance, CVector2i(0, 0), instance->size, "", this, "FRAME");
 		subs[i]->noFill = true;
 		subs[i]->scrolls = false;
