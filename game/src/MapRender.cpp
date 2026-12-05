@@ -410,6 +410,15 @@ void Map::loadMapPieces(const char* lookFolder)
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 	}
+	// ROBO-311: the exhaust smoke loop, where the pack has it (the base pack has none: the pipe stays static)
+	char* smokePath = bv2::assetPath(bv2::props::EXHAUST_SMOKE);
+	if (readable(smokePath))
+	{
+		tex_smoke = dktCreateTextureFromFile(smokePath, DKT_FILTER_BILINEAR);
+		glBindTexture(GL_TEXTURE_2D, tex_smoke);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	}
 	for (int i = 0; i < bv2::light::EFFECT_COUNT; ++i)
 	{
 		char* path = bv2::assetPath(bv2::light::EFFECT_TEXTURES[i]);
@@ -425,7 +434,7 @@ void Map::deleteMapPieces()
 			dktDeleteTexture(&t);
 	if (tex_floorAO)
 		dktDeleteTexture(&tex_floorAO);
-	for (unsigned int* t : {&tex_light, &tex_glow, &tex_props})
+	for (unsigned int* t : {&tex_light, &tex_glow, &tex_props, &tex_smoke})
 		if (*t)
 			dktDeleteTexture(t);
 	for (unsigned int& t : tex_effect)
@@ -966,6 +975,41 @@ void Map::renderProps()
 	glPopAttrib();
 }
 
+void Map::renderPropSmoke()
+{
+	if (!gameVar.r_mapProps || !tex_props || !tex_smoke || mapLook() != bv2::LOOK_SCRAP_DECK)
+		return;
+	glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	glDisable(GL_LIGHTING);
+	glDisable(GL_CULL_FACE);
+	glDisable(GL_ALPHA_TEST); // the wisps are faint (peak alpha 34/255): a 0.05 cut would clip them
+	glEnable(GL_TEXTURE_2D);
+	glBindTexture(GL_TEXTURE_2D, tex_smoke);
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); // straight alpha
+	glDepthMask(GL_FALSE); // tested against the walls, writes nothing
+	glColor4f(1, 1, 1, 1);
+	static const float corner[4][2] = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
+	glBegin(GL_QUADS);
+	for (const bv2::props::Prop& P : props)
+	{
+		if (!bv2::props::smokes(mapLook(), P))
+			continue;
+		// a horizontal quad over the pipe opening (the cell centre), above the prop (0.005), under the light pass (0.006)
+		const float s = bv2::props::SMOKE_SIZE * P.size, x0 = P.x + 0.5f - s / 2, y0 = P.y + 0.5f - s / 2, z = P.z + 0.0055f;
+		const int frame = bv2::props::smokeFrame(lightTime, P.x, P.y);
+		for (int k = 0; k < 4; ++k)
+		{
+			float uv[2];
+			bv2::props::smokeUV(frame, corner[k][0], corner[k][1], uv);
+			glTexCoord2fv(uv);
+			glVertex3f(x0 + corner[k][0] * s, y0 + corner[k][1] * s, z);
+		}
+	}
+	glEnd();
+	glPopAttrib();
+}
+
 void Map::updateLights(float delay)
 {
 	lightTime += delay;
@@ -1154,6 +1198,7 @@ void Map::renderWalls()
 {
 	wallMesh->render();
 	renderProps(); // over the pillar heads (0.004), under the light pass (0.006), which lies a hair above them and lights them with the wall tops
+	renderPropSmoke(); // ROBO-311: over the props, under the light pass
 	renderLightWalls();
 
 	// Tout est fini, on peut maintenant renderer le plancher dans le zbuffer

@@ -10,6 +10,7 @@
 #include "MapThemes.h"
 
 #include <algorithm>
+#include <cmath>
 #include <functional>
 #include <vector>
 
@@ -43,8 +44,8 @@ namespace bv2
 		const LookProps LOOK_PROPS[LOOK_COUNT] = {
 			{150, 70}, // Wasteland: sandbags, rubble, jerrycans
 			{200, 60}, // Foundry: pipes everywhere, scrap metal
-			{120, 80}, // Winter Coming: snow caps, frozen crates
-			{160, 80}, // Scrap Deck: tyres, doors, drums
+			{120, 80}, // Winter Coming: shovel, a lashed crate, sandbags (ROBO-311)
+			{160, 80}, // Scrap Deck: tyres, doors, drums, an exhaust pipe (cell 5, smoking: ROBO-311)
 		};
 
 		const int RUN_MIN = 3; // a run needs this many cells of one straight wall of one height
@@ -112,6 +113,34 @@ namespace bv2
 				fit[cap].offset = (g0 + shift) / cellPx;
 				fit[cap].scale = sc;
 			}
+		}
+
+		// ROBO-311: Scrap Deck's cell 5 is an overhead exhaust pipe; the client draws a looping smoke sprite over its opening
+		// from this atlas (8 x 4 frames of 128 px, top row first, straight alpha, 16 fps). Optional: without it the pipe stays
+		// static.
+		const char* const EXHAUST_SMOKE = "textures/effects/exhaust_smoke_atlas";
+		const int PC_EXHAUST = 5; // the stack cell, an exhaust pipe in Scrap Deck
+		const int SMOKE_COLS = 8, SMOKE_ROWS = 4, SMOKE_FRAMES = SMOKE_COLS * SMOKE_ROWS;
+		const float SMOKE_FPS = 16;
+		const float SMOKE_SIZE = 0.57f; // side of the smoke quad over the prop's side: the art's pipe-to-smoke ratio
+
+		inline bool smokes(int look, const Prop& P)
+		{
+			return look == LOOK_SCRAP_DECK && P.cell == PC_EXHAUST;
+		}
+
+		// the frame at visual time t (seconds); a stable per-cell offset keeps pipes out of step
+		inline int smokeFrame(float t, int x, int y)
+		{
+			const int base = t > 0 ? (int)std::floor(t * SMOKE_FPS) % SMOKE_FRAMES : 0;
+			return (base + (int)(decor::cellHash(0, x, y, 59) % SMOKE_FRAMES)) % SMOKE_FRAMES;
+		}
+
+		// uv of a point (u, v) in a frame (v up); PNG rows load bottom first, so the top row is v near 1
+		inline void smokeUV(int frame, float u, float v, float out[2])
+		{
+			out[0] = ((frame % SMOKE_COLS) + u) / SMOKE_COLS;
+			out[1] = 1.0f - ((frame / SMOKE_COLS) + 1 - v) / SMOKE_ROWS;
 		}
 
 		// Where the look's props go on this map. Salts 50-59, apart from MapDecor's and MapLight's.
