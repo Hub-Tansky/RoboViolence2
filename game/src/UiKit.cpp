@@ -1,6 +1,7 @@
 // The noir interface kit (ROBO-263, UiKit.h). Shapes follow round 7's mockups.js, sizes in 1080p pixels times R.
 #include "UiKit.h"
 #include "AssetRegistry.h"
+#include "HudText.h"
 #include "UiGrid.h"
 #include "Zeven.h"
 
@@ -141,9 +142,11 @@ namespace ui
 			{
 				// the mock-up's dark edge: six offset passes (1080p pixels)
 				static const float passes[6][2] = {{-2, 1}, {2, 1}, {0, -1}, {0, 3}, {-1, 3}, {1, 3}};
+				// without colour codes, so the edge stays dark under a coloured word (ROBO-310)
+				std::string plain = colourless(s);
 				colour(OUTLINE, .72f);
 				for (const auto& p : passes)
-					dkfPrint(lineHeight, left + p[0] * R, top + p[1] * R, 0, t);
+					dkfPrint(lineHeight, left + p[0] * R, top + p[1] * R, 0, plain.data());
 			}
 			colour(c);
 			dkfPrint(lineHeight, left, top, 0, t);

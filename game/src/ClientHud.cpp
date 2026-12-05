@@ -3,6 +3,7 @@
 // beside the minimap (Game::renderMiniMap). Lengths are 1080p mock-up pixels times R, on the whole grid.
 
 #include "Client.h"
+#include "HudText.h"
 #include "KeyManager.h"
 #include "UiGrid.h"
 #include "UiKit.h"
@@ -35,22 +36,11 @@ namespace
 		k::image(tex ? tex : fallback, right - 103 * R, y + R, 46 * R, 46 * R, count > 0 ? 1.f : .5f);
 		digits(CString("%i", count).s, right, y, size, count > 0 ? k::INK : k::DIM, k::RIGHT);
 	}
-	// A chat or event line: the outline from the text without its colour codes (a code sets the colour, also of the
-	// outline passes), then the coloured text over it. Events mark a name's team with { (blue) or }, glyphs of the old
-	// bitmap font; the TTF fonts draw them as braces, so an event line drops them.
+	// A chat or event line, outlined (k::text keeps colour codes out of the outline). The TTF fonts draw the old
+	// bitmap font's team marks as braces, so they go (ui::withoutTeamMarks, ROBO-310).
 	void feedLine(const char* s, float x, float y, float size, k::Face face, bool event = false)
 	{
-		std::string text, plain;
-		for (const char* c = s; *c; ++c)
-			if (!event || (*c != '{' && *c != '}'))
-			{
-				text += *c;
-				if ((unsigned char)*c >= 32)
-					plain += *c;
-			}
-		k::text(plain.c_str(), x, y, size, face, k::INK, k::LEFT, true);
-		if (plain != text)
-			k::text(text.c_str(), x, y, size, face);
+		k::text(ui::withoutTeamMarks(s, event).c_str(), x, y, size, face, k::INK, k::LEFT, true);
 	}
 } // namespace
 
@@ -119,14 +109,16 @@ void Client::renderHud()
 	//--- Health, counters and bars bottom-right
 	if (p && p->status == PLAYER_STATUS_ALIVE)
 	{
-		const float top = 809 * R, pos = right - 260 * R;
+		// the health block sits 45 px right of the mock-up, nearer the counters, its number 30% smaller (owner
+		// playtest, ROBO-310); the bars below keep pos
+		const float top = 809 * R, pos = right - 260 * R, hx = pos + 45 * R;
 		const int health = std::max(0, (int)std::lround(p->life * 100));
 		const k::Colour& ink = health > 50 ? k::INK : k::AMBER;
-		digits(CString("%i%%", health).s, pos + 21 * R, top, 49 * R, ink, k::CENTRE);
-		k::text("Health", pos - 9 * R, top + 49 * R, 22 * R, k::BODY, k::INK, k::LEFT, true);
-		k::flat(pos + 7 * R, top + 83 * R, 19 * R, 131 * R, k::OUTLINE, .82f);
+		digits(CString("%i%%", health).s, hx + 21 * R, top + 15 * R, 34 * R, ink, k::CENTRE);
+		k::text("Health", hx - 9 * R, top + 49 * R, 22 * R, k::BODY, k::INK, k::LEFT, true);
+		k::flat(hx + 7 * R, top + 83 * R, 19 * R, 131 * R, k::OUTLINE, .82f);
 		if (p->life >= .25f || blink < .25f) // below 25% the bar blinks at 2 Hz
-			k::flat(pos + 10 * R, top + (86 + 125 * (1 - p->life)) * R, 13 * R, 125 * p->life * R, ink);
+			k::flat(hx + 10 * R, top + (86 + 125 * (1 - p->life)) * R, 13 * R, 125 * p->life * R, ink);
 
 		// the shotgun shells only while holding it, as before
 		if (p->weapon && p->weapon->weaponID == WEAPON_SHOTGUN && gameVar.sv_enableShotgunReload)

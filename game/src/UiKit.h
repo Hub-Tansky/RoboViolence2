@@ -74,7 +74,8 @@ namespace ui
 		void line(float x1, float y, float x2, const Colour& c = STEEL);
 
 		// Text whose em is `size` grid units (a CSS font size), top at y as in the mock-ups (baseline at y + 0.83 size).
-		// outline draws the dark edge used over the live game. Returns the width.
+		// outline draws the dark edge used over the live game; colour codes in s colour the text, not the edge. Returns
+		// the width.
 		float text(const char* s, float x, float y, float size, Face face = BODY, const Colour& c = INK, Align a = LEFT,
 				   bool outline = false);
 		float textWidth(const char* s, float size, Face face = BODY);
