@@ -26,6 +26,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <vector>
 
 #ifndef CONSOLE
@@ -410,9 +411,10 @@ void Map::loadMapPieces(const char* lookFolder)
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 	}
-	// ROBO-311: the exhaust smoke loop, where the pack has it (the base pack has none: the pipe stays static)
+	// ROBO-311: the exhaust smoke loop, only for Scrap Deck and where the pack has it (the base pack has none: the pipe
+	// stays static)
 	char* smokePath = bv2::assetPath(bv2::props::EXHAUST_SMOKE);
-	if (readable(smokePath))
+	if (std::strcmp(lookFolder, bv2::LOOK_FOLDERS[bv2::LOOK_SCRAP_DECK]) == 0 && readable(smokePath))
 	{
 		tex_smoke = dktCreateTextureFromFile(smokePath, DKT_FILTER_BILINEAR);
 		glBindTexture(GL_TEXTURE_2D, tex_smoke);

@@ -133,7 +133,7 @@ namespace bv2
 		inline int smokeFrame(float t, int x, int y)
 		{
 			const int base = t > 0 ? (int)std::floor(t * SMOKE_FPS) % SMOKE_FRAMES : 0;
-			return (base + (int)(decor::cellHash(0, x, y, 59) % SMOKE_FRAMES)) % SMOKE_FRAMES;
+			return (base + (int)(decor::cellHash(0, x, y, 59) % SMOKE_FRAMES)) % SMOKE_FRAMES; // salt 59, seed 0: edits keep it
 		}
 
 		// uv of a point (u, v) in a frame (v up); PNG rows load bottom first, so the top row is v near 1
@@ -143,7 +143,7 @@ namespace bv2
 			out[1] = 1.0f - ((frame / SMOKE_COLS) + 1 - v) / SMOKE_ROWS;
 		}
 
-		// Where the look's props go on this map. Salts 50-59, apart from MapDecor's and MapLight's.
+		// Where the look's props go on this map. Salts 50-59, apart from MapDecor's and MapLight's (59: smoke phase).
 		inline std::vector<Prop> placeProps(const Grid& g, int look)
 		{
 			const LookProps& L = LOOK_PROPS[look >= 0 && look < LOOK_COUNT ? look : LOOK_FALLBACK];
