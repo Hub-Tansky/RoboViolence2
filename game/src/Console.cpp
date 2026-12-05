@@ -697,7 +697,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 		add("listbluespawns listredspawns");
 #else
 		add("connect remoteAdmin host edit sayteam vote savemap savemapforce");
-		add("rebuildmap refreshgames menutab scoreboard screenshot editorclick");
+		add("rebuildmap refreshgames menutab scoreboard screenshot editorclick getvar");
 #endif
 		return;
 	}
@@ -983,14 +983,34 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			const char* name;
 			CControl* button;
 		} tabs[] = {
-			{"news", tab->btn_news}, {"profile", tab->btn_profile}, {"browser", tab->btn_browser}, {"host", tab->btn_create}, {"editor", tab->btn_editor}, {"options", tab->btn_option}, {"credits", tab->btn_credits}};
+			{"profile", tab->btn_profile}, {"browser", tab->btn_browser}, {"host", tab->btn_create}, {"editor", tab->btn_editor}, {"options", tab->btn_option}};
 		for (const auto& t : tabs)
 			if (tokenize == t.name)
 			{
 				tab->Click(t.button);
 				return;
 			}
-		add("\x9> usage: menutab news|profile|browser|host|editor|options|credits");
+		if (tokenize == "welcome")
+		{
+			tab->showTab(nullptr, tab->welcome);
+			return;
+		}
+		// the Options sub-pages (ROBO-263)
+		const char* subs[COption::SUBS] = {"controls", "video", "hud"};
+		for (int i = 0; i < COption::SUBS; ++i)
+			if (tokenize == subs[i])
+			{
+				tab->Click(tab->btn_option);
+				tab->option->showSub(i);
+				return;
+			}
+		add("\x9> usage: menutab profile|browser|host|editor|options|controls|video|hud|welcome");
+		return;
+	}
+	// Prints a variable's value, for autotest expects (secret ones as ***)
+	if (command == "getvar")
+	{
+		add(CString("> %s %s", tokenize.s, dksvarIsSecret(tokenize.s) ? "***" : dksvarGetValue(tokenize.s).s));
 		return;
 	}
 	// Clicks the editor's Open button, the open dialog's OK or Cancel, or picks a map in the Open list; then prints whether

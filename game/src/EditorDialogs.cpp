@@ -53,8 +53,8 @@ SaveDirtyDialog::SaveDirtyDialog(Editor2 * editor, unsigned int font, bool closi
 {
 	lbl_questionLine1 = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(280,  40), "Your current map wasn't saved yet.", this, "LABEL");
 	lbl_questionLine2 = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(280,  40), "Would you like to save it first?", this, "LABEL", lbl_questionLine1, CONTROL_SNAP_BOTTOM);
-	lbl_questionLine1->textAlign = CONTROL_TEXTALIGN_BOTTOMCENTER;
-	lbl_questionLine2->textAlign = CONTROL_TEXTALIGN_TOPCENTER;
+	lbl_questionLine1->textAlign = CONTROL_TEXTALIGN_BOTTOMLEFT;
+	lbl_questionLine2->textAlign = CONTROL_TEXTALIGN_TOPLEFT;
 	dialogFrame->backColor.set(0.25f, 0.25f, 0.25f);
 }
 
@@ -85,8 +85,8 @@ AlreadyExistDialog::AlreadyExistDialog(Editor2 * editor, unsigned int font, bool
 {
 	lbl_questionLine1 = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(280,  40), "Map with this name already exists.", this, "LABEL");
 	lbl_questionLine2 = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(280,  40), "Do you want to overwrite?", this, "LABEL", lbl_questionLine1, CONTROL_SNAP_BOTTOM);
-	lbl_questionLine1->textAlign = CONTROL_TEXTALIGN_BOTTOMCENTER;
-	lbl_questionLine2->textAlign = CONTROL_TEXTALIGN_TOPCENTER;
+	lbl_questionLine1->textAlign = CONTROL_TEXTALIGN_BOTTOMLEFT;
+	lbl_questionLine2->textAlign = CONTROL_TEXTALIGN_TOPLEFT;
 	dialogFrame->backColor.set(0.25f, 0.25f, 0.25f);
 	*flag = false;
 }

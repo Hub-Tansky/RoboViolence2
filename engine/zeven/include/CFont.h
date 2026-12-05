@@ -105,6 +105,11 @@ public:
 	// Le nb d'instance
 	int nbInstance;
 
+	// TTF only (ROBO-263): bake at the font's own widths, and its metrics in line heights
+	bool naturalWidth = false;
+	float ascent = 0.8f;
+	float em = 1;
+
 public:
 	// Constructeurs
 	CFont();

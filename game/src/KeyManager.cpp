@@ -18,8 +18,7 @@
 
 #ifndef CONSOLE
 #include "KeyManager.h"
-
-
+#	include "GameVar.h"
 
 // notre module global
 KeyManager keyManager;
@@ -364,3 +363,33 @@ CString KeyManager::getKeyName(int key)
 }
 #endif
 
+void KeyManager::resetBindings(GameVar& v)
+{
+	v.k_moveUp = getKeyByName("W");
+	v.k_moveDown = getKeyByName("S");
+	v.k_moveRight = getKeyByName("D");
+	v.k_moveLeft = getKeyByName("A");
+	v.k_shoot = getKeyByName("Mouse1");
+	v.k_throwGrenade = getKeyByName("Mouse2");
+	v.k_throwMolotov = getKeyByName("Mouse3");
+	v.k_pickUp = getKeyByName("F");
+	v.k_chatAll = getKeyByName("T");
+	v.k_chatTeam = getKeyByName("Y");
+	v.k_showScore = getKeyByName("TAB");
+	v.k_menuAccess = getKeyByName("Escape");
+	v.k_melee = getKeyByName("Space");
+	v.k_screenShot = getKeyByName("P");
+	v.k_stats = getKeyByName("L");
+#ifndef DISABLE_QUICK_MESSAGES
+	v.k_qMsg01 = getKeyByName("1");
+	v.k_qMsg02 = getKeyByName("2");
+	v.k_qMsg03 = getKeyByName("3");
+	v.k_qMsg04 = getKeyByName("4");
+	v.k_qMsg05 = getKeyByName("5");
+	v.k_qMsg06 = getKeyByName("6");
+	v.k_qMsg07 = getKeyByName("7");
+	v.k_qMsg08 = getKeyByName("8");
+	v.k_qMsg09 = getKeyByName("9");
+	v.k_qMsg10 = getKeyByName("0");
+#endif
+}

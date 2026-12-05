@@ -23,7 +23,7 @@ namespace bv2
 		return cp;
 	}
 
-	bool bakeTtf(const unsigned char* ttf, size_t size, int lineHeight, BakedFont& out)
+	bool bakeTtf(const unsigned char* ttf, size_t size, int lineHeight, BakedFont& out, bool narrow)
 	{
 		stbtt_fontinfo info;
 		if (!ttf || size < 12 || lineHeight <= 0 || stbtt_GetFontOffsetForIndex(ttf, 0) < 0 || !stbtt_InitFont(&info, ttf, stbtt_GetFontOffsetForIndex(ttf, 0)))
@@ -43,7 +43,7 @@ namespace bv2
 			stbtt_GetCodepointHMetrics(&info, c, &advance, &lsb);
 			lowerAdvance += (float)advance * scaleY / (float)lineHeight / 26.0f;
 		}
-		const float scaleX = lowerAdvance > BV2_LOWERCASE_ADVANCE ? scaleY * BV2_LOWERCASE_ADVANCE / lowerAdvance : scaleY;
+		const float scaleX = narrow && lowerAdvance > BV2_LOWERCASE_ADVANCE ? scaleY * BV2_LOWERCASE_ADVANCE / lowerAdvance : scaleY;
 		const int pad = 8; // empty texels between cells, so mip levels down to 1/4 size do not bleed (ROBO-305)
 		int codepoint[256] = {}; // what each font byte bakes, looked up once
 		for (int b = FONT_FIRST_BYTE; b < FONT_FIRST_BYTE + FONT_BYTE_COUNT; ++b)
@@ -86,6 +86,8 @@ namespace bv2
 		}
 
 		out.atlasSize = atlas;
+		out.ascent = (float)baseline / (float)lineHeight;
+		out.em = scaleY / stbtt_ScaleForMappingEmToPixels(&info, 1) / (float)lineHeight; // em units x scale, per line
 		out.rgba.assign((size_t)atlas * atlas * 4, 0);
 		for (size_t i = 0; i < out.rgba.size(); i += 4)
 			out.rgba[i] = out.rgba[i + 1] = out.rgba[i + 2] = 255;
@@ -136,7 +138,7 @@ namespace bv2
 		return true;
 	}
 
-	bool bakeTtfFile(const char* path, int lineHeight, BakedFont& out)
+	bool bakeTtfFile(const char* path, int lineHeight, BakedFont& out, bool narrow)
 	{
 		FILE* f = path ? fopen(path, "rb") : nullptr;
 		if (!f)
@@ -151,6 +153,6 @@ namespace bv2
 				break; // end of file or a read error: stop either way
 		}
 		fclose(f);
-		return bakeTtf(data.data(), data.size(), lineHeight, out);
+		return bakeTtf(data.data(), data.size(), lineHeight, out, narrow);
 	}
 }

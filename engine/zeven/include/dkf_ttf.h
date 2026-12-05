@@ -23,11 +23,14 @@ namespace bv2
 		int atlasSize = 0; // square, power of two
 		std::vector<unsigned char> rgba; // white, coverage in alpha; rows bottom to top like every dkt upload
 		BakedGlyph glyphs[256]; // by font byte
+		float ascent = 0; // baseline below the line top, in line heights
+		float em = 0; // the font's em square, in line heights (CSS font sizes are ems)
 	};
 
 	// Bakes every font byte's character from TTF data at `lineHeight` pixels a line. False when the data isn't a font.
-	bool bakeTtf(const unsigned char* ttf, size_t size, int lineHeight, BakedFont& out);
+	// narrow keeps the babo.tga text length (BV2_LOWERCASE_ADVANCE); the interface fonts keep their own widths (ROBO-263).
+	bool bakeTtf(const unsigned char* ttf, size_t size, int lineHeight, BakedFont& out, bool narrow = true);
 
 	// Reads and bakes a .ttf file
-	bool bakeTtfFile(const char* path, int lineHeight, BakedFont& out);
+	bool bakeTtfFile(const char* path, int lineHeight, BakedFont& out, bool narrow = true);
 }

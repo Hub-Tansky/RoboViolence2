@@ -68,21 +68,11 @@ public:
 		//--- Le render zone où on va dessiner notre babo yea poupé
 		CControl * pic_babo;
 
-		//--- To choose babo color
-		CControl * sld_layer1_r;
-		CControl * sld_layer1_g;
-		CControl * sld_layer1_b;
-
-		CControl * sld_layer2_r;
-		CControl * sld_layer2_g;
-		CControl * sld_layer2_b;
-
-		CControl * sld_layer3_r;
-		CControl * sld_layer3_g;
-		CControl * sld_layer3_b;
-
-		//--- His skin
-		CControl * sld_skin;
+		//--- GUI round 7, S04 (ROBO-263): twelve skin cards a page, and the page selector
+		static const int CARDS = 12;
+		CControl* cards[CARDS];
+		CControl* fld_page;
+		int page;
 
 		//--- His medals
 		unsigned long m_medals;

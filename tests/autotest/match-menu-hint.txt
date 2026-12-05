@@ -1,0 +1,10 @@
+# The HUD's match menu hint shows until a connected client closes (ROBO-262)
+expect-scene menu
+getvar cl_matchMenuHint
+expect-console cl_matchMenuHint true
+host CTF-Placeholder
+expect-scene game
+disconnect
+expect-scene menu
+getvar cl_matchMenuHint
+expect-console cl_matchMenuHint false

@@ -212,8 +212,12 @@ namespace
 
 	void applyMouseCapture()
 	{
-		if (g_window)
-			SDL_SetWindowRelativeMouseMode(g_window, g_wantCapture && g_hasFocus);
+		if (!g_window)
+			return;
+		SDL_SetWindowRelativeMouseMode(g_window, g_wantCapture && g_hasFocus);
+		// The game draws its own cursor. macOS shows the system one again after a focus change or leaving relative
+		// mode, so hide it each time.
+		SDL_HideCursor();
 	}
 
 	void textFromUtf8(const char * s)
@@ -263,6 +267,9 @@ namespace
 			g_visible = true;
 			break;
 
+		case SDL_EVENT_WINDOW_MOUSE_ENTER:
+			SDL_HideCursor();
+			break;
 		case SDL_EVENT_WINDOW_FOCUS_GAINED:
 			g_hasFocus = true;
 			applyMouseCapture();

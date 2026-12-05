@@ -16,18 +16,19 @@
 	BaboViolent 2 source code. If not, see http://www.gnu.org/licenses/.
 */
 
+#include "UiKit.h"
 #include "AssetRegistry.h"
 
 #ifndef CONSOLE
 
 #include "CBrowser.h"
-#include "GameVar.h"
-#include "Console.h"
-#include "CLobby.h"
-#include "CMaster.h"
-#include "CMenuManager.h"
-#include <algorithm>
-
+#	include "Dialog.h"
+#	include "GameVar.h"
+#	include "Console.h"
+#	include "CLobby.h"
+#	include "CMaster.h"
+#	include "CMenuManager.h"
+#	include <algorithm>
 
 // Sorting functor
 struct SPingSort
@@ -63,39 +64,38 @@ CBrowser::CBrowser(CControl * in_parent, CControl * in_alignTo)
 
 	parent = in_parent;
 
-	//--- Da big frame
-	instance = new CControl(parent, CVector2i(0,0), CVector2i(736, 506), "", this, "FRAME", in_alignTo, CONTROL_SNAP_BOTTOM);
-	instance->borderColor.set(1,.5f,.25f);
+	// GUI round 7, S02 (ROBO-263): mock-up lengths are 1080p pixels from the page's top-left (UiKit.h)
+	using ui::kit::u;
+	const int w = ui::kit::pageWidth(), split = w * 53 / 100;
+	instance = new CControl(parent, CVector2i(0, 0), CVector2i(w, ui::kit::PAGE_H), "", this, "FRAME", in_alignTo, CONTROL_SNAP_BOTTOM);
+	instance->noFill = true;
+	instance->scrolls = false;
 
-	//--- Labels and controls
-	CControl * label1 = new CControl(instance, CVector2i(10,10), CVector2i(90,25),"IP address : ", this, "LABEL");
-	label1->toolTips = "Enter the IP to join here or click a game below.";
+	btn_refresh = new CControl(instance, CVector2i(w - u(158), u(157)), CVector2i(u(158), u(46)), "Refresh", this, "BUTTON");
+	btn_refresh->icon = "refresh";
 
-	txt_ip = new CControl(instance, CVector2i(10,10), CVector2i(150,25),(gameVar.cl_lastUsedIP != "0.0.0.0")?gameVar.cl_lastUsedIP:"", this, "EDIT", label1, CONTROL_SNAP_RIGHT);
+	// the table body under its header row (Paint), four rows tall; its scroll bar sits right of the table
+	lst_browseList = new CControl(instance, CVector2i(0, u(268)), CVector2i(w + 20, u(4 * 59)), "", this, "LISTBOX");
+	lst_browseList->noFill = true;
 
-	CControl * label_pw = new CControl(instance, CVector2i(10,10), CVector2i(80,25),"Password : ", this, "LABEL", txt_ip, CONTROL_SNAP_RIGHT);
-	label_pw->toolTips = "Enter the password and join here or click a game below.";
-
-	txt_pw = new CControl(instance, CVector2i(10,10), CVector2i(100,25),"", this, "EDIT", label_pw, CONTROL_SNAP_RIGHT);
+	instance->addText(CVector2i(0, u(574)), CVector2i(w, u(28)), "Join private server by entering a server address and port.", 22 * ui::kit::R);
+	instance->addText(CVector2i(0, u(616)), CVector2i(split, u(28)), "Server IP address", 22 * ui::kit::R);
+	txt_ip = new CControl(instance, CVector2i(0, u(646)), CVector2i(split, u(46)), (gameVar.cl_lastUsedIP != "0.0.0.0") ? gameVar.cl_lastUsedIP : "", this, "EDIT");
+	txt_ip->placeholder = "ex. 203.0.113.42:3333";
+	instance->addText(CVector2i(split + u(23), u(616)), CVector2i(w - split - u(23), u(28)), "Server password", 22 * ui::kit::R);
+	txt_pw = new CControl(instance, CVector2i(split + u(23), u(646)), CVector2i(w - split - u(23), u(46)), "", this, "EDIT");
 	txt_pw->password = true;
+	txt_pw->placeholder = "Optional";
+	txt_pw->SetMaxCarac(15); // Client::join keeps 15 bytes
+	for (CControl* field : {txt_ip, txt_pw})
+		field->fontSize = 25 * ui::kit::R;
 
-	btn_join = new CControl(instance, CVector2i(32,32),CVector2i(120,25),"Join",this,"BUTTON", txt_pw, CONTROL_SNAP_RIGHT, 15);
-	btn_join->toolTips = "Click to join the selected game/ip !";
+	btn_join = new CControl(parent, CVector2i(0, 0), CVector2i(u(198), u(55)), "Join", this, "BUTTON");
+	btn_join->look = CControl::LOOK_PRIMARY;
+	action = btn_join;
 
-	btn_refresh = new CControl(instance, CVector2i(32,32),CVector2i(120,25),"Refresh",this,"BUTTON", btn_join, CONTROL_SNAP_RIGHT, 15);
-	btn_refresh->toolTips = "Refresh the games";
-
-	lst_browseList = new CControl(instance, CVector2i(0,0), CVector2i(716,460), "", this, "LISTBOX", label1, CONTROL_SNAP_BOTTOM, 5);
-	lst_browseList->texture = dktCreateTextureFromFile(bv2::assetPath("textures/Menu2Back"), DKT_FILTER_LINEAR);
-
-	instance->backColor.set(0,.3f,.7f);
-	instance->imgColor = instance->backColor;
-
-	lst_browseList->backColor.set(0,.3f,.7f);
-	lst_browseList->imgColor = lst_browseList->backColor;
-
-	originalY = instance->localPos[1];
-
+	sinceRefresh = 0;
+	nbGames = 0;
 	clickInterval = 0;
 	lastClicked = 0;
 }
@@ -114,62 +114,31 @@ void CBrowser::updatePerso(float delay)
 		menuManager.hoveringControl = 0;
 	}
 	clickInterval += delay;
+	sinceRefresh += delay;
 	if (lobby)
 	{
 		SBrowsableGame* bv2Row = 0;
 		while ((bv2Row = (SBrowsableGame*)lobby->getNext()))
 		{
 			SBrowsableGame* holdRow = new SBrowsableGame(*bv2Row); // the next getNext() frees bv2Row
-			CString gameType;
-			switch (holdRow->bv2Row->gameType)
-			{
-			case 0:
-				gameType = "Babomatch";
-				break;
-			case 1:
-				gameType = "Team Babomatch";
-				break;
-			case 2:
-				gameType = "Capture the Flag";
-				break;
-			case 3:
-            gameType = "Champion";
-				break;
-			}
-			CControl* gameRow = new CControl(lst_browseList, CVector2i(10, 10 + nbGames*30), CVector2i(676,30), "", this, "LABEL");
+			static const char* modes[4] = {"Free for all", "Team deathmatch", "Capture the flag", "Champion"};
+			const int mode = (unsigned char)bv2Row->bv2Row->gameType;
+			using ui::kit::u;
+			const int w = instance->size[0], h = u(59);
+			CControl* gameRow = new CControl(lst_browseList, CVector2i(0, nbGames * h), CVector2i(w, h), "", this, "LABEL");
 			gameRow->customData = holdRow; // Voilà pour ça
-	
-			CControl* Name = new CControl(gameRow, CVector2i(0, 5), CVector2i(350,20), holdRow->bv2Row->serverName, this, "LABEL");
-			CControl* Type = new CControl(gameRow, CVector2i(350, 5), CVector2i(150,20), gameType, this, "LABEL");
-		
-			CString players("%2i/%2i", holdRow->bv2Row->nbPlayer, holdRow->bv2Row->maxPlayer);
-			CControl* Players = new CControl(gameRow, CVector2i(500, 5), CVector2i(88,20), players, this, "LABEL");
 
-			CString ping;
-			if (holdRow->ping >= 1000)
-			{
-				ping = "\x5???";
-			}
-			else if (holdRow->ping > 200)
-			{
-				ping = CString("\x4") + holdRow->ping;
-			}
-			else if (holdRow->ping > 100)
-			{
-				ping = CString("\x9") + holdRow->ping;
-			}
-			else
-			{
-				ping = CString("\x2") + holdRow->ping;
-			}
-			CControl* Ping = new CControl(gameRow, CVector2i(588, 5), CVector2i(88,20), ping, this, "LABEL");
+			CControl* name = gameRow->addText(CVector2i(u(23), 0), CVector2i(u(600), h), bv2Row->bv2Row->serverName, 27 * ui::kit::R, ui::kit::BODY_STRONG);
+			const float em = 25 * ui::kit::R;
+			gameRow->addText(CVector2i(u(625), 0), CVector2i(w - u(298 + 625), h), mode < 4 ? modes[mode] : "", em);
+			gameRow->addText(CVector2i(w - u(298), 0), CVector2i(u(150), h), CString("%i / %i", bv2Row->bv2Row->nbPlayer, bv2Row->bv2Row->maxPlayer), em);
+			gameRow->addText(CVector2i(w - u(23) - u(150) + 3, 0), CVector2i(u(150), h), bv2Row->ping >= 1000 ? CString("???") : CString("%i ms", bv2Row->ping), em)->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
 
 			//--- Build the tooltip
-			Name->toolTips = "";
-			Name->toolTips += CString("\x6Map name:\x8 %s\n", holdRow->bv2Row->map);
-			Name->toolTips += CString("\x6Passworded:\x8 %s\n", (holdRow->bv2Row->password[0] == 0)?"\x2No":"\x4Yes");
-			Name->toolTips += CString("\x6IP:\x8 %s\n", holdRow->bv2Row->ip);
-			Name->toolTips += CString("\x6Port:\x8 %i", holdRow->bv2Row->port);
+			name->toolTips = "";
+			name->toolTips += CString("\x6Map name:\x8 %s\n", bv2Row->bv2Row->map);
+			name->toolTips += CString("\x6IP:\x8 %s\n", bv2Row->bv2Row->ip);
+			name->toolTips += CString("\x6Port:\x8 %i", bv2Row->bv2Row->port);
 
 			nbGames++;
 		}
@@ -181,13 +150,50 @@ void CBrowser::updatePerso(float delay)
 		for(unsigned int i = 2; i < lst_browseList->children.size(); ++i)
 		for(int i = 2; i < (int)lst_browseList->children.size(); ++i)
 		{
-			lst_browseList->children[i]->localPos.y() = 10 + (i-2)*30;
+			lst_browseList->children[i]->localPos.y() = (i - 2) * ui::kit::u(59);
 		}
 
 	}
 }
 
-
+void CBrowser::Paint(CControl* control)
+{
+	namespace k = ui::kit;
+	const float R = k::R, x = (float)control->pos[0], y = (float)control->pos[1], w = (float)control->size[0];
+	if (control == instance)
+	{
+		k::pageTitle("Game browser", "Select a server and join a match.", x, y);
+		k::text("Servers", x, y + 165 * R, 37 * R, k::HEADING);
+		k::flat(x, y + 220 * R, w, 48 * R, k::RAISED);
+		const char* heads[4] = {"Server", "Mode", "Players", "Ping"};
+		const float columns[4] = {x + 23 * R, x + 625 * R, x + w - 298 * R, x + w - 23 * R};
+		for (int i = 0; i < 4; ++i)
+			k::text(heads[i], columns[i], y + 231 * R, 22 * R, k::BODY_STRONG, k::DIM, i == 3 ? k::RIGHT : k::LEFT);
+		k::text("Direct connect", x, y + 529 * R, 37 * R, k::HEADING);
+		if (nbGames == 0)
+		{
+			// the list is empty: still looking for a while after a refresh, then nothing found
+			const bool loading = sinceRefresh < 3;
+			const float bw = (w - 22 * R) / 2, by = y + 282 * R; // in the list's first row
+			k::plate(x, by, bw, 62 * R, k::PANEL, &k::STEEL, .86f);
+			k::text(loading ? "Loading" : "Empty", x + 15 * R, by + 17 * R, 21 * R, k::BODY_STRONG, k::DIM);
+			k::text(loading ? "Looking for servers..." : "No servers found.", x + 121 * R, by + 14 * R, 24 * R);
+		}
+	}
+	else if (control->parent == lst_browseList && control->customData)
+	{
+		const float h = (float)control->size[1];
+		k::optionRow(x, y, w, h, k::NORMAL);
+		const SBrowsableGame* game = (SBrowsableGame*)control->customData;
+		if (game->bv2Row->password[0])
+		{
+			const float at = x + 23 * R + k::textWidth(game->bv2Row->serverName, 27 * R, k::BODY_STRONG) + 18 * R;
+			k::plate(at, y + 12 * R, 211 * R, 34 * R, k::PANEL);
+			k::glyph("lock", at + 8 * R, y + 18 * R, 20 * R);
+			k::text("Password required", at + 38 * R, y + 16 * R, 21 * R);
+		}
+	}
+}
 
 CBrowser::~CBrowser()
 {
@@ -242,6 +248,7 @@ void CBrowser::Click(CControl * control)
 		//--- On clear la liste avant
 		lst_browseList->clearList();
 		nbGames = 0;
+		sinceRefresh = 0;
 		if (master) master->requestGames();
 	}
 }
@@ -270,6 +277,13 @@ void CBrowser::DbClick(CControl * control)
 		//	menuManager.focusControl = 0;
 		//	menuManager.hoveringControl = 0;
 
+		const SBrowsableGame* game = (SBrowsableGame*)control->customData;
+		if (game->bv2Row->password[0] && txt_pw->text.isNull())
+		{
+			// a locked server: ask for its password first (S03)
+			IDialog::askPassword(instance->font, game->bv2Row->serverName, CString("%s %i", game->bv2Row->ip, game->bv2Row->port));
+			return;
+		}
 			//--- Bah, on launch ste game là !!!
 			command = "connect ";
 			command += ((SBrowsableGame*)(control->customData))->bv2Row->ip;

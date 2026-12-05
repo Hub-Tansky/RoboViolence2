@@ -21,17 +21,21 @@
 #ifndef CONSOLE
 
 #include "CMainTab.h"
-#include "CMenuManager.h"
-#include "Console.h"
-#include "CMaster.h"
-#include "CCurl.h"
-#include "Scene.h"
-
+#	include "Dialog.h"
+#	include "CMenuManager.h"
+#	include "Console.h"
+#	include "CMaster.h"
+#	include "CCurl.h"
+#	include "Scene.h"
+#	include "UiGrid.h"
+#	include "UiKit.h"
+#	include "ReleaseVersion.h"
+#	include "Autotest.h"
 
 CControl * btn_resume;
 
 extern Scene* scene;
-
+extern roboviolence2::Autotest* autotest; // main.cpp: the running --autotest, or null
 
 CMainTab::CMainTab(CControl * in_parent)
 {
@@ -40,93 +44,69 @@ CMainTab::CMainTab(CControl * in_parent)
 
 	parent = in_parent;
 
-	//btn_userLogin = new CControl(parent, CVector2i(32,32),CVector2i(128,25),"Babo Profile",this,"BUTTON");
-	btn_news = new CControl(parent, CVector2i(32,32),CVector2i(128,25),"News",this,"BUTTON");
+	// Pages snap below this anchor, under the title band (ROBO-263)
+	pageAnchor = new CControl(parent, CVector2i(ui::kit::pageLeft(), ui::kit::PAGE_TOP), CVector2i(0, 0), "", this, "LABEL");
+	pageAnchor->visible = false;
 
-	//userLogin = new CUserLogin(in_parent, btn_userLogin);
-	news = new CNews(in_parent, btn_news);
-	profile = new CProfile(in_parent, btn_news);
-	browser = new CBrowser(in_parent, btn_news);
-	host = new CHost(in_parent, btn_news);
-	editor = new CEditor(in_parent, btn_news);
-	credit = new CCredit(in_parent, btn_news);
-	option = new COption(in_parent, btn_news);
+	profile = new CProfile(in_parent, pageAnchor);
+	browser = new CBrowser(in_parent, pageAnchor);
+	host = new CHost(in_parent, pageAnchor);
+	editor = new CEditor(in_parent, pageAnchor);
+	option = new COption(in_parent, pageAnchor);
+	welcome = new CWelcome(in_parent, pageAnchor);
+	for (CControl* page : {option->instance, profile->instance, host->instance, editor->instance, welcome->instance})
+		page->noFill = true;
 
-	if(gameVar.r_animatedMenu)
-	{
-		unsigned int tex = dktCreateTextureFromFile(bv2::assetPath("textures/Smoke2"), DKT_FILTER_NEAREST);
-		option->instance->superPanel = true;
-		//userLogin->instance->superPanel = true;
-		news->lst_news->superPanel = true;
-		profile->instance->superPanel = true;
-		browser->lst_browseList->superPanel = true;
-		//friends->lst_browseList->superPanel = true;
-		host->instance->superPanel = true;
-		editor->instance->superPanel = true;
-		option->instance->superPanel = true;
-
-		option->instance->texture = tex;
-		//userLogin->instance->texture = tex;
-		news->lst_news->texture = tex;
-		profile->instance->texture = tex;
-		browser->lst_browseList->texture = tex;
-		//friends->lst_browseList->texture = tex;
-		host->instance->texture = tex;
-		editor->instance->texture = tex;
-		option->instance->texture = tex;
-	}
-	
-
-	btn_resume = new CControl(parent, CVector2i(0,0), CVector2i(100,25), "Resume Game", this, "BUTTON");
+	// Resume sits in the footer while a game runs (Client.cpp enables it)
+	btn_resume = new CControl(parent, CVector2i(0, 0), CVector2i((int)(198 * ui::kit::R), (int)(55 * ui::kit::R)), "Resume game", this, "BUTTON");
+	btn_resume->look = CControl::LOOK_PRIMARY;
 	btn_resume->enable = false;
 
-	//--- Buttons at the top
-	//delete btn_userLogin;
-	delete btn_news;
-	//btn_userLogin = new CControl(parent, CVector2i(32,32),CVector2i(100,25),"Babo Profile",this,"BUTTON");
-	//btn_userLogin->toolTips = "User login information and stats.";
-	btn_news = new CControl(parent, CVector2i(32,32),CVector2i(100,25),"News",this,"BUTTON");
-	btn_news->toolTips = "News from Babo World.";
-	btn_profile = new CControl(parent, CVector2i(32,32),CVector2i(110,25),"Appearance",this,"BUTTON", btn_news, CONTROL_SNAP_RIGHT);
-	btn_profile->toolTips = "Customize your Babo.";
-	btn_browser = new CControl(parent, CVector2i(32,32),CVector2i(100,25),"Game Browser",this,"BUTTON", btn_profile, CONTROL_SNAP_RIGHT);
-	btn_browser->toolTips = "Browse games over the Internet or on a local network.";
-	//btn_friends = new CControl(parent, CVector2i(32,32),CVector2i(100,25),"Friends",this,"BUTTON", btn_browser, CONTROL_SNAP_RIGHT);
-	//btn_friends->toolTips = "Find out where your friends are playing.";
-	btn_create = new CControl(parent, CVector2i(32,32),CVector2i(80,25),"Host",this,"BUTTON", btn_browser, CONTROL_SNAP_RIGHT);
-	btn_create->toolTips = "Host a game and play in it.\nSee CTF.cfg for more informations about dedicating a server.";
-	btn_editor = new CControl(parent, CVector2i(32,32),CVector2i(100,25),"Map Editor",this,"BUTTON", btn_create, CONTROL_SNAP_RIGHT);
-	btn_editor->toolTips = "Edit or create a new map.";
-	btn_option = new CControl(parent, CVector2i(32,32),CVector2i(80,25),"Options",this,"BUTTON", btn_editor, CONTROL_SNAP_RIGHT);
-	btn_option->toolTips = "Setup all game options.";
-	btn_credits = new CControl(parent, CVector2i(32,32),CVector2i(80,25),"Credits",this,"BUTTON", btn_option, CONTROL_SNAP_RIGHT);
-	btn_credits->toolTips = "See who are the dudes who created this bloody hell!!";
-	btn_quit = new CControl(parent, CVector2i(32,32),CVector2i(48,25),"\x4X",this,"BUTTON", btn_credits, CONTROL_SNAP_RIGHT);
-	btn_quit->toolTips = "Quit the game. :(";
+	//--- The tabs, centred under the title as in round 7: widths follow the labels, one gap between them
+	const char* labels[6] = {"Game browser", "Appearance", "Options", "Host game", "Map editor", "Quit"};
+	CControl** tabs[6] = {&btn_browser, &btn_profile, &btn_option, &btn_create, &btn_editor, &btn_quit};
+	const float size = 34 * ui::kit::R, padding = 9 * ui::kit::R, gap = 22 * ui::kit::R;
+	float widths[6], total = 5 * gap;
+	for (int i = 0; i < 6; ++i)
+	{
+		widths[i] = ui::kit::textWidth(labels[i], size, ui::kit::HEADING) + 2 * padding;
+		total += widths[i];
+	}
+	float at = ui::LEGACY_W / 2 - total / 2;
+	for (int i = 0; i < 6; ++i)
+	{
+		*tabs[i] = new CControl(parent, CVector2i((int)at, (int)(108 * ui::kit::R)), CVector2i((int)widths[i], (int)(51 * ui::kit::R)), labels[i], this, "BUTTON");
+		(*tabs[i])->look = CControl::LOOK_TAB;
+		at += widths[i] + gap;
+	}
 
-	//userLogin->setVisible(false);
-	news->setVisible(false);
 	profile->setVisible(false);
 	browser->setVisible(false);
-	//friends->setVisible(false);
 	host->setVisible(false);
 	editor->setVisible(false);
-	credit->setVisible(false);
 	option->setVisible(false);
+	welcome->setVisible(false);
 
 	current = 0;
 	lastButtonPress = 0;
 	timeBrowseDelay = 0;
-	showBrowser(); // the menu opens on the Game Browser (ADR 0043)
+	// the menu opens on the Game Browser (ADR 0043), after the Welcome page on the first 3 runs
+	if (gameVar.cl_welcomeRuns < 3 && !autotest)
+	{
+		++gameVar.cl_welcomeRuns;
+		showTab(nullptr, welcome);
+	}
+	else
+		showBrowser();
 }
 
-
-void CMainTab::showTab(CControl * button, CListener * tab)
+void CMainTab::showTab(CControl* button, CPanel* tab)
 {
 	if (current) current->setVisible(false);
 	current = tab;
 	if (lastButtonPress) lastButtonPress->enable = true;
-	button->enable = false;
+	if (button)
+		button->enable = false;
 	lastButtonPress = button;
 	current->setVisible(true);
 }
@@ -139,6 +119,48 @@ void CMainTab::showBrowser()
 	timeBrowseDelay = 2;
 }
 
+void CMainTab::recreateHost()
+{
+	delete host;
+	host = new CHost(parent, pageAnchor);
+	host->setVisible(false);
+}
+
+void CMainTab::renderShell()
+{
+	namespace k = ui::kit;
+	const float W = ui::gridWidth(), H = ui::GRID_H, R = k::R;
+	if (scene->client)
+		k::flat(0, 0, W, H, k::PANEL, .63f); // over the live game
+	else
+	{
+		// the menu floor, 16:9, covering the grid, under a 40% panel
+		k::flat(0, 0, W, H, k::PANEL);
+		const float w = W / H > 16.f / 9 ? W : H * 16 / 9, h = w * 9 / 16;
+		k::image(k::texture("textures/ui/menu-background"), (W - w) / 2, (H - h) / 2, w, h);
+		k::flat(0, 0, W, H, k::PANEL, .40f);
+	}
+	k::flat(0, 0, W, 179 * R, k::PANEL, .91f);
+	k::line(0, 178 * R, W);
+	k::text("ROBO VIOLENCE 2", W / 2, 28 * R, 66 * R, k::TITLE, k::INK, k::CENTRE);
+
+	// footer: the version on the right of the content column, Resume on its left while a game runs
+	const float width = std::min(W - 180 * R, 1540 * R), left = (W - width) / 2;
+	if (current && current->statusLine)
+	{
+		k::flat(0, 950 * R, W, 42 * R, k::PANEL, .94f);
+		k::text(current->statusLine, left, 956 * R, 23 * R, k::BODY_STRONG);
+	}
+	k::flat(0, 992 * R, W, H - 992 * R, k::RAISED);
+	k::line(0, 992 * R, W);
+	k::text(CString(gameVar.lang_version.s, g_releaseVersion).s, left + width, 1020 * R, 22 * R, k::BODY, k::DIM, k::RIGHT);
+	btn_resume->localPos.set((int)(left - ui::shift(ui::ANCHOR_CENTRE)), (int)(1007 * R));
+	btn_resume->visible = btn_resume->enable;
+	if (current && current->action)
+		current->action->localPos.set(btn_resume->localPos[0] + (btn_resume->visible ? k::u(215) : 0), btn_resume->localPos[1]);
+	if (current && current->action && current->secondaryAction)
+		current->secondaryAction->localPos.set(current->action->localPos[0] + current->action->size[0] + k::u(17), btn_resume->localPos[1]);
+}
 
 CMainTab::~CMainTab()
 {
@@ -181,10 +203,6 @@ void CMainTab::Click(CControl * control)
 		lastButtonPress = control;
 		current->setVisible(true);
 	}*/
-	if (control == btn_news)
-	{
-		showTab(control, news);
-	}
 	if (control == btn_profile)
 	{
 		showTab(control, profile);
@@ -216,14 +234,8 @@ void CMainTab::Click(CControl * control)
 	{
 		showTab(control, option);
 	}
-	if (control == btn_credits)
-	{
-		showTab(control, credit);
-	}
 	if (control == btn_quit)
-	{
-		dkwForceQuit();
-	}
+		IDialog::showQuit(scene->font);
 	if (btn_resume == control)
 	{
 		if (scene && scene->client && scene->client->game->thisPlayer && !scene->client->game->isServerGame)

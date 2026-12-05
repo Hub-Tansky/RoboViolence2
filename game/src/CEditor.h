@@ -22,7 +22,7 @@
 
 
 #include "CPanel.h"
-
+#		include <vector>
 
 class CEditor : public CPanel
 {
@@ -35,25 +35,27 @@ public:
 	// Le son pour quand on passe au dessus
 	DksSound * m_sfxOver;
 
-	CControl * btn_edit;
+	// GUI round 7, S09 (ROBO-263): installed maps on the left, the picked one's preview on the right
+	CControl* btn_open;
+	CControl* btn_new;
+	CControl* txt_filter;
+	CControl* pnl_list;
+	std::vector<CControl*> rows;
+	std::vector<CString> mapNames;
+	int selected;
+	unsigned int preview;
+	CVector2i previewSize;
+	CVector2f previewCorner;
+	CString previewAuthor;
 
-	//--- Some controls (Login and create acount)
-	CControl * txt_authorName;
-	CControl * txt_mapName;
-	CControl * txt_width; CControl * btn_widthPreset[5];
-	CControl * txt_height; CControl * btn_heightPreset[5];
-
-public:
 	CEditor(CControl * in_parent, CControl * in_alignTo);
 	virtual ~CEditor();
 
+	void select(int index);
 	void MouseEnter(CControl * control);
-	void MouseLeave(CControl * control);
-	void MouseDown(CControl * control);
-	void MouseUp(CControl * control);
-	void MouseMove(CControl * control);
 	void Click(CControl * control);
-	void Validate(CControl * control);
+	void DbClick(CControl* control);
+	void Paint(CControl* control);
 };
 
 

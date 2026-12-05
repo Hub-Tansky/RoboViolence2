@@ -47,6 +47,7 @@ public:
 	float clickInterval;
 
 	int nbGames;
+	float sinceRefresh; // seconds since the list was last asked for
 
 	CString command;
 
@@ -62,6 +63,7 @@ public:
 	void Click(CControl * control);
 	void Validate(CControl * control);
 	void DbClick(CControl * control);
+	void Paint(CControl* control);
 
 	//--- Update it
 	void updatePerso(float delay);

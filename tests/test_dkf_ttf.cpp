@@ -82,6 +82,12 @@ int main(int argc, char** argv)
 		inside += inkIn(f, f.glyphs[b]);
 	check(inside >= total * 98 / 100, "ink outside the glyph cells (overlapping or misplaced glyphs)");
 
+	// ROBO-263: the interface fonts keep their own widths; metrics in line heights
+	bv2::BakedFont natural;
+	check(bv2::bakeTtfFile(argv[1], 64, natural, false), "the TTF didn't bake at natural width");
+	check(natural.glyphs['m'].w > f.glyphs['m'].w, "natural width is not wider than the narrowed one");
+	check(f.ascent > 0.5f && f.ascent < 1 && f.em > 0.5f && f.em <= 1, "ascent and em are not within the line");
+
 	bv2::BakedFont none;
 	const unsigned char junk[16] = {1, 2, 3};
 	check(!bv2::bakeTtf(junk, sizeof junk, 64, none), "junk baked");
