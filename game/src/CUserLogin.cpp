@@ -245,6 +245,13 @@ void CUserLogin::Validate(CControl * control)
 		}
 	}
 }
+namespace
+{
+	// The face on a skin texture (u0, v0, u1, v1), shown on the skin cards: the front of the ball in art pack 15. Art
+	// pack 16 spreads the face over half the ball (about .30, .12, .70, .88).
+	const float FACE_U0 = .375f, FACE_V0 = .15f, FACE_U1 = .625f, FACE_V1 = .85f;
+}
+
 void CUserLogin::Paint(CControl* control)
 {
 	namespace k = ui::kit;
@@ -278,7 +285,7 @@ void CUserLogin::Paint(CControl* control)
 				k::flat(x, y, 4 * R, h, k::AMBER);
 			const bool faces = bv2::fullColourSkinsInstalled();
 			const unsigned int tex = k::texture((faces ? bv2::skins::colourId(name) : bv2::skins::legacyId(bv2::skins::legacyName(name))).c_str());
-			k::imagePart(tex, x + (w - 84 * R) / 2, y + 7 * R, 84 * R, 86 * R, .375f, .15f, .625f, .85f); // the front of the ball
+			k::imagePart(tex, x + (w - 84 * R) / 2, y + 7 * R, 84 * R, 86 * R, FACE_U0, FACE_V0, FACE_U1, FACE_V1);
 			k::text(bv2::skins::displayName(name).c_str(), x + w / 2, y + 98 * R, 22 * R, k::BODY_STRONG, selected ? k::AMBER : k::INK, k::CENTRE);
 			return;
 		}
