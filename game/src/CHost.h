@@ -78,7 +78,7 @@ public:
 	CControl* spn_bots;
 	CControl* spn_timeToSpawn;
 	CControl* chk_forceRespawn;
-	CControl* spn_immunity;
+	CControl* chk_public;
 	CControl* spn_port;
 
 	CHost(CControl * in_parent, CControl * in_alignTo);

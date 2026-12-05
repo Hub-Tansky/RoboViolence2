@@ -293,6 +293,7 @@ CHost::CHost(CControl* in_parent, CControl* in_alignTo)
 	txt_password = new CControl(pnl_session, CVector2i(sx, ly + u(233)), CVector2i(sw, u(46)), gameVar.sv_password, this, "EDIT");
 	txt_password->password = true;
 	txt_password->placeholder = "Optional";
+	txt_password->SetMaxCarac(15); // the 15 bytes a joining client sends (Client::join)
 
 	//--- Advanced settings, in place of the map rotation and the session
 	pnl_advanced = new CControl(instance, CVector2i(0, 0), instance->size, "", this, "FRAME");
@@ -303,16 +304,18 @@ CHost::CHost(CControl* in_parent, CControl* in_alignTo)
 	fld_ruleset = cycle(pnl_advanced, CVector2i(vx, ly + u(30)), vw, this);
 	spn_bots = spin(pnl_advanced, CVector2i(vx, ly + u(128)), vw, gameVar.sv_bots, 0, 32, this);
 	spn_timeToSpawn = spin(pnl_advanced, CVector2i(vx, ly + u(226)), vw, (int)gameVar.sv_timeToSpawn, 0, 60, this);
-	chk_forceRespawn = new CControl(pnl_advanced, CVector2i(vx, ly + u(308)), CVector2i(vw, u(27)), "Automatic respawn", this, "CHECK");
+	chk_forceRespawn = new CControl(pnl_advanced, CVector2i(vx, ly + u(308)), CVector2i(w - ax - u(48), u(27)), "Respawn automatically, when off press Shoot to respawn.", this, "CHECK");
 	chk_forceRespawn->check = gameVar.sv_forceRespawn;
-	spn_immunity = spin(pnl_advanced, CVector2i(c2, ly + u(30)), vw, (int)gameVar.sv_spawnImmunityTime, 0, 3, this);
-	spn_port = spin(pnl_advanced, CVector2i(c2, ly + u(128)), vw, gameVar.sv_port, 1000, 65000, this);
-	// Team rules, in team modes only
-	chk_ff = new CControl(pnl_advanced, CVector2i(c2, ly + u(232)), CVector2i(vw, u(27)), "Friendly fire", this, "CHECK");
+	spn_port = spin(pnl_advanced, CVector2i(c2, ly + u(30)), vw, gameVar.sv_port, 1000, 65000, this);
+	chk_public = new CControl(pnl_advanced, CVector2i(c2, ly + u(112)), CVector2i(vw, u(27)), "List in game browser", this, "CHECK");
+	chk_public->check = gameVar.sv_gamePublic;
+	// Team rules across both columns, in team modes only; spawn protection keeps its default (sv_spawnImmunityTime 2 s)
+	const int teamW = w - ax - u(48);
+	chk_ff = new CControl(pnl_advanced, CVector2i(vx, ly + u(388)), CVector2i(teamW, u(27)), "Hits can damage teammates", this, "CHECK");
 	chk_ff->check = gameVar.sv_friendlyFire;
-	chk_ffReflect = new CControl(pnl_advanced, CVector2i(c2, ly + u(274)), CVector2i(vw, u(27)), "Reflect teammate damage", this, "CHECK");
+	chk_ffReflect = new CControl(pnl_advanced, CVector2i(vx, ly + u(426)), CVector2i(teamW, u(27)), "You take damage when you hit a teammate. This works even when friendly fire is off.", this, "CHECK");
 	chk_ffReflect->check = gameVar.sv_reflectedDamage;
-	chk_autoBalance = new CControl(pnl_advanced, CVector2i(c2, ly + u(316)), CVector2i(vw, u(27)), "Auto-balance teams", this, "CHECK");
+	chk_autoBalance = new CControl(pnl_advanced, CVector2i(vx, ly + u(464)), CVector2i(teamW, u(27)), "Assign players to teams and rebalance teams that become uneven.", this, "CHECK");
 	chk_autoBalance->check = gameVar.sv_autoBalance;
 	showModeFields();
 
@@ -386,8 +389,8 @@ void CHost::Click(CControl * control)
 		gameVar.sv_winLimit = spn_winLimit->value;
 		gameVar.sv_gameTimeLimit = (float)spn_timeLimit->value * 60;
 		gameVar.sv_timeToSpawn = (float)spn_timeToSpawn->value;
-		gameVar.sv_spawnImmunityTime = (float)spn_immunity->value;
-		gameVar.sv_bots = spn_bots->value;
+		gameVar.sv_bots = std::min(spn_bots->value, spn_maxPlayer->value); // bots fill up to the player slots
+		gameVar.sv_gamePublic = chk_public->check;
 		gameVar.sv_friendlyFire = chk_ff->check;
 		gameVar.sv_reflectedDamage = chk_ffReflect->check;
 		gameVar.sv_autoBalance = chk_autoBalance->check;
@@ -437,19 +440,18 @@ void CHost::Paint(CControl* control)
 			k::text("Ruleset", vx, ly, 22 * R);
 			k::text("Fill slots with bots", vx, ly + 98 * R, 22 * R);
 			k::text("Respawn delay (s)", vx, ly + 196 * R, 22 * R);
-			k::text("Spawn protection (s)", c2, ly, 22 * R);
-			k::text("Server port", c2, ly + 98 * R, 22 * R);
+			k::text("Server port", c2, ly, 22 * R);
 			if (gameVar.sv_gameType != GAME_TYPE_DM)
-				k::text("Team rules", c2, ly + 196 * R, 22 * R);
+				k::text("Team rules", vx, ly + 356 * R, 22 * R);
 		}
 		else
 		{
 			block(ax, y + 167 * R, x + w - ax - 24 * R - sessionW, 503 * R, "Map rotation");
 			const float sx = x + w - sessionW;
 			block(sx, y + 167 * R, sessionW, 503 * R, "Session");
-			k::text("Server name", sx + 24 * R, ly, 22 * R);
-			k::text("Player slots", sx + 24 * R, ly + 99 * R, 22 * R);
-			k::text("Join password", sx + 24 * R, ly + 203 * R, 22 * R);
+			k::text("Game name", sx + 24 * R, ly, 22 * R);
+			k::text("Max player", sx + 24 * R, ly + 99 * R, 22 * R);
+			k::text("Password", sx + 24 * R, ly + 203 * R, 22 * R);
 		}
 		return;
 	}

@@ -275,8 +275,7 @@ namespace ui
 
 		void tab(const char* label, float x, float y, float w, State state, float size)
 		{
-			if (state == HOVER || state == ACTIVE)
-				flat(x, y, w, 51 * R, RAISED, state == HOVER ? .93f : .8f);
+			// no plate behind a tab (owner, playtest): the ink and the amber underline show its state
 			const Colour& ink = state == ACTIVE ? AMBER : state == NORMAL || state == DISABLED ? DIM
 																							   : INK;
 			text(label, x + w / 2, y + 7 * R, size, HEADING, ink, CENTRE);

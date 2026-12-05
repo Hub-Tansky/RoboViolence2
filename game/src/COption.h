@@ -51,6 +51,7 @@ public:
 
 	// Controls
 	CControl* keys[BINDINGS];
+	CControl* btn_resetKeys;
 	CControl* txt_qMsg[QUICK];
 	CControl* key_qMsg[QUICK];
 	CControl* fld_qMsgTo[QUICK];

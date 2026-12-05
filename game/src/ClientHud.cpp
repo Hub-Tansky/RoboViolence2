@@ -103,7 +103,7 @@ void Client::renderHud()
 		digits(CString("%i", p->score).s, sx, sy + 58 * R, 45 * R);
 		k::text("Your score", sx + 65 * R, sy + 66 * R, 24 * R, k::BODY, k::INK, k::LEFT, true);
 		digits(CString("%i", leader->score).s, sx, sy + 106 * R, 45 * R);
-		k::text(CString("Leader \xB7 %s", leader->name.s).s, sx + 65 * R, sy + 114 * R, 24 * R, k::BODY, k::INK, k::LEFT, true);
+		k::text(CString("Leader: %s", leader->name.s).s, sx + 65 * R, sy + 114 * R, 24 * R, k::BODY, k::INK, k::LEFT, true);
 	}
 	else if (game->gameType == GAME_TYPE_SND)
 		digits(CString("%01i:%02i", (int)((game->roundTimeLeft + 1) / 60), (int)(game->roundTimeLeft + 1) % 60).s, sx, sy + 58 * R, 45 * R);

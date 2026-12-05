@@ -22,6 +22,7 @@
 
 #include "Zeven.h"
 
+class GameVar;
 
 class KeyManager
 {
@@ -32,6 +33,8 @@ public:
 
 	// Pour obtenir le nom d'une touche
 	CString getKeyName(int key);
+	// Sets every key binding (k_*) to its default
+	void resetBindings(GameVar& v);
 };
 
 

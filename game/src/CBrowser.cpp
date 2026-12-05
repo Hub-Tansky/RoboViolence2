@@ -69,21 +69,24 @@ CBrowser::CBrowser(CControl * in_parent, CControl * in_alignTo)
 	const int w = ui::kit::pageWidth(), split = w * 53 / 100;
 	instance = new CControl(parent, CVector2i(0, 0), CVector2i(w, ui::kit::PAGE_H), "", this, "FRAME", in_alignTo, CONTROL_SNAP_BOTTOM);
 	instance->noFill = true;
+	instance->scrolls = false;
 
 	btn_refresh = new CControl(instance, CVector2i(w - u(158), u(157)), CVector2i(u(158), u(46)), "Refresh", this, "BUTTON");
 	btn_refresh->icon = "refresh";
 
-	// the table body under its header row (Paint), four rows tall
-	lst_browseList = new CControl(instance, CVector2i(0, u(268)), CVector2i(w, u(4 * 59)), "", this, "LISTBOX");
+	// the table body under its header row (Paint), four rows tall; its scroll bar sits right of the table
+	lst_browseList = new CControl(instance, CVector2i(0, u(268)), CVector2i(w + 20, u(4 * 59)), "", this, "LISTBOX");
 	lst_browseList->noFill = true;
 
-	instance->addText(CVector2i(0, u(574)), CVector2i(split, u(28)), "Server IP address", 22 * ui::kit::R);
-	txt_ip = new CControl(instance, CVector2i(0, u(604)), CVector2i(split, u(46)), (gameVar.cl_lastUsedIP != "0.0.0.0") ? gameVar.cl_lastUsedIP : "", this, "EDIT");
+	instance->addText(CVector2i(0, u(574)), CVector2i(w, u(28)), "Join private server by entering a server address and port.", 22 * ui::kit::R);
+	instance->addText(CVector2i(0, u(616)), CVector2i(split, u(28)), "Server IP address", 22 * ui::kit::R);
+	txt_ip = new CControl(instance, CVector2i(0, u(646)), CVector2i(split, u(46)), (gameVar.cl_lastUsedIP != "0.0.0.0") ? gameVar.cl_lastUsedIP : "", this, "EDIT");
 	txt_ip->placeholder = "ex. 203.0.113.42:3333";
-	instance->addText(CVector2i(split + u(23), u(574)), CVector2i(w - split - u(23), u(28)), "Server password", 22 * ui::kit::R);
-	txt_pw = new CControl(instance, CVector2i(split + u(23), u(604)), CVector2i(w - split - u(23), u(46)), "", this, "EDIT");
+	instance->addText(CVector2i(split + u(23), u(616)), CVector2i(w - split - u(23), u(28)), "Server password", 22 * ui::kit::R);
+	txt_pw = new CControl(instance, CVector2i(split + u(23), u(646)), CVector2i(w - split - u(23), u(46)), "", this, "EDIT");
 	txt_pw->password = true;
 	txt_pw->placeholder = "Optional";
+	txt_pw->SetMaxCarac(15); // Client::join keeps 15 bytes
 	for (CControl* field : {txt_ip, txt_pw})
 		field->fontSize = 25 * ui::kit::R;
 
@@ -121,7 +124,7 @@ void CBrowser::updatePerso(float delay)
 			static const char* modes[4] = {"Free for all", "Team deathmatch", "Capture the flag", "Champion"};
 			const int mode = (unsigned char)bv2Row->bv2Row->gameType;
 			using ui::kit::u;
-			const int w = lst_browseList->size[0], h = u(59);
+			const int w = instance->size[0], h = u(59);
 			CControl* gameRow = new CControl(lst_browseList, CVector2i(0, nbGames * h), CVector2i(w, h), "", this, "LABEL");
 			gameRow->customData = holdRow; // Voilà pour ça
 
@@ -171,7 +174,7 @@ void CBrowser::Paint(CControl* control)
 		{
 			// the list is empty: still looking for a while after a refresh, then nothing found
 			const bool loading = sinceRefresh < 3;
-			const float bw = (w - 22 * R) / 2, by = y + 695 * R;
+			const float bw = (w - 22 * R) / 2, by = y + 282 * R; // in the list's first row
 			k::plate(x, by, bw, 62 * R, k::PANEL, &k::STEEL, .86f);
 			k::text(loading ? "Loading" : "Empty", x + 15 * R, by + 17 * R, 21 * R, k::BODY_STRONG, k::DIM);
 			k::text(loading ? "Looking for servers..." : "No servers found.", x + 121 * R, by + 14 * R, 24 * R);

@@ -299,7 +299,7 @@ CControl::CControl(CControl * in_parent,
 	//--- Now lets create his scroll bars
 	if (!partOfScroll)
 	{
-		vscroll = new CControl(this, CVector2i(size[0] - 20, 0), CVector2i(20,size[1]-20),"",this,"",0,1,5,true);
+		vscroll = new CControl(this, CVector2i(size[0] - 20, 0), CVector2i(20, size[1]), "", this, "", 0, 1, 5, true); // full height: no list here scrolls sideways
 		vscroll->backColor.set(.06f, .07f, .08f); // the track, dark under the raised thumb (ROBO-263)
 		hscroll = new CControl(this, CVector2i(0, size[1] - 20), CVector2i(size[0]-20,20),"",this,"",0,1,5,true);
 		hscroll->backColor.set(.06f, .07f, .08f);

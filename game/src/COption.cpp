@@ -169,6 +169,7 @@ COption::COption(CControl * in_parent, CControl * in_alignTo)
 			keys[row]->selectedIndex = key;
 		}
 	}
+	btn_resetKeys = new CControl(page, CVector2i(0, u(700)), CVector2i(u(270), u(46)), "Reset to defaults", this, "BUTTON");
 	const int qx = u(835), qw = w - qx;
 	for (int i = 0; i < QUICK; ++i)
 	{
@@ -200,19 +201,19 @@ COption::COption(CControl * in_parent, CControl * in_alignTo)
 	slc_volume->value = (int)(gameVar.s_masterVolume * 100);
 	slc_volume->valueMin = 0;
 	slc_volume->valueMax = 100;
-	chk_music = new CControl(page, CVector2i(rx, audio + u(66)), CVector2i(inner, u(27)), "Music", this, "CHECK");
+	chk_music = new CControl(page, CVector2i(rx, audio + u(66)), CVector2i(inner, u(27)), "Play music in menus and matches.", this, "CHECK");
 	chk_music->check = gameVar.s_inGameMusic;
 
 	//--- S07 Heads-up display: In-game text and Diagnostics on the left, a live sample on the right
 	page = subs[SUB_HUD];
 	fld_chatSize = new CControl(page, CVector2i(lx, top + u(30)), CVector2i(inner, u(46)), "", this, "BUTTON");
-	chk_eventFeed = new CControl(page, CVector2i(lx, top + u(100)), CVector2i(inner, u(27)), "Event feed", this, "CHECK");
+	chk_eventFeed = new CControl(page, CVector2i(lx, top + u(100)), CVector2i(inner, u(27)), "Show eliminations and match events during play", this, "CHECK");
 	chk_eventFeed->check = gameVar.r_showEventText;
 	fld_eventSize = new CControl(page, CVector2i(lx, top + u(180)), CVector2i(inner, u(46)), "", this, "BUTTON");
 	const int diagnostics = u(579 + 78);
-	chk_showFps = new CControl(page, CVector2i(lx, diagnostics), CVector2i(u(200), u(27)), "Show FPS", this, "CHECK");
+	chk_showFps = new CControl(page, CVector2i(lx, diagnostics), CVector2i(inner, u(27)), "Show the frame rate", this, "CHECK");
 	chk_showFps->check = gameVar.r_showStats;
-	chk_latency = new CControl(page, CVector2i(lx + u(220), diagnostics), CVector2i(u(240), u(27)), "Connection graph", this, "CHECK");
+	chk_latency = new CControl(page, CVector2i(lx, diagnostics + u(48)), CVector2i(inner, u(27)), "Show your ping over time", this, "CHECK");
 	chk_latency->check = gameVar.r_showLatency;
 
 	for (CControl* field : {fld_displayMode, fld_resolution, fld_chatSize, fld_eventSize})
@@ -256,6 +257,21 @@ void COption::Click(CControl * control)
 	for (int i = 0; i < SUBS; ++i)
 		if (control == tabs[i])
 			showSub(i);
+
+	if (control == btn_resetKeys)
+	{
+		keyManager.resetBindings(gameVar);
+		for (int i = 0; i < BINDINGS; ++i)
+		{
+			keys[i]->selectedIndex = gameVar.*BINDING_ROWS[i].key;
+			keys[i]->text = keyManager.getKeyName(keys[i]->selectedIndex);
+		}
+		for (int i = 0; i < QUICK; ++i)
+		{
+			key_qMsg[i]->selectedIndex = *quickKey(i);
+			key_qMsg[i]->text = keyManager.getKeyName(key_qMsg[i]->selectedIndex);
+		}
+	}
 
 	for (int i = 0; i < QUICK; ++i)
 		if (control == fld_qMsgTo[i])
