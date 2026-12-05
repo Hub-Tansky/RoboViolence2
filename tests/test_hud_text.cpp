@@ -11,6 +11,7 @@ int main()
 
 	check(ui::colourless("Spool \x03[bot]") == "Spool [bot]", "the bot tag's colour code leaves the outline text");
 	check(ui::colourless("plain") == "plain", "text without codes stays");
+	check(ui::colourless("a\n\x04\x62") == "a\nb", "a line break stays");
 	check(ui::withoutTeamMarks("}\x04 (Team)Robo : \x08hi", false) == "\x04 (Team)Robo : \x08hi", "chat: red mark goes");
 	check(ui::withoutTeamMarks("{\x01 Robo : \x08{a} b", false) == "\x01 Robo : \x08{a} b", "chat: blue mark goes, typed braces stay");
 	check(ui::withoutTeamMarks("{smile} hi", false) == "{smile} hi", "chat: a leading brace without a code stays");
