@@ -247,9 +247,9 @@ void CUserLogin::Validate(CControl * control)
 }
 namespace
 {
-	// The face on a skin texture (u0, v0, u1, v1), shown on the skin cards: the front of the ball in art pack 15. Art
-	// pack 16 spreads the face over half the ball (about .30, .12, .70, .88).
-	const float FACE_U0 = .375f, FACE_V0 = .15f, FACE_U1 = .625f, FACE_V1 = .85f;
+	// The face on a skin texture (u0, v0, u1, v1), shown on the skin cards. Art pack 16 spreads the face over half the
+	// ball.
+	const float FACE_U0 = .30f, FACE_V0 = .12f, FACE_U1 = .70f, FACE_V1 = .88f;
 }
 
 void CUserLogin::Paint(CControl* control)
