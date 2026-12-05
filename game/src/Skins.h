@@ -24,6 +24,19 @@ namespace bv2
 		const char* const FACES[] = {"face01", "face02", "face03", "face05", "face06", "face07", "skin10", "face09",
 									 "face14", "face15", "face16", "face18", "face20", "face21", "face22", "face23", "face25"};
 		const int FACE_COUNT = (int)(sizeof(FACES) / sizeof(FACES[0]));
+		// Their names on the Appearance page (GUI round 7), in the same order
+		const char* const FACE_NAMES[] = {"Fractured Porcelain", "Redline Brow", "Salvaged Jaw", "Amber Obsidian",
+										  "Tungsten Goggles", "Veteran Iron", "Ivory Serenity", "Neon Temple",
+										  "Triple Aperture", "Half-Lit", "Furnace Frown", "Pressure Mask",
+										  "Crosshair Eye", "Copper Smile", "Twin Shutters", "Porcelain Fault",
+										  "Brass Monocle"};
+		inline std::string displayName(const std::string& name)
+		{
+			for (int i = 0; i < FACE_COUNT; ++i)
+				if (name == FACES[i])
+					return FACE_NAMES[i];
+			return name;
+		}
 
 		// Full-colour skin files are art pack ids: "skins/<name>" (RGB, 512x256 equirectangular) and "skins/<name>_mask"
 		// (white where team colour goes)

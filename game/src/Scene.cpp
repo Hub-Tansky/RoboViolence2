@@ -21,13 +21,12 @@
 #include "Paths.h"
 #include "Scene.h"
 #include "UiGrid.h"
+#include "UiKit.h"
 #include "Console.h"
 #include "GameVar.h"
 #include "Helper.h"
-#include "CStatus.h"
 #ifndef CONSOLE
 	#include "JoinGame.h"
-#	include "ReleaseVersion.h"
 #endif
 
 
@@ -46,6 +45,7 @@ Scene::Scene()
 #ifndef CONSOLE
 	mainTab = 0;
 	font = dkfCreateFont(bv2::assetPath("fonts/babo"));
+	ui::kit::load();
 	tex_crosshair = dktCreateTextureFromFile(bv2::assetPath("textures/Cross01"), DKT_FILTER_LINEAR);
 	tex_menuCursor = dktCreateTextureFromFile(bv2::assetPath("textures/MenuCursor"), DKT_FILTER_LINEAR);
 	//tex_miniHeadGames = dktCreateTextureFromFile("main/textures/miniHeadGames.tga", DKT_FILTER_LINEAR);
@@ -104,6 +104,7 @@ Scene::~Scene()
 	gameVar.deleteModels();
 #ifndef CONSOLE
 	dkfDeleteFont(&font);
+	ui::kit::unload();
 	dktDeleteTexture(&tex_crosshair);
 	//dktDeleteTexture(&tex_miniHeadGames);
 	dktDeleteTexture(&tex_menuCursor);
@@ -274,21 +275,6 @@ void Scene::render()
 				dkfBindFont(font);
 
 				glColor3f(1,1,1);
-				//--- Render if logged in or not
-				if (status)
-				{
-					if (status->get() == CStatus::ONLINE)
-					{
-						glColor3f(0,1,0);
-						printLeftText(10, (float)res[1] - 20, 20, CString("\x2 Current user: ") + gameVar.cl_accountUsername);
-					}
-					else if (status->get() == CStatus::OFFLINE)
-					{
-						glColor3f(1,0,0);
-						printLeftText(10, (float)res[1] - 20, 20, " Offline");
-					}
-				}
-
 				glColor3f(1,1,1);
 				if (gameVar.r_showStats)
 				{
@@ -302,18 +288,6 @@ void Scene::render()
 				//	printRightText((float)res[0], 96, 32, CString("NET BYTE RECV : %i Kb", (int)byteRecv / 1024));
 				}
 
-				// On affiche la version du jeu
-				if (!editor && !client)
-				{
-					printRightText((float)res[0] - 5, (float)res[1] - 32 - 5, 32, CString(gameVar.lang_version.s, g_releaseVersion));
-
-					//--- Copyrights (replaced by head games logo)
-				//	printRightText((float)res[0]-5, (float)res[1]-100-5, 16, CString("Copyright (c) RndLabs Inc. 2006-2007"));
-				//	printRightText((float)res[0]-5, (float)res[1]-100-5+16, 16, CString("All Rights Reserved"));
-					
-				//	printRightText((float)res[0]-5, (float)res[1]-32-5-32, 32, CString("server version %01i.%02i.%02i", (int)GAME_VERSION_SV/10000, (int)(GAME_VERSION_SV%1000)/100, ((int)GAME_VERSION_SV%100)));
-				//	printRightText((float)res[0]-5, (float)res[1]-32-5-64, 32, CString("Babonet version %s", bbNetVersion));
-				}
 			glPopAttrib();
 		dkglPopOrtho();
 

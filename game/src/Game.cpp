@@ -773,9 +773,7 @@ void Game::update(float delay)
 		{
 			CControl* button = scene->client->btn_meleeguns[i];
 			button->visible = secondaryRow[i] >= 0;
-			button->enable = button->visible && gameVar.sv_enableSecondary;
-			if (button->visible)
-				button->localPos[1] = 130 + secondaryRow[i] * 40; // Client.cpp's column
+			button->enable = button->visible && gameVar.sv_enableSecondary; // Client::Paint closes up the shown ones
 		}
 		const int chosenSecondary = thisPlayer->nextMeleeWeapon - WEAPON_KNIVES;
 		const int usableSecondary = secondaryMenu::fallback(secondaryOn, chosenSecondary);

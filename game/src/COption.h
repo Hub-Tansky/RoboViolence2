@@ -22,7 +22,6 @@
 
 
 #include "CPanel.h"
-#include <string>
 
 
 class COption : public CPanel
@@ -36,111 +35,51 @@ public:
 	// Le son pour quand on passe au dessus
 	DksSound * m_sfxOver;
 
-	//--- Apply
-	CControl * btn_apply;
+	// GUI round 7 (ROBO-263): S05 Controls, S06 Video & audio, S07 Heads-up display
+	enum
+	{
+		SUB_CONTROLS,
+		SUB_VIDEO,
+		SUB_HUD,
+		SUBS,
+		BINDINGS = 15,
+		QUICK = 10
+	};
+	CControl* tabs[SUBS];
+	CControl* subs[SUBS];
+	int sub;
 
-	// Rendering options
-	CControl * chk_showStats;
-	CControl * chk_showLatency;
-	CControl * chk_preciseCursor;
-	CControl * chk_fullScreen;
-	CControl * chk_highDetailMenus;
-	CControl * chk_animatedMenus;
-	CControl * lst_resolution;
-	CControl * lst_bitDepth;
-	CControl * lst_refreshRate;
-	CControl * lst_viewMode;
-	CControl * lst_teamIndicatorType;
-	CControl * chk_weatherEffects;
-	CControl * chk_reflection;
-	CControl * chk_wallShadow;
-	CControl * chk_playerShadow;
-	CControl * chk_projectileShadow;
-	CControl * chk_particleLighting;
-	CControl * chk_particleSorting;
-	CControl * chk_terrainSplater;
-	CControl* chk_mapLighting;
-	CControl* chk_mapProps;
-	CControl * chk_showCasing;
+	// Controls
+	CControl* keys[BINDINGS];
+	CControl* btn_resetKeys;
+	CControl* txt_qMsg[QUICK];
+	CControl* key_qMsg[QUICK];
+	CControl* fld_qMsgTo[QUICK];
+
+	// Video & audio
+	CControl* fld_displayMode;
+	CControl* fld_resolution;
+	CControl* chk_mapEffects;
 	CControl * chk_groundMark;
-    CControl * chk_reducedParticles;
-	CControl * chk_simpleText;
-	CControl * chk_inGameMusic;
-
-   // GUI options
-   CControl * slc_chatTextSize;
-   CControl * slc_eventTextSize;
-   CControl * chk_showEventText;
-	// Sound options
-	CControl * lst_mixRate;
-	CControl * txt_maxSoftwareChannels;
+	CControl* chk_halo;
 	CControl * slc_volume;
+	CControl* chk_music;
 
-	// Key options
-	CControl * key_moveUp;
-	CControl * key_moveDown;
-	CControl * key_moveRight;
-	CControl * key_moveLeft;
-	CControl * key_shoot;
-	CControl * key_throwGrenade;
-	CControl * key_throwMolotov;
-	CControl * key_secondary;
-	CControl * key_pickUp;
-	CControl * key_chatAll;
-	CControl * key_chatTeam;
-	CControl * key_showScore;
-	CControl * key_menuAccess;
-   CControl * key_screenShot;
-   CControl * key_stats;
-#ifndef DISABLE_QUICK_MESSAGES
-	// Quick Messages options
-	CControl * txt_qMsg01;
-	CControl * chk_qMsg01;
-	CControl * key_qMsg01;
-	CControl * txt_qMsg02;
-	CControl * chk_qMsg02;
-	CControl * key_qMsg02;
-	CControl * txt_qMsg03;
-	CControl * chk_qMsg03;
-	CControl * key_qMsg03;
-	CControl * txt_qMsg04;
-	CControl * chk_qMsg04;
-	CControl * key_qMsg04;
-	CControl * txt_qMsg05;
-	CControl * chk_qMsg05;
-	CControl * key_qMsg05;
-	CControl * txt_qMsg06;
-	CControl * chk_qMsg06;
-	CControl * key_qMsg06;
-	CControl * txt_qMsg07;
-	CControl * chk_qMsg07;
-	CControl * key_qMsg07;
-	CControl * txt_qMsg08;
-	CControl * chk_qMsg08;
-	CControl * key_qMsg08;
-	CControl * txt_qMsg09;
-	CControl * chk_qMsg09;
-	CControl * key_qMsg09;
-	CControl * txt_qMsg10;
-	CControl * chk_qMsg10;
-	CControl * key_qMsg10;
-#endif
+	// Heads-up display
+	CControl* fld_chatSize;
+	CControl* chk_eventFeed;
+	CControl* fld_eventSize;
+	CControl* chk_showFps;
+	CControl* chk_latency;
 
-	// Game assets (ADR 0042)
-	CControl * txt_dataDir;
-	CControl * lbl_dataDirStatus;
-	std::string dataDirShown; // the field's text as last saved, or at open
-public:
 	COption(CControl * in_parent, CControl * in_alignTo);
 	virtual ~COption();
 
+	void showSub(int index);
 	void MouseEnter(CControl * control);
-	void MouseLeave(CControl * control);
-	void MouseDown(CControl * control);
-	void MouseUp(CControl * control);
-	void MouseMove(CControl * control);
 	void Click(CControl * control);
 	void Validate(CControl * control);
+	void Paint(CControl* control);
 };
 
 

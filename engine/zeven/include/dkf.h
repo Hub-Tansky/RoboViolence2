@@ -78,7 +78,11 @@ void			dkfBindFont(unsigned int ID);
 /// \return identifiant unique référant la nouvelle police de caractère
 unsigned int	dkfCreateFont(char *filename);
 
+// A .ttf baked at its own letter widths, not narrowed to the babo.tga widths (ROBO-263: interface fonts)
+unsigned int dkfCreateFontNatural(char* filename);
 
+// The bound font's baseline below the line top and its em size, in line heights (a .tga font gives 0.8 and 1)
+void dkfGetFontMetrics(float* ascent, float* em);
 
 /// \brief destruction d'une police de caractères
 ///

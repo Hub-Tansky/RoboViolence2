@@ -229,7 +229,7 @@ int CFont::loadTGAFile(char * tgaFile)
 int CFont::loadTTFFile(char* ttfFile)
 {
 	bv2::BakedFont baked;
-	if (!bv2::bakeTtfFile(ttfFile, 64, baked))
+	if (!bv2::bakeTtfFile(ttfFile, 64, baked, !naturalWidth))
 		return 0;
 	// ROBO-305: trilinear with a slight sharpening bias, so 14 to 24 px text blends two mip levels instead of snapping
 	// to a soft one
@@ -238,6 +238,8 @@ int CFont::loadTTFFile(char* ttfFile)
 	glBindTexture(GL_TEXTURE_2D, textureID);
 	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_LOD_BIAS, -0.5f);
 	fntFont = false;
+	ascent = baked.ascent;
+	em = baked.em;
 	for (int c = 0; c < 256; ++c)
 	{
 		characterProp[c].u1 = baked.glyphs[c].u1;

@@ -95,6 +95,10 @@ public:
 
 	// Si on est connecté
 	bool isConnected;
+	// Seconds spent waiting for the server to answer the connect; the link is given up after CONNECT_TIMEOUT
+	float connectWait;
+	bool linkUp;
+	static constexpr float CONNECT_TIMEOUT = 15;
 
 	CString server_ip;
 
@@ -107,6 +111,7 @@ public:
 	CControl * btn_redTeam;
 	CControl * btn_spectator;
 	CControl * btn_mainMenu;
+	CControl* btn_close; // Resume (S11)
 
 	// Les boutons pour les guns
 	CControl * btn_guns[10];
@@ -117,6 +122,8 @@ public:
 	// Si on clic sur un bouton
 	void onClick(Control * control);
 	void Click(CControl * control);
+	// The round 7 match menu (S11, S12; ROBO-263): lays the controls out on this frame's grid and draws their looks
+	void Paint(CControl* control);
 
 	// Si il cohabite avec un server
 	bool isServer;
@@ -165,7 +172,8 @@ public:
 
 	// Pour l'afficher
 	void render(float & alphaScope);
-	void renderChatInput(float yPos, float size, float scale); // the line a chat message is typed in (ClientRender.cpp)
+	void renderHud(); // scores, health, counters, chat and the event feed (ClientHud.cpp)
+	CString respawnLine(); // "Press Mouse1 to spawn" or the time left, empty when none
 
 	// Pour rejoindre un server
 	int join(CString IPAddress, int port, CString password = "");

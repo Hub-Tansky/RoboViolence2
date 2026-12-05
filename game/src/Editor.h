@@ -66,7 +66,6 @@ public:
 	CControl * btn_terrain;
 	CControl * btn_objects;
 	CControl * btn_size;
-	CControl * btn_misc;
 	CControl * btn_quit;
 
 	CControl * frameFile;
@@ -99,7 +98,6 @@ public:
 	CControl * btn_removeLineH;
 	CControl * btn_removeLineV;
 
-	CControl * frameMisc;
 	CControl * btn_theme;
 	CControl * btn_clearMap;
 	
@@ -131,11 +129,6 @@ public:
 	// Renders the minimap
 	void renderMiniMap();
 
-	// Renders a square around the control
-	void renderSquare(const CControl * control, int distance, const CColor4f & color) const;
-
-	// Render selection on tool
-	void renderSelection() const;
 
 	// Open exisiting map
 	bool Open(CString mapName); // false, keeping the current map, when the file is not a valid map; a missing file opens a blank map
@@ -148,6 +141,9 @@ public:
 
 	// Performs an action when one of the buttons is clicked
 	void Click(CControl * control);
+
+	// The round 7 panel (S10, ROBO-263)
+	void Paint(CControl* control);
 };
 
 typedef Editor2 Editor;

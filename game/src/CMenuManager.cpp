@@ -135,7 +135,11 @@ void CMenuManager::render(CControl * toRender)
 	if (toRender)
 		toRender->render();
 	else if (root)
+	{
+		if (scene && scene->mainTab)
+			scene->mainTab->renderShell();
 		root->render();
+	}
 	glPopAttrib();
 	ui::popOrtho();
 

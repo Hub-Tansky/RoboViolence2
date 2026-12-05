@@ -27,6 +27,11 @@
 #include "CStatus.h"
 
 #include "screengrab.h"
+#	include "CMenuManager.h"
+#	include "KeyManager.h"
+#	include "UiGrid.h"
+#	include "UiKit.h"
+#	include <algorithm>
 
 extern Scene * scene;
 
@@ -51,6 +56,8 @@ Client::Client(Game * pGame)
 	isServer = false;
 	isChattingTeam = false;
 	isConnected = false;
+	connectWait = 0;
+	linkUp = false;
 	gotGameState = false;
 
 	proServer = false;
@@ -83,27 +90,29 @@ Client::Client(Game * pGame)
 	clientRoot->textShadow = true;
 	clientRoot->noFill = true;
 
-	// On cré nos menu bitch
-	btn_autoAssign = new CControl(clientRoot, CVector2i(25, 130), CVector2i(200,30), "Auto assign team", this, "BUTTON");
-	btn_blueTeam = new CControl(clientRoot, CVector2i(25, 130), CVector2i(200,30), "\x1Join blue team", this, "BUTTON", btn_autoAssign, CONTROL_SNAP_BOTTOM);
-	btn_redTeam = new CControl(clientRoot, CVector2i(25, 130), CVector2i(200,30), "\x4Join red team", this, "BUTTON", btn_blueTeam, CONTROL_SNAP_BOTTOM);
-	btn_spectator = new CControl(clientRoot, CVector2i(25, 130), CVector2i(200,30), "Join spectator", this, "BUTTON", btn_redTeam, CONTROL_SNAP_BOTTOM);
-	btn_mainMenu = new CControl(clientRoot, CVector2i(25, 130), CVector2i(200,30), "<- Main menu", this, "BUTTON", btn_spectator, CONTROL_SNAP_BOTTOM, 30);
-	btn_disconnect = new CControl(clientRoot, CVector2i(25, 130), CVector2i(200,30), CString("\x4") + "Disconnect", this, "BUTTON", btn_mainMenu, CONTROL_SNAP_BOTTOM);
-
-	// Nos boutons pour choisir notre gun
-	btn_guns[0] = new CControl(clientRoot, CVector2i(250, 130 + 0 * 40), CVector2i(200,30), gameVar.weapons[WEAPON_SMG]->weaponName, this, "BUTTON");
-	btn_guns[1] = new CControl(clientRoot, CVector2i(250, 130 + 1 * 40), CVector2i(200,30), gameVar.weapons[WEAPON_SHOTGUN]->weaponName, this, "BUTTON");
-	btn_guns[2] = new CControl(clientRoot, CVector2i(250, 130 + 2 * 40), CVector2i(200,30), gameVar.weapons[WEAPON_SNIPER]->weaponName, this, "BUTTON");
-	btn_guns[3] = new CControl(clientRoot, CVector2i(250, 130 + 3 * 40), CVector2i(200,30), gameVar.weapons[WEAPON_DUAL_MACHINE_GUN]->weaponName, this, "BUTTON");
-	btn_guns[4] = new CControl(clientRoot, CVector2i(250, 130 + 4 * 40), CVector2i(200,30), gameVar.weapons[WEAPON_CHAIN_GUN]->weaponName, this, "BUTTON");
-	btn_guns[5] = new CControl(clientRoot, CVector2i(250, 130 + 5 * 40), CVector2i(200,30), gameVar.weapons[WEAPON_BAZOOKA]->weaponName, this, "BUTTON");
-	btn_guns[6] = new CControl(clientRoot, CVector2i(250, 130 + 6 * 40), CVector2i(200,30), gameVar.weapons[WEAPON_PHOTON_RIFLE]->weaponName, this, "BUTTON");
-	btn_guns[7] = new CControl(clientRoot, CVector2i(250, 130 + 7 * 40), CVector2i(200,30), gameVar.weapons[WEAPON_FLAME_THROWER]->weaponName, this, "BUTTON");
-	btn_meleeguns[0] = new CControl(clientRoot, CVector2i(475, 130 + 0 * 40), CVector2i(200,30), gameVar.weapons[WEAPON_KNIVES]->weaponName, this, "BUTTON");
-	btn_meleeguns[1] = new CControl(clientRoot, CVector2i(475, 130 + 1 * 40), CVector2i(200,30), gameVar.weapons[WEAPON_NUCLEAR]->weaponName, this, "BUTTON");
-	btn_meleeguns[2] = new CControl(clientRoot, CVector2i(475, 130 + 2 * 40), CVector2i(200,30), gameVar.weapons[WEAPON_SHIELD]->weaponName, this, "BUTTON");
-		btn_meleeguns[3] = new CControl(clientRoot, CVector2i(475, 130 + 3 * 40), CVector2i(200,30), gameVar.weapons[WEAPON_MINIBOT]->weaponName, this, "BUTTON");
+	// The match menu (S11, S12): Paint lays it out on the grid each frame, from the left edge
+	clientRoot->anchor = ui::ANCHOR_LEFT;
+	clientRoot->wide = true;
+	clientRoot->listener = this;
+	btn_autoAssign = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), "", this, "BUTTON");
+	btn_blueTeam = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), "", this, "BUTTON");
+	btn_redTeam = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), "", this, "BUTTON");
+	btn_spectator = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), "", this, "BUTTON");
+	btn_disconnect = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), "Disconnect", this, "BUTTON");
+	btn_disconnect->look = CControl::LOOK_DESTRUCTIVE;
+	btn_mainMenu = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), "Main menu", this, "BUTTON");
+	btn_close = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), "", this, "BUTTON");
+	btn_close->look = CControl::LOOK_PRIMARY;
+	for (int i = 0; i < 8; ++i)
+		btn_guns[i] = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), "", this, "BUTTON");
+	for (int i = 0; i < 4; ++i)
+		btn_meleeguns[i] = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), "", this, "BUTTON");
+	for (CControl* control : {btn_autoAssign, btn_blueTeam, btn_redTeam, btn_spectator})
+		control->noFill = true;
+	for (int i = 0; i < 8; ++i)
+		btn_guns[i]->noFill = true;
+	for (int i = 0; i < 4; ++i)
+		btn_meleeguns[i]->noFill = true;
 	currentGun = btn_guns[gameVar.cl_primaryWeapon/*0*/];
 	currentMelee = btn_meleeguns[gameVar.cl_secondaryWeapon/*0*/];
 
@@ -117,6 +126,134 @@ Client::Client(Game * pGame)
 
 	isDownloadingMap = false;
 	timeSinseLastQMsg = 10.0f;
+}
+
+namespace
+{
+	const char* const MODE_TITLES[4] = {"Free for all", "Team deathmatch", "Capture the flag", "Champion"};
+	const char* const GUN_MARKS[8] = {"weapon-smg", "weapon-shotgun", "weapon-sniper", "weapon-dual", "weapon-chain", "weapon-bazooka",
+									  "weapon-photon", "weapon-flame"};
+	const int GUNS[8] = {WEAPON_SMG, WEAPON_SHOTGUN, WEAPON_SNIPER, WEAPON_DUAL_MACHINE_GUN, WEAPON_CHAIN_GUN, WEAPON_BAZOOKA,
+						 WEAPON_PHOTON_RIFLE, WEAPON_FLAME_THROWER};
+	const char* const MELEE_MARKS[4] = {"weapon-knives", "weapon-nuclear", "weapon-shield", "weapon-minibot"};
+	const int MELEES[4] = {WEAPON_KNIVES, WEAPON_NUCLEAR, WEAPON_SHIELD, WEAPON_MINIBOT};
+
+	CString upper(const CString& text)
+	{
+		CString result("%s", text.s);
+		for (int i = 0; i < result.len(); ++i)
+			if (result.s[i] >= 'a' && result.s[i] <= 'z')
+				result.s[i] = (char)(result.s[i] - 'a' + 'A');
+		return result;
+	}
+
+	void place(CControl* control, float x, float y, float w, float h)
+	{
+		control->localPos.set((int)x, (int)y);
+		control->size.set((int)w, (int)h);
+	}
+
+	// A weapon row: the inset tile, the icon, the name and its rule; amber when picked
+	void weaponRow(const char* mark, const CString& name, float x, float y, float w, bool picked, bool hot, bool off)
+	{
+		namespace k = ui::kit;
+		const float R = k::R;
+		if (hot)
+			k::flat(x, y, w, 59 * R, k::RAISED, .83f);
+		k::tile(x, y, 48 * R, picked);
+		k::glyph(mark, x, y, 48 * R, off ? k::DIM : k::INK);
+		k::text(upper(name).s, x + 64 * R, y + 8 * R, 34 * R, k::HEADING, picked ? k::AMBER : off ? k::DIM
+																								  : k::INK);
+		k::line(x + 64 * R, y + 47 * R, x + w, picked ? k::AMBER : k::STEEL);
+	}
+
+}
+
+void Client::Paint(CControl* control)
+{
+	namespace k = ui::kit;
+	const float R = k::R, x = (float)control->pos[0], y = (float)control->pos[1], w = (float)control->size[0], h = (float)control->size[1];
+	const bool hot = menuManager.hoveringControl == control && control->enable;
+	if (control == clientRoot)
+	{
+		const float W = ui::gridWidth(), c = W / 2, width = std::min(W * .8f, 1752 * R), left = c - width / 2, gap = 56 * R;
+		const float usable = width - 2 * gap, teamW = usable * .30f, mainW = usable * .38f, sideW = usable - teamW - mainW;
+		const float mid = left + teamW + gap, right = mid + mainW + gap, top = 320 * R, start = 408 * R;
+		CControl* teams[4] = {btn_autoAssign, btn_blueTeam, btn_redTeam, btn_spectator};
+		for (int i = 0; i < 4; ++i)
+			place(teams[i], left, start + (float)i * 69 * R, teamW, 57 * R);
+		for (int i = 0; i < 8; ++i)
+			place(btn_guns[i], mid, start + (float)i * 64 * R, mainW, 62 * R);
+		// the secondaries the server allows close up (Game::update hides the others)
+		for (int i = 0, row = 0; i < 4; ++i)
+			if (btn_meleeguns[i]->visible)
+				place(btn_meleeguns[i], right, start + (float)row++ * 64 * R, sideW, 62 * R);
+		place(btn_disconnect, left, 985 * R, 211 * R, 61 * R);
+		place(btn_mainMenu, c - 99 * R, 985 * R, 198 * R, 61 * R);
+		place(btn_close, left + width - 231 * R, 985 * R, 231 * R, 61 * R);
+
+		// the live game dimmed under the menu
+		k::flat(0, 0, W, ui::GRID_H, k::PANEL, .61f);
+		const int mode = std::max(0, std::min(3, game->gameType));
+		const CString* descriptions[4] = {&gameVar.lang_deathmatchD, &gameVar.lang_teamDeathmatchD, &gameVar.lang_captureTheFlagD, &gameVar.lang_championD};
+		k::text(upper(MODE_TITLES[mode]).s, c, 90 * R, 80 * R, k::TITLE, k::INK, k::CENTRE, true);
+		const CString map = game->map->author_name.isNull() ? CString("%s", game->map->mapName.s) : CString("%s by %s", game->map->mapName.s, game->map->author_name.s);
+		k::text(map.s, c, 178 * R, 27 * R, k::BODY_STRONG, k::INK, k::CENTRE, true);
+		k::text(descriptions[mode]->s, c, 216 * R, 26 * R, k::BODY, k::INK, k::CENTRE, true);
+		k::text(respawnLine().s, c, 254 * R, 26 * R, k::BODY_STRONG, k::INK, k::CENTRE, true);
+
+		k::text("Team", left, top, 37 * R, k::HEADING, k::INK, k::LEFT, true);
+		if (!btn_autoAssign->enable)
+			k::text("Joining is closed", left, top + 42 * R, 22 * R, k::BODY, k::DIM, k::LEFT, true);
+		else if (gameVar.sv_autoBalance)
+			k::text("Server auto-balances teams", left, top + 42 * R, 22 * R, k::BODY, k::DIM, k::LEFT, true);
+		k::text("Primary weapon", mid, top, 37 * R, k::HEADING, k::INK, k::LEFT, true);
+		k::text("For your next spawn", mid, top + 42 * R, 22 * R, k::BODY, k::DIM, k::LEFT, true);
+		k::text("Secondary ability", right, top, 37 * R, k::HEADING, k::INK, k::LEFT, true);
+		k::text("For your next spawn", right, top + 42 * R, 22 * R, k::BODY, k::DIM, k::LEFT, true);
+
+		k::flat(0, 956 * R, W, 124 * R, k::PANEL, .86f);
+		k::line(0, 956 * R, W);
+		return;
+	}
+	if (control == btn_close)
+	{
+		// RESUME and the menu key in a box on the right; drawn over the primary plate
+		const CString key = keyManager.getKeyName(gameVar.k_menuAccess);
+		const float kw = std::max(67 * R, k::textWidth(key.s, 23 * R, k::BODY_STRONG) + 16 * R), kx = x + w - 19 * R - kw;
+		k::text("RESUME", (x + kx) / 2, y + 13 * R, 36 * R, k::HEADING, k::OIL, k::CENTRE);
+		k::border(kx, y + 13 * R, kw, 35 * R, k::OIL);
+		k::text(key.s, kx + kw / 2, y + 15 * R, 23 * R, k::BODY_STRONG, k::OIL, k::CENTRE);
+		return;
+	}
+	const int team = game->thisPlayer ? game->thisPlayer->teamID : PLAYER_TEAM_SPECTATOR;
+	const struct
+	{
+		CControl* button;
+		const char* mark;
+		const char* label;
+		k::Colour colour;
+		bool active;
+	} teams[4] = {{btn_autoAssign, "auto", "Auto assign team", k::INK, false}, {btn_blueTeam, "dot", "Join blue team", k::BLUE, team == PLAYER_TEAM_BLUE}, {btn_redTeam, "diamond", "Join red team", k::RED, team == PLAYER_TEAM_RED}, {btn_spectator, "spectate", "Spectate", k::INK, team == PLAYER_TEAM_SPECTATOR}};
+	for (const auto& row : teams)
+		if (control == row.button)
+		{
+			const bool off = !control->enable;
+			k::plate(x, y, w, h, row.active || hot ? k::RAISED : k::PANEL, &k::STEEL, off ? .76f : .94f);
+			if (row.active)
+				k::flat(x, y, 4 * R, h, k::AMBER);
+			k::tile(x + 13 * R, y + 10 * R, 36 * R, row.active);
+			k::glyph(row.mark, x + 18 * R, y + 15 * R, 26 * R, row.active ? k::OIL : off ? k::DIM
+																						 : row.colour);
+			k::text(upper(row.label).s, x + 64 * R, y + 11 * R, 33 * R, k::HEADING, off ? k::DIM : row.colour);
+			return;
+		}
+	for (int i = 0; i < 8; ++i)
+		if (control == btn_guns[i])
+			weaponRow(GUN_MARKS[i], gameVar.weapons[GUNS[i]]->weaponName, x, y, w, currentGun == control, hot, !control->enable);
+	for (int i = 0; i < 4; ++i)
+		if (control == btn_meleeguns[i])
+			weaponRow(MELEE_MARKS[i], gameVar.weapons[MELEES[i]]->weaponName, x, y, w, currentMelee == control, hot, !control->enable);
 }
 
 void Client::MouseEnter(CControl * control)
@@ -133,6 +270,8 @@ void Client::MouseEnter(CControl * control)
 //
 Client::~Client()
 {
+	if (isConnected)
+		gameVar.cl_matchMenuHint = false; // the HUD's match menu hint shows until the first match ends (ROBO-262)
 	ZEVEN_SAFE_DELETE(clientRoot);
 	dkfDeleteFont(&font);
 	if (uniqueClientID) bb_clientDisconnect(uniqueClientID);
@@ -288,9 +427,7 @@ void Client::update(float delay)
 		//	scene->menu->currentMenu = MENU_SERVER_SHUTDOWN;
 		}
 		else if (result == 3)
-		{
-	//		isConnected = true;
-		}
+			linkUp = true;
 
 		// Si on pèse sur T, on tombe en mode chatting
 		/*if(game->roundState != GAME_PLAYING)
@@ -507,8 +644,14 @@ void Client::update(float delay)
 		needToShutDown = true;
 	}
 	else if (result == 3)
+		linkUp = true;
+	else if (!linkUp)
+		connectWait += delay;
+	if (!linkUp && connectWait > CONNECT_TIMEOUT && !needToShutDown)
 	{
-	//	isConnected = true;
+		// a blocked or silent address never answers the connect, and the client would wait forever
+		console->add(CString("\x3> Error : the server did not answer in %i seconds", (int)CONNECT_TIMEOUT));
+		needToShutDown = true;
 	}
 
 	if (game)
@@ -549,6 +692,11 @@ void Client::Click(CControl * control)
 	if (control == btn_disconnect)
 	{
 		needToShutDown = true;
+		return;
+	}
+	if (control == btn_close)
+	{
+		showMenu = false;
 		return;
 	}
 	if (control == btn_autoAssign)

@@ -43,7 +43,7 @@ void			dkfBindFont(unsigned int ID)
 //
 // Pour créer une police de charactère
 //
-unsigned int	dkfCreateFont(char *filename)
+static unsigned int createFont(char* filename, bool naturalWidth)
 {
 	// Bon avant là, on check si il l'a pas loadé 2 fois
 	for (int i=0;i<(int)fonts.size();i++)
@@ -58,6 +58,7 @@ unsigned int	dkfCreateFont(char *filename)
 
 	// Sinon on cré la font
 	CFont *font = new CFont();
+	font->naturalWidth = naturalWidth;
 	font->fontID = ++currentIDCount;
 	if (!font->create(filename))
 	{
@@ -72,7 +73,21 @@ unsigned int	dkfCreateFont(char *filename)
 	return font->fontID;
 }
 
+unsigned int dkfCreateFont(char* filename)
+{
+	return createFont(filename, false);
+}
 
+unsigned int dkfCreateFontNatural(char* filename)
+{
+	return createFont(filename, true);
+}
+
+void dkfGetFontMetrics(float* ascent, float* em)
+{
+	*ascent = currentBind ? currentBind->ascent : 0.8f;
+	*em = currentBind ? currentBind->em : 1;
+}
 
 //
 // Pour effacer une fonct

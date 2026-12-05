@@ -23,11 +23,28 @@
 #ifndef CONSOLE
 
 #include "CUserLogin.h"
-#include "Helper.h"
-#include "GameVar.h"
-#include "Console.h"
-#include "CStatus.h"
+#	include "CMenuManager.h"
+#	include "Skins.h"
+#	include "UiKit.h"
+#	include <algorithm>
+#	include "Helper.h"
+#	include "GameVar.h"
+#	include "Console.h"
+#	include "CStatus.h"
 #	include "UiGrid.h"
+
+namespace
+{
+	// The skins the page offers: the art pack's faces, or the BV2 skins without it (ROBO-258, ROBO-278)
+	std::vector<std::string> pickable()
+	{
+		const bool faces = bv2::fullColourSkinsInstalled();
+		std::vector<std::string> list = bv2::skins::choices(faces);
+		if (faces)
+			list.resize(bv2::skins::FACE_COUNT);
+		return list;
+	}
+}
 
 CUserLogin::CUserLogin(CControl * in_parent, CControl * in_alignTo)
 {
@@ -39,92 +56,33 @@ CUserLogin::CUserLogin(CControl * in_parent, CControl * in_alignTo)
 
 	parent = in_parent;
 
-	//--- Da big frame
-	instance = new CControl(parent, CVector2i(0,0), CVector2i(in_parent->size.s[0]-20, 450), "", this, "FRAME", in_alignTo, CONTROL_SNAP_BOTTOM);
-	instance->texture = dktCreateTextureFromFile(bv2::assetPath("textures/Menu1Back"), DKT_FILTER_LINEAR);
-	//	instance->texture = dktCreateTextureFromFile("main/textures/Smoke2.tga", DKT_FILTER_LINEAR);
-	instance->borderColor.set(1,.5f,.25f);
+	// GUI round 7, S04 (ROBO-263): mock-up lengths are 1080p pixels from the page's top-left (UiKit.h)
+	using ui::kit::u;
+	const int w = in_parent->size[0];
+	instance = new CControl(parent, CVector2i(0, 0), in_parent->size, "", this, "FRAME");
+	instance->noFill = true;
 
-	//--- Labels and controls
-/*	CControl * label1 = new CControl(pnl_login, CVector2i(10,10), CVector2i(200,25),"User name :", this, "LABEL");
-	label1->toolTips = "Enter your user name.";
-	txt_userName = new CControl(pnl_login, CVector2i(10,10), CVector2i(200,25),"", this, "EDIT", label1, CONTROL_SNAP_BOTTOM);
-	CControl * label2 = new CControl(pnl_login, CVector2i(10,10), CVector2i(200,25),"Password :", this, "LABEL", txt_userName, CONTROL_SNAP_BOTTOM);
-	label2->toolTips = "Type down your password.";
-	txt_password = new CControl(pnl_login, CVector2i(10,10), CVector2i(200,25),"", this, "EDIT", label2, CONTROL_SNAP_BOTTOM);
-	txt_password->password = true;
-	CControl * label3 = new CControl(pnl_login, CVector2i(10,10), CVector2i(375,400),"Note : You can create an account directly here.\n\nHave fun!", this, "LABEL", label1, CONTROL_SNAP_RIGHT, 100);
-	label3->textAlign = CONTROL_TEXTALIGN_TOPLEFT;
-
-	btn_login = new CControl(pnl_login, CVector2i(32,32),CVector2i(128,25),"Login",this,"BUTTON", txt_password, CONTROL_SNAP_BOTTOM, 15);
-	btn_login->toolTips = "Validate your user/pass and log into the world of babo!";
-*/
-	//--- CLIENT OPTIONS
-	/*CControl * separator = new CControl(instance, CVector2i(10,20), CVector2i(200,25),"Profile", this, "SEPARATOR");
-
-	//--- Player name
-	CControl * label1 = new CControl(instance, CVector2i(20,20), CVector2i(90,25),"Username:", this, "LABEL", separator, CONTROL_SNAP_BOTTOM, 5);
-	label1->textAlign = CONTROL_TEXTALIGN_TOPLEFT;
-	label1->toolTips = "(Optional) Your account username.";
-	txt_userName = new CControl(instance, CVector2i(20,20), CVector2i(200,25),gameVar.cl_accountUsername, this, "EDIT", label1, CONTROL_SNAP_RIGHT, 5);
-//	txt_userName->password = true;
-
-	label1 = new CControl(instance, CVector2i(20,20), CVector2i(90,25),"Password:", this, "LABEL", label1, CONTROL_SNAP_BOTTOM, 5);
-	label1->textAlign = CONTROL_TEXTALIGN_TOPLEFT;
-	label1->toolTips = "(Optional) Your account password.";
-	txt_password = new CControl(instance, CVector2i(20,20), CVector2i(200,25),gameVar.cl_accountPassword, this, "EDIT", label1, CONTROL_SNAP_RIGHT, 5);
-	txt_password->password = true;
-
-	CControl * label2 = new CControl(instance, CVector2i(20,20), CVector2i(90,25),"Player name:", this, "LABEL", txt_userName, CONTROL_SNAP_RIGHT, 15);
-	label2->textAlign = CONTROL_TEXTALIGN_TOPLEFT;
-	label2->toolTips = "Your player name visible to other players in game.";
-	txt_playerName = new CControl(instance, CVector2i(20,20), CVector2i(250,25),gameVar.cl_playerName, this, "EDIT", label2, CONTROL_SNAP_RIGHT, 5);
+	instance->addText(CVector2i(0, u(151)), CVector2i(u(958), u(28)), "Choose your name", 22 * ui::kit::R);
+	txt_playerName = new CControl(instance, CVector2i(0, u(181)), CVector2i(std::min(u(958), w), u(46)), gameVar.cl_playerName, this, "EDIT");
+	txt_playerName->fontSize = 25 * ui::kit::R;
 	txt_playerName->SetMaxCarac(24);
 
-	btn_login = new CControl(instance, CVector2i(32,32),CVector2i(64,36),CString("") + "Login",this,"BUTTON", txt_password, CONTROL_SNAP_RIGHT, 5);
+	for (int i = 0; i < CARDS; ++i)
+	{
+		cards[i] = new CControl(instance, CVector2i(i % 4 * u(226 + 17), u(296) + i / 4 * u(128 + 12)), CVector2i(u(226), u(128)), "", this, "BUTTON");
+		cards[i]->noFill = true;
+	}
+	fld_page = new CControl(instance, CVector2i(0, u(729)), CVector2i(u(224), u(42)), "", this, "BUTTON");
+	fld_page->noFill = true;
+	page = 0;
 
-	label2 = new CControl(instance, CVector2i(20,20), CVector2i(90, 25), "\x9(OPTIONAL) : ", this, "LABEL", label1, CONTROL_SNAP_BOTTOM, 5);
-	btn_createAccount = new CControl(instance, CVector2i(32,32),CVector2i(128,36),CString("") + "Create Account",this,"BUTTON", label2, CONTROL_SNAP_RIGHT, 5);
-	btn_createAccount->toolTips = "If this doesn't launch Internet Explorer, go to the account site manually"; // TODO(step4): endpoint from local config
+	// the 3D preview inside the Skin preview plate on the right (Paint)
+	const int px = u(990);
+	pic_babo = new CControl(instance, CVector2i(px + u(12), u(229)), CVector2i(w - px - u(24), u(382)), "", this, "FRAME");
+	pic_babo->noFill = true;
 
-	separator = new CControl(instance, CVector2i(10,20), CVector2i(200,25),"Appearance", this, "SEPARATOR", btn_createAccount, CONTROL_SNAP_BOTTOM, 15);*/
-	CControl * separator = new CControl(instance, CVector2i(10,20), CVector2i(200,25),"Appearance", this, "SEPARATOR");
-
-	//--- Player name (issue #117): taken on Enter or when the field loses focus; saved with the config on exit
-	CControl * lbl_playerName = new CControl(instance, CVector2i(20,20), CVector2i(130,25),"Player name:", this, "LABEL", separator, CONTROL_SNAP_BOTTOM, 5);
-	lbl_playerName->textAlign = CONTROL_TEXTALIGN_TOPLEFT;
-	lbl_playerName->toolTips = "Your player name visible to other players in game.";
-	txt_playerName = new CControl(instance, CVector2i(20,20), CVector2i(250,25),gameVar.cl_playerName, this, "EDIT", lbl_playerName, CONTROL_SNAP_RIGHT, 5);
-	txt_playerName->SetMaxCarac(24);
-
-	//--- Stats view : Perso config
-	pic_babo = new CControl(instance, CVector2i(64,32),CVector2i(256,256),"",this,"FRAME", lbl_playerName, CONTROL_SNAP_BOTTOM, 10);
-	pic_babo->frame3D = false;
-	pic_babo->frame2D = true;
-
-	//--- His skin
-	CControl * label1 = new CControl(instance, CVector2i(32,100), CVector2i(40,20),"Skin:", this, "LABEL", pic_babo, CONTROL_SNAP_RIGHT, 32);
-	sld_skin = new CControl(instance, CVector2i(32, 100), CVector2i(256, 15), "", this, "SLIDER", label1, CONTROL_SNAP_RIGHT);
 	//--- ROBO-258: the art pack's faces first, then the BV2 skins
-	skinChoices = bv2::skins::choices(bv2::fullColourSkinsInstalled());
-	sld_skin->valueMax = (int)skinChoices.size();
-	sld_skin->valueMin = 1;
-
-	//--- To choose babo color
-	label1 = new CControl(instance, CVector2i(32,225), CVector2i(200,20),"Layer 1 (red/green/blue):", this, "LABEL", sld_skin, CONTROL_SNAP_BOTTOM, 10);
-	sld_layer1_r = new CControl(instance, CVector2i(32,150),CVector2i(256,15),"",this,"SLIDER", label1, CONTROL_SNAP_BOTTOM); sld_layer1_r->valueMax = 255;
-	sld_layer1_g = new CControl(instance, CVector2i(32,180),CVector2i(256,15),"",this,"SLIDER", sld_layer1_r, CONTROL_SNAP_BOTTOM); sld_layer1_g->valueMax = 255;
-	sld_layer1_b = new CControl(instance, CVector2i(32,210),CVector2i(256,15),"",this,"SLIDER", sld_layer1_g, CONTROL_SNAP_BOTTOM); sld_layer1_b->valueMax = 255;
-
-	label1 = new CControl(instance, CVector2i(32,225), CVector2i(200,20),"Layer 2 (red/green/blue):", this, "LABEL", sld_layer1_b, CONTROL_SNAP_BOTTOM, 10);
-	sld_layer2_r = new CControl(instance, CVector2i(32,230),CVector2i(256,15),"",this,"SLIDER", label1, CONTROL_SNAP_BOTTOM); sld_layer2_r->valueMax = 255;
-	sld_layer2_g = new CControl(instance, CVector2i(32,250),CVector2i(256,15),"",this,"SLIDER", sld_layer2_r, CONTROL_SNAP_BOTTOM); sld_layer2_g->valueMax = 255;
-	sld_layer2_b = new CControl(instance, CVector2i(32,270),CVector2i(256,15),"",this,"SLIDER", sld_layer2_g, CONTROL_SNAP_BOTTOM); sld_layer2_b->valueMax = 255;
-
-	label1 = new CControl(instance, CVector2i(32,225), CVector2i(200,20),"Layer 3 (red/green/blue):", this, "LABEL", sld_layer2_b, CONTROL_SNAP_BOTTOM, 10);
-	sld_layer3_r = new CControl(instance, CVector2i(32,300),CVector2i(256,15),"",this,"SLIDER", label1, CONTROL_SNAP_BOTTOM); sld_layer3_r->valueMax = 255;
-	sld_layer3_g = new CControl(instance, CVector2i(32,320),CVector2i(256,15),"",this,"SLIDER", sld_layer3_r, CONTROL_SNAP_BOTTOM); sld_layer3_g->valueMax = 255;
-	sld_layer3_b = new CControl(instance, CVector2i(32,340),CVector2i(256,15),"",this,"SLIDER", sld_layer3_g, CONTROL_SNAP_BOTTOM); sld_layer3_b->valueMax = 255;
+	skinChoices = pickable();
 
 	lbl_killWeapon[8] = 0;
 	lbl_killWeapon[9] = 0;
@@ -138,9 +96,6 @@ CUserLogin::CUserLogin(CControl * in_parent, CControl * in_alignTo)
 	lbl_killWeapon[17] = 0;
 	lbl_killWeapon[18] = 0;
 	lbl_killWeapon[19] = 0;
-
-	instance->backColor.set(0,.3f,.7f);
-	instance->imgColor = instance->backColor;
 
 	animY = 0;
 	velY = 0;
@@ -203,25 +158,11 @@ void CUserLogin::updateSkin()
 	greenDecalT = gameVar.cl_greenDecal;
 	blueDecalT = gameVar.cl_blueDecal;
 
-	sld_layer1_r->value = (int)(gameVar.cl_redDecal[0] * 255);
-	sld_layer1_g->value = (int)(gameVar.cl_redDecal[1] * 255);
-	sld_layer1_b->value = (int)(gameVar.cl_redDecal[2] * 255);
-
-	sld_layer2_r->value = (int)(gameVar.cl_greenDecal[0] * 255);
-	sld_layer2_g->value = (int)(gameVar.cl_greenDecal[1] * 255);
-	sld_layer2_b->value = (int)(gameVar.cl_greenDecal[2] * 255);
-
-	sld_layer3_r->value = (int)(gameVar.cl_blueDecal[0] * 255);
-	sld_layer3_g->value = (int)(gameVar.cl_blueDecal[1] * 255);
-	sld_layer3_b->value = (int)(gameVar.cl_blueDecal[2] * 255);
-
 	//--- The art pack can finish after the menu is built: list its faces once they load (ROBO-258)
-	if (bv2::fullColourSkinsInstalled() != (skinChoices.size() > (size_t)bv2::skins::LEGACY_COUNT))
+	if (bv2::fullColourSkinsInstalled() != (skinChoices.size() == (size_t)bv2::skins::FACE_COUNT))
 	{
-		skinChoices = bv2::skins::choices(bv2::fullColourSkinsInstalled());
-		sld_skin->valueMax = (int)skinChoices.size();
+		skinChoices = pickable();
 	}
-	sld_skin->value = bv2::skins::indexOf(skinChoices, gameVar.cl_skin.s) + 1;
 
 	//--- The name may change from the console too
 	if (!txt_playerName->haveFocus())
@@ -257,6 +198,14 @@ void CUserLogin::Click(CControl * control)
 	if (control->style == "BUTTON")
 	{
 		dksPlaySound(m_sfxClic, -1, 200);
+	}
+	for (int i = 0; i < CARDS; ++i)
+		if (control == cards[i] && page * CARDS + i < (int)skinChoices.size())
+			gameVar.cl_skin = skinChoices[page * CARDS + i].c_str();
+	if (control == fld_page)
+	{
+		const int pages = ((int)skinChoices.size() + CARDS - 1) / CARDS;
+		page = pages > 0 ? (page + 1) % pages : 0;
 	}
 	if (control == btn_login)
 	{
@@ -295,53 +244,57 @@ void CUserLogin::Validate(CControl * control)
 				gameVar.cl_playerName = txt_playerName->text;
 		}
 	}
-	else
-	{
-		if (control == sld_layer1_r)
-		{
-			gameVar.cl_redDecal[0] = (float)sld_layer1_r->value / 255.0f;
-		}
-		if (control == sld_layer1_g)
-		{
-			gameVar.cl_redDecal[1] = (float)sld_layer1_g->value / 255.0f;
-		}
-		if (control == sld_layer1_b)
-		{
-			gameVar.cl_redDecal[2] = (float)sld_layer1_b->value / 255.0f;
-		}
-		if (control == sld_layer2_r)
-		{
-			gameVar.cl_greenDecal[0] = (float)sld_layer2_r->value / 255.0f;
-		}
-		if (control == sld_layer2_g)
-		{
-			gameVar.cl_greenDecal[1] = (float)sld_layer2_g->value / 255.0f;
-		}
-		if (control == sld_layer2_b)
-		{
-			gameVar.cl_greenDecal[2] = (float)sld_layer2_b->value / 255.0f;
-		}
-		if (control == sld_layer3_r)
-		{
-			gameVar.cl_blueDecal[0] = (float)sld_layer3_r->value / 255.0f;
-		}
-		if (control == sld_layer3_g)
-		{
-			gameVar.cl_blueDecal[1] = (float)sld_layer3_g->value / 255.0f;
-		}
-		if (control == sld_layer3_b)
-		{
-			gameVar.cl_blueDecal[2] = (float)sld_layer3_b->value / 255.0f;
-		}
-		if (control == sld_skin)
-		{
-			if (sld_skin->value >= 1 && sld_skin->value <= (int)skinChoices.size())
-				gameVar.cl_skin = skinChoices[sld_skin->value - 1].c_str();
-		}
-	}
 }
-void CUserLogin::Paint(CControl * control)
+namespace
 {
+	// The face on a skin texture (u0, v0, u1, v1), shown on the skin cards. Art pack 16 spreads the face over half the
+	// ball.
+	const float FACE_U0 = .30f, FACE_V0 = .12f, FACE_U1 = .70f, FACE_V1 = .88f;
+}
+
+void CUserLogin::Paint(CControl* control)
+{
+	namespace k = ui::kit;
+	const float R = k::R, x = (float)control->pos[0], y = (float)control->pos[1], w = (float)control->size[0], h = (float)control->size[1];
+	const bool hot = menuManager.hoveringControl == control;
+	if (control == instance)
+	{
+		k::pageTitle("Appearance", "Choose the name and skin other players see in matches.", x, y);
+		const float sw = std::min(956 * R, w);
+		k::text("Skin", x, y + 243 * R, 37 * R, k::HEADING);
+		k::line(x, y + 286 * R, x + sw);
+		const float px = x + 990 * R, pw = x + w - px;
+		k::text("Skin preview", px, y + 151 * R, 37 * R, k::HEADING);
+		k::line(px, y + 194 * R, px + pw);
+		k::plate(px, y + 215 * R, pw, 480 * R, k::PANEL);
+		k::text(bv2::skins::displayName(gameVar.cl_skin.s).c_str(), px, y + 708 * R, 37 * R, k::HEADING);
+		return;
+	}
+	for (int i = 0; i < CARDS; ++i)
+		if (control == cards[i])
+		{
+			const int index = page * CARDS + i;
+			control->visible = index < (int)skinChoices.size();
+			if (!control->visible)
+				return;
+			const std::string& name = skinChoices[index];
+			const bool selected = name == gameVar.cl_skin.s;
+			k::optionRow(x, y, w, h, selected ? k::ACTIVE : hot ? k::HOVER
+																: k::NORMAL);
+			if (selected)
+				k::flat(x, y, 4 * R, h, k::AMBER);
+			const bool faces = bv2::fullColourSkinsInstalled();
+			const unsigned int tex = k::texture((faces ? bv2::skins::colourId(name) : bv2::skins::legacyId(bv2::skins::legacyName(name))).c_str());
+			k::imagePart(tex, x + (w - 84 * R) / 2, y + 7 * R, 84 * R, 86 * R, FACE_U0, FACE_V0, FACE_U1, FACE_V1);
+			k::text(bv2::skins::displayName(name).c_str(), x + w / 2, y + 98 * R, 22 * R, k::BODY_STRONG, selected ? k::AMBER : k::INK, k::CENTRE);
+			return;
+		}
+	if (control == fld_page)
+	{
+		const int pages = std::max(1, ((int)skinChoices.size() + CARDS - 1) / CARDS);
+		k::field(CString("Page %i of %i", page + 1, pages).s, x, y, w, h, hot ? k::HOVER : k::NORMAL, k::FIELD_CYCLE);
+		return;
+	}
 	if (control == pic_babo)
 	{
 		//--- We render the babo in 3D
@@ -403,8 +356,6 @@ void CUserLogin::Paint(CControl * control)
 		glMatrixMode(GL_MODELVIEW);
 	}
 }
-
-
 
 #endif
 

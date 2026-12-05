@@ -125,295 +125,6 @@ void Client::render(float & alphaScope)
 						glEnd();
 				}
 
-				#ifdef RENDER_LAYER_TOGGLE
-					if (renderToggle >= 16)
-				#endif
-				if (game->thisPlayer->status == PLAYER_STATUS_ALIVE)
-				{
-					// Quand on reload le gun il faut le marquer
-					if (game->thisPlayer->weapon)
-					{
-						if (game->thisPlayer->weapon->currentFireDelay > 0 && game->thisPlayer->weapon->fireDelay >= 1.0f)
-						{
-							glDisable(GL_TEXTURE_2D);
-							glColor4f(1,1,1,.5f);
-							glBegin(GL_QUADS);
-								glVertex2f(400-100-5, 440-5);
-								glVertex2f(400-100-5, 454+5);
-								glVertex2f(400-100+200+10, 454+5);
-								glVertex2f(400-100+200+10, 440-5);
-							glEnd();
-							glColor4f(0,0,0,.5f);
-							glBegin(GL_QUADS);
-								glVertex2f(400-100-1, 440-1);
-								glVertex2f(400-100-1, 454+1);
-								glVertex2f(400-100+200+2, 454+1);
-								glVertex2f(400-100+200+2, 440-1);
-							glEnd();
-							glEnable(GL_TEXTURE_2D);
-							glColor4f(.5f,1,.5f,game->thisPlayer->weapon->currentFireDelay/game->thisPlayer->weapon->fireDelay*.75f+.25f);
-							if (blink < .25f) printCenterText(400,400,32,gameVar.lang_reloading);
-							glDisable(GL_TEXTURE_2D);
-							// La progress bar
-							// La progress bar
-							glBegin(GL_QUADS);
-								glVertex2f(400-100, 440);
-								glVertex2f(400-100, 454);
-								glVertex2f(400-100+(1-game->thisPlayer->weapon->currentFireDelay/game->thisPlayer->weapon->fireDelay)*200, 454);
-								glVertex2f(400-100+(1-game->thisPlayer->weapon->currentFireDelay/game->thisPlayer->weapon->fireDelay)*200, 440);
-							glEnd();
-						}
-						else if (game->thisPlayer->grenadeDelay > 0)
-						{
-							glDisable(GL_TEXTURE_2D);
-							glColor4f(1,1,1,.5f);
-							glBegin(GL_QUADS);
-								glVertex2f(400-100-5, 440-5);
-								glVertex2f(400-100-5, 454+5);
-								glVertex2f(400-100+200+10, 454+5);
-								glVertex2f(400-100+200+10, 440-5);
-							glEnd();
-							glColor4f(0,0,0,.5f);
-							glBegin(GL_QUADS);
-								glVertex2f(400-100-1, 440-1);
-								glVertex2f(400-100-1, 454+1);
-								glVertex2f(400-100+200+2, 454+1);
-								glVertex2f(400-100+200+2, 440-1);
-							glEnd();
-							glEnable(GL_TEXTURE_2D);
-							glColor4f(.5f,1,.5f,game->thisPlayer->grenadeDelay/gameVar.weapons[WEAPON_GRENADE]->fireDelay*.75f+.25f);
-							if (blink < .25f) printCenterText(400,400,32,gameVar.lang_reloading);
-							glDisable(GL_TEXTURE_2D);
-							// La progress bar
-							glBegin(GL_QUADS);
-								glVertex2f(400-100, 440);
-								glVertex2f(400-100, 454);
-								glVertex2f(400-100+(1-game->thisPlayer->grenadeDelay/gameVar.weapons[WEAPON_GRENADE]->fireDelay)*200, 454);
-								glVertex2f(400-100+(1-game->thisPlayer->grenadeDelay/gameVar.weapons[WEAPON_GRENADE]->fireDelay)*200, 440);
-							glEnd();
-						}
-						else if (game->thisPlayer->weapon->weaponID == WEAPON_SHOTGUN && game->thisPlayer->weapon->currentFireDelay > 0)
-						{
-							glDisable(GL_TEXTURE_2D);
-							glColor4f(1,1,1,.5f);
-							glBegin(GL_QUADS);
-								glVertex2f(400-100-5, 440-5);
-								glVertex2f(400-100-5, 454+5);
-								glVertex2f(400-100+200+10, 454+5);
-								glVertex2f(400-100+200+10, 440-5);
-							glEnd();
-							glColor4f(0,0,0,.5f);
-							glBegin(GL_QUADS);
-								glVertex2f(400-100-1, 440-1);
-								glVertex2f(400-100-1, 454+1);
-								glVertex2f(400-100+200+2, 454+1);
-								glVertex2f(400-100+200+2, 440-1);
-							glEnd();
-							glEnable(GL_TEXTURE_2D);
-							glColor4f(.5f,1,.5f,game->thisPlayer->weapon->currentFireDelay/game->thisPlayer->weapon->fireDelay*.75f+.25f);
-							if (blink < .25f) printCenterText(400,400,32,gameVar.lang_reloading);
-							glDisable(GL_TEXTURE_2D);
-							// La progress bar
-							glBegin(GL_QUADS);
-								glVertex2f(400-100, 440);
-								glVertex2f(400-100, 454);
-								glVertex2f(400-100+(1-game->thisPlayer->weapon->currentFireDelay/3)*200, 454);
-								glVertex2f(400-100+(1-game->thisPlayer->weapon->currentFireDelay/3)*200, 440);
-							glEnd();
-						}
-						else if (game->thisPlayer->meleeDelay > 0)
-						{
-							glDisable(GL_TEXTURE_2D);
-							glColor4f(1,1,1,.5f);
-							glBegin(GL_QUADS);
-								glVertex2f(400-100-5, 440-5);
-								glVertex2f(400-100-5, 454+5);
-								glVertex2f(400-100+200+10, 454+5);
-								glVertex2f(400-100+200+10, 440-5);
-							glEnd();
-							glColor4f(0,0,0,.5f);
-							glBegin(GL_QUADS);
-								glVertex2f(400-100-1, 440-1);
-								glVertex2f(400-100-1, 454+1);
-								glVertex2f(400-100+200+2, 454+1);
-								glVertex2f(400-100+200+2, 440-1);
-							glEnd();
-							glEnable(GL_TEXTURE_2D);
-							glColor4f(.5f,1,.5f,game->thisPlayer->meleeDelay/game->thisPlayer->meleeWeapon->fireDelay*.75f+.25f);
-							if (blink < .25f) printCenterText(400,400,32,gameVar.lang_reloading);
-							glDisable(GL_TEXTURE_2D);
-							// La progress bar
-							glBegin(GL_QUADS);
-								glVertex2f(400-100, 440);
-								glVertex2f(400-100, 454);
-								glVertex2f(400-100+(1-game->thisPlayer->meleeDelay/game->thisPlayer->meleeWeapon->fireDelay)*200, 454);
-								glVertex2f(400-100+(1-game->thisPlayer->meleeDelay/game->thisPlayer->meleeWeapon->fireDelay)*200, 440);
-							glEnd();
-						}
-					}
-
-					glDisable(GL_TEXTURE_2D);
-
-					// Health, heat and counters sit at the right edge (ROBO-305)
-					glPushMatrix();
-					glTranslatef(ui::shift(ui::ANCHOR_RIGHT) - ui::shift(ui::ANCHOR_CENTRE), 0, 0);
-
-					// On affiche sa vie à droite
-					glBegin(GL_QUADS);
-						glColor3f(1,1,1);
-						glVertex2f(760, 390);
-						glVertex2f(760, 589);
-						glVertex2f(789, 589);
-						glVertex2f(789, 390);
-						glColor3f(0,0,0);
-						glVertex2f(762, 392);
-						glVertex2f(762, 587);
-						glVertex2f(787, 587);
-						glVertex2f(787, 392);
-						// La couleur celon sa vie
-						if (game->thisPlayer->life > .25f || blink < .25f)
-						{
-							glColor3f(1-game->thisPlayer->life,game->thisPlayer->life,0);
-							glVertex2f(764, 585-game->thisPlayer->life*191);
-							glVertex2f(764, 585);
-							glVertex2f(785, 585);
-							glVertex2f(785, 585-game->thisPlayer->life*191);
-						}
-					glEnd();
-
-					// Le heat du gun (ChainGun | FlameThrower)
-					if (game->thisPlayer->weapon)
-					{
-						if (game->thisPlayer->weapon->weaponID == WEAPON_CHAIN_GUN)
-						{
-							glBegin(GL_QUADS);
-								glColor4f(1,1,1, 1-game->thisPlayer->weapon->chainOverHeat*.5f);
-								glVertex2f(760, 390 - 200);
-								glVertex2f(760, 589 - 200);
-								glVertex2f(789, 589 - 200);
-								glVertex2f(789, 390 - 200);
-								glColor4f(0,0,0, 1-game->thisPlayer->weapon->chainOverHeat*.5f);
-								glVertex2f(762, 392 - 200);
-								glVertex2f(762, 587 - 200);
-								glVertex2f(787, 587 - 200);
-								glVertex2f(787, 392 - 200);
-								// La couleur celon sa vie
-								if ((game->thisPlayer->weapon->overHeated && blink < .25f) || !game->thisPlayer->weapon->overHeated)
-								{
-									glColor4f(1-game->thisPlayer->weapon->chainOverHeat,game->thisPlayer->weapon->chainOverHeat,game->thisPlayer->weapon->chainOverHeat, 1-game->thisPlayer->weapon->chainOverHeat*.5f);
-									glVertex2f(764, 585 - 200-game->thisPlayer->weapon->chainOverHeat*191);
-									glVertex2f(764, 585 - 200);
-									glVertex2f(785, 585 - 200);
-									glVertex2f(785, 585 - 200-game->thisPlayer->weapon->chainOverHeat*191);
-								}
-							glEnd();
-						}
-					}
-
-					// Le nb de grenade quil lui reste
-					if (game->thisPlayer->nbGrenadeLeft > 0)
-					{
-						glEnable(GL_TEXTURE_2D);
-						glBindTexture(GL_TEXTURE_2D, tex_grenadeLeft);
-						glPushMatrix();
-							glTranslatef(686+32, 526+32, 0);
-							if (game->thisPlayer->lastShootWasNade)
-							{
-								glScalef(32+game->thisPlayer->grenadeDelay*16,32+game->thisPlayer->grenadeDelay*16,0);
-							}
-							else
-							{
-								glScalef(32,32,0);
-							}
-							glBegin(GL_QUADS);
-								glColor3f(1,1,1);
-								glTexCoord2f(0,1);
-								glVertex2f(-1, -1);
-								glTexCoord2f(0,0);
-								glVertex2f(-1, 1);
-								glTexCoord2f(1,0);
-								glVertex2f(1, 1);
-								glTexCoord2f(1,1);
-								glVertex2f(1, -1);
-							glEnd();
-							glPopMatrix();
-						printCenterText(686+32, 526+32-16, 32, CString("%i", game->thisPlayer->nbGrenadeLeft));
-					}
-
-					// Le nb de molotov quil lui reste
-					if (game->thisPlayer->nbMolotovLeft > 0 && gameVar.sv_enableMolotov)
-					{
-						glEnable(GL_TEXTURE_2D);
-						glBindTexture(GL_TEXTURE_2D, tex_molotovLeft);
-						glPushMatrix();
-							glTranslatef(686+32, 474+32, 0);
-							if (!game->thisPlayer->lastShootWasNade)
-							{
-								glScalef(32+game->thisPlayer->grenadeDelay*16,32+game->thisPlayer->grenadeDelay*16,0);
-							}
-							else
-							{
-								glScalef(32,32,0);
-							}
-							glBegin(GL_QUADS);
-								glColor3f(1,1,1);
-								glTexCoord2f(0,1);
-								glVertex2f(-1, -1);
-								glTexCoord2f(0,0);
-								glVertex2f(-1, 1);
-								glTexCoord2f(1,0);
-								glVertex2f(1, 1);
-								glTexCoord2f(1,1);
-								glVertex2f(1, -1);
-							glEnd();
-							glPopMatrix();
-						printCenterText(686+32, 474+32-16, 32, CString("%i", game->thisPlayer->nbMolotovLeft));
-					}
-
-					// Le nb de balle de shotgun quil lui reste
-					if (game->thisPlayer->weapon && (game->thisPlayer->weapon->weaponID == WEAPON_SHOTGUN) &&
-						(gameVar.sv_enableShotgunReload == true))
-					{
-						glEnable(GL_TEXTURE_2D);
-						glBindTexture(GL_TEXTURE_2D, tex_shotgunLeft);
-						glPushMatrix();
-							glTranslatef(686+32, 422+32, 0);
-							glScalef(32+game->thisPlayer->weapon->currentFireDelay*16,32+game->thisPlayer->weapon->currentFireDelay*16,0);
-							glBegin(GL_QUADS);
-								glColor3f(1,1,1);
-								glTexCoord2f(0,1);
-								glVertex2f(-1, -1);
-								glTexCoord2f(0,0);
-								glVertex2f(-1, 1);
-								glTexCoord2f(1,0);
-								glVertex2f(1, 1);
-								glTexCoord2f(1,1);
-								glVertex2f(1, -1);
-							glEnd();
-							glPopMatrix();
-						printCenterText(686+32, 422+32-16, 32, CString("%i", 6 - game->thisPlayer->weapon->shotInc));
-					}
-					glPopMatrix();
-				}
-				else if ((
-					game->thisPlayer->teamID == PLAYER_TEAM_BLUE || 
-					game->thisPlayer->teamID == PLAYER_TEAM_RED) &&
-					game->thisPlayer->status == PLAYER_STATUS_DEAD  && !game->thisPlayer->spawnRequested)
-				{
-					glColor3f(1,1,1);
-					if (game->thisPlayer->timeToSpawn > 0) printCenterText(400,200,64,CString(gameVar.lang_spawnIn.s, ((int)game->thisPlayer->timeToSpawn+1)/60, ((int)(game->thisPlayer->timeToSpawn+1)%60)));
-					else if (!gameVar.sv_forceRespawn) printCenterText(400,200,64,CString("Press shoot key [%s] to respawn", keyManager.getKeyName(gameVar.k_shoot).s));
-				}
-
-				//--- Auto balance
-				if (gameVar.sv_autoBalance && autoBalanceTimer > 0 && blink < .25f)
-				{
-					glColor3f(1,1,1);
-					printCenterText(400,0,64,CString("Autobalance in %i seconds", (int)autoBalanceTimer));
-				}
-
-				/*printCenterText(200,100,20,CString("Time played: %.2f", game->thisPlayer->timePlayedCurGame));
-				printCenterText(200,124,20,CString("Flag attempts: %d", game->thisPlayer->flagAttempts));*/
 
 			glPopAttrib();
 			ui::popOrtho();
@@ -483,172 +194,43 @@ void Client::render(float & alphaScope)
 			dkglPopOrtho();
 			}
 
-		// On render les chat message par dessus le jeu
-		dkglPushOrtho((float)res[0], (float)res[1]);
-			glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT);
-				glEnable(GL_BLEND);
-				glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+			// Scores, health, counters, chat and the event feed (ROBO-262, ClientHud.cpp)
+			renderHud();
 
-				// Afficher les win des team ou les score si en TDM ou CTF ou SND
-				glColor3f(1,1,1);
-				switch (game->gameType)
-				{
-				case GAME_TYPE_DM:
-					// Total Time left
-					printLeftText(5,5,64,CString("%01i:%02i", (int)((game->gameTimeLeft+1)/60), (int)(game->gameTimeLeft+1)%60));
-					break;
-				case GAME_TYPE_TDM:
-					// Total Time left
-					printLeftText(5,5,64,CString("%01i:%02i", (int)((game->gameTimeLeft+1)/60), (int)(game->gameTimeLeft+1)%60));
-					// Score left
-					if (game->blueScore >= game->redScore)
-					{
-						renderTexturedQuad(5,5+64,64,64,tex_blueFlag);
-						printLeftText(5+64+5,5+64,64,CString("%i/%i", game->blueScore, gameVar.sv_scoreLimit));
-						renderTexturedQuad(5,5+64+64,64,64,tex_redFlag);
-						printLeftText(5+64+5,5+64+64,64,CString("%i/%i", game->redScore, gameVar.sv_scoreLimit));
-					}
-					else
-					{
-						renderTexturedQuad(5,5+64,64,64,tex_redFlag);
-						printLeftText(5+64+5,5+64,64,CString("%i/%i", game->redScore, gameVar.sv_scoreLimit));
-						renderTexturedQuad(5,5+64+64,64,64,tex_blueFlag);
-						printLeftText(5+64+5,5+64+64,64,CString("%i/%i", game->blueScore, gameVar.sv_scoreLimit));
-					}
-					break;
-				case GAME_TYPE_CTF:
-					// Total Time left
-					printLeftText(5,5,64,CString("%01i:%02i", (int)((game->gameTimeLeft+1)/60), (int)(game->gameTimeLeft+1)%60));
-					// win left
-					if (game->blueWin >= game->redWin)
-					{
-						renderTexturedQuad(5,5+64,64,64,tex_blueFlag);
-						printLeftText(5+64+5,5+64,64,CString("%i/%i", game->blueWin, gameVar.sv_winLimit));
-						renderTexturedQuad(5,5+64+64,64,64,tex_redFlag);
-						printLeftText(5+64+5,5+64+64,64,CString("%i/%i", game->redWin, gameVar.sv_winLimit));
-					}
-					else
-					{
-						renderTexturedQuad(5,5+64,64,64,tex_redFlag);
-						printLeftText(5+64+5,5+64,64,CString("%i/%i", game->redWin, gameVar.sv_winLimit));
-						renderTexturedQuad(5,5+64+64,64,64,tex_blueFlag);
-						printLeftText(5+64+5,5+64+64,64,CString("%i/%i", game->blueWin, gameVar.sv_winLimit));
-					}
-					break;
-				case GAME_TYPE_SND:
-
-               printLeftText(5,5,64,CString("%01i:%02i", (int)((game->gameTimeLeft+1)/60), (int)(game->gameTimeLeft+1)%60));
-               printLeftText(5,5+64,64,CString("%01i:%02i", (int)((game->roundTimeLeft+1)/60), (int)(game->roundTimeLeft+1)%60));
-
-
-					break;
-				}
-
-				float textScale = view::hudTextScale(res[1]);
-				float textSize = (float)gameVar.r_chatTextSize * textScale;
-
-				float xPos = ((float)res[0] / 800.0f) * 128 + 40;
-				float yPos = res[1] - (((float)res[1] / 600.0f) * 128 + 40)-60;
-
-				for (i=0;i<(int)chatMessages.size();++i)
-				{
-					if (chatMessages[i].duration > 1)
-					{
-						glColor4f(0,0,0, .5f);
-					}
-					else
-					{
-						glColor4f(0,0,0,chatMessages[i].duration*.5f);
-					}
-					glDisable(GL_TEXTURE_2D);
-					glBegin(GL_QUADS);
-
-         
-               float chatWidth = dkfGetStringWidth(textSize, chatMessages[i].message.s);
-
-					glVertex2f(8,yPos - (float)((chatMessages.size() - i - 1) * textSize)+1);
-					glVertex2f(8,yPos - (float)((chatMessages.size() - i - 1) * textSize)+textSize-1);
-					glColor4f(0,0,0,0);
-					glVertex2f(8+chatWidth,yPos - (float)((chatMessages.size() - i - 1) * textSize)+textSize-1);
-					glVertex2f(8+chatWidth,yPos - (float)((chatMessages.size() - i - 1) * textSize)+1);
-
-					glEnd();
-					if (chatMessages[i].duration > 1)
-					{
-						glColor3f(1,1,1);
-					}
-					else
-					{
-						glColor4f(1,1,1,chatMessages[i].duration);
-					}
-					// On l'écris à peut pret au tier de l'écran à gauche
-					glEnable(GL_TEXTURE_2D);
-
-					printLeftText(10,yPos - (float)(chatMessages.size() - i - 1) * textSize, textSize, chatMessages[i].message);
-				}
-
-				// Si on est apres chatter
-				if (chatting.haveFocus())
-					renderChatInput(yPos, textSize, textScale);
-
-				// Les events
-				for (i=0;i<(int)eventMessages.size();++i)
-				{
-					if (eventMessages[i].duration > 1)
-					{
-						glColor3f(1,1,1);
-					}
-					else
-					{
-						glColor4f(1,1,1,eventMessages[i].duration);
-					}
-					// On l'écris à peut pret au 2 tier de l'écran à gauche
-
-					float eventTextSize = (float)gameVar.r_eventTextSize * textScale;
-
-					if (gameVar.r_showEventText)
-					{
-						printLeftText(xPos, (float)res[1] - (float)(eventMessages.size() - i - 1) * eventTextSize - 20 - eventTextSize, eventTextSize, eventMessages[i].message);
-					}
-				}
-
-			glPopAttrib();
-		dkglPopOrtho();
-
-		// Les stats
-		if (game->showStats)
-		{
-			game->renderStats();
-
-			if (blink < .25f)
+			// Les stats
+			if (game->showStats)
 			{
-				ui::pushOrtho(ui::ANCHOR_CENTRE);
-				glPushAttrib((GLbitfield)GL_ENABLE_BIT | (GLbitfield)GL_CURRENT_BIT);
-				glEnable(GL_BLEND);
-				glColor3f(1, 1, 1);
-				glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-				switch (game->roundState)
+				game->renderStats();
+
+				if (blink < .25f)
 				{
-					default:
-					case GAME_PLAYING:
-						break;
-					case GAME_BLUE_WIN:
-						printCenterText(475, 5, 64, gameVar.lang_blueTeamWin);
-						break;
-					case GAME_RED_WIN:
-						printCenterText(475, 5, 64, gameVar.lang_redTeamWin);
-						break;
-					case GAME_DRAW:
-						printCenterText(475, 5, 64, gameVar.lang_roundDraw);
-						break;
-					case GAME_MAP_CHANGE:
-						printCenterText(475, 5, 64, gameVar.lang_changingMap);
-						break;
-				}
+					ui::pushOrtho(ui::ANCHOR_CENTRE);
+					glPushAttrib((GLbitfield)GL_ENABLE_BIT | (GLbitfield)GL_CURRENT_BIT);
+					glEnable(GL_BLEND);
+					glColor3f(1, 1, 1);
+					glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+					switch (game->roundState)
+					{
+						default:
+						case GAME_PLAYING:
+							break;
+						case GAME_BLUE_WIN:
+							printCenterText(475, 5, 64, gameVar.lang_blueTeamWin);
+							break;
+						case GAME_RED_WIN:
+							printCenterText(475, 5, 64, gameVar.lang_redTeamWin);
+							break;
+						case GAME_DRAW:
+							printCenterText(475, 5, 64, gameVar.lang_roundDraw);
+							break;
+						case GAME_MAP_CHANGE:
+							printCenterText(475, 5, 64, gameVar.lang_changingMap);
+							break;
+					}
 					glPopAttrib();
 					ui::popOrtho();
 			}
-		}
+			}
 		}
 
 	// On render le menu si c'est le cas
@@ -656,63 +238,6 @@ void Client::render(float & alphaScope)
 	{
 		dkwClipMouse( false );
 		menuManager.render(clientRoot);
-	//	if (clientRoot) clientRoot->render();
-	
-	//	renderMenu();
-		ui::pushOrtho(ui::ANCHOR_LEFT); // the squares follow the controls, the titles are centred
-		glPushAttrib((GLbitfield)GL_ENABLE_BIT | (GLbitfield)GL_CURRENT_BIT);
-		glEnable(GL_BLEND);
-		glColor3f(1, 1, 1);
-		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-		//--- Square around the choosen gun
-		glPolygonMode(GL_FRONT, GL_LINE);
-		glLineWidth(2);
-		glColor3f(0, 1, 0);
-		glBegin(GL_QUADS);
-		glVertex2i(currentGun->pos[0] - 5, currentGun->pos[1] - 5);
-		glVertex2i(currentGun->pos[0] - 5, currentGun->pos[1] + currentGun->size[1] + 5);
-		glVertex2i(currentGun->pos[0] + currentGun->size[0] + 5, currentGun->pos[1] + currentGun->size[1] + 5);
-		glVertex2i(currentGun->pos[0] + currentGun->size[0] + 5, currentGun->pos[1] - 5);
-		glEnd();
-		glBegin(GL_QUADS);
-		glVertex2i(currentMelee->pos[0] - 5, currentMelee->pos[1] - 5);
-		glVertex2i(currentMelee->pos[0] - 5, currentMelee->pos[1] + currentMelee->size[1] + 5);
-		glVertex2i(currentMelee->pos[0] + currentMelee->size[0] + 5, currentMelee->pos[1] + currentMelee->size[1] + 5);
-		glVertex2i(currentMelee->pos[0] + currentMelee->size[0] + 5, currentMelee->pos[1] - 5);
-		glEnd();
-		glPolygonMode(GL_FRONT, GL_FILL);
-		glColor3f(1, 1, 1);
-		glTranslatef(ui::shift(ui::ANCHOR_CENTRE), 0, 0);
-
-		printCenterText(400, 5 + 48, 32, gameVar.sv_gameName);
-		switch (game->gameType)
-		{
-			case GAME_TYPE_DM:
-				printCenterText(400, 5, 64, gameVar.lang_deathmatchC);
-				printCenterText(400, 5 + 88, 32, gameVar.lang_deathmatchD);
-				break;
-			case GAME_TYPE_TDM:
-				printCenterText(400, 5, 64, gameVar.lang_teamDeathmatchC);
-				printCenterText(400, 5 + 88, 32, gameVar.lang_teamDeathmatchD);
-				break;
-			case GAME_TYPE_CTF:
-				printCenterText(400, 5, 64, gameVar.lang_captureTheFlagC);
-				printCenterText(400, 5 + 88, 32, gameVar.lang_captureTheFlagD);
-				break;
-			case GAME_TYPE_SND:
-				printCenterText(400, 5, 64, gameVar.lang_championC);
-				printCenterText(400, 5 + 88, 32, gameVar.lang_championD);
-				break;
-			default:
-				break;
-		}
-				CString mapInfo (game->map->mapName);
-				if(game->map->author_name.len() > 0)
-					mapInfo.set("%s created by %s", game->map->mapName.s, game->map->author_name.s);
-				printCenterText(400, 5+64, 32, mapInfo);
-			glPopAttrib();
-			ui::popOrtho();
 	}
 	else
 	{
@@ -757,26 +282,5 @@ void Client::render(float & alphaScope)
 	}
 }
 
-// The line the player types a chat message in, under the last chat line: chat text size, its fading
-// background 500 px wide at 600 lines (yPos + 32 while the text is at most 32 px)
-void Client::renderChatInput(float yPos, float size, float scale)
-{
-	float y = yPos + (size > 32 ? size : 32);
-	glDisable(GL_TEXTURE_2D);
-	glBegin(GL_QUADS);
-	glColor4f(0, 0, 0, .5f);
-	glVertex2f(8, y + 1);
-	glVertex2f(8, y + size - 1);
-	glColor4f(0, 0, 0, 0);
-	glVertex2f(500 * scale, y + size - 1);
-	glVertex2f(500 * scale, y + 1);
-	glEnd();
-	glEnable(GL_TEXTURE_2D);
-	glColor3f(1, 1, 1);
-	CString chattingTo = isChattingTeam ? "sayteam : " : "say : ";
-	float chattingToWidth = dkfGetStringWidth(size, chattingTo.s);
-	printLeftText(10, y, size, chattingTo);
-	chatting.print(size, 10 + chattingToWidth, y, 0);
-}
 #endif
 

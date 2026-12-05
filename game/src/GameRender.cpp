@@ -23,6 +23,8 @@
 #	include "Scene.h"
 #	include "ViewGeometry.h"
 #	include "UiGrid.h"
+#	include "UiKit.h"
+#	include <algorithm>
 
 extern Scene * scene;
 
@@ -643,209 +645,96 @@ void Game::render()
 
 
 //
-// Pour afficher la minimap (ouff, je mélange pomal les affaires, tk)
-// On la render ici et non dans l'objet map, 
-// car on a besoin de plein d'info comme la position des joueurs, flag, etc
-//
+// The minimap bottom-left (ROBO-262, round 7 match-and-editor.js minimap): filled walls on a 70% dark plate, team
+// dots and enemy diamonds, flags as icons, the player as a white arrow. Who shows is as before ROBO-262.
 void Game::renderMiniMap()
 {
-	CVector2f res(ui::gridWidth(), ui::GRID_H); // ROBO-305: the UI grid, minimap at its left edge
+	namespace k = ui::kit;
+	const float R = k::R, x = 55 * R, y = 832 * R, w = 249 * R, h = 193 * R;
+	const float scalar = std::min((w - 8 * R) / (float)map->size[0], (h - 6 * R) / (float)map->size[1]);
+	const float mw = (float)map->size[0] * scalar, mh = (float)map->size[1] * scalar;
+	const float ox = x + (w - mw) / 2, oy = y + (h - mh) / 2;
+	// map units to the grid; the map's y grows upward
+	auto at = [&](const CVector3f& pos, float& px, float& py)
+	{
+		px = ox + pos[0] * scalar;
+		py = oy + mh - pos[1] * scalar;
+	};
+	auto mark = [&](const char* glyph, const CVector3f& pos, float size, const k::Colour& c)
+	{
+		float px = 0, py = 0;
+		at(pos, px, py);
+		k::glyph(glyph, px - size / 2, py - size / 2, size, c);
+	};
 
-	dkglPushOrtho((float)res[0], (float)res[1]);
-		glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT);
-			glEnable(GL_BLEND);
-			glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-			glEnable(GL_TEXTURE_2D);
-			glDisable(GL_CULL_FACE);
-			glBindTexture(GL_TEXTURE_2D, map->texMap);
-			glPushMatrix();
-				float scalar = 128.0f / (float)max(map->size[0], map->size[1]);
-				glTranslatef(20, (float)res[1]-20,0);
-				glScalef(scalar,-scalar,scalar); // On inverse le y ben oui :P
+	ui::pushOrtho(ui::ANCHOR_LEFT);
+	glPushAttrib((GLbitfield)GL_ENABLE_BIT | (GLbitfield)GL_CURRENT_BIT);
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glDisable(GL_CULL_FACE);
+	k::flat(x, y, w, h, k::PANEL, .70f);
 
-				glBegin(GL_QUADS);
-					glColor4f(1,1,1,.5f);
-					glTexCoord2f(0.0f, map->texMapSize[1]);
-					glVertex2i(0, map->size[1]);
-					glTexCoord2f(0.0f, 0.0f);
-					glVertex2i(0, 0);
-					glTexCoord2f(map->texMapSize[0], 0.0f);
-					glVertex2i(map->size[0], 0);
-					glTexCoord2f(map->texMapSize[0], map->texMapSize[1]);
-					glVertex2i(map->size[0], map->size[1]);
-				glEnd();
+	// the walls are white on black in texMap: added in steel, the floor adds nothing
+	glEnable(GL_TEXTURE_2D);
+	glBindTexture(GL_TEXTURE_2D, map->texMap);
+	glBlendFunc(GL_ONE, GL_ONE);
+	glColor3f(k::STEEL.r, k::STEEL.g, k::STEEL.b);
+	glBegin(GL_QUADS);
+	glTexCoord2f(0, 0);
+	glVertex2f(ox, oy + mh);
+	glTexCoord2f(0, map->texMapSize[1]);
+	glVertex2f(ox, oy);
+	glTexCoord2f(map->texMapSize[0], map->texMapSize[1]);
+	glVertex2f(ox + mw, oy);
+	glTexCoord2f(map->texMapSize[0], 0);
+	glVertex2f(ox + mw, oy + mh);
+	glEnd();
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-				// On dessine les alliers avant
-				if (thisPlayer)
+	if (thisPlayer)
+	{
+		const bool teams = gameType != GAME_TYPE_SND && gameType != GAME_TYPE_DM;
+		if (gameType == GAME_TYPE_CTF)
+		{
+			// the empty pods, then the flags
+			for (int t = 0; t < 2; ++t)
+				if (map->flagState[t] != -2)
 				{
-					if (gameType == GAME_TYPE_CTF)
-					{
-						glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT);
-							glDisable(GL_TEXTURE_2D);
-							// render pods, if flags are not on them!
-							if(map->flagState[0] != -2)
-							{
-								// rendering blue pod
-								glPushMatrix();
-									glTranslatef(map->flagPodPos[0][0], map->flagPodPos[0][1], 0);
-									glColor3f(0,0,1);
-									glBegin(GL_QUADS);
-										glVertex2f(-2/scalar,2/scalar);
-										glVertex2f(-2/scalar,-2/scalar);
-										glVertex2f(2/scalar,-2/scalar);
-										glVertex2f(2/scalar,2/scalar);
-									glEnd();
-								glPopMatrix();
-							}
-							if(map->flagState[1] != -2)
-							{
-								// rendering red pod
-								glPushMatrix();
-									glTranslatef(map->flagPodPos[1][0], map->flagPodPos[1][1], 0);
-									glColor3f(1,0,0);
-									glBegin(GL_QUADS);
-										glVertex2f(-2/scalar,2/scalar);
-										glVertex2f(-2/scalar,-2/scalar);
-										glVertex2f(2/scalar,-2/scalar);
-										glVertex2f(2/scalar,2/scalar);
-									glEnd();
-								glPopMatrix();
-							}
-						glPopAttrib();
-					}
-					glBindTexture(GL_TEXTURE_2D, tex_miniMapAllied);
-					for (int i=0;i<MAX_PLAYER;++i)
-					{
-						// On render le people sur la map
-						if (players[i])
-						{
-							if (players[i]->status == PLAYER_STATUS_ALIVE)
-							{
-								if (((players[i]->teamID == thisPlayer->teamID || thisPlayer->teamID == PLAYER_TEAM_SPECTATOR) && gameType != GAME_TYPE_SND && gameType != GAME_TYPE_DM) || thisPlayer == players[i])
-								{
-									glPushMatrix();
-										glTranslatef(players[i]->currentCF.position[0], players[i]->currentCF.position[1], 0);
-										glRotatef(players[i]->currentCF.angle, 0, 0, 1);
-										if (players[i] == thisPlayer)
-										{
-											switch (players[i]->teamID)
-											{
-											case PLAYER_TEAM_BLUE:glColor3f(0,1,1);break;
-											case PLAYER_TEAM_RED:glColor3f(1,1,0);break;
-											}
-										}
-										else
-										{
-											switch (players[i]->teamID)
-											{
-											case PLAYER_TEAM_BLUE:glColor3f(players[i]->firedShowDelay*.35f,players[i]->firedShowDelay*.35f,1);break;
-											case PLAYER_TEAM_RED:glColor3f(1,players[i]->firedShowDelay*.35f,players[i]->firedShowDelay*.35f);break;
-											}
-										}
-										glBegin(GL_QUADS);
-											glTexCoord2f(0,1);
-											glVertex2f(-4/scalar,4/scalar);
-											glTexCoord2f(0,0);
-											glVertex2f(-4/scalar,-4/scalar);
-											glTexCoord2f(1,0);
-											glVertex2f(4/scalar,-4/scalar);
-											glTexCoord2f(1,1);
-											glVertex2f(4/scalar,4/scalar);
-										glEnd();
-									glPopMatrix();
-								}
-							}
-						}
-					}
-					glBindTexture(GL_TEXTURE_2D, tex_miniMapEnemy);
-					if (thisPlayer->teamID != PLAYER_TEAM_SPECTATOR)
-					{
-						for (int i=0;i<MAX_PLAYER;++i)
-						{
-							// On render le people sur la map
-							if (players[i] && players[i] != thisPlayer)
-							{
-								if (players[i]->status == PLAYER_STATUS_ALIVE || players[i]->firedShowDelay > 0)
-								{
-									if (players[i]->teamID != thisPlayer->teamID || gameType == GAME_TYPE_SND ||gameType == GAME_TYPE_DM )
-									{
-										glPushMatrix();
-											glTranslatef(players[i]->currentCF.position[0], players[i]->currentCF.position[1], 0);
-											glRotatef(players[i]->currentCF.angle, 0, 0, 1);
-											switch (players[i]->teamID)
-											{
-											case PLAYER_TEAM_BLUE:glColor4f(.3f,.3f,1,players[i]->firedShowDelay*.5f);break;
-											case PLAYER_TEAM_RED:glColor4f(1,0,0,players[i]->firedShowDelay*.5f);break;
-											}
-											
-											glBegin(GL_QUADS);
-												glTexCoord2f(0,1);
-												glVertex2f(-4/scalar,4/scalar);
-												glTexCoord2f(0,0);
-												glVertex2f(-4/scalar,-4/scalar);
-												glTexCoord2f(1,0);
-												glVertex2f(4/scalar,-4/scalar);
-												glTexCoord2f(1,1);
-												glVertex2f(4/scalar,4/scalar);
-											glEnd();
-										glPopMatrix();
-									}
-								}
-							}
-						}
-					}
-					// Si on est en CTF, on dessine les flag
-					if (gameType == GAME_TYPE_CTF)
-					{
-				//		if (map->flagState[0] == -2) map->flagPos[0] = map->flagPodPos[0];
-				//		if (map->flagState[1] == -2) map->flagPos[1] = map->flagPodPos[1];
-				//		if (map->flagState[0] >= 0) if (players[map->flagState[0]]) map->flagPos[0] = players[map->flagState[0]]->currentCF.position;
-				//		if (map->flagState[1] >= 0) if (players[map->flagState[1]]) map->flagPos[1] = players[map->flagState[1]]->currentCF.position;
-
-						if (thisPlayer->teamID == PLAYER_TEAM_RED || 
-							(thisPlayer->teamID == PLAYER_TEAM_BLUE && map->flagState[0] < 0))
-						{
-							glBindTexture(GL_TEXTURE_2D, scene->client->tex_blueFlag);
-							glPushMatrix();
-								glTranslatef(map->flagPos[0][0], map->flagPos[0][1], 0);
-								//--- Da feel flag :)
-								glColor3f(1,1,1);
-								glBegin(GL_QUADS);
-									glTexCoord2f(0,1);
-									glVertex2f(-8/scalar,8/scalar);
-									glTexCoord2f(0,0);
-									glVertex2f(-8/scalar,-8/scalar);
-									glTexCoord2f(1,0);
-									glVertex2f(8/scalar,-8/scalar);
-									glTexCoord2f(1,1);
-									glVertex2f(8/scalar,8/scalar);
-								glEnd();
-							glPopMatrix();
-						}
-						if (thisPlayer->teamID == PLAYER_TEAM_BLUE || 
-							(thisPlayer->teamID == PLAYER_TEAM_RED && map->flagState[1] < 0))
-						{
-							glBindTexture(GL_TEXTURE_2D, scene->client->tex_redFlag);
-							glPushMatrix();
-								glTranslatef(map->flagPos[1][0], map->flagPos[1][1], 0);
-								glColor3f(1,1,1);
-								glBegin(GL_QUADS);
-									glTexCoord2f(0,1);
-									glVertex2f(-8/scalar,8/scalar);
-									glTexCoord2f(0,0);
-									glVertex2f(-8/scalar,-8/scalar);
-									glTexCoord2f(1,0);
-									glVertex2f(8/scalar,-8/scalar);
-									glTexCoord2f(1,1);
-									glVertex2f(8/scalar,8/scalar);
-								glEnd();
-							glPopMatrix();
-						}
-					}
+					float px = 0, py = 0;
+					at(map->flagPodPos[t], px, py);
+					k::flat(px - 3 * R, py - 3 * R, 6 * R, 6 * R, t == 0 ? k::BLUE : k::RED);
 				}
+			if (thisPlayer->teamID == PLAYER_TEAM_RED || (thisPlayer->teamID == PLAYER_TEAM_BLUE && map->flagState[0] < 0))
+				mark("flag", map->flagPos[0], 24 * R, k::BLUE);
+			if (thisPlayer->teamID == PLAYER_TEAM_BLUE || (thisPlayer->teamID == PLAYER_TEAM_RED && map->flagState[1] < 0))
+				mark("flag", map->flagPos[1], 24 * R, k::RED);
+		}
+		for (int i = 0; i < MAX_PLAYER; ++i)
+		{
+			Player* p = players[i];
+			if (!p || p == thisPlayer)
+				continue;
+			const k::Colour& team = !teams ? k::INK : p->teamID == PLAYER_TEAM_RED ? k::RED
+																				   : k::BLUE;
+			const bool ally = teams && (p->teamID == thisPlayer->teamID || thisPlayer->teamID == PLAYER_TEAM_SPECTATOR);
+			if (ally && p->status == PLAYER_STATUS_ALIVE)
+				mark("dot", p->currentCF.position, 16 * R, team);
+			else if (!ally && thisPlayer->teamID != PLAYER_TEAM_SPECTATOR && (p->status == PLAYER_STATUS_ALIVE || p->firedShowDelay > 0) && p->firedShowDelay > 0)
+				mark("diamond", p->currentCF.position, 18 * R, team); // enemies show while they fire
+		}
+		if (thisPlayer->status == PLAYER_STATUS_ALIVE)
+		{
+			float px = 0, py = 0;
+			at(thisPlayer->currentCF.position, px, py);
+			glPushMatrix();
+			glTranslatef(px, py, 0);
+			glRotatef(-thisPlayer->currentCF.angle, 0, 0, 1);
+			k::glyph("player", -10.5f * R, -10.5f * R, 21 * R, k::INK);
 			glPopMatrix();
-		glPopAttrib();
-	dkglPopOrtho();
+		}
+	}
+	glPopAttrib();
+	ui::popOrtho();
 }
 #endif
 

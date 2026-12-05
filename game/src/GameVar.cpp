@@ -597,6 +597,10 @@ GameVar::GameVar()
 	dksvarRegister(CString("cl_glowSize [float : 0.25 to 0.5 (default 0.5)]"),&cl_glowSize,0.25,0.5, LIMIT_MIN | LIMIT_MAX,true);
 	cl_preciseCursor = true;
 	dksvarRegister(CString("cl_preciseCursor [bool : true | false (default true)]"),&cl_preciseCursor,true);
+	cl_welcomeRuns = 0;
+	dksvarRegister(CString("cl_welcomeRuns [int : runs that opened on the Welcome page, shown while under 3 (default 0)]"), &cl_welcomeRuns, 0, 0, LIMIT_MIN, true);
+	cl_matchMenuHint = true;
+	dksvarRegister(CString("cl_matchMenuHint [bool : true | false (default true)]"), &cl_matchMenuHint, true);
 	cl_enableXBox360Controller = false;
 	dksvarRegister(CString("cl_enableXBox360Controller [bool : true | false (default false)]"), &cl_enableXBox360Controller, true);
 	cl_grassTextureForAllMaps = false;
@@ -616,9 +620,9 @@ GameVar::GameVar()
 		&cl_secondaryWeapon, 0, 3, LIMIT_MIN | LIMIT_MAX, true);
 #ifndef DISABLE_QUICK_MESSAGES
 	// quick messages
-	cl_qMsg01 = "aHello!";
+	cl_qMsg01 = "aGl hf!";
 	dksvarRegister(CString("cl_qMsg01 [string]"), &cl_qMsg01, true);
-	cl_qMsg02 = "aHelp!";
+	cl_qMsg02 = "aHello!";
 	dksvarRegister(CString("cl_qMsg02 [string]"), &cl_qMsg02, true);
 	cl_qMsg03 = "aRun!";
 	dksvarRegister(CString("cl_qMsg03 [string]"), &cl_qMsg03, true);
@@ -725,58 +729,34 @@ GameVar::GameVar()
 	dksvarRegister(CString("s_inGameMusic [bool : true | false (default true)]"), &s_inGameMusic, true);
 
 #ifndef CONSOLE
-	k_moveUp = keyManager.getKeyByName("W");
+	keyManager.resetBindings(*this); // the defaults; Options > Controls > Reset to defaults sets them again
 	dksvarRegister(CString("k_moveUp [int]"), &k_moveUp, 0, 0, 0, true);
-	k_moveDown = keyManager.getKeyByName("S");
 	dksvarRegister(CString("k_moveDown [int]"), &k_moveDown, 0, 0, 0, true);
-	k_moveRight = keyManager.getKeyByName("D");
 	dksvarRegister(CString("k_moveRight [int]"), &k_moveRight, 0, 0, 0, true);
-	k_moveLeft = keyManager.getKeyByName("A");
 	dksvarRegister(CString("k_moveLeft [int]"), &k_moveLeft, 0, 0, 0, true);
-	k_shoot = keyManager.getKeyByName("Mouse1");
 	dksvarRegister(CString("k_shoot [int]"), &k_shoot, 0, 0, 0, true);
-	k_throwGrenade = keyManager.getKeyByName("Mouse2");
 	dksvarRegister(CString("k_throwGrenade [int]"), &k_throwGrenade, 0, 0, 0, true);
-	k_throwMolotov = keyManager.getKeyByName("Mouse3");
 	dksvarRegister(CString("k_throwMolotov [int]"), &k_throwMolotov, 0, 0, 0, true);
-	k_pickUp = keyManager.getKeyByName("F");
 	dksvarRegister(CString("k_pickUp [int]"), &k_pickUp, 0, 0, 0, true);
-	k_chatAll = keyManager.getKeyByName("T");
 	dksvarRegister(CString("k_chatAll [int]"), &k_chatAll, 0, 0, 0, true);
-	k_chatTeam = keyManager.getKeyByName("Y");
 	dksvarRegister(CString("k_chatTeam [int]"), &k_chatTeam, 0, 0, 0, true);
-	k_showScore = keyManager.getKeyByName("TAB");
 	dksvarRegister(CString("k_showScore [int]"), &k_showScore, 0, 0, 0, true);
-	k_menuAccess = keyManager.getKeyByName("Escape");
 	dksvarRegister(CString("k_menuAccess [int]"), &k_menuAccess, 0, 0, 0, true);
-	k_melee = keyManager.getKeyByName("Space");
 	dksvarRegister(CString("k_melee [int]"), &k_melee, 0, 0, 0, true);
-   k_screenShot = keyManager.getKeyByName("P");
 	dksvarRegister(CString("k_screenShot [int]"), &k_screenShot, 0, 0, 0, true);
 
-   k_stats = keyManager.getKeyByName("L");
 	dksvarRegister(CString("k_stats [int]"), &k_stats, 0, 0, 0, true);
 
 #ifndef DISABLE_QUICK_MESSAGES
-	k_qMsg01 = keyManager.getKeyByName("1");
 	dksvarRegister(CString("k_qMsg01 [int]"), &k_qMsg01, 0, 0, 0, true);
-	k_qMsg02 = keyManager.getKeyByName("2");
 	dksvarRegister(CString("k_qMsg02 [int]"), &k_qMsg02, 0, 0, 0, true);
-	k_qMsg03 = keyManager.getKeyByName("3");
 	dksvarRegister(CString("k_qMsg03 [int]"), &k_qMsg03, 0, 0, 0, true);
-	k_qMsg04 = keyManager.getKeyByName("4");
 	dksvarRegister(CString("k_qMsg04 [int]"), &k_qMsg04, 0, 0, 0, true);
-	k_qMsg05 = keyManager.getKeyByName("5");
 	dksvarRegister(CString("k_qMsg05 [int]"), &k_qMsg05, 0, 0, 0, true);
-	k_qMsg06 = keyManager.getKeyByName("6");
 	dksvarRegister(CString("k_qMsg06 [int]"), &k_qMsg06, 0, 0, 0, true);
-	k_qMsg07 = keyManager.getKeyByName("7");
 	dksvarRegister(CString("k_qMsg07 [int]"), &k_qMsg07, 0, 0, 0, true);
-	k_qMsg08 = keyManager.getKeyByName("8");
 	dksvarRegister(CString("k_qMsg08 [int]"), &k_qMsg08, 0, 0, 0, true);
-	k_qMsg09 = keyManager.getKeyByName("9");
 	dksvarRegister(CString("k_qMsg09 [int]"), &k_qMsg09, 0, 0, 0, true);
-	k_qMsg10 = keyManager.getKeyByName("0");
 	dksvarRegister(CString("k_qMsg10 [int]"), &k_qMsg10, 0, 0, 0, true);
 #endif
 #endif
