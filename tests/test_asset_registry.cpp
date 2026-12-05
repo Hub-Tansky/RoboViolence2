@@ -134,6 +134,8 @@ int main(int argc, char** argv)
 	for (const char* id : bv2::light::EFFECT_TEXTURES)
 		if (!bv2::assetKnown(id))
 			std::printf("FAIL: effect %s is not in the manifest\n", id), g_fail = 1;
+	// ROBO-311: the exhaust smoke loop (row with source missing)
+	check(bv2::assetKnown(bv2::props::EXHAUST_SMOKE), "the exhaust smoke loop is not in the manifest");
 
 	check(!bv2::assetKnown("models/NoSuchModel"), "an unknown id is known");
 	char* first = bv2::assetPath("models/NoSuchModel");

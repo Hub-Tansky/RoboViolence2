@@ -20,3 +20,8 @@
 - Rates and run lengths are compiled in, like the lighting values (ADR ROBO-295): tuning means a code change.
 - Props do not cast shadows on the floor; the baked sun shadow of the wall already covers the drop.
 - Rejected: props as 3D models (no art, more draw calls); props on the floor (they would hide players and pickups); rotating loose props (their baked shadow would point the wrong way).
+
+## Addendum: exhaust smoke (ROBO-311, 2026-12-05)
+- Art pack 18 turns Scrap Deck's cell 5 into an overhead exhaust pipe and adds `textures/effects/exhaust_smoke_atlas` (8 x 4 frames of 128 px, 16 fps, straight alpha, peak alpha 34/255). The base pack lists it with `source=missing`: without it the pipe stays static.
+- `renderPropSmoke` draws one horizontal quad per Scrap Deck cell-5 prop, centred on the opening, 0.57 of the prop's side, at 0.0055 (between the props and the light pass), after the props. No alpha test (it would clip the faint wisps), no depth writes, depth test kept. Frame from the client's visual clock (`lightTime`) plus a per-cell offset, so pipes are out of step. Same `r_mapProps` switch.
+- The test fixture gives the atlas a clear image, so tests never draw opaque squares over the pipes.

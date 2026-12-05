@@ -163,6 +163,37 @@ int main()
 		check(fit[PC_PIPE_END].offset == 0 && fit[PC_PIPE_END].scale == 1, "art with nothing to measure is left as drawn");
 	}
 
+	// ROBO-311: Scrap Deck's exhaust pipe smokes, nothing else does; the loop runs 16 fps over 32 frames of an 8 x 4 atlas
+	{
+		Prop P;
+		P.cell = PC_EXHAUST;
+		check(smokes(LOOK_SCRAP_DECK, P), "Scrap Deck's exhaust pipe smokes");
+		for (int look = 0; look < LOOK_COUNT; ++look)
+			if (look != LOOK_SCRAP_DECK)
+				check(!smokes(look, P), "other looks' stacks stay static");
+		for (int cell = 0; cell < PC_COUNT; ++cell)
+		{
+			P.cell = cell;
+			if (cell != PC_EXHAUST)
+				check(!smokes(LOOK_SCRAP_DECK, P), "only the exhaust cell smokes");
+		}
+		const int f0 = smokeFrame(0, 3, 4);
+		check(smokeFrame(1.0f / SMOKE_FPS, 3, 4) == (f0 + 1) % SMOKE_FRAMES, "one frame per 1/16 s");
+		check(smokeFrame((float)SMOKE_FRAMES / SMOKE_FPS, 3, 4) == f0, "the loop lasts 2 s");
+		check(smokeFrame(1000.3f, 3, 4) >= 0 && smokeFrame(1000.3f, 3, 4) < SMOKE_FRAMES, "frame in the atlas");
+		bool stagger = false;
+		for (int x = 0; x < 8; ++x)
+			stagger = stagger || smokeFrame(0, x, 0) != f0;
+		check(stagger, "pipes are out of step");
+		float uv[2];
+		smokeUV(0, 0, 1, uv);
+		check(uv[0] == 0 && uv[1] == 1, "frame 0 is the top-left cell");
+		smokeUV(9, 1, 0, uv);
+		check(std::fabs(uv[0] - 2.0f / 8) < 1e-6f && std::fabs(uv[1] - 0.5f) < 1e-6f, "frame 9 is row 2, column 2");
+		smokeUV(31, 1, 0, uv);
+		check(uv[0] == 1 && uv[1] == 0, "frame 31 is the bottom-right cell");
+	}
+
 	// no walls, no props; the border is not a wall top
 	check(placeProps(open(10, 10), 0).empty(), "an empty map has no props");
 

@@ -195,6 +195,7 @@ public:
 	bool glowAtlas; // tex_glow is the look's 4 x 4 glow_sprites, not the game's single soft glow
 	unsigned int tex_effect[bv2::light::EFFECT_COUNT];
 	unsigned int tex_props; // ROBO-296: the look's wall_props atlas, 0 without it
+	unsigned int tex_smoke; // ROBO-311: the exhaust smoke loop (props::EXHAUST_SMOKE), 0 without it
 	std::vector<bv2::props::Prop> props;
 	bv2::props::CellFit propFit[bv2::props::PC_COUNT]; // run cells and end caps fitted to each other (fitRuns)
 	bv2::light::Lights lights;
@@ -323,6 +324,7 @@ public:
 	// ROBO-296: wall-top props (MapProps.h); placed with the map, drawn while r_mapProps is on and the look has them
 	void buildProps();
 	void renderProps();
+	void renderPropSmoke(); // ROBO-311: the smoke loop over Scrap Deck's exhaust pipes
 
 	void renderGround();
 	void renderShadow();

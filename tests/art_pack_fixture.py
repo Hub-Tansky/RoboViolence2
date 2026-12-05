@@ -62,6 +62,9 @@ def full_colour_skin(out, name):
             (f"skins/{name}_mask", f"skins/{name}_mask.png", f"PNG {SKIN_W}×{SKIN_H}×8")]
 
 
+CLEAR_TEXTURES = {"textures/effects/exhaust_smoke_atlas"}
+
+
 def colour(texture_id):
     """A stable, saturated colour per id, so a frame shows which textures came from the fixture"""
     h = zlib.crc32(texture_id.encode())
@@ -78,7 +81,10 @@ def make(base, out):
         if line.startswith("#") or not size or cols[0].startswith("skins/legacy/"):
             continue
         file = os.path.splitext(cols[1])[0] + ".png"
-        png(os.path.join(out, "main", file), int(size[1]), int(size[2]), colour(cols[0]), size[3] == "32")
+        # the exhaust smoke loop (ROBO-311) is drawn without alpha test: a flat opaque fill would paint squares over the
+        # pipes, so the fixture's atlas is clear
+        rgba = [0, 0, 0, 0] if cols[0] in CLEAR_TEXTURES else colour(cols[0])
+        png(os.path.join(out, "main", file), int(size[1]), int(size[2]), rgba, size[3] == "32")
         rows.append("\t".join([cols[0], file, "texture", f"PNG {size[1]}×{size[2]}×{size[3]}", "RV2 tests",
                                "tests/art_pack_fixture.py", "LicenseRef-RV2-Art", "generated fixture"]))
     for skin_id, file, size in full_colour_skin(out, "skin10"):
