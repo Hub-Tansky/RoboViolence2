@@ -14,7 +14,9 @@ program downloads on first start; it is not part of this package.
    "LicenseRef-RV2-Art" in pack.tsv): Copyright (c) 2026 Piotr Pełzowski.
    Licence: Robo Violence 2 Art Licence (licenses/LICENSE-ART.txt). Not free software;
    not covered by the GPL. The downloaded pack carries its own copy of its licences, including
-   the SIL Open Font License 1.1 of its Teko font.
+   the SIL Open Font License 1.1 of its Teko font. Its sounds are third-party works under
+   Creative Commons licences (CC0 1.0, CC BY 3.0, CC BY 4.0, CC BY-SA 3.0), not the art licence;
+   their authors, sources and licences are in sounds/CREDITS.txt in the pack.
 
 The program also runs without the art pack, using the free placeholder pack (main/pack.tsv,
 GPL-3.0-or-later). Third-party licences are in licenses/.
