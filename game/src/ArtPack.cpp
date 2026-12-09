@@ -1,11 +1,13 @@
 // The art pack download without SDL (ROBO-260, ADR ROBO-260)
 #include "ArtPack.h"
-#include "DataDownload.h"
+
+#include <sodium.h>
 
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 
 namespace fs = std::filesystem;
 
@@ -35,6 +37,40 @@ namespace bv2
 	const char* const ART_PACK_URL = RV2_ART_PACK_URL;
 	const char* const ART_PACK_SHA256 = RV2_ART_PACK_SHA256;
 	const double ART_PACK_BYTES = RV2_ART_PACK_BYTES;
+
+	std::string sha256File(const std::string& file)
+	{
+		std::ifstream in(fs::path(file), std::ios::binary);
+		if (!in)
+			return "";
+		crypto_hash_sha256_state state;
+		crypto_hash_sha256_init(&state);
+		char buf[65536];
+		while (in.read(buf, sizeof(buf)) || in.gcount() > 0)
+			crypto_hash_sha256_update(&state, (const unsigned char*)buf, (unsigned long long)in.gcount());
+		unsigned char digest[crypto_hash_sha256_BYTES];
+		crypto_hash_sha256_final(&state, digest);
+		char hex[crypto_hash_sha256_BYTES * 2 + 1];
+		sodium_bin2hex(hex, sizeof(hex), digest, sizeof(digest));
+		return hex;
+	}
+
+	std::string replaceDir(const std::string& from, const std::string& to)
+	{
+		std::error_code ec;
+		const fs::path target(to), old(to + ".old");
+		fs::remove_all(old, ec);
+		fs::rename(target, old, ec); // fails harmlessly when there is no old install
+		fs::rename(from, target, ec);
+		if (ec)
+		{
+			std::error_code ignored;
+			fs::rename(old, target, ignored);
+			return ec.message();
+		}
+		fs::remove_all(old, ec);
+		return "";
+	}
 
 	bool artPackInstalled(const std::string& dir, const std::string& version)
 	{

@@ -30,10 +30,11 @@
 #include "AssetRegistry.h"
 #include "FramePacing.h"
 #include "MenuKey.h"
-#include "DataDirPicker.h"
 #include "ArtDownloader.h"
 #ifndef CONSOLE
 #	include "ArtPack.h"
+#	include "SkinTexture.h"
+#	include "Skins.h"
 #	include "CrashReport.h"
 #	include "ReleaseVersion.h"
 #endif
@@ -564,12 +565,16 @@ int main(int argc, char* argv[])
 	bv2::pathsInit(argv[0], bv2::ART_PACK_VERSION); // ROBO-281: copies the old BaboViolent2 user folder once
 	crashreport::install(bv2::prefDir(), g_releaseVersion); // ROBO-186, ADR 0048
 	if (!autotestStart(argc, argv)) return exitCode;
-	bv2::chooseDataDir(argc, argv);
-	bv2::stackAssetPacks(argc, argv); // ADR 0069, ROBO-260/261: art pack (when installed) over the BV2 data over the base pack
+	bv2::stackAssetPacks(argc, argv); // ADR 0069, ROBO-260/261: art pack (when installed) over the base pack
 	bv2::artDownloadStart(argc, argv); // ROBO-260: the art pack downloads in the background
 	dksvarInit(&stringInterface);
 	std::string configPath = bv2::loadConfigLayers(argc, (const char* const*)argv);
 	gameVar.k_menuAccess = bv2::menuKeyOrEscape(gameVar.k_menuAccess); // ROBO-304
+	// ROBO-279: a BV2 skin name from v0.0.6 or older becomes the default face once the art pack's faces are installed
+	const std::string oldSkin = gameVar.cl_skin.s ? gameVar.cl_skin.s : "";
+	const std::string keptSkin = bv2::skins::savedSkin(oldSkin, bv2::fullColourSkinsInstalled());
+	if (keptSkin != oldSkin)
+		gameVar.cl_skin = CString("%s", keptSkin.c_str());
 	roboviolence2ApplyNetlogFromEnv();
 	FetchDBInfos();
 	dksvarSaveConfig((char*)configPath.c_str()); // On cre8 le config file aussi
@@ -713,7 +718,7 @@ int main(int argc, char* argv[])
 			continue;
 		}
 		if (std::strcmp(argv[i], "--placeholders") == 0 || std::strcmp(argv[i], "--no-art-download") == 0)
-			continue; // handled by chooseDataDir and artDownloadStart
+			continue; // handled by stackAssetPacks and artDownloadStart
 		if (str.len() > 0) str += " ";
 		str += argv[i];
 	}

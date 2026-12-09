@@ -17,7 +17,7 @@ namespace bv2
 
 	// Pack stacking (ADR 0069): roots are folders holding main/, top first; the last is the base pack, whose ids are
 	// the compiled-in manifest. An id resolves to the first pack holding its file: a pack's main/pack.tsv names its
-	// files (and may add ids); a pack without one (the BV2 data) uses the base pack's file names. The top pack is the
+	// files (and may add ids); a pack without one holds nothing (ADR ROBO-278). The top pack is the
 	// working directory, so its paths stay "main/<file>"; lower packs give "<root>main/<file>". When no pack holds
 	// the file, the path is "main/<file>" as before stacking. Until this is called every id gives "main/<file>".
 	// cwdPack names the pack that is the working directory when it isn't the top one (ROBO-260: the art pack sits

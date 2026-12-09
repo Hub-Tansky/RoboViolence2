@@ -68,6 +68,32 @@ namespace bv2
 			return true;
 		}
 
+		// True when name is one of the art pack's faces
+		inline bool isFace(const std::string& name)
+		{
+			for (int i = 0; i < FACE_COUNT; ++i)
+				if (name == FACES[i])
+					return true;
+			return false;
+		}
+
+		// The skin drawn for name (ROBO-279): with the art pack's faces, a name that is no face (a BV2 skin of v0.0.6
+		// and older, an unknown or invalid name) is the default face; without them, any valid name (legacyName picks
+		// its BV2 skin) or the default
+		inline std::string drawnName(const std::string& name, bool faces)
+		{
+			if (!validName(name) || (faces && !isFace(name)))
+				return DEFAULT_SKIN;
+			return name;
+		}
+
+		// The cl_skin to keep at start (ROBO-279): once the art pack's faces are installed, a saved name that is no
+		// face (a BV2 skin of v0.0.6 and older) becomes the default face; without them it stays
+		inline std::string savedSkin(const std::string& saved, bool faces)
+		{
+			return faces ? drawnName(saved, true) : saved;
+		}
+
 		// The BV2 skin drawn when a full-colour skin is missing (no art pack, or --placeholders): faceNN shows the
 		// BV2 skin of the same number (wrapping past 23), a BV2 name shows itself, anything else the default.
 		inline std::string legacyName(const std::string& name)

@@ -1,7 +1,6 @@
 // ROBO-260: the art pack's install checks, without SDL or network: installed version, the off switch, the archive
 // hash, the install with VERSION, and the curl and tar command lines; the pack stack with the build's packs (ROBO-261)
 #include "ArtPack.h"
-#include "DataDownload.h"
 
 #include <cstdio>
 #include <filesystem>
@@ -145,6 +144,18 @@ int main(int argc, char** argv)
 		check(s.roots.size() == 3 && s.roots[0] == p && s.cwdPack == 1 && !s.buildArt, "--placeholders leaves the build's packs out");
 		s = bv2::assetPackStack("", true, (dir / "none").generic_string(), "7", "data/", "pkg/");
 		check(s.roots.size() == 2 && s.cwdPack == 0, "no art pack at all: data root over base pack");
+	}
+
+	// replaceDir rolls back: a failed move is reported and keeps the old install (was in test_data_download)
+	{
+		const fs::path old = dir / "replace" / "old";
+		write(old / "main" / "stale.txt", "old\n");
+		check(!bv2::replaceDir((dir / "replace" / "nowhere").string(), old.string()).empty(), "a failed move is reported");
+		check(fs::exists(old / "main" / "stale.txt") && !fs::exists(old.string() + ".old"), "a failed move keeps the old install");
+		write(dir / "replace" / "new" / "main" / "a.txt", "new\n");
+		check(bv2::replaceDir((dir / "replace" / "new").string(), old.string()).empty(), "the new folder moves into place");
+		check(fs::exists(old / "main" / "a.txt") && !fs::exists(old / "main" / "stale.txt") && !fs::exists(old.string() + ".old"),
+			  "an old install is replaced");
 	}
 
 	if (!g_fail)

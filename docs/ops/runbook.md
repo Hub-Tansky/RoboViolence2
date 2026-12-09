@@ -10,7 +10,7 @@ Hosting the game server and the master server as containers (Phase B step 11). I
 | `ghcr.io/hub-tansky/roboviolence2-master` | `bv2master` | TCP 10207 | `/var/lib/bv2`: `master.db` (bans), `web.db` (game list), seeded on first start |
 
 - CI pushes multi-arch (amd64, arm64) `latest` and the commit SHA from `main`. GHCR packages start private: make them public, or `docker login ghcr.io` with a token that can read packages.
-- Both run as uid 10001. A local build follows the host (amd64 or arm64). The game data in the image is the generated placeholder set plus the game's own maps (`content/maps`, [ADR 0054](../decisions/0054-game-ships-its-own-maps.md)), which the CTF, TDM and FFA services play; for the original data see below.
+- Both run as uid 10001. A local build follows the host (amd64 or arm64). The game data in the image is the generated placeholder set plus the game's own maps (`content/maps`, [ADR 0054](../decisions/0054-game-ships-its-own-maps.md)), which the CTF, TDM and FFA services play. The original BV2 data is unsupported ([ADR ROBO-278](../decisions/ROBO-278-drop-bv2-asset-compatibility.md)); `BV2_DATA_DIR` accepts only a pack with `main/pack.tsv` ([ADR ROBO-279](../decisions/ROBO-279-remove-bv2-data-paths.md)).
 - Build locally instead: `docker compose -f packaging/docker/compose.example.yml build`.
 
 ## Game servers
@@ -83,16 +83,6 @@ Each game server's admin API ([ADR 0015](../decisions/0015-admin-http-api-behind
 ## Master address
 
 The master lists each game server at the address its connection comes from. In compose that is the container's internal address: set `BV2_PUBLIC_ADDRESS` so remote clients can join from the browser. Both servers take it from the same env file ([ADR 0022](../decisions/0022-advertised-server-address.md)).
-
-## Original game data
-
-Keep your own copy outside the repository. Mount the folder that holds its `main/` read-only and point `BV2_DATA_DIR` at it:
-
-```yaml
-    environment:
-      BV2_DATA_DIR: /opt/bv2-data
-    volumes: ["/path/to/your/data:/opt/bv2-data:ro"]
-```
 
 ## Backups
 

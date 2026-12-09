@@ -358,19 +358,11 @@ bv2_target_defaults(dko_probe)
 add_test(NAME gltf_to_dko COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_gltf_to_dko.py ${CMAKE_SOURCE_DIR}
   "${BV2_TEST_SCRATCH}" $<TARGET_FILE:dko_probe>)
 
-if(TARGET bv2_original_hashes)
-  add_executable(test_data_download test_data_download.cpp ${CMAKE_SOURCE_DIR}/game/src/DataDownload.cpp
-    ${CMAKE_SOURCE_DIR}/game/src/Paths.cpp)
-  target_include_directories(test_data_download PRIVATE ${CMAKE_SOURCE_DIR}/game/src)
-  target_link_libraries(test_data_download PRIVATE zeven_core credentials bv2_original_hashes ${BV2_SQLITE_TARGET})
-  bv2_target_defaults(test_data_download)
-  add_test(NAME data_download COMMAND test_data_download "${BV2_TEST_SCRATCH}")
-
+if(BV2_BUILD_CLIENT)
   # ROBO-260: the art pack's install checks (no SDL, no network)
-  add_executable(test_art_pack test_art_pack.cpp ${CMAKE_SOURCE_DIR}/game/src/ArtPack.cpp
-    ${CMAKE_SOURCE_DIR}/game/src/DataDownload.cpp)
+  add_executable(test_art_pack test_art_pack.cpp ${CMAKE_SOURCE_DIR}/game/src/ArtPack.cpp)
   target_include_directories(test_art_pack PRIVATE ${CMAKE_SOURCE_DIR}/game/src)
-  target_link_libraries(test_art_pack PRIVATE zeven_core credentials bv2_original_hashes)
+  target_link_libraries(test_art_pack PRIVATE zeven_core credentials)
   bv2_target_defaults(test_art_pack)
   add_test(NAME art_pack COMMAND test_art_pack "${BV2_TEST_SCRATCH}")
 endif()

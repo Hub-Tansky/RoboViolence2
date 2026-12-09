@@ -68,7 +68,6 @@ def make_pack(root, glb, pack):
     spec.loader.exec_module(conv)
     shutil.rmtree(pack, ignore_errors=True)
     os.makedirs(os.path.join(pack, "main", "models"))
-    os.makedirs(os.path.join(pack, "main", "textures"))  # the client takes BV2_DATA_DIR as a data root only with it
     rows = ["id\tfile\ttype\tformat\tauthor\ttool\tlicence\tsource"]
     for name in ("BlueFlag", "RedFlag"):
         if conv.main([glb, os.path.join(pack, "main", "models", name + ".DKO")]) != 0:

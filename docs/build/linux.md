@@ -4,26 +4,6 @@ Common steps (game data, ports, playing a local game): [README.md](README.md).
 
 # HOW TO INSTALL
 
-## Point the game at your original assets data for BaboViolent 2 (servers, or to skip the dialog)
-
-The client asks for the folder on first start and remembers it ([README](README.md#game-data-required)). Set `BV2_DATA_DIR` for the game server, or to use another folder:
-
-Add the folder that contains `main/` to `~/.profile` (replace the path):
-
-```bash
-echo 'export BV2_DATA_DIR="$HOME/Games/bv2-data"' >> ~/.profile
-```
-
-Then log out from desktop and log in again. 
-
-Check: 
-
-```bash
-ls "$BV2_DATA_DIR/main/maps"
-```
-
-this should show a list of `.bvm` map files (if you pointed it at `main/` itself, drop `/main`).
-
 ## Use a downloaded package of Robo Violence 2
 
 Releases ([GitHub](https://github.com/Hub-Tansky/RoboViolence2/releases)) carry `roboviolence2-linux-x64.deb`, `roboviolence2-linux-x64.tar.gz` and the source tarball; Flatpak comes later (PNS-52). Both need glibc 2.39 or newer: Ubuntu 24.04, Linux Mint 22, Debian 13 or later.
@@ -180,4 +160,4 @@ SDL3 picks Wayland or X11 automatically; force one with `SDL_VIDEODRIVER=x11` or
 | `error while loading shared libraries: libGLU.so.1` | Install the runtime packages above |
 | vcpkg port fails to build (autoconf, libtool) | Install the full `--linux-packages` line |
 | No window under Wayland | Try `SDL_VIDEODRIVER=x11` |
-| Placeholder graphics | "Use placeholders" was chosen, which is remembered: paste the BV2 data folder in Options → Game assets, press Enter and restart; a set `BV2_DATA_DIR` must contain `main/` |
+| Placeholder graphics | The art pack is not installed yet: it downloads on start unless `--no-art-download` turned it off (delete `art-download-off` in the user folder) or the download failed (it retries on the next start) |

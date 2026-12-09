@@ -1,5 +1,5 @@
 // The Robo Violence 2 art pack (ROBO-260, ADR ROBO-260): a proprietary pack downloaded beside the GPL game into
-// artPackDir() and stacked over the base pack and the BV2 data. This part has no SDL: what to fetch, the commands,
+// artPackDir() and stacked over the base pack. This part has no SDL: what to fetch, the commands,
 // the check and the install.
 #pragma once
 
@@ -16,6 +16,12 @@ namespace bv2
 	extern const char* const ART_PACK_SHA256;
 	// The archive's size in bytes, for the progress line
 	extern const double ART_PACK_BYTES;
+
+	// Lowercase hex SHA-256 of a file; "" when it can't be read
+	std::string sha256File(const std::string& file);
+
+	// Renames from to to, replacing an old to, which is kept if the rename fails. "" on success, else the error.
+	std::string replaceDir(const std::string& from, const std::string& to);
 
 	// True when dir holds main/pack.tsv and a VERSION file equal to version (and version isn't empty)
 	bool artPackInstalled(const std::string& dir, const std::string& version);

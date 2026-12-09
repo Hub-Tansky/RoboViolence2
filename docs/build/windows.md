@@ -6,27 +6,9 @@ Minimum: Windows 10 22H2 ([ADR 0012](../decisions/0012-windows-10-22h2-minimum.m
 
 The client needs a GPU driver with OpenGL 2.1. GPUs without a vendor Windows 10 driver (e.g. Intel G41/GMA X4500, which Windows runs on its basic WDDM 1.1 driver) fall back to OpenGL 1.1: the client starts but draws garbled text and ignores clicks. The servers don't need a GPU.
 
-## Point the game at your original data (servers, or to skip the dialog)
-
-The client asks for the folder on first start and remembers it ([README](README.md#game-data-required)). Set `BV2_DATA_DIR` for the game server, or to use another folder:
-
-In PowerShell, with the folder that contains `main\` (replace the path):
-
-```powershell
-setx BV2_DATA_DIR "C:\Games\bv2-data"
-```
-
-Open a new window and check; this must list `.bvm` map files:
-
-```powershell
-dir "$env:BV2_DATA_DIR\main\maps"
-```
-
-`setx` applies to new windows and to programs started from Explorer, including the `.cmd` scripts.
-
 ## Install from a release
 
-Download `roboviolence2-win-x64-msvc-setup.exe` from the [releases](https://github.com/Hub-Tansky/RoboViolence2/releases) and run it. It is unsigned: on the SmartScreen warning choose **More info → Run anyway**. It installs for your user only (no admin) and adds a Start-menu entry; the game asks for your BaboViolent 2 folder on first start. Upgrades keep the master's `master.db` and `web.db`; the uninstaller leaves them in the install folder.
+Download `roboviolence2-win-x64-msvc-setup.exe` from the [releases](https://github.com/Hub-Tansky/RoboViolence2/releases) and run it. It is unsigned: on the SmartScreen warning choose **More info → Run anyway**. It installs for your user only (no admin) and adds a Start-menu entry; the first start downloads the art pack. Upgrades keep the master's `master.db` and `web.db`; the uninstaller leaves them in the install folder.
 
 ## Use a downloaded package
 
@@ -93,4 +75,4 @@ build\win-x64-msvc\runtime\bv2.exe
 | "Windows protected your PC" | SmartScreen: **More info → Run anyway** |
 | "running scripts is disabled on this system" | Windows blocks `.ps1` files by default: use the `-ExecutionPolicy Bypass -File` form above |
 | Garbled text, flicker, window ignores clicks | No OpenGL 2.1 driver: install the GPU vendor's driver (see the requirement above) |
-| Placeholder graphics | "Use placeholders" was chosen, which is remembered: paste the BV2 data folder in Options → Game assets, press Enter and restart; a set `BV2_DATA_DIR` must contain `main\` |
+| Placeholder graphics | The art pack is not installed yet: it downloads on start unless `--no-art-download` turned it off (delete `art-download-off` in the user folder) or the download failed (it retries on the next start) |

@@ -2,29 +2,11 @@
 
 Common steps (game data, ports, playing a local game): [README.md](README.md).
 
-## Point the game at your original data (servers, or to skip the dialog)
-
-The client asks for the folder on first start and remembers it ([README](README.md#game-data-required)). Set `BV2_DATA_DIR` for the game server, or to use another folder:
-
-Add the folder that contains `main/` (with `maps/`, `textures/` and `sounds/`) to `~/.zshrc` (replace the path with yours), then open a new Terminal tab:
-
-```bash
-echo 'export BV2_DATA_DIR="$HOME/Games/bv2-data"' >> ~/.zshrc
-```
-
-Check it in the new tab; this must list `.bvm` map files (if you pointed it at `main/` itself, drop `/main`):
-
-```bash
-ls "$BV2_DATA_DIR/main/maps"
-```
-
-Terminal tabs and the run scripts now use your data. Starting the app by double-click or `open "Robo Violence 2.app"` (`open bv2.app` in a build) doesn't read `~/.zshrc`: run `launchctl setenv BV2_DATA_DIR "$BV2_DATA_DIR"` once per login for that.
-
 ## Install from a release
 
 1. Download `roboviolence2-macos-arm64.dmg` from the [releases](https://github.com/Hub-Tansky/RoboViolence2/releases), open it and drag **Robo Violence 2** to Applications (the image holds only the app; [ADR 0030](../decisions/0030-app-icon-and-dmg-layout.md)).
 2. It is unsigned, so the first start is blocked: open System Settings → Privacy & Security and click **Open Anyway** (or run `xattr -dr com.apple.quarantine "/Applications/Robo Violence 2.app"`).
-3. The game asks for your BaboViolent 2 folder on first start. The servers are not in the disk image: download `roboviolence2-macos-arm64.zip` from the same release and follow the next section.
+3. The first start downloads the art pack. The servers are not in the disk image: download `roboviolence2-macos-arm64.zip` from the same release and follow the next section.
 
 ## Use a downloaded package
 
@@ -37,7 +19,7 @@ Terminal tabs and the run scripts now use your data. Starting the app by double-
 
 3. In that folder, run each in its own Terminal tab: `./run-server.sh`, then `./run-client.sh connect 127.0.0.1`. Add `./run-master.sh` only for the server browser ([README](README.md#playing-a-local-game)).
 
-The package's own `main/` copies (one in `Robo Violence 2.app/Contents/Resources/` for the client, one in the folder for the servers) hold placeholders, launch scripts and languages; your data replaces the placeholders.
+The package's own `main/` copies (one in `Robo Violence 2.app/Contents/Resources/` for the client, one in the folder for the servers) hold the base pack (generated placeholders and the game's own maps), launch scripts and languages; the art pack the client downloads stacks over the placeholders.
 
 ## Test a pull request's build
 
@@ -105,19 +87,11 @@ Starting the binary directly shows its log in the terminal. `open bv2.app` hides
 cd build/macos-arm64/runtime && ./bv2dedicated CTF
 ```
 
-## Other ways to set the data folder
-
-| Case | How |
-|---|---|
-| One command only | Prefix it: `BV2_DATA_DIR="$HOME/Games/bv2-data" ./run-client.sh` |
-| No variable at all | Replace `bv2.app/Contents/Resources/main` with a link to your `main/`, then re-sign with `codesign --force --sign - bv2.app` (the change breaks the bundle signature). A rebuild or a new package undoes it |
-
 ## Troubleshooting
 
 | Symptom | Fix |
 |---|---|
 | `Could not find toolchain file` / vcpkg errors at configure | `VCPKG_ROOT` is unset or wrong in this shell |
 | Black window or immediate exit | Start the binary from Terminal and read the log |
-| Placeholder graphics | "Use placeholders" was chosen, which is remembered: paste the BV2 data folder in Options → Game assets, press Enter and restart; a set `BV2_DATA_DIR` must contain `main/` |
-| Start takes a minute with a black window | The data folder is in iCloud-synced `Documents` or `Desktop`, so every file is fetched on first read: move it elsewhere (e.g. `~/Games/bv2-data`), paste that folder in Options → Game assets, press Enter and restart |
+| Placeholder graphics | The art pack is not installed yet: it downloads on start unless `--no-art-download` turned it off (delete `art-download-off` in the user folder) or the download failed (it retries on the next start) |
 | "app is damaged" on a downloaded zip | Run the `xattr` command above |

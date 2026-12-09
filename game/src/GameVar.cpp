@@ -1137,7 +1137,7 @@ static std::vector<std::string> osLocales()
 bool GameVar::reloadLanguage()
 {
 	// An empty languageFile follows the OS language (ADR 0011)
-	// The package's languages first, then the player's BV2 data (ADR 0016)
+	// The package's languages first, then a BV2_DATA_DIR pack's (ADR 0016)
 	const std::string dir = bv2::contentFile("main/languages/");
 	std::vector<std::string> dirs(1, dir);
 	if (bv2::dataRoot() != bv2::packageRoot()) dirs.push_back("main/languages/");

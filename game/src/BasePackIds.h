@@ -8,7 +8,6 @@ namespace bv2
 	{
 		const char* id;
 		const char* file; // under main/
-		bool placeholder; // source is "generated placeholder": a stand-in, not art (ADR 0069)
 	};
 	extern const BasePackRow kBasePackIds[];
 	extern const int kBasePackIdCount;
