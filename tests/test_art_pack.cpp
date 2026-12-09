@@ -146,6 +146,18 @@ int main(int argc, char** argv)
 		check(s.roots.size() == 2 && s.cwdPack == 0, "no art pack at all: data root over base pack");
 	}
 
+	// replaceDir rolls back: a failed move is reported and keeps the old install (was in test_data_download)
+	{
+		const fs::path old = dir / "replace" / "old";
+		write(old / "main" / "stale.txt", "old\n");
+		check(!bv2::replaceDir((dir / "replace" / "nowhere").string(), old.string()).empty(), "a failed move is reported");
+		check(fs::exists(old / "main" / "stale.txt") && !fs::exists(old.string() + ".old"), "a failed move keeps the old install");
+		write(dir / "replace" / "new" / "main" / "a.txt", "new\n");
+		check(bv2::replaceDir((dir / "replace" / "new").string(), old.string()).empty(), "the new folder moves into place");
+		check(fs::exists(old / "main" / "a.txt") && !fs::exists(old / "main" / "stale.txt") && !fs::exists(old.string() + ".old"),
+			  "an old install is replaced");
+	}
+
 	if (!g_fail)
 		std::printf("art pack: all checks passed\n");
 	return g_fail;

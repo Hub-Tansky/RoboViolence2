@@ -571,9 +571,10 @@ int main(int argc, char* argv[])
 	std::string configPath = bv2::loadConfigLayers(argc, (const char* const*)argv);
 	gameVar.k_menuAccess = bv2::menuKeyOrEscape(gameVar.k_menuAccess); // ROBO-304
 	// ROBO-279: a BV2 skin name from v0.0.6 or older becomes the default face once the art pack's faces are installed
-	const std::string savedSkin = gameVar.cl_skin.s ? gameVar.cl_skin.s : "";
-	if (bv2::fullColourSkinsInstalled() && bv2::skins::drawnName(savedSkin, true) != savedSkin)
-		gameVar.cl_skin = CString(bv2::skins::DEFAULT_SKIN);
+	const std::string oldSkin = gameVar.cl_skin.s ? gameVar.cl_skin.s : "";
+	const std::string keptSkin = bv2::skins::savedSkin(oldSkin, bv2::fullColourSkinsInstalled());
+	if (keptSkin != oldSkin)
+		gameVar.cl_skin = CString("%s", keptSkin.c_str());
 	roboviolence2ApplyNetlogFromEnv();
 	FetchDBInfos();
 	dksvarSaveConfig((char*)configPath.c_str()); // On cre8 le config file aussi

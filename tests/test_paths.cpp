@@ -64,6 +64,7 @@ int main(int argc, char ** argv)
 	setEnv("HOME", home.string());
 	setEnv("BV2_DATA_DIR", "");
 	touch(base / "pref" / "data-dir.txt"); // ADR 0042's saved BV2 folder: ignored with a log line
+	touch(base / "pref" / "original" / "main" / "textures" / "x.tga"); // ADR 0040's download: never deleted
 	fs::create_directories(pkg / "config" / "local");
 	std::ofstream(pkg / "config" / "local" / "test.cfg") << "test_local 5\n\n";
 
@@ -136,6 +137,7 @@ int main(int argc, char ** argv)
 	fs::current_path(pkg);
 	check(bv2::pathsInit(argv[0]) && bv2::dataRoot() == root(pkg), "invalid BV2_DATA_DIR falls back to the package");
 	check(fs::exists(base / "pref" / "data-dir.txt"), "the old data-dir.txt is left in place");
+	check(fs::exists(base / "pref" / "original" / "main" / "textures" / "x.tga"), "the old original/ folder is left in place");
 
 	// Map names: one rule for the editor, the Host list and the server's map request (Q-S6)
 	for (const char * ok : {"TEst", "TEst 1", "CTF-Daivuk", "a_b", "123456789012345", "CONSOLE", "COM0", "LPT10"})

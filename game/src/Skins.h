@@ -87,6 +87,13 @@ namespace bv2
 			return name;
 		}
 
+		// The cl_skin to keep at start (ROBO-279): once the art pack's faces are installed, a saved name that is no
+		// face (a BV2 skin of v0.0.6 and older) becomes the default face; without them it stays
+		inline std::string savedSkin(const std::string& saved, bool faces)
+		{
+			return faces ? drawnName(saved, true) : saved;
+		}
+
 		// The BV2 skin drawn when a full-colour skin is missing (no art pack, or --placeholders): faceNN shows the
 		// BV2 skin of the same number (wrapping past 23), a BV2 name shows itself, anything else the default.
 		inline std::string legacyName(const std::string& name)

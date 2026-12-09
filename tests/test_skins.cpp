@@ -64,6 +64,8 @@ int main()
 	check(drawnName("abc", true) == DEFAULT_SKIN && drawnName("../x", true) == DEFAULT_SKIN, "unknown name: default face");
 	check(drawnName("face05", true) == "face05" && drawnName("skin10", true) == "skin10", "a face stays");
 	check(drawnName("skin05", false) == "skin05" && drawnName("../x", false) == DEFAULT_SKIN, "without the art pack");
+	check(savedSkin("skin05", true) == DEFAULT_SKIN && savedSkin("face05", true) == "face05", "a saved BV2 skin becomes the default face");
+	check(savedSkin("skin05", false) == "skin05", "a saved skin stays without the art pack");
 
 	// Picker: faces first with the art pack, the default skin once; only BV2 skins without it
 	const std::vector<std::string> withArt = choices(true), without = choices(false);
