@@ -40,7 +40,7 @@ What we do, in one or two sentences.
 | [0004](0004-project-name-roboviolence2.md) | Name the project RoboViolence 2, an unofficial fork of BaboViolent 2 | Superseded by 0008 |
 | [0005](0005-runtime-main-data-root.md) | Keep the `main/` data root; the runtime dir assembles it | Accepted (amended by 0016) |
 | [0006](0006-sdl3-miniaudio-glad-platform-layer.md) | SDL3, miniaudio and glad behind the unchanged dk* APIs | Accepted |
-| [0007](0007-data-root-pref-dir-config-layers.md) | Data root, per-user pref dir and layered config | Accepted (amended by 0016, 0028) |
+| [0007](0007-data-root-pref-dir-config-layers.md) | Data root, per-user pref dir and layered config | Accepted (amended by 0016, 0028, ROBO-281) |
 | [0008](0008-display-name-robo-violence-2.md) | Spell the display name "Robo Violence 2" | Accepted (identifier timing amended by 0009; in-game name by 0017) |
 | [0009](0009-rename-internal-identifiers-continuously.md) | Rename internal identifiers continuously; interface names wait for §H | Accepted (refactor items only since 0058; prefix and timing amended by ROBO-278) |
 | [0010](0010-bv2-asset-compat-and-gui-freeze.md) | Keep BV2 asset compatibility and the BV2 interface until replacement assets ship | Superseded for assets by ROBO-278; GUI freeze kept (amended by 0019, 0038, 0046) |
@@ -115,7 +115,7 @@ What we do, in one or two sentences.
 | [ROBO-256](ROBO-256-claude-code-guard-hooks.md) | A Claude Code hook refuses forbidden commands and a commit hook refuses Claude trailers | Accepted |
 | [ROBO-258](ROBO-258-full-colour-skins-with-team-mask.md) | Full-colour ball skins from the art pack take team colour on a mask; BV2 skins stay the fallback | Accepted |
 | [ROBO-259](ROBO-259-four-map-looks-alias-theme-ids.md) | Four map looks; the 23 theme ids map files store are aliases, unknown ids get Wasteland | Accepted |
-| [ROBO-260](ROBO-260-art-pack-downloads-beside-the-gpl-game.md) | The proprietary art pack downloads in the background into robo_art/ and stacks over the base pack, with no restart | Accepted |
+| [ROBO-260](ROBO-260-art-pack-downloads-beside-the-gpl-game.md) | The proprietary art pack downloads in the background into robo_art/ and stacks over the base pack, with no restart | Accepted (folder amended by ROBO-281) |
 | [ROBO-261](ROBO-261-build-option-fetches-game-assets.md) | `-DRV2_ASSETS` fetches the art pack, the original data or a pack URL at configure time into runtime/packs/, never packaged | Accepted (amended by ROBO-278) |
 | [ROBO-264](ROBO-264-art-pack-checks-and-fixture.md) | An art pack is checked against the base pack, and CI plays a generated fixture art pack | Accepted |
 | [ROBO-268](ROBO-268-macos-builds-on-main-and-nightly.md) | macOS builds run on main, release branches, tags and nightly, not on PRs | Accepted |
@@ -125,6 +125,7 @@ What we do, in one or two sentences.
 | [ROBO-266](ROBO-266-packages-ship-the-art-licence-texts.md) | Packages ship the art licence texts and a NOTICE; the art stays downloaded | Accepted |
 | [ROBO-275](ROBO-275-free-splash-in-content-textures.md) | The free first-run splash is a real image in content/textures, drawn at 16:9 covering the window | Accepted |
 | [ROBO-278](ROBO-278-drop-bv2-asset-compatibility.md) | Drop BV2 data compatibility; name things RoboViolence outside and robo inside; rename only with big rewrites | Accepted |
+| [ROBO-281](ROBO-281-user-folder-roboviolence.md) | The user folder is RoboViolence, copied once from BaboViolent2/bv2 | Accepted |
 | [ROBO-288](ROBO-288-red-hit-spray-again.md) | Hit spray and floor splats are red again; the art pack's splats are smaller | Accepted |
 | [ROBO-289](ROBO-289-automatic-map-decoration-and-faked-lighting.md) | Map decoration is automatic with optional overrides; map lighting is faked without shaders | Accepted (amended by ROBO-292) |
 | [ROBO-292](ROBO-292-map-pieces-seeded-by-local-content.md) | Map pieces are seeded by the cells around them, not the whole map | Accepted |

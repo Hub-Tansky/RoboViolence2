@@ -33,6 +33,7 @@
 #include "DataDirPicker.h"
 #include "ArtDownloader.h"
 #ifndef CONSOLE
+#	include "ArtPack.h"
 #	include "CrashReport.h"
 #	include "ReleaseVersion.h"
 #endif
@@ -560,7 +561,7 @@ int main(int argc, const char* argv[])
 int main(int argc, char* argv[])
 {
 	// PREMIERE CHOSE A FAIRE, on load les config
-	bv2::pathsInit(argv[0]);
+	bv2::pathsInit(argv[0], bv2::ART_PACK_VERSION); // ROBO-281: copies the old BaboViolent2 user folder once
 	crashreport::install(bv2::prefDir(), g_releaseVersion); // ROBO-186, ADR 0048
 	if (!autotestStart(argc, argv)) return exitCode;
 	bv2::chooseDataDir(argc, argv);

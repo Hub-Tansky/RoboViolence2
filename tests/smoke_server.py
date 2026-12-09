@@ -4,7 +4,7 @@
 Usage: smoke_server.py <bv2dedicated> <scratch pref dir> [--install-under <dir>]
 The typed `sayall` carries printf specifiers: console input is data, not a format (Phase B step 5).
 Fails if the server crashes, hangs, exits non-zero, doesn't create its server (the "Server Created on port" line
-comes after main/, the launch script and the map loaded) or doesn't save bv2.cfg in the pref dir.
+comes after main/, the launch script and the map loaded) or doesn't save roboviolence.cfg in the pref dir.
 
 --install-under <dir> (Windows, ADR 0012): copy the executable and main/ into <dir>/Łódź/ and start it from <dir>,
 so only the executable's own directory, a narrow UTF-8 path in game/src/Paths.cpp, can lead to main/.
@@ -43,7 +43,7 @@ if r.returncode != 0:
 if "Server Created on port" not in out:
     print("FAIL: no 'Server Created on port' (main/ not found, or the launch script or map failed) for", ascii(exe))
     sys.exit(1)
-if not os.path.isfile(os.path.join(pref, "bv2.cfg")):
-    print("FAIL: bv2.cfg was not created in the pref dir")
+if not os.path.isfile(os.path.join(pref, "roboviolence.cfg")):
+    print("FAIL: roboviolence.cfg was not created in the pref dir")
     sys.exit(1)
 print("ok: dedicated server smoke")

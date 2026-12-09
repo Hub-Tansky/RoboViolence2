@@ -24,7 +24,9 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
+#include <cstdio>
 #include <cstring>
+#include <ctime>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -130,34 +132,60 @@ namespace
 	std::string g_originalDataDir;
 	std::string g_artPackDir;
 
-	// Also sets g_originalDataDir and g_artPackDir: "original" and "robo_art" beside the pref dir, or inside BV2_PREF_DIR when that overrides it
-	std::string computePrefDir()
+	// Copies the file under its old name (bv2.cfg, bv2.db) to the new one when only the old exists: pref dirs that the
+	// migration does not touch, such as BV2_PREF_DIR on servers (ROBO-281)
+	void adoptOldName(const fs::path& dir, const char* oldName, const char* newName)
+	{
+		std::error_code ec;
+		if (!fs::exists(dir / newName, ec) && fs::is_regular_file(dir / oldName, ec))
+			fs::copy_file(dir / oldName, dir / newName, ec);
+	}
+
+	// The user folder (ROBO-281): "RoboViolence" in the OS's app data folder, the art pack in its assets/ (Windows:
+	// %LOCALAPPDATA%\RoboViolence\assets), or both inside BV2_PREF_DIR when that overrides it. Also sets
+	// g_originalDataDir (still BaboViolent2/original, removed by ROBO-279) and g_artPackDir, and runs the one-time copy
+	// of the old BaboViolent2/bv2 folder.
+	std::string computePrefDir(const std::string& artVersion)
 	{
 		std::string over = getEnv("BV2_PREF_DIR");
 		fs::path base;
+		std::string note;
 		if (!over.empty())
 		{
 			base = over;
 			g_originalDataDir = (base / "original").generic_string();
-			g_artPackDir = (base / "robo_art").generic_string();
+			g_artPackDir = (base / "assets").generic_string();
 		}
 		else
 		{
 #ifdef BV2_PLATFORM_WINDOWS
-			std::string appdata = getEnv("APPDATA");
-			fs::path app = fs::path(appdata.empty() ? "." : appdata) / "BaboViolent2";
+			std::string appdata = getEnv("APPDATA"), local = getEnv("LOCALAPPDATA");
+			fs::path root = appdata.empty() ? fs::path(".") : fs::path(appdata);
+			fs::path artRoot = local.empty() ? root : fs::path(local); // roaming profiles copy %APPDATA%
 #elif defined(BV2_PLATFORM_MACOS)
-			fs::path app = fs::path(getEnv("HOME")) / "Library" / "Application Support" / "BaboViolent2";
+			fs::path root = fs::path(getEnv("HOME")) / "Library" / "Application Support";
+			fs::path artRoot = root;
 #else
 			std::string xdg = getEnv("XDG_DATA_HOME");
-			fs::path app = (xdg.empty() ? fs::path(getEnv("HOME")) / ".local" / "share" : fs::path(xdg)) / "BaboViolent2";
+			fs::path root = xdg.empty() ? fs::path(getEnv("HOME")) / ".local" / "share" : fs::path(xdg);
+			fs::path artRoot = root;
 #endif
-			base = app / "bv2";
-			g_originalDataDir = (app / "original").generic_string();
-			g_artPackDir = (app / "robo_art").generic_string();
+			const fs::path old = root / "BaboViolent2";
+			base = root / "RoboViolence";
+			g_originalDataDir = (old / "original").generic_string();
+			g_artPackDir = (artRoot / "RoboViolence" / "assets").generic_string();
+			note = bv2::migrateUserFolder((old / "bv2").generic_string(), (old / "robo_art").generic_string(),
+										  base.generic_string(), g_artPackDir, artVersion);
 		}
 		std::error_code ec;
 		fs::create_directories(base, ec);
+		if (!note.empty()) // stdout, and a file players can attach to a bug report (console.log starts empty each run)
+		{
+			std::printf("%s\n", note.c_str());
+			std::ofstream(base / "migration.log", std::ios::app) << note << "\n";
+		}
+		adoptOldName(base, "bv2.cfg", "roboviolence.cfg");
+		adoptOldName(base, "bv2.db", "roboviolence.db");
 		std::string s = base.generic_string();
 		if (s.empty() || s.back() != '/')
 			s += '/';
@@ -176,7 +204,7 @@ namespace
 			dksvarLoadConfig((char *)f.c_str());
 	}
 
-	// Settings that ship with the release, not player settings: bv2.cfg neither saves nor sets them (ADR 0028).
+	// Settings that ship with the release, not player settings: roboviolence.cfg neither saves nor sets them (ADR 0028).
 	// Builds up to 0.0.1 saved cl_masterServers "" there, which would otherwise hide the built-in master.
 	const char * const kReleaseSettings[] = { "cl_masterServers" };
 
@@ -190,7 +218,7 @@ namespace
 			dksvarSaveConfig((char *)cfg.c_str());
 		applyFile(cfg, false);
 		for (size_t i = 0; i < release.size(); ++i)
-			dksvarSetTransient(kReleaseSettings[i], release[i].s); // undo bv2.cfg; transient, so never saved again
+			dksvarSetTransient(kReleaseSettings[i], release[i].s); // undo roboviolence.cfg; transient, so never saved again
 	}
 
 	void applyEnv(const char * envName, const char * varName)
@@ -214,9 +242,9 @@ namespace
 
 namespace bv2
 {
-	bool pathsInit(const char * argv0)
+	bool pathsInit(const char* argv0, const std::string& artVersion)
 	{
-		g_prefDir = computePrefDir();
+		g_prefDir = computePrefDir(artVersion);
 
 		std::vector<fs::path> candidates;
 		std::string exe = exeDir(argv0);
@@ -356,6 +384,63 @@ namespace bv2
 		return "";
 	}
 
+	std::string migrateUserFolder(const std::string& oldPref, const std::string& oldArt, const std::string& newBase,
+								  const std::string& newArt, const std::string& artVersion)
+	{
+		std::error_code ec;
+		const fs::path base(newBase), partial(newBase + ".partial");
+		if (fs::exists(base, ec) || !fs::is_directory(oldPref, ec))
+			return "";
+		fs::remove_all(partial, ec);
+		fs::copy(oldPref, partial, fs::copy_options::recursive, ec);
+		const char* const renames[2][2] = {{"bv2.cfg", "roboviolence.cfg"}, {"bv2.db", "roboviolence.db"}};
+		for (int i = 0; i < 2 && !ec; ++i)
+			if (fs::exists(partial / renames[i][0], ec))
+				fs::rename(partial / renames[i][0], partial / renames[i][1], ec);
+		if (!ec)
+		{
+			char date[16] = "";
+			const std::time_t now = std::time(nullptr);
+			if (const std::tm* t = std::localtime(&now))
+				std::strftime(date, sizeof(date), "%Y-%m-%d", t);
+			std::ofstream out(partial / "migrated-from.txt");
+			out << oldPref << "\n"
+				<< date << "\n";
+			if (!out.flush())
+				ec = std::make_error_code(std::errc::io_error);
+		}
+		if (!ec)
+			fs::rename(partial, base, ec);
+		if (ec)
+		{
+			std::error_code ignored;
+			fs::remove_all(partial, ignored);
+			return "user folder: could not copy " + oldPref + " to " + newBase + " (" + ec.message() + "), starting on defaults";
+		}
+		std::string note = "user folder: copied " + oldPref + " to " + newBase;
+		std::ifstream versionFile(fs::path(oldArt) / "VERSION");
+		std::string version;
+		std::getline(versionFile, version);
+		versionFile.close(); // closed before the copy: Windows
+		// Same test as artPackInstalled (ArtPack.cpp), which the server build doesn't link
+		const fs::path art(newArt), artPartial(newArt + ".partial");
+		if (version.empty() || version != artVersion || !fs::is_regular_file(fs::path(oldArt) / "main" / "pack.tsv", ec) ||
+			fs::exists(art, ec))
+			return note;
+		fs::remove_all(artPartial, ec);
+		fs::create_directories(art.parent_path(), ec);
+		fs::copy(oldArt, artPartial, fs::copy_options::recursive, ec);
+		if (!ec)
+			fs::rename(artPartial, art, ec);
+		if (ec)
+		{
+			std::error_code ignored;
+			fs::remove_all(artPartial, ignored);
+			return note + "; the art pack could not be copied and downloads again";
+		}
+		return note + " and the art pack to " + newArt;
+	}
+
 	std::string buildPacksDir(const std::string& packageRoot)
 	{
 		if (packageRoot.empty())
@@ -439,7 +524,7 @@ namespace bv2
 
 	std::string configFile()
 	{
-		return g_prefDir + "bv2.cfg";
+		return g_prefDir + "roboviolence.cfg";
 	}
 
 	std::string loadConfigLayers(int argc, const char * const * argv)
@@ -485,7 +570,7 @@ namespace bv2
 	sqlite3 * openClientDb()
 	{
 		sqlite3 * db = 0;
-		std::string path = userFile("bv2.db");
+		std::string path = userFile("roboviolence.db");
 		if (sqlite3_open(path.c_str(), &db) != SQLITE_OK)
 		{
 			if (db)

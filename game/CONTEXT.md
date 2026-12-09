@@ -55,7 +55,7 @@ The asset pack the game ships with and always loads first.
 _Avoid_: Default assets, original data
 
 **Default art pack**:
-The Robo Violence 2 art pack the client downloads and stacks over the base pack (`robo_art/`, ADR ROBO-260); what players see unless they choose a theme pack.
+The Robo Violence 2 art pack the client downloads and stacks over the base pack (`assets/` in the user folder, ADRs ROBO-260, ROBO-281); what players see unless they choose a theme pack.
 _Avoid_: Original data, BV2 data
 
 **Theme pack**:
