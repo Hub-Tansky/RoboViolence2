@@ -30,14 +30,16 @@ struct sqlite3;
 //                                              so the code's "main/..." paths keep working
 //   package content      <packageRoot>/main/...  launch scripts, languages, bv2.example.cfg; see contentFile() (ADR 0016);
 //                                              the game's own maps, see mapFileForRead() (ADR 0054)
-//   user data (writable) <prefDir>/...         bv2.cfg, bv2.db, banlist, console.log, screenshots, saved maps
+//   user data (writable) <prefDir>/...         roboviolence.cfg, roboviolence.db, banlist, console.log, screenshots,
+//                                              saved maps (ROBO-281: was BaboViolent2/bv2/)
 namespace bv2
 {
 	// Finds packageRoot (the app bundle, <exe>/../share/bv2, next to the exe, the working directory, in that order;
 	// the first with a main/ folder wins) and dataRoot (the folder findDataIn finds in BV2_DATA_DIR, else packageRoot),
-	// creates prefDir and changes into dataRoot.
+	// creates prefDir and changes into dataRoot. The first start after the move copies the old user folder (see
+	// migrateUserFolder); artVersion is the art pack this build pins ("" for servers: no art pack is copied).
 	// Returns false when no main/ folder exists anywhere (the game can still run servers without content).
-	bool pathsInit(const char * argv0);
+	bool pathsInit(const char* argv0, const std::string& artVersion = "");
 
 	const std::string & dataRoot();
 	const std::string & packageRoot();
@@ -84,8 +86,17 @@ namespace bv2
 	// (%APPDATA%/BaboViolent2/original on Windows), or inside it when BV2_PREF_DIR overrides it
 	const std::string & originalDataDir();
 
-	// Where the Robo Violence 2 art pack is downloaded (ROBO-260): "robo_art" beside originalDataDir()
+	// Where the Robo Violence 2 art pack is downloaded (ROBO-260): assets/ in the user folder, %LOCALAPPDATA%\RoboViolence\assets
+	// on Windows, <BV2_PREF_DIR>/assets with the override (ROBO-281)
 	const std::string& artPackDir();
+
+	// The one-time move to the RoboViolence user folder (ROBO-281). Runs when newBase doesn't exist and oldPref does:
+	// copies oldPref (never moves it) into newBase.partial, renames bv2.cfg and bv2.db to roboviolence.*, writes
+	// migrated-from.txt (old path and date) and renames the folder to newBase. oldArt is copied to newArt the same way
+	// when its VERSION is artVersion; otherwise the art downloads fresh. A failure removes the .partial folder, so the
+	// game starts on defaults. Returns the log line, "" when nothing ran.
+	std::string migrateUserFolder(const std::string& oldPref, const std::string& oldArt, const std::string& newBase,
+								  const std::string& newArt, const std::string& artVersion);
 
 	// Packs the build fetched (ROBO-261, ADR ROBO-261): "packs/" beside the real folder of packageRoot's main/ (symlinks
 	// resolved, so the macOS development bundle finds the build tree's), with a trailing '/'; "" when there is none
@@ -95,7 +106,8 @@ namespace bv2
 	// on Windows also "BaboViolent 2" or BaboViolent2 in Program Files; "" when none
 	std::string detectDataDir();
 
-	// Writable per-user directory, always ends with '/'. BV2_PREF_DIR overrides it (read-only installs, tests).
+	// Writable per-user directory, always ends with '/': RoboViolence/ in %APPDATA%, ~/Library/Application Support or
+	// $XDG_DATA_HOME (~/.local/share). BV2_PREF_DIR overrides it (read-only installs, tests, servers).
 	const std::string & prefDir();
 
 	// prefDir() + name, creating missing parent directories
@@ -118,17 +130,18 @@ namespace bv2
 
 	// Loads the config layers, later ones overriding earlier ones:
 	//   1. main/bv2.example.cfg        defaults shipped with the game
-	//   2. prefDir()/bv2.cfg           the user's saved settings (created from the defaults on first run)
+	//   2. prefDir()/roboviolence.cfg  the user's saved settings (created from the defaults on first run; copied from an
+	//                                  old bv2.cfg in the same folder, ROBO-281)
 	//   3. config/local/*.cfg and --config <file> (argv)   server and local overrides, never saved back
 	//   4. environment: BV2_MASTER_SERVERS, BV2_ACCOUNT_URL, BV2_SV_PASSWORD, BV2_SV_BOTS, BV2_ADMIN_USER, BV2_ADMIN_PASS   never saved back
 	// cl_masterServers is never saved and layer 2 cannot set it (ADR 0028).
-	// Call after dksvarInit(). Returns the path of the saved bv2.cfg.
+	// Call after dksvarInit(). Returns the path of the saved roboviolence.cfg.
 	std::string loadConfigLayers(int argc, const char * const * argv);
 
-	// The user's saved config file (prefDir()/bv2.cfg)
+	// The user's saved config file (prefDir()/roboviolence.cfg)
 	std::string configFile();
 
-	// Opens prefDir()/bv2.db, creating the tables on first use (content-seed/bv2.sql). Close with sqlite3_close.
+	// Opens prefDir()/roboviolence.db, creating the tables on first use (content-seed/bv2.sql). Close with sqlite3_close.
 	sqlite3 * openClientDb();
 
 	// "host:port" entries from cl_masterServers (comma or space separated); port defaults to 11112; a "none" entry is skipped, so "none" alone means no master

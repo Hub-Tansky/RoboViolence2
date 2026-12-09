@@ -307,6 +307,11 @@ foreach(cfg DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
   set_target_properties(test_paths PROPERTIES RUNTIME_OUTPUT_DIRECTORY_${cfg} "${CMAKE_CURRENT_BINARY_DIR}")
 endforeach()
 add_test(NAME paths COMMAND test_paths "${BV2_TEST_SCRATCH}")
+add_executable(test_user_folder test_user_folder.cpp ${CMAKE_SOURCE_DIR}/game/src/Paths.cpp)  # ROBO-281
+target_include_directories(test_user_folder PRIVATE ${CMAKE_SOURCE_DIR}/game/src)
+target_link_libraries(test_user_folder PRIVATE zeven_core ${BV2_SQLITE_TARGET})
+bv2_target_defaults(test_user_folder)
+add_test(NAME user_folder COMMAND test_user_folder "${BV2_TEST_SCRATCH}")
 
 # ROBO-232: asset ids resolve through the compiled-in base pack manifest; literal ids in game code are all rows of it
 add_executable(test_asset_registry test_asset_registry.cpp ${CMAKE_SOURCE_DIR}/game/src/AssetRegistry.cpp
