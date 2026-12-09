@@ -106,6 +106,7 @@ int main(int argc, char** argv)
 	check(!fs::exists(fresh / "original") && !fs::exists(art.parent_path() / "original"), "original/ is not copied");
 	check(!fs::exists(fresh.generic_string() + ".partial") && !fs::exists(art.generic_string() + ".partial"), "no .partial left");
 	check(snapshot(old) == before, "the old folder is unchanged");
+	check(read(fresh / "migration.log").find("user folder: copied") == 0, "the log line is in migration.log");
 
 	// Second start does nothing
 	write(fresh / "roboviolence.cfg", "cl_name \"New\"\n");

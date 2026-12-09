@@ -149,6 +149,7 @@ namespace
 	{
 		std::string over = getEnv("BV2_PREF_DIR");
 		fs::path base;
+		std::string note;
 		if (!over.empty())
 		{
 			base = over;
@@ -173,13 +174,16 @@ namespace
 			base = root / "RoboViolence";
 			g_originalDataDir = (old / "original").generic_string();
 			g_artPackDir = (artRoot / "RoboViolence" / "assets").generic_string();
-			const std::string note = bv2::migrateUserFolder((old / "bv2").generic_string(), (old / "robo_art").generic_string(),
-															base.generic_string(), g_artPackDir, artVersion);
-			if (!note.empty())
-				std::printf("%s\n", note.c_str());
+			note = bv2::migrateUserFolder((old / "bv2").generic_string(), (old / "robo_art").generic_string(),
+										  base.generic_string(), g_artPackDir, artVersion);
 		}
 		std::error_code ec;
 		fs::create_directories(base, ec);
+		if (!note.empty()) // stdout, and a file players can attach to a bug report (console.log starts empty each run)
+		{
+			std::printf("%s\n", note.c_str());
+			std::ofstream(base / "migration.log", std::ios::app) << note << "\n";
+		}
 		adoptOldName(base, "bv2.cfg", "roboviolence.cfg");
 		adoptOldName(base, "bv2.db", "roboviolence.db");
 		std::string s = base.generic_string();

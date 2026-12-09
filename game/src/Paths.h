@@ -94,7 +94,8 @@ namespace bv2
 	// copies oldPref (never moves it) into newBase.partial, renames bv2.cfg and bv2.db to roboviolence.*, writes
 	// migrated-from.txt (old path and date) and renames the folder to newBase. oldArt is copied to newArt the same way
 	// when its VERSION is artVersion; otherwise the art downloads fresh. A failure removes the .partial folder, so the
-	// game starts on defaults. Returns the log line, "" when nothing ran.
+	// game starts on defaults. Returns the log line (pathsInit prints it and appends it to <newBase>/migration.log), ""
+	// when nothing ran.
 	std::string migrateUserFolder(const std::string& oldPref, const std::string& oldArt, const std::string& newBase,
 								  const std::string& newArt, const std::string& artVersion);
 
