@@ -340,7 +340,6 @@ namespace ui
 			text(label, x + w / 2, y + (h - 26 * R) / 2, 22 * R, BODY_STRONG, ink, CENTRE);
 		}
 
-
 		void optionRow(float x, float y, float w, float h, State state)
 		{
 			flat(x, y, w, h, state == ACTIVE || state == HOVER ? RAISED : PANEL, state == NORMAL ? .88f : 1);
