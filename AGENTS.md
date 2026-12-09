@@ -29,7 +29,7 @@ cmake --build --preset <preset> --target bv2dedicated bv2master
 ## Assets
 
 - The original assets are removed. Never re-add them; `tools/check-original-assets.py` rejects them by hash.
-- Original BV2 data is unsupported ([ADR ROBO-278](docs/decisions/ROBO-278-drop-bv2-asset-compatibility.md)): add no code, test, doc or fallback for it. The code that still reads it (first-run download, folder search, `RV2_ASSETS=original`) is removed by ROBO-279; don't extend it. CI and contributors use generated placeholders (`--placeholders` skips the first-run box) and the art pack.
+- Original BV2 data is unsupported ([ADR ROBO-278](docs/decisions/ROBO-278-drop-bv2-asset-compatibility.md)): add no code, test, doc or fallback for it. Nothing reads it since ROBO-279. CI and contributors use generated placeholders (`--placeholders`) and the art pack.
 
 ## Config and secrets
 
