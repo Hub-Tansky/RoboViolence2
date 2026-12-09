@@ -270,7 +270,9 @@ CHost::CHost(CControl* in_parent, CControl* in_alignTo)
 	pnl_rotation->noFill = true;
 	// three columns at full width, beside the scroll bar
 	const int inner = aw - u(48) - u(40), columns = std::max(1, (inner + u(9)) / u(184)), tw = (inner - (columns - 1) * u(9)) / columns;
-	GetMapList(mapNames);
+	mapNames.clear();
+	for (const std::string& name : bv2::hostMapNames(bv2::listMapNames())) // ROBO-313: no generated test maps
+		mapNames.push_back(CString("%s", name.c_str()));
 	for (int i = 0; i < (int)mapNames.size(); ++i)
 	{
 		CControl* thumb = new CControl(pnl_rotation, CVector2i(i % columns * (tw + u(9)), i / columns * u(130)), CVector2i(tw, u(116)), "", this, "BUTTON");
