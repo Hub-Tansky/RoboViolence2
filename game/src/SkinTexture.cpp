@@ -56,7 +56,7 @@ namespace bv2
 						  const CColor3f& green, const CColor3f& blue)
 	{
 		const std::string wanted = name.s ? name.s : "";
-		const std::string valid = skins::validName(wanted) ? wanted : skins::DEFAULT_SKIN;
+		const std::string valid = skins::drawnName(wanted, fullColourSkinsInstalled());
 		const FullSkin& full = fullSkin(valid);
 		if (full.ok)
 		{

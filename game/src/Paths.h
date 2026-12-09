@@ -35,56 +35,21 @@ struct sqlite3;
 namespace bv2
 {
 	// Finds packageRoot (the app bundle, <exe>/../share/bv2, next to the exe, the working directory, in that order;
-	// the first with a main/ folder wins) and dataRoot (the folder findDataIn finds in BV2_DATA_DIR, else packageRoot),
-	// creates prefDir and changes into dataRoot. The first start after the move copies the old user folder (see
+	// the first with a main/ folder wins) and dataRoot (BV2_DATA_DIR when it, or its parent when it is main/, holds
+	// main/pack.tsv; else packageRoot; a folder without one is refused with a log line, ADR ROBO-278), creates prefDir
+	// and changes into dataRoot. An old data-dir.txt (ADR 0042) is ignored with a log line. The first start after the move copies the old user folder (see
 	// migrateUserFolder); artVersion is the art pack this build pins ("" for servers: no art pack is copied).
 	// Returns false when no main/ folder exists anywhere (the game can still run servers without content).
 	bool pathsInit(const char* argv0, const std::string& artVersion = "");
 
 	const std::string & dataRoot();
 	const std::string & packageRoot();
-	// True when BV2_DATA_DIR supplied the data root
-	bool dataFromEnv();
-
 	// Makes dir (a folder holding main/) the data root and changes into it
 	bool setDataRoot(const std::string & dir);
 
 	// Path of content the package owns ("main/LaunchScript/CTF.cfg"): packageRoot() + rel when it exists there,
 	// else rel (relative to the data root)
 	std::string contentFile(const std::string & rel);
-
-	// The folder holding BV2 data (main/textures/) at dir, at its parent when dir is main/, at dir/Content, at
-	// dir/BaboViolent2/Content (the upstream repository) or one level deeper in a folder of dir's own name
-	// (Windows Extract All); "" when none. Surrounding spaces and one pair of quotes ("Copy as path") are ignored.
-	std::string findDataIn(const std::string & dir);
-
-	// The player's data folder saved in prefDir()/data-dir.txt; "" when unset or it no longer holds data
-	std::string savedDataDir();
-	void saveDataDir(const std::string & dir);
-	// The player's choice to play without BV2 data, saved in data-dir.txt instead of a folder (ADR 0042)
-	void savePlaceholdersChoice();
-	bool placeholdersSaved();
-
-	// The data root when it is the player's BV2 data, "" when the game runs on the package's placeholders
-	std::string playerDataDir();
-
-	// Options > Game assets (ADR 0042): empty text saves the placeholders choice, a folder with BV2 data is saved,
-	// anything else is not
-	enum class DataDirField { Placeholders, Saved, NoData };
-	DataDirField saveDataDirField(const std::string & text);
-
-	// What the client starts on, BV2_DATA_DIR and --placeholders aside (ADR 0042): the saved folder; nothing when
-	// placeholders were chosen; else a detected folder; else nothing, and ask is true (the first-run box)
-	struct StartData
-	{
-		std::string dir;
-		bool ask;
-	};
-	StartData startDataDir();
-
-	// Where the first-run download installs the original data, without a trailing '/': BaboViolent2/original in the OS's
-	// app data folder (the old user folder's parent, ROBO-281), or inside BV2_PREF_DIR when that overrides it
-	const std::string & originalDataDir();
 
 	// Where the Robo Violence 2 art pack is downloaded (ROBO-260): assets/ in the user folder, %LOCALAPPDATA%\RoboViolence\assets
 	// on Windows, <BV2_PREF_DIR>/assets with the override (ROBO-281)
@@ -102,10 +67,6 @@ namespace bv2
 	// Packs the build fetched (ROBO-261, ADR ROBO-261): "packs/" beside the real folder of packageRoot's main/ (symlinks
 	// resolved, so the macOS development bundle finds the build tree's), with a trailing '/'; "" when there is none
 	std::string buildPacksDir(const std::string& packageRoot);
-
-	// BV2 data in usual places: originalDataDir(), the build's packs/original (ROBO-261), BaboViolent2-master or BaboViolent2 in ~/Downloads, ~/Desktop, ~/Documents;
-	// on Windows also "BaboViolent 2" or BaboViolent2 in Program Files; "" when none
-	std::string detectDataDir();
 
 	// Writable per-user directory, always ends with '/': RoboViolence/ in %APPDATA%, ~/Library/Application Support or
 	// $XDG_DATA_HOME (~/.local/share). BV2_PREF_DIR overrides it (read-only installs, tests, servers).

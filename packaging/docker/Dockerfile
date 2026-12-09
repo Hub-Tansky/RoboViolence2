@@ -39,7 +39,7 @@ RUN cmake --preset linux-x64-release -DBV2_BUILD_CLIENT=OFF -DBV2_BUILD_TESTS=OF
 FROM ubuntu:26.04 AS runtime
 LABEL org.opencontainers.image.source=https://github.com/Hub-Tansky/RoboViolence2
 RUN useradd --system --uid 10001 --create-home --home-dir /var/lib/bv2 bv2
-# Saved config, bv2.db, logs and downloaded maps (ADR 0007); the master's databases
+# Saved config (roboviolence.cfg; an old bv2.cfg is copied to it, ADR ROBO-281), logs and downloaded maps (ADR 0007); the master's databases
 ENV BV2_PREF_DIR=/var/lib/bv2
 VOLUME /var/lib/bv2
 WORKDIR /opt/bv2

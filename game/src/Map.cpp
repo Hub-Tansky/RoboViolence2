@@ -955,8 +955,8 @@ void Map::reloadTheme()
 
 	static_assert(bv2::THEME_NAME_COUNT == THEME_END - THEME_START + 1, "MapThemes.h names every theme");
 	// ROBO-259: the theme id is an alias for one of four looks; the map keeps its id. cl_grassTextureForAllMaps shows
-	// grass's look on every map without changing the map's id. Under the BV2 data the look's placeholder doesn't show
-	// through (ADR 0069), so its load fails and the map's own BV2 theme folder is used (ground rule 1).
+	// grass's look on every map without changing the map's id. When the look's file fails to load, the map's old theme
+	// folder is used.
 	const int shownTheme = gameVar.cl_grassTextureForAllMaps ? THEME_GRASS : theme;
 	const char* lookFolder = bv2::LOOK_FOLDERS[bv2::themeLook(shownTheme)];
 	const char* oldFolder = shownTheme >= THEME_START && shownTheme <= THEME_END ? bv2::THEME_NAMES[shownTheme - THEME_START]

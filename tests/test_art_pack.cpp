@@ -1,7 +1,6 @@
 // ROBO-260: the art pack's install checks, without SDL or network: installed version, the off switch, the archive
 // hash, the install with VERSION, and the curl and tar command lines; the pack stack with the build's packs (ROBO-261)
 #include "ArtPack.h"
-#include "DataDownload.h"
 
 #include <cstdio>
 #include <filesystem>

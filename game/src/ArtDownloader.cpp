@@ -133,7 +133,7 @@ namespace bv2
 		const PackStack stack = assetPackStack(buildPacksDir(packageRoot()), g_useBuildPacks, artPackDir(), ART_PACK_VERSION,
 											   dataRoot(), packageRoot());
 		g_buildArt = stack.buildArt;
-		setAssetPacks(stack.roots, stack.cwdPack); // ADR 0069: art pack over the player's BV2 data over the base pack
+		setAssetPacks(stack.roots, stack.cwdPack); // ADR 0069: art pack over a BV2_DATA_DIR pack over the base pack
 	}
 
 	void stackAssetPacks(int argc, char** argv)

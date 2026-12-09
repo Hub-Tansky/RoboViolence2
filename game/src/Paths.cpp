@@ -89,34 +89,19 @@ namespace
 		return !dir.empty() && fs::is_directory(dir / "main", ec);
 	}
 
-	bool g_dataFromEnv = false;
-
-	// The first folder holding main/textures/ among dir, its parent when dir is main/, dir/Content,
-	// dir/BaboViolent2/Content (the upstream repository) and dir/<dir's name>/BaboViolent2/Content; "" when none
-	fs::path findRoot(std::string dir)
+	// The folder holding main/pack.tsv (an asset pack, ADR 0065) at dir or at its parent when dir is main/; "" when
+	// none. A folder without one, such as the original BV2 data, is refused (ADR ROBO-278).
+	fs::path findPack(const std::string& dir)
 	{
-		size_t first = dir.find_first_not_of(" \t"), last = dir.find_last_not_of(" \t");
-		dir = first == std::string::npos ? std::string() : dir.substr(first, last - first + 1);
-		if (dir.size() >= 2 && dir.front() == '"' && dir.back() == '"')
-			dir = dir.substr(1, dir.size() - 2); // Windows Explorer's "Copy as path"
 		if (dir.empty())
 			return fs::path();
 		fs::path p(dir);
 		if (p.filename().empty())
 			p = p.parent_path(); // trailing slash
-		std::vector<fs::path> tries(1, p);
 		if (p.filename() == "main")
-			tries.push_back(p.parent_path());
-		tries.push_back(p / "Content");
-		tries.push_back(p / "BaboViolent2" / "Content");
-		tries.push_back(p / p.filename() / "BaboViolent2" / "Content"); // Windows Extract All: the zip's folder inside one of the same name
-		for (size_t i = 0; i < tries.size(); ++i)
-		{
-			std::error_code ec;
-			if (fs::is_directory(tries[i] / "main" / "textures", ec))
-				return tries[i];
-		}
-		return fs::path();
+			p = p.parent_path();
+		std::error_code ec;
+		return fs::is_regular_file(p / "main" / "pack.tsv", ec) ? p : fs::path();
 	}
 
 	// Canonical form with a trailing '/'
@@ -129,7 +114,6 @@ namespace
 		return s;
 	}
 
-	std::string g_originalDataDir;
 	std::string g_artPackDir;
 
 	// Copies the file under its old name (bv2.cfg, bv2.db) to the new one when only the old exists: pref dirs that the
@@ -143,8 +127,7 @@ namespace
 
 	// The user folder (ROBO-281): "RoboViolence" in the OS's app data folder, the art pack in its assets/ (Windows:
 	// %LOCALAPPDATA%\RoboViolence\assets), or both inside BV2_PREF_DIR when that overrides it. Also sets
-	// g_originalDataDir (still BaboViolent2/original, removed by ROBO-279) and g_artPackDir, and runs the one-time copy
-	// of the old BaboViolent2/bv2 folder.
+	// g_artPackDir and runs the one-time copy of the old BaboViolent2/bv2 folder.
 	std::string computePrefDir(const std::string& artVersion)
 	{
 		std::string over = getEnv("BV2_PREF_DIR");
@@ -153,7 +136,6 @@ namespace
 		if (!over.empty())
 		{
 			base = over;
-			g_originalDataDir = (base / "original").generic_string();
 			g_artPackDir = (base / "assets").generic_string();
 		}
 		else
@@ -172,7 +154,6 @@ namespace
 #endif
 			const fs::path old = root / "BaboViolent2";
 			base = root / "RoboViolence";
-			g_originalDataDir = (old / "original").generic_string();
 			g_artPackDir = (artRoot / "RoboViolence" / "assets").generic_string();
 			note = bv2::migrateUserFolder((old / "bv2").generic_string(), (old / "robo_art").generic_string(),
 										  base.generic_string(), g_artPackDir, artVersion);
@@ -227,17 +208,6 @@ namespace
 		if (!v.empty())
 			dksvarSetTransient(varName, v.c_str());
 	}
-
-	const char * const PLACEHOLDERS = "placeholders"; // data-dir.txt's line for the placeholders choice
-
-	// What data-dir.txt holds: a folder, or PLACEHOLDERS
-	std::string savedLine()
-	{
-		std::ifstream in(fs::path(g_prefDir) / "data-dir.txt");
-		std::string line;
-		std::getline(in, line);
-		return line;
-	}
 }
 
 namespace bv2
@@ -263,9 +233,15 @@ namespace bv2
 			if (hasMain(candidates[i]))
 				g_packageRoot = rootString(candidates[i]);
 
-		fs::path envRoot = findRoot(getEnv("BV2_DATA_DIR"));
-		g_dataFromEnv = !envRoot.empty();
-		if (g_dataFromEnv)
+		std::error_code ec;
+		if (fs::exists(fs::path(g_prefDir) / "data-dir.txt", ec)) // ADR 0042's BV2 data folder or placeholders choice
+			std::printf("data-dir.txt in %s is ignored: BV2 data is unsupported (ADR ROBO-278), the game starts on the default art\n",
+						g_prefDir.c_str());
+		const std::string env = getEnv("BV2_DATA_DIR");
+		const fs::path envRoot = findPack(env);
+		if (!env.empty() && envRoot.empty())
+			std::printf("BV2_DATA_DIR %s is refused: it needs a Robo Violence 2 pack (main/pack.tsv)\n", env.c_str());
+		if (!envRoot.empty())
 			return setDataRoot(envRoot.generic_string());
 		if (!g_packageRoot.empty())
 			return setDataRoot(g_packageRoot);
@@ -289,99 +265,9 @@ namespace bv2
 		return rel;
 	}
 
-	std::string findDataIn(const std::string & dir)
-	{
-		fs::path root = findRoot(dir);
-		return root.empty() ? std::string() : rootString(root);
-	}
-
-	std::string savedDataDir()
-	{
-		return findDataIn(savedLine());
-	}
-
-	void saveDataDir(const std::string & dir)
-	{
-		std::ofstream out(fs::path(userFile("data-dir.txt")), std::ios::trunc);
-		out << dir << "\n";
-	}
-
-	void savePlaceholdersChoice() { saveDataDir(PLACEHOLDERS); }
-
-	bool placeholdersSaved() { return savedLine() == PLACEHOLDERS; }
-
-	std::string playerDataDir()
-	{
-		return dataRoot() != packageRoot() ? dataRoot() : std::string();
-	}
-
-	DataDirField saveDataDirField(const std::string & text)
-	{
-		if (text.empty())
-		{
-			savePlaceholdersChoice();
-			return DataDirField::Placeholders;
-		}
-		std::string data = findDataIn(text);
-		if (data.empty())
-			return DataDirField::NoData;
-		saveDataDir(data);
-		return DataDirField::Saved;
-	}
-
-	StartData startDataDir()
-	{
-		std::string line = savedLine();
-		if (line == PLACEHOLDERS)
-			return StartData{ "", false };
-		std::string dir = findDataIn(line);
-		if (dir.empty())
-			dir = detectDataDir();
-		return StartData{ dir, dir.empty() };
-	}
-
-	const std::string & originalDataDir() { return g_originalDataDir; }
 	const std::string& artPackDir()
 	{
 		return g_artPackDir;
-	}
-
-	std::string detectDataDir()
-	{
-		std::vector<fs::path> places(1, fs::path(originalDataDir()));
-		const std::string built = buildPacksDir(packageRoot());
-		if (!built.empty())
-			places.push_back(fs::path(built) / "original"); // RV2_ASSETS=original (ROBO-261)
-		std::string home = getEnv("HOME");
-#ifdef BV2_PLATFORM_WINDOWS
-		if (home.empty())
-			home = getEnv("USERPROFILE");
-		const char * programDirs[2] = { "ProgramFiles", "ProgramFiles(x86)" };
-		for (int i = 0; i < 2; ++i)
-		{
-			std::string pf = getEnv(programDirs[i]);
-			if (!pf.empty())
-			{
-				places.push_back(fs::path(pf) / "BaboViolent 2");
-				places.push_back(fs::path(pf) / "BaboViolent2");
-			}
-		}
-#endif
-		if (!home.empty())
-		{
-			const char * folders[3] = { "Downloads", "Desktop", "Documents" };
-			const char * names[2] = { "BaboViolent2-master", "BaboViolent2" };
-			for (int f = 0; f < 3; ++f)
-				for (int n = 0; n < 2; ++n)
-					places.push_back(fs::path(home) / folders[f] / names[n]);
-		}
-		for (size_t i = 0; i < places.size(); ++i)
-		{
-			std::string found = findDataIn(places[i].generic_string());
-			if (!found.empty())
-				return found;
-		}
-		return "";
 	}
 
 	std::string migrateUserFolder(const std::string& oldPref, const std::string& oldArt, const std::string& newBase,
@@ -457,7 +343,6 @@ namespace bv2
 
 	const std::string & dataRoot() { return g_dataRoot; }
 	const std::string & packageRoot() { return g_packageRoot; }
-	bool dataFromEnv() { return g_dataFromEnv; }
 	const std::string & prefDir() { return g_prefDir; }
 
 	std::string userFile(const std::string & name)
@@ -513,7 +398,7 @@ namespace bv2
 		std::string data = "main/maps/" + name + ".bvm";
 		if (fs::is_regular_file(data, ec) || g_packageRoot.empty())
 			return data;
-		std::string package = g_packageRoot + data; // the game's own maps, also with BV2_DATA_DIR or the player's BV2 copy
+		std::string package = g_packageRoot + data; // the game's own maps, also with BV2_DATA_DIR
 		return fs::is_regular_file(package, ec) ? package : data;
 	}
 

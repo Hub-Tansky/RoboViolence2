@@ -1,5 +1,5 @@
 // ROBO-232: asset id to file, from the base pack manifest compiled into the program (BasePackIds.cpp, generated
-// from content/base-pack.tsv by game/CMakeLists.txt), so the original BV2 data, which has no pack.tsv, keeps working.
+// from content/base-pack.tsv by game/CMakeLists.txt).
 // ROBO-234 (ADR 0069): packs stack; an id resolves to the first pack, from the top, that holds its file.
 #include "AssetRegistry.h"
 #include "BasePackIds.h"
@@ -19,14 +19,13 @@ namespace
 	struct Pack
 	{
 		std::string root; // folder holding main/, with a trailing '/'
-		bool hasManifest = false; // main/pack.tsv was read; without one, the pack uses the base pack's file names
-		std::map<std::string, std::string> files; // id -> file under main/, from pack.tsv
+		bool isBase = false; // the bottom pack: its files are the compiled-in base manifest
+		std::map<std::string, std::string> files; // id -> file under main/, from pack.tsv (none without one, ADR ROBO-278)
 	};
 
 	struct Registry
 	{
 		std::map<std::string, std::string> base; // id -> file under main/, from the compiled-in base manifest
-		std::map<std::string, bool> placeholder; // id -> its base file is a generated placeholder
 		std::string cwdRoot; // the pack root that is the working directory: its paths stay relative
 		std::vector<Pack> packs; // top first; empty until setAssetPacks: every id is "main/<file>" (ADR 0066)
 		std::map<std::string, const char*> resolved; // id -> path, cleared when the stack changes
@@ -35,10 +34,7 @@ namespace
 		Registry()
 		{
 			for (int i = 0; i < bv2::kBasePackIdCount; ++i)
-			{
 				base[bv2::kBasePackIds[i].id] = bv2::kBasePackIds[i].file;
-				placeholder[bv2::kBasePackIds[i].id] = bv2::kBasePackIds[i].placeholder;
-			}
 		}
 		const char* keep(const std::string& path)
 		{
@@ -106,15 +102,9 @@ namespace
 	// The pack's file for id, "" when the pack has none
 	std::string packFile(const Registry& r, const Pack& pack, const std::string& id)
 	{
-		const std::map<std::string, std::string>& files = pack.hasManifest ? pack.files : r.base;
+		const std::map<std::string, std::string>& files = pack.isBase ? r.base : pack.files;
 		auto it = files.find(id);
 		return it == files.end() ? std::string() : it->second;
-	}
-
-	bool placeholderFile(const Registry& r, const std::string& id)
-	{
-		auto it = r.placeholder.find(id);
-		return it != r.placeholder.end() && it->second;
 	}
 
 	bool fileExists(const std::string& path)
@@ -148,7 +138,9 @@ namespace bv2
 			pack.root = unique[i];
 			// the bottom pack is the base pack: its ids are the compiled-in manifest, whatever its pack.tsv holds
 			if (i + 1 < unique.size())
-				pack.hasManifest = readManifest(pack.root, pack.files);
+				readManifest(pack.root, pack.files);
+			else
+				pack.isBase = true;
 			r.packs.push_back(pack);
 		}
 	}
@@ -171,19 +163,12 @@ namespace bv2
 		else
 		{
 			std::string firstFile; // the topmost pack's file name for the id, "" when no pack knows it
-			bool legacyAbove = false; // a pack without pack.tsv is above the one being looked at
 			for (size_t i = 0; i < r.packs.size() && !path; ++i)
 			{
-				if (i > 0)
-					legacyAbove = legacyAbove || !r.packs[i - 1].hasManifest;
 				const std::string file = packFile(r, r.packs[i], key);
 				if (firstFile.empty())
 					firstFile = file;
 				if (file.empty() || !fileExists(r.packs[i].root + DATA_FOLDER + file))
-					continue;
-				// under the BV2 data (a pack without pack.tsv) a generated placeholder doesn't show through: the BV2
-				// data plays as it did where it lacks a file (textures/sky); the base pack's art does show through
-				if (i + 1 == r.packs.size() && legacyAbove && placeholderFile(r, key))
 					continue;
 				// the top pack is the working directory (pathsInit changes into the data root): keep its paths relative
 				path = r.keep(r.packs[i].root == r.cwdRoot ? DATA_FOLDER + file : r.packs[i].root + DATA_FOLDER + file);
@@ -222,7 +207,7 @@ namespace bv2
 		if (r.base.count(id))
 			return true;
 		for (const Pack& p : r.packs)
-			if (p.hasManifest && p.files.count(id))
+			if (p.files.count(id))
 				return true;
 		return false;
 	}

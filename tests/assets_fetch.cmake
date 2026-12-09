@@ -1,8 +1,8 @@
 # ROBO-261: the build-time asset fetch (cmake/RV2Assets.cmake) against local fixtures, no network:
 # cmake -DSOURCE=<repo> -DSCRATCH=<dir> -DPYTHON=<python3> -P tests/assets_fetch.cmake
-# robo_art installs a hash-checked pack with VERSION, reuses its cache and skips a wrong hash; original installs only
-# when every Content/main hash matches; url needs main/pack.tsv that passes check-pack.py; a failed download or broken
-# archive warns and installs nothing; none removes every pack; release installs refuse original files.
+# robo_art installs a hash-checked pack with VERSION, reuses its cache and skips a wrong hash; original is refused and an
+# old packs/original removed (ADR ROBO-278); url needs main/pack.tsv that passes check-pack.py; a failed download or
+# broken archive warns and installs nothing; none removes every pack; release installs refuse original files.
 cmake_minimum_required(VERSION 3.25)
 include("${SOURCE}/cmake/RV2Assets.cmake")
 
@@ -124,45 +124,17 @@ foreach(evil dotdot link)
 endforeach()
 check_missing("${out}/escaped.txt" "a '..' member is written outside the folder")
 
-# original: a zip with a symlink under Content/main is refused as a whole
-execute_process(COMMAND "${PYTHON}" -I -c "
-import sys, zipfile
-inner = 'BaboViolent2-' + sys.argv[2] + '/BaboViolent2/Content/main/'
-with zipfile.ZipFile(sys.argv[1], 'w') as z:
-    z.writestr(inner + 'bv2.cfg', 'x')
-    link = zipfile.ZipInfo(inner + 'out'); link.external_attr = (0o120777 << 16); z.writestr(link, '../../..')
-" "${dir}/uplink.zip" "1111111111111111111111111111111111111111")
-file_url("${dir}/uplink.zip" uplink_url)
-rv2_fetch_assets(KINDS original OUT "${out}" CACHE "${cache}" SOURCE "${SOURCE}" ORIGINAL_URL "${uplink_url}"
-                 COMMIT "1111111111111111111111111111111111111111" PYTHON "${PYTHON}")
-check_missing("${out}/original" "an original zip with a symlink is installed")
 check_missing("${out}/url.partial" "a refused archive leaves its scratch folder")
+
+# original: no longer supported (ADR ROBO-278): nothing is fetched and an old build's packs/original is removed
+file(WRITE "${out}/original/main/bv2.cfg" "an old build's original data\n")
+rv2_fetch_assets(KINDS original OUT "${out}" CACHE "${cache}" SOURCE "${SOURCE}" PYTHON "${PYTHON}")
+check_missing("${out}/original" "RV2_ASSETS=original installs or keeps original data")
 
 file(WRITE "${dir}/broken.zip" "not an archive\n")
 file_url("${dir}/broken.zip" broken_url)
 rv2_fetch_assets(KINDS url OUT "${out}" CACHE "${cache}" SOURCE "${SOURCE}" URL "${broken_url}" PYTHON "${PYTHON}")
 check_missing("${out}/url" "a broken archive is not installed and does not stop CMake")
-
-# original: a fake upstream zip whose files don't match tools/original-assets.sha256 is refused
-set(commit "0123456789abcdef0123456789abcdef01234567")
-set(inner "BaboViolent2-${commit}/BaboViolent2/Content/main")
-file(WRITE "${dir}/up/${inner}/bv2.cfg" "not the original\n")
-file(WRITE "${dir}/up/${inner}/extra.txt" "unlisted\n")
-execute_process(COMMAND "${CMAKE_COMMAND}" -E tar cf "${dir}/up.zip" --format=zip "BaboViolent2-${commit}"
-                WORKING_DIRECTORY "${dir}/up")
-file_url("${dir}/up.zip" up_url)
-rv2_fetch_assets(KINDS original OUT "${out}" CACHE "${cache}" SOURCE "${SOURCE}" ORIGINAL_URL "${up_url}" COMMIT "${commit}"
-                 PYTHON "${PYTHON}")
-check_missing("${out}/original" "original data that fails the hash list is not installed")
-check_missing("${cache}/BaboViolent2-${commit}.zip" "a bad original archive leaves the cache")
-
-# original: the same zip with a hash list that matches it is installed as packs/original/main
-file(SHA256 "${dir}/up/${inner}/bv2.cfg" cfg_hash)
-file(WRITE "${dir}/up-hashes.sha256" "${cfg_hash}  BaboViolent2/Content/main/bv2.cfg\n")
-rv2_fetch_assets(KINDS original OUT "${out}" CACHE "${cache}" SOURCE "${SOURCE}" ORIGINAL_URL "${up_url}" COMMIT "${commit}"
-                 ORIGINAL_HASHES "${dir}/up-hashes.sha256" PYTHON "${PYTHON}")
-check_exists("${out}/original/main/bv2.cfg" "original data that matches the hash list is installed as original/main")
-check_missing("${out}/original/main/extra.txt" "a file the hash list doesn't name is not installed")
 
 # Combined kinds, then none removes every pack and touches no URL
 rv2_fetch_assets(KINDS "robo_art;url" OUT "${out}" CACHE "${cache}" SOURCE "${SOURCE}" URL "${pack_url}" PYTHON "${PYTHON}"

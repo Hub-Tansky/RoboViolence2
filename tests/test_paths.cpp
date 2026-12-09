@@ -1,5 +1,5 @@
-// Phase C step 1 (ADR 0016): package root vs data root, contentFile, findDataIn, the saved folder and auto-detect;
-// the Options field and the start order with the placeholders choice (ADR 0042).
+// Phase C step 1 (ADR 0016): package root vs data root, contentFile; BV2_DATA_DIR takes only a pack with main/pack.tsv
+// (ADR ROBO-278).
 #include "Paths.h"
 #include "dksvar.h"
 
@@ -51,20 +51,19 @@ int main(int argc, char ** argv)
 	const fs::path base = fs::absolute(fs::path(argv[1]) / "paths");
 	fs::remove_all(base);
 
-	// The package holds the repo's content; the player's BV2 copy is the upstream zip in ~/Downloads
+	// The package holds the repo's content; a pack (main/pack.tsv) elsewhere can be the data root through BV2_DATA_DIR
 	const fs::path pkg = base / "pkg", home = base / "home";
-	const fs::path content = home / "Downloads" / "BaboViolent2-master" / "BaboViolent2" / "Content";
+	const fs::path content = base / "my-pack", bv2data = home / "Downloads" / "BaboViolent2-master" / "BaboViolent2" / "Content";
 	touch(pkg / "main" / "LaunchScript" / "CTF.cfg");
 	touch(pkg / "main" / "languages" / "en.lang");
-	touch(content / "main" / "LaunchScript" / "CTF.cfg");
+	touch(content / "main" / "pack.tsv");
 	touch(content / "main" / "LaunchScript" / "TDM.cfg");
-	touch(content / "main" / "languages" / "en.lang");
 	touch(content / "main" / "textures" / "a.tga");
+	touch(bv2data / "main" / "textures" / "a.tga"); // BV2 data: no pack.tsv
 	setEnv("BV2_PREF_DIR", (base / "pref").string());
 	setEnv("HOME", home.string());
 	setEnv("BV2_DATA_DIR", "");
-	setEnv("ProgramFiles", ""); // detectDataDir must not find a real install (Windows)
-	setEnv("ProgramFiles(x86)", "");
+	touch(base / "pref" / "data-dir.txt"); // ADR 0042's saved BV2 folder: ignored with a log line
 	fs::create_directories(pkg / "config" / "local");
 	std::ofstream(pkg / "config" / "local" / "test.cfg") << "test_local 5\n\n";
 
@@ -72,36 +71,8 @@ int main(int argc, char ** argv)
 	check(bv2::pathsInit(argv[0]), "pathsInit finds the package");
 	check(bv2::packageRoot() == root(pkg) && bv2::dataRoot() == root(pkg), "without BV2_DATA_DIR the data root is the package");
 
-	check(bv2::findDataIn((home / "Downloads" / "BaboViolent2-master").string()) == root(content), "upstream zip layout");
-	check(bv2::findDataIn(content.parent_path().string()) == root(content), "upstream BaboViolent2/");
-	check(bv2::findDataIn(content.string()) == root(content), "upstream Content/");
-	check(bv2::findDataIn((content / "main").string()) == root(content), "main/ itself");
-	check(bv2::findDataIn(pkg.string()).empty(), "no main/textures: not BV2 data");
-	check(bv2::detectDataDir() == root(content), "auto-detect in ~/Downloads");
-	{
-		// Windows Extract All of BaboViolent2-master.zip with its default target: the zip's own folder inside a folder of the same name
-		const fs::path nested = home / "Desktop" / "BaboViolent2-master" / "BaboViolent2-master" / "BaboViolent2" / "Content";
-		touch(nested / "main" / "textures" / "a.tga");
-		check(bv2::findDataIn((home / "Desktop" / "BaboViolent2-master").string()) == root(nested), "Extract All nesting");
-		fs::remove_all(home / "Desktop");
-	}
-
-	check(bv2::savedDataDir().empty() && !bv2::placeholdersSaved(), "nothing saved yet");
-	check(bv2::startDataDir().dir == root(content) && !bv2::startDataDir().ask, "nothing saved: start on detected data");
-	check(bv2::playerDataDir().empty(), "on the package's placeholders there is no player data folder");
-
-	// Options > Game assets (ADR 0042)
-	check(bv2::saveDataDirField("") == bv2::DataDirField::Placeholders && bv2::placeholdersSaved(), "empty field saves placeholders");
-	check(bv2::startDataDir().dir.empty() && !bv2::startDataDir().ask, "placeholders win over detected data, without the box");
-	check(bv2::saveDataDirField((base / "nowhere").string()) == bv2::DataDirField::NoData && bv2::placeholdersSaved(),
-		"a folder without data is not saved");
-	const std::string copied = " \"" + (home / "Downloads" / "BaboViolent2-master").string() + "\" ";
-	check(bv2::saveDataDirField(copied) == bv2::DataDirField::Saved && !bv2::placeholdersSaved(), "a quoted, padded path is saved");
-	check(bv2::savedDataDir() == root(content) && bv2::startDataDir().dir == root(content), "saved folder read back");
-
 	check(bv2::setDataRoot(root(content)) && bv2::dataRoot() == root(content), "setDataRoot");
 	check(fs::equivalent(fs::current_path(), content), "setDataRoot changes into it");
-	check(bv2::playerDataDir() == root(content), "the player's data folder");
 	check(bv2::contentFile("main/LaunchScript/CTF.cfg") == root(pkg) + "main/LaunchScript/CTF.cfg", "launch script from the package");
 	check(bv2::contentFile("main/textures/a.tga") == "main/textures/a.tga", "assets from the data root");
 	check(bv2::contentFile("main/LaunchScript/TDM.cfg") == "main/LaunchScript/TDM.cfg", "a script only the data has");
@@ -155,13 +126,16 @@ int main(int argc, char ** argv)
 	setEnv("BV2_DATA_DIR", (content / "main").string());
 	fs::current_path(pkg);
 	check(bv2::pathsInit(argv[0]) && bv2::dataRoot() == root(content) && bv2::packageRoot() == root(pkg), "BV2_DATA_DIR keeps the package root");
-
-	setEnv("BV2_DATA_DIR", (home / "Downloads" / "BaboViolent2-master").string());
+	setEnv("BV2_DATA_DIR", content.string());
 	fs::current_path(pkg); // the package is found through the working directory
-	check(bv2::pathsInit(argv[0]) && bv2::dataRoot() == root(content), "BV2_DATA_DIR searched as findDataIn");
+	check(bv2::pathsInit(argv[0]) && bv2::dataRoot() == root(content), "BV2_DATA_DIR names the pack folder");
+	setEnv("BV2_DATA_DIR", bv2data.string());
+	fs::current_path(pkg);
+	check(bv2::pathsInit(argv[0]) && bv2::dataRoot() == root(pkg), "BV2 data (no main/pack.tsv) is refused: the package");
 	setEnv("BV2_DATA_DIR", (base / "nowhere").string());
 	fs::current_path(pkg);
 	check(bv2::pathsInit(argv[0]) && bv2::dataRoot() == root(pkg), "invalid BV2_DATA_DIR falls back to the package");
+	check(fs::exists(base / "pref" / "data-dir.txt"), "the old data-dir.txt is left in place");
 
 	// Map names: one rule for the editor, the Host list and the server's map request (Q-S6)
 	for (const char * ok : {"TEst", "TEst 1", "CTF-Daivuk", "a_b", "123456789012345", "CONSOLE", "COM0", "LPT10"})
@@ -176,7 +150,7 @@ int main(int argc, char ** argv)
 	fs::current_path(pkg);
 	check(bv2::listMapNames() == std::vector<std::string>{"CTF-A", "TEst 1"}, "listMapNames: both folders, valid names only");
 
-	// The game's own maps (content/maps in the package) stay listed and readable when BV2_DATA_DIR picks the player's copy
+	// The game's own maps (content/maps in the package) stay listed and readable when BV2_DATA_DIR picks a pack
 	touch(content / "main" / "maps" / "CTF-Alert.bvm");
 	touch(content / "main" / "maps" / "CTF-Both.bvm");
 	touch(pkg / "main" / "maps" / "CTF-Both.bvm");
@@ -191,19 +165,6 @@ int main(int argc, char ** argv)
 	check(bv2::mapFileForRead("Nope") == "main/maps/Nope.bvm", "a missing map keeps the data-root path");
 	setEnv("BV2_DATA_DIR", "");
 	fs::current_path(pkg); // Windows can't remove the working directory
-
-	fs::remove_all(content);
-	check(bv2::savedDataDir().empty(), "a saved folder that no longer holds data is ignored");
-	check(bv2::startDataDir().dir.empty() && bv2::startDataDir().ask, "no data anywhere: the first-run box");
-
-	// ROBO-261: original data a source build fetched (runtime/packs/original) is found on first start, without the box
-	{
-		const fs::path built = pkg / "packs" / "original";
-		touch(built / "main" / "textures" / "a.tga");
-		check(bv2::detectDataDir() == root(built), "auto-detect finds the build's packs/original");
-		check(bv2::startDataDir().dir == root(built) && !bv2::startDataDir().ask, "first start uses the build's original data");
-		fs::remove_all(pkg / "packs");
-	}
 
 	// ROBO-261: the build's packs/ sits beside the real folder of the package's main/
 	{

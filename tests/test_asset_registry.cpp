@@ -37,16 +37,17 @@ static bool same(const char* got, const std::string& want, const char* what)
 	return false;
 }
 
-// ADR 0069: base pack (compiled-in ids), the BV2 data (no pack.tsv, base file names) and a pack with its own pack.tsv
+// ADR 0069: base pack (compiled-in ids) and packs with their own pack.tsv; a folder without pack.tsv holds nothing
+// (ADR ROBO-278: no BV2 data)
 static void packStacking(const std::string& scratch)
 {
 	const std::string dir = scratch + "/asset-packs/";
 	std::filesystem::remove_all(dir);
-	const std::string base = dir + "base/", bv2 = dir + "bv2/", mod = dir + "mod/";
+	const std::string base = dir + "base/", bare = dir + "bare/", mod = dir + "mod/";
 	touch(base + "main/models/Rocket.DKO");
 	touch(base + "main/sounds/Siren.WAV");
 	touch(base + "main/pack.tsv", "id\tfile\nmodels/Rocket\tmodels/Wrong.DKO\n"); // the base pack's own pack.tsv is not read
-	touch(bv2 + "main/models/Rocket.DKO");
+	touch(bare + "main/models/Rocket.DKO");
 	touch(mod + "main/models/Shiny.DKO");
 	touch(mod + "main/models/Extra.DKO");
 	touch(mod + "main/pack.tsv", "# a pack's manifest\nid\tfile\ttype\nmodels/Rocket\tmodels/Shiny.DKO\tmodel\n"
@@ -57,31 +58,27 @@ static void packStacking(const std::string& scratch)
 	same(bv2::assetPath("sounds/Siren"), "main/sounds/Siren.WAV", "base pack alone: relative path");
 	same(bv2::assetPath("models/Rocket"), "main/models/Rocket.DKO", "base pack alone: compiled-in file, not its pack.tsv");
 
-	bv2::setAssetPacks({bv2, base});
-	same(bv2::assetPath("models/Rocket"), "main/models/Rocket.DKO", "BV2 data holds Rocket: top pack, relative");
-	same(bv2::assetPath("sounds/Siren"), "main/sounds/Siren.WAV",
-		 "BV2 data lacks Siren and the base file is a generated placeholder: it stays missing, as without stacking");
+	bv2::setAssetPacks({bare, base});
+	same(bv2::assetPath("models/Rocket"), base + "main/models/Rocket.DKO", "a folder without pack.tsv holds nothing");
+	same(bv2::assetPath("sounds/Siren"), base + "main/sounds/Siren.WAV", "the base placeholder shows through");
 	same(bv2::assetPath("fonts/babo"), "main/fonts/babo.tga", "no pack holds the file: the old missing path");
 	check(!bv2::assetKnown("models/Extra"), "an id only in an unstacked pack is known");
 
-	bv2::setAssetPacks({mod, bv2, base});
+	bv2::setAssetPacks({mod, base});
 	same(bv2::assetPath("models/Rocket"), "main/models/Shiny.DKO", "a pack.tsv overrides an id's file");
 	same(bv2::assetPath("models/Extra"), "main/models/Extra.DKO", "a pack.tsv adds an id");
 	check(bv2::assetKnown("models/Extra"), "an id a stacked pack adds is not known");
-	same(bv2::assetPath("sounds/Siren"), "main/sounds/Siren.WAV", "a placeholder stays hidden under the BV2 data");
-	touch(bv2 + "main/sounds/Siren.WAV");
-	bv2::setAssetPacks({mod, bv2, base});
-	same(bv2::assetPath("sounds/Siren"), bv2 + "main/sounds/Siren.WAV", "a pack.tsv file that is missing falls through");
-
-	bv2::setAssetPacks({mod, base});
+	same(bv2::assetPath("sounds/Siren"), base + "main/sounds/Siren.WAV", "a pack.tsv file that is missing falls through");
 	same(bv2::assetPath("models/Grenade"), "main/models/Grenade.DKO", "neither pack holds the file");
 	touch(base + "main/models/Grenade.DKO");
 	bv2::setAssetPacks({mod, base});
-	same(bv2::assetPath("models/Grenade"), base + "main/models/Grenade.DKO", "a pack with pack.tsv: placeholders show through");
+	same(bv2::assetPath("models/Grenade"), base + "main/models/Grenade.DKO", "placeholders show through a pack");
 	check(std::strcmp(before, "main/models/Grenade.DKO") == 0, "a path handed out before stacking changed");
 
 	// ROBO-260: the art pack sits above the data root, which stays the working directory (relative paths)
-	bv2::setAssetPacks({mod, bv2, base}, 1);
+	touch(bare + "main/pack.tsv", "id\tfile\nsounds/Siren\tsounds/Siren.WAV\n");
+	touch(bare + "main/sounds/Siren.WAV");
+	bv2::setAssetPacks({mod, bare, base}, 1);
 	same(bv2::assetPath("models/Rocket"), mod + "main/models/Shiny.DKO", "the art pack above the working directory: full path");
 	same(bv2::assetPath("sounds/Siren"), "main/sounds/Siren.WAV", "the working-directory pack keeps relative paths");
 	check(bv2::assetUnknownCount() == 1, "stacking counted a known id as unknown");

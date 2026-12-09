@@ -1,11 +1,11 @@
 # Build-time game assets (ROBO-261, ADR ROBO-261): fetches the packs RV2_ASSETS names into <runtime>/packs/<kind>, where a
-# game run from the build tree stacks them like the client's own downloads (placeholders < original < robo_art < url).
+# game run from the build tree stacks them like the client's own downloads (placeholders < robo_art < url).
 # A download that fails warns and keeps the placeholders; nothing here can fail the build. Run at configure time by the
 # top CMakeLists.txt; tests/assets_fetch.cmake runs it in script mode (cmake -P) against a local fixture.
 #
 # rv2_fetch_assets(KINDS <list> OUT <runtime>/packs CACHE <dir> SOURCE <repo root> [URL <url>] [PYTHON <exe>]
-#                  [ART_URL <url> ART_SHA256 <hex> ART_VERSION <v>] [ORIGINAL_URL <url> COMMIT <sha> ORIGINAL_HASHES <file>])
-# ART_*, ORIGINAL_URL, COMMIT and ORIGINAL_HASHES override the pins read from game/src/ArtPack.cpp and DataDownload.cpp (tests only).
+#                  [ART_URL <url> ART_SHA256 <hex> ART_VERSION <v>])
+# ART_* override the pins read from game/src/ArtPack.cpp (tests only).
 
 if(CMAKE_SCRIPT_MODE_FILE)
   cmake_policy(VERSION 3.25) # script mode (cmake -P, the install script) has no project policies
@@ -71,7 +71,7 @@ function(rv2_extract archive dest ok)
   endif()
 endfunction()
 
-# Unpacks an archive that has no hash pin (original, url) with tools/safe-extract.py, which refuses the whole archive
+# Unpacks an archive that has no hash pin (url) with tools/safe-extract.py, which refuses the whole archive
 # when a member is absolute, has a `..` segment or is a link (cmake -E tar would write outside dest); prefix limits it
 # to members under that path. ok is FALSE on failure, and dest is removed.
 function(rv2_safe_extract python source archive dest ok prefix)
@@ -139,65 +139,6 @@ function(rv2_fetch_robo_art out cache url sha256 version)
   file(WRITE "${partial}/VERSION" "${version}\n") # what artPackInstalled() compares with the pin
   rv2_install_pack("${partial}" "${dest}" "${stamp}")
   message(STATUS "RV2_ASSETS: art pack ${version} in ${dest}")
-endfunction()
-
-# original: BV2's Content/main at the pinned upstream commit (ADR 0040); every Content/main file of
-# tools/original-assets.sha256 must match, or nothing is installed
-function(rv2_fetch_original out cache hash_list commit url python source)
-  set(dest "${out}/original")
-  set(stamp "original ${commit}")
-  rv2_pack_current("${dest}" "${stamp}" current)
-  if(current)
-    return()
-  endif()
-  set(zip "${cache}/BaboViolent2-${commit}.zip")
-  rv2_cached_download("${url}" "${zip}" "" ok)
-  if(NOT ok)
-    return()
-  endif()
-  set(partial "${dest}.partial")
-  set(inner "BaboViolent2-${commit}/BaboViolent2/Content/main")
-  rv2_safe_extract("${python}" "${source}" "${zip}" "${partial}" unpacked "${inner}")
-  if(NOT unpacked)
-    file(REMOVE "${zip}")
-    return()
-  endif()
-  file(STRINGS "${hash_list}" rows REGEX "  BaboViolent2/Content/main/")
-  set(bad "")
-  set(listed "")
-  foreach(row IN LISTS rows)
-    string(SUBSTRING "${row}" 0 64 want)
-    string(SUBSTRING "${row}" 66 -1 path)
-    string(REPLACE "BaboViolent2/Content/main/" "" rel "${path}")
-    list(APPEND listed "${rel}")
-    set(have "")
-    if(EXISTS "${partial}/${inner}/${rel}")
-      file(SHA256 "${partial}/${inner}/${rel}" have)
-    endif()
-    if(NOT have STREQUAL want)
-      list(APPEND bad "${rel}")
-    endif()
-  endforeach()
-  # files the hash list doesn't name are dropped, so only checked files are installed
-  file(GLOB_RECURSE extracted LIST_DIRECTORIES false RELATIVE "${partial}/${inner}" "${partial}/${inner}/*")
-  foreach(rel IN LISTS extracted)
-    if(NOT rel IN_LIST listed)
-      file(REMOVE "${partial}/${inner}/${rel}")
-    endif()
-  endforeach()
-  list(LENGTH rows count)
-  if(bad OR count EQUAL 0)
-    file(REMOVE_RECURSE "${partial}")
-    file(REMOVE "${zip}") # fetched again next configure
-    list(LENGTH bad nbad)
-    message(WARNING "RV2_ASSETS: ${nbad} of ${count} original files do not match tools/original-assets.sha256; keeping placeholders")
-    return()
-  endif()
-  file(MAKE_DIRECTORY "${partial}/pack")
-  file(RENAME "${partial}/${inner}" "${partial}/pack/main")
-  rv2_install_pack("${partial}/pack" "${dest}" "${stamp}")
-  file(REMOVE_RECURSE "${partial}")
-  message(STATUS "RV2_ASSETS: original BV2 data (${count} files checked) in ${dest}")
 endfunction()
 
 # url: any pack with a main/pack.tsv (ADR 0065), at the top of the archive or one folder down; no pin, so it warns
@@ -274,16 +215,18 @@ function(rv2_fetch_url out cache source url python)
 endfunction()
 
 function(rv2_fetch_assets)
-  cmake_parse_arguments(A "" "OUT;CACHE;SOURCE;URL;PYTHON;ART_URL;ART_SHA256;ART_VERSION;ORIGINAL_URL;COMMIT;ORIGINAL_HASHES" "KINDS" ${ARGN})
-  set(known none robo_art original url)
+  cmake_parse_arguments(A "" "OUT;CACHE;SOURCE;URL;PYTHON;ART_URL;ART_SHA256;ART_VERSION" "KINDS" ${ARGN})
+  set(known none robo_art url)
   foreach(kind IN LISTS A_KINDS)
-    if(NOT kind IN_LIST known)
-      message(WARNING "RV2_ASSETS: unknown value '${kind}' (use robo_art, original, url or none)")
+    if(kind STREQUAL "original")
+      message(WARNING "RV2_ASSETS: original BV2 data is no longer supported (ADR ROBO-278); skipped")
+    elseif(NOT kind IN_LIST known)
+      message(WARNING "RV2_ASSETS: unknown value '${kind}' (use robo_art, url or none)")
     endif()
   endforeach()
-  # A kind no longer asked for is removed, so the game never stacks a pack the build dropped
+  # A kind no longer asked for is removed, so the game never stacks a pack the build dropped (original: an old build's)
   foreach(kind robo_art original url)
-    if(NOT kind IN_LIST A_KINDS)
+    if(NOT kind IN_LIST A_KINDS OR kind STREQUAL "original")
       file(REMOVE_RECURSE "${A_OUT}/${kind}")
     endif()
   endforeach()
@@ -291,20 +234,6 @@ function(rv2_fetch_assets)
     return() # no network access at all
   endif()
   file(MAKE_DIRECTORY "${A_OUT}")
-  if("original" IN_LIST A_KINDS)
-    set(commit "${A_COMMIT}")
-    if(NOT commit)
-      rv2_read_define("${A_SOURCE}/game/src/DataDownload.cpp" BV2_UPSTREAM_COMMIT commit)
-    endif()
-    if(NOT A_ORIGINAL_URL)
-      set(A_ORIGINAL_URL "https://github.com/Daivuk/BaboViolent2/archive/${commit}.zip")
-    endif()
-    if(NOT A_ORIGINAL_HASHES)
-      set(A_ORIGINAL_HASHES "${A_SOURCE}/tools/original-assets.sha256")
-    endif()
-    rv2_fetch_original("${A_OUT}" "${A_CACHE}" "${A_ORIGINAL_HASHES}" "${commit}" "${A_ORIGINAL_URL}" "${A_PYTHON}"
-                       "${A_SOURCE}")
-  endif()
   if("robo_art" IN_LIST A_KINDS)
     set(pin "${A_SOURCE}/game/src/ArtPack.cpp")
     if(NOT A_ART_URL)
@@ -368,6 +297,5 @@ endfunction()
 # Script mode: cmake -DKINDS=... -DOUT=... -DCACHE=... -DSOURCE=... [-DURL= -DPYTHON= -DART_URL= ...] -P RV2Assets.cmake
 if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
   rv2_fetch_assets(KINDS ${KINDS} OUT "${OUT}" CACHE "${CACHE}" SOURCE "${SOURCE}" URL "${URL}" PYTHON "${PYTHON}"
-                   ART_URL "${ART_URL}" ART_SHA256 "${ART_SHA256}" ART_VERSION "${ART_VERSION}"
-                   ORIGINAL_URL "${ORIGINAL_URL}" COMMIT "${COMMIT}" ORIGINAL_HASHES "${ORIGINAL_HASHES}")
+                   ART_URL "${ART_URL}" ART_SHA256 "${ART_SHA256}" ART_VERSION "${ART_VERSION}")
 endif()

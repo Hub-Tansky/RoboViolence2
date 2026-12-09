@@ -75,10 +75,8 @@ load_env() { # sourced, not exported: each secret is passed only to the process 
 	[ -n "${BV2_ADMIN_PASS:-}" ] || { echo "BV2_ADMIN_PASS is not set in $ENV_FILE"; return 1; }
 }
 
-# playtest_map: the server map; original data (BV2_DATA_DIR) has no placeholder map. printenv: only an exported
-# BV2_DATA_DIR (the plist, not the env file) reaches the server and client.
-data_dir() { printenv BV2_DATA_DIR; }
-playtest_map() { if [ -n "$(data_dir)" ]; then echo "${RV2_PLAYTEST_MAP:-CTF-Alert}"; else echo CTF-Placeholder; fi; }
+# playtest_map: the server map, RV2_PLAYTEST_MAP or the placeholder map (BV2 data is unsupported, ADR ROBO-278)
+playtest_map() { echo "${RV2_PLAYTEST_MAP:-CTF-Placeholder}"; }
 
 map_ok() { [[ $1 =~ ^[A-Za-z0-9_-]+$ ]]; } # map_ok <map>: safe in a sed expression and a console line
 
@@ -231,8 +229,7 @@ start_local() { # start_local <run dir>: master and server from PKG, on fixed po
 		BV2_ADMIN_PASS="$BV2_ADMIN_PASS" exec ./bv2dedicated <"$FIFO" >"$RUN_DIR/server.log" 2>&1) &
 	SERVER_PID=$!
 	PIDS="$PIDS $!"
-	local dir; dir=$(data_dir)
-	say "content: ${dir:-placeholders}, map $map"
+	say "map $map"
 	stage server-port # the port, not the log: the server's stdout is block-buffered in a file
 	wait_for 30 port_busy $GAME_PORT || fail "server not listening on $GAME_PORT within 30 s"
 	stage master-port
@@ -250,7 +247,7 @@ start_client() { # start_client <pref dir> <host> [player name]: packaged client
 		cfg="$CPREF/playtest.cfg" # absolute: run-client.sh changes to the package dir
 		printf 'r_fullScreen false\nr_resolution 1024 768\ncl_playerName "%s"\n' "$3" >"$cfg"
 	fi
-	# Automated tests run windowed on placeholder content (unless BV2_DATA_DIR is set): no first-run data-folder dialog (ADR 0016) to block them
+	# Automated tests run windowed on placeholder content
 	(cd "$PKG" && BV2_PREF_DIR="$CPREF" exec ./run-client.sh ${cfg:+--placeholders --config "$cfg"} connect "$2" </dev/null >"$CPREF/client.log" 2>&1) &
 	CLIENT_PID=$!
 	sleep 10

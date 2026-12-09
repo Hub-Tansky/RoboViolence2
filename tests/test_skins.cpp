@@ -59,6 +59,12 @@ int main()
 	check(pickFace({}, -1) >= 0 && pickFace({}, -2147483647 - 1) >= 0, "negative rolls are safe");
 	check(std::string(faceSkin(-1)) == FACES[FACE_COUNT - 1] && std::string(faceSkin(FACE_COUNT)) == FACES[0], "faceSkin wraps");
 
+	// ROBO-279: with the art pack a BV2 skin or an unknown name draws the default face; without it the name stays
+	check(drawnName("skin05", true) == DEFAULT_SKIN && drawnName("skin23", true) == DEFAULT_SKIN, "BV2 skin: default face");
+	check(drawnName("abc", true) == DEFAULT_SKIN && drawnName("../x", true) == DEFAULT_SKIN, "unknown name: default face");
+	check(drawnName("face05", true) == "face05" && drawnName("skin10", true) == "skin10", "a face stays");
+	check(drawnName("skin05", false) == "skin05" && drawnName("../x", false) == DEFAULT_SKIN, "without the art pack");
+
 	// Picker: faces first with the art pack, the default skin once; only BV2 skins without it
 	const std::vector<std::string> withArt = choices(true), without = choices(false);
 	check(withArt.size() == (size_t)(FACE_COUNT + LEGACY_COUNT - 1), "faces plus 22 BV2 skins");
