@@ -1,5 +1,5 @@
-// ROBO-314: key chips show the mouse buttons as pictograms (textures/ui/mouse-left, mouse-right, mouse-middle) instead
-// of the names Mouse1, Mouse2 and Mouse3. Other buttons keep their names.
+// ROBO-314: the Welcome screen's key chips show the mouse buttons as pictograms (textures/ui/mouse-left, mouse-right, mouse-middle) instead
+// of the names Mouse1, Mouse2 and Mouse3. Other buttons, and chips elsewhere (Options), keep their names.
 #ifndef MOUSEGLYPH_H
 #define MOUSEGLYPH_H
 

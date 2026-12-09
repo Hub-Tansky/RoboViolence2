@@ -2,7 +2,6 @@
 #include "UiKit.h"
 #include "AssetRegistry.h"
 #include "HudText.h"
-#include "MouseGlyph.h"
 #include "UiGrid.h"
 #include "Zeven.h"
 
@@ -338,25 +337,9 @@ namespace ui
 				flat(x + R, y + R, w - 2 * R, h - 2 * R, INK, .08f);
 			const Colour& ink = state == DISABLED ? DIM : state == ACTIVE ? AMBER
 																		  : INK;
-			if (const char* g = chipGlyph(label))
-			{
-				const float s = h * .9f;
-				glyph(g, x + (w - s) / 2, y + (h - s) / 2, s, ink);
-				return;
-			}
 			text(label, x + w / 2, y + (h - 26 * R) / 2, 22 * R, BODY_STRONG, ink, CENTRE);
 		}
 
-		const char* chipGlyph(const char* label)
-		{
-			const char* g = ui::mouseGlyph(label);
-			return g && texture((std::string("textures/ui/") + g).c_str()) ? g : nullptr;
-		}
-
-		float chipWidth(const char* label, float h)
-		{
-			return chipGlyph(label) ? h * 1.2f : textWidth(label, 22 * R, BODY_STRONG) + 20 * R;
-		}
 
 		void optionRow(float x, float y, float w, float h, State state)
 		{

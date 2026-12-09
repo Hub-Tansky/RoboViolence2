@@ -98,10 +98,6 @@ namespace ui
 				   bool placeholder = false);
 		void check(float x, float y, bool checked, State state);
 		void chip(const char* label, float x, float y, float w, float h, State state);
-		// A chip shows Mouse1, Mouse2 and Mouse3 as mouse pictograms when the art pack has them (ROBO-314):
-		// chipGlyph is that glyph or nullptr, chipWidth the width the label needs in a chip h high
-		const char* chipGlyph(const char* label);
-		float chipWidth(const char* label, float h);
 		void optionRow(float x, float y, float w, float h, State state);
 		void slider(float fraction, float x, float y, float len, State state);
 	}
