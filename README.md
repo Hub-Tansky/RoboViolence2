@@ -3,10 +3,10 @@ Robo Violence 2 is a free top-down multiplayer arena shooter. Players drive arme
 
 We continue the story of BaboViolent 2 on a modern base, with one codebase for Windows, macOS and Linux, plus game servers hosted by us or other players.
 
-## Original assets removed
+## Fork of BaboViolent 2
 Robo Violence 2 is a fork of **BaboViolent 2** built on its GPLv3 source release: [github.com/Daivuk/BaboViolent2](https://github.com/Daivuk/BaboViolent2). Big thanks to authors and to everyone who made BaboViolent 2 possible.
 
-The GPL covers the code only. The original assets (maps, models, textures, sounds, music, fonts),  the non-English translations and the name "BaboViolent 2" are not part of this project and are not redistributed here. Replacements will be created by this project later.
+The GPL covers the code only. The original assets (maps, models, textures, sounds, music, fonts), the non-English translations and the name "BaboViolent 2" are not part of this project and are not redistributed here. Robo Violence 2 has its own art, sounds and maps; the original data is not supported ([ADR ROBO-278](docs/decisions/ROBO-278-drop-bv2-asset-compatibility.md)).
 
 ## License
 - Code and the free placeholder pack: GPLv3 ([LICENSE.txt](LICENSE.txt)).
