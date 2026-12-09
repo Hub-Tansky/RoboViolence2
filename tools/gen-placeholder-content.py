@@ -188,6 +188,7 @@ def main():
             continue
         write(dest, data)
         counts[ext] = counts.get(ext, 0) + 1
+    # game/src/Paths.cpp bv2::hostMapNames hides these names in the Host tab (ROBO-313): rename both together
     for name in ("DM-Placeholder", "TDM-Placeholder", "CTF-Placeholder", "SND-Placeholder"):
         write(os.path.join(out, "maps", name + ".bvm"), bvm(name))
         counts[".bvm"] = counts.get(".bvm", 0) + 1
