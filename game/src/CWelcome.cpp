@@ -3,6 +3,7 @@
 #include "CWelcome.h"
 #include "GameVar.h"
 #include "KeyManager.h"
+#include "MouseGlyph.h"
 #include "CMainTab.h"
 #include "Scene.h"
 #include "UiKit.h"
@@ -50,13 +51,21 @@ namespace
 		k::line(x + 24 * R, y + 62 * R, x + w - 24 * R);
 	}
 
-	// A key chip as wide as its name
+	// A key chip as wide as its name; Mouse1, Mouse2 and Mouse3 show the art pack's mouse pictograms (ROBO-314)
 	float keyChip(int key, float x, float y, float minW)
 	{
-		const float R = k::R;
+		const float R = k::R, h = 32 * R;
 		const CString name = keyManager.getKeyName(key);
+		const char* glyph = ui::mouseGlyph(name.s);
+		if (glyph && k::texture((std::string("textures/ui/") + glyph).c_str()))
+		{
+			const float w = std::max(minW, h * 1.2f), s = h * .9f;
+			k::chip("", x, y, w, h, k::NORMAL);
+			k::glyph(glyph, x + (w - s) / 2, y + (h - s) / 2, s);
+			return w;
+		}
 		const float w = std::max(minW, k::textWidth(name.s, 22 * R, k::BODY_STRONG) + 20 * R);
-		k::chip(name.s, x, y, w, 32 * R, k::NORMAL);
+		k::chip(name.s, x, y, w, h, k::NORMAL);
 		return w;
 	}
 } // namespace

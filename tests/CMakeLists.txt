@@ -427,6 +427,11 @@ target_include_directories(test_menu_key PRIVATE ${CMAKE_SOURCE_DIR}/game/src ${
 bv2_target_defaults(test_menu_key)
 add_test(NAME menu_key COMMAND test_menu_key)
 
+add_executable(test_mouse_glyph test_mouse_glyph.cpp)
+target_include_directories(test_mouse_glyph PRIVATE ${CMAKE_SOURCE_DIR}/game/src)
+bv2_target_defaults(test_mouse_glyph)
+add_test(NAME mouse_glyph COMMAND test_mouse_glyph)
+
 add_executable(test_hud_text test_hud_text.cpp)
 target_include_directories(test_hud_text PRIVATE ${CMAKE_SOURCE_DIR}/game/src)
 bv2_target_defaults(test_hud_text)
