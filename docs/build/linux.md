@@ -34,7 +34,7 @@ Releases ([GitHub](https://github.com/Hub-Tansky/RoboViolence2/releases)) carry 
 sudo apt install ./roboviolence2-linux-x64.deb
 ```
 
-apt installs the libraries it needs. Start **Robo Violence 2** from the applications menu, or run `bv2` (`bv2dedicated CTF` for a server). Settings, logs and saved maps go to `~/.local/share/BaboViolent2/bv2/`. To upgrade, run the same command with the newer file; `sudo apt remove roboviolence2` uninstalls. The `.deb` holds the client and `bv2dedicated`; for the master server use the `.tar.gz` ([ADR 0031](../decisions/0031-linux-deb-package.md)).
+apt installs the libraries it needs. Start **Robo Violence 2** from the applications menu, or run `bv2` (`bv2dedicated CTF` for a server). Settings, logs and saved maps go to `~/.local/share/RoboViolence/`. To upgrade, run the same command with the newer file; `sudo apt remove roboviolence2` uninstalls. The `.deb` holds the client and `bv2dedicated`; for the master server use the `.tar.gz` ([ADR 0031](../decisions/0031-linux-deb-package.md)).
 
 ### The .tar.gz (any distribution)
 

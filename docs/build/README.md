@@ -27,13 +27,13 @@ Pick your OS: [macOS](macos.md), [Linux](linux.md), [Windows](windows.md). Each 
 - The game server reads only `BV2_DATA_DIR` for original data: it loads its maps from there, and from the package's `main/maps` (the game's own maps, `content/maps`, [ADR 0054](../decisions/0054-game-ships-its-own-maps.md)), and sends missing maps to clients.
 - Launch scripts, language files, `bv2.example.cfg` and the game's own maps always come from the package's own `main/`.
 - Without data the game uses generated placeholder maps, textures and sounds. That is only for CI and development: it looks rough, has no music, and doesn't match other players' maps.
-- Saved settings, `bv2.db`, logs and downloaded maps go to the per-user pref dir ([ADR 0007](../decisions/0007-data-root-pref-dir-config-layers.md)); `BV2_PREF_DIR` overrides it:
+- Saved settings (`roboviolence.cfg`), `roboviolence.db`, logs and downloaded maps go to the per-user folder ([ADR 0007](../decisions/0007-data-root-pref-dir-config-layers.md), [ADR ROBO-281](../decisions/ROBO-281-user-folder-roboviolence.md)); `BV2_PREF_DIR` overrides it. The art pack goes to its `assets/` (Windows: `%LOCALAPPDATA%\RoboViolence\assets`). The first start copies an old `BaboViolent2/bv2` folder once and leaves it as it was:
 
-  | OS | Pref dir |
+  | OS | User folder |
   |---|---|
-  | Windows | `%APPDATA%\BaboViolent2\bv2` |
-  | macOS | `~/Library/Application Support/BaboViolent2/bv2` |
-  | Linux | `${XDG_DATA_HOME:-~/.local/share}/BaboViolent2/bv2` |
+  | Windows | `%APPDATA%\RoboViolence` |
+  | macOS | `~/Library/Application Support/RoboViolence` |
+  | Linux | `${XDG_DATA_HOME:-~/.local/share}/RoboViolence` |
 
 ## Playing a local game
 

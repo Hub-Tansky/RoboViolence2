@@ -6,7 +6,7 @@ Hosting the game server and the master server as containers (Phase B step 11). I
 
 | Image | Process | Port | Volume |
 |---|---|---|---|
-| `ghcr.io/hub-tansky/roboviolence2-server` | `bv2dedicated CTF` (service `server`), `bv2dedicated TDM` (service `tdm`), `bv2dedicated FFA` (service `ffa`) | TCP and UDP 3333 (CTF), 3334 (TDM), 3335 (FFA) | `/var/lib/bv2`: saved config, `bv2.db`, logs, downloaded maps; one volume per server (`server-data`, `tdm-data`, `ffa-data`) |
+| `ghcr.io/hub-tansky/roboviolence2-server` | `bv2dedicated CTF` (service `server`), `bv2dedicated TDM` (service `tdm`), `bv2dedicated FFA` (service `ffa`) | TCP and UDP 3333 (CTF), 3334 (TDM), 3335 (FFA) | `/var/lib/bv2`: saved config, `roboviolence.db`, logs, downloaded maps; one volume per server (`server-data`, `tdm-data`, `ffa-data`) |
 | `ghcr.io/hub-tansky/roboviolence2-master` | `bv2master` | TCP 10207 | `/var/lib/bv2`: `master.db` (bans), `web.db` (game list), seeded on first start |
 
 - CI pushes multi-arch (amd64, arm64) `latest` and the commit SHA from `main`. GHCR packages start private: make them public, or `docker login ghcr.io` with a token that can read packages.
@@ -32,12 +32,12 @@ The compose example runs three game servers from the same image and the same env
   BV2_PUBLIC_ADDRESS=
   ```
 
-- The server reads `BV2_SV_PASSWORD` (join password), `BV2_ADMIN_USER` (`zsv_adminUser`, the in-game admin login name; empty keeps `bv2.cfg`'s), `BV2_ADMIN_PASS` (`zsv_adminPass`; in-game admin login needs 15 characters or more; five failures disconnect, and from five failures an IP waits 60 s, doubling with each failure after a lock up to an hour; it resets an hour after the last failure or lock ends) and `BV2_MASTER_SERVERS` and never saves them (ADR 0007). Empty means none, except `BV2_MASTER_SERVERS`: unset, the server lists itself on the public master `master.roboviolence.com:10207`; `none` lists it nowhere (ADR 0028).
+- The server reads `BV2_SV_PASSWORD` (join password), `BV2_ADMIN_USER` (`zsv_adminUser`, the in-game admin login name; empty keeps `roboviolence.cfg`'s), `BV2_ADMIN_PASS` (`zsv_adminPass`; in-game admin login needs 15 characters or more; five failures disconnect, and from five failures an IP waits 60 s, doubling with each failure after a lock up to an hour; it resets an hour after the last failure or lock ends) and `BV2_MASTER_SERVERS` and never saves them (ADR 0007). Empty means none, except `BV2_MASTER_SERVERS`: unset, the server lists itself on the public master `master.roboviolence.com:10207`; `none` lists it nowhere (ADR 0028).
 - `BV2_SV_BOTS` (not a secret; compose default 0, staging and prod env files set 8, staging first): `sv_bots`, the target population bots fill each game server to (ADR 0049). `set sv_bots N` in the console or admin API changes it until restart. Bots count in the browser's player count; `/status` adds `humans N`, and `deploy.sh` waits for 0 humans.
 - `BV2_PUBLIC_ADDRESS`: the server's public IPv4, listed by the master instead of the compose network address (ADR 0022).
 - `BV2_MASTER_BAN_PASS` (master, 15 characters or more): needed for `cacheban`/`cacheunban`; empty or shorter refuses them. It never crosses the network: the game server signs each ban with an HMAC keyed by it, which the master accepts within 5 minutes (ADR 0038).
-- In-game admin login needs both the user and the password: `admin <user> <password>` in the client console, then `- <command>`. Without a user from the env or any config layer (`bv2.cfg`, `config/local/*.cfg`, `--config`), only the admin API works.
-- Other settings: `name value` lines (no `set`), e.g. `sv_maxPlayer 12`, in `bv2.cfg` in the server volume, or in a file passed with `--config <file> CTF` (name the launch script too). The launch script sets no secrets, so these and the environment values stay. `cl_masterServers` in `bv2.cfg` is ignored (ADR 0028): use `BV2_MASTER_SERVERS` or `--config`.
+- In-game admin login needs both the user and the password: `admin <user> <password>` in the client console, then `- <command>`. Without a user from the env or any config layer (`roboviolence.cfg`, `config/local/*.cfg`, `--config`), only the admin API works.
+- Other settings: `name value` lines (no `set`), e.g. `sv_maxPlayer 12`, in `roboviolence.cfg` in the server volume (an old `bv2.cfg` there is copied to it on the first start, ADR ROBO-281), or in a file passed with `--config <file> CTF` (name the launch script too). The launch script sets no secrets, so these and the environment values stay. `cl_masterServers` in `roboviolence.cfg` is ignored (ADR 0028): use `BV2_MASTER_SERVERS` or `--config`.
 
 ## Run
 
@@ -96,7 +96,7 @@ Keep your own copy outside the repository. Mount the folder that holds its `main
 
 ## Backups
 
-The volumes hold all state: back up `master-data` (global bans), `server-data`, `tdm-data` and `ffa-data` (config, `bv2.db`, local bans in `banlist.tsv`, which expire after `sv_banDays`, default 365), and `caddy-data` (the admin certificate and its key). For example:
+The volumes hold all state: back up `master-data` (global bans), `server-data`, `tdm-data` and `ffa-data` (config, `roboviolence.db`, local bans in `banlist.tsv`, which expire after `sv_banDays`, default 365), and `caddy-data` (the admin certificate and its key). For example:
 
 ```
 docker run --rm -v roboviolence2_master-data:/data -v "$PWD":/backup ubuntu:24.04 tar -czf /backup/master-data.tgz -C /data .
