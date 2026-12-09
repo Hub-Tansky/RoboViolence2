@@ -82,8 +82,8 @@ namespace bv2
 	};
 	StartData startDataDir();
 
-	// Where the first-run download installs the original data, without a trailing '/': "original" beside prefDir()
-	// (%APPDATA%/BaboViolent2/original on Windows), or inside it when BV2_PREF_DIR overrides it
+	// Where the first-run download installs the original data, without a trailing '/': BaboViolent2/original in the OS's
+	// app data folder (the old user folder's parent, ROBO-281), or inside BV2_PREF_DIR when that overrides it
 	const std::string & originalDataDir();
 
 	// Where the Robo Violence 2 art pack is downloaded (ROBO-260): assets/ in the user folder, %LOCALAPPDATA%\RoboViolence\assets

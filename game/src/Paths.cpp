@@ -200,7 +200,7 @@ namespace
 			dksvarLoadConfig((char *)f.c_str());
 	}
 
-	// Settings that ship with the release, not player settings: bv2.cfg neither saves nor sets them (ADR 0028).
+	// Settings that ship with the release, not player settings: roboviolence.cfg neither saves nor sets them (ADR 0028).
 	// Builds up to 0.0.1 saved cl_masterServers "" there, which would otherwise hide the built-in master.
 	const char * const kReleaseSettings[] = { "cl_masterServers" };
 
@@ -214,7 +214,7 @@ namespace
 			dksvarSaveConfig((char *)cfg.c_str());
 		applyFile(cfg, false);
 		for (size_t i = 0; i < release.size(); ++i)
-			dksvarSetTransient(kReleaseSettings[i], release[i].s); // undo bv2.cfg; transient, so never saved again
+			dksvarSetTransient(kReleaseSettings[i], release[i].s); // undo roboviolence.cfg; transient, so never saved again
 	}
 
 	void applyEnv(const char * envName, const char * varName)
@@ -418,6 +418,7 @@ namespace bv2
 		std::string version;
 		std::getline(versionFile, version);
 		versionFile.close(); // closed before the copy: Windows
+		// Same test as artPackInstalled (ArtPack.cpp), which the server build doesn't link
 		const fs::path art(newArt), artPartial(newArt + ".partial");
 		if (version.empty() || version != artVersion || !fs::is_regular_file(fs::path(oldArt) / "main" / "pack.tsv", ec) ||
 			fs::exists(art, ec))
