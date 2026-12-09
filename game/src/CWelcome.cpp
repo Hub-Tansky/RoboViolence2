@@ -55,7 +55,7 @@ namespace
 	{
 		const float R = k::R;
 		const CString name = keyManager.getKeyName(key);
-		const float w = std::max(minW, k::textWidth(name.s, 22 * R, k::BODY_STRONG) + 20 * R);
+		const float w = std::max(minW, k::chipWidth(name.s, 32 * R));
 		k::chip(name.s, x, y, w, 32 * R, k::NORMAL);
 		return w;
 	}
