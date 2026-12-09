@@ -22,6 +22,7 @@
 #include <sqlite3.h>
 
 #include <algorithm>
+#include <iterator>
 #include <cctype>
 #include <cstdlib>
 #include <cstdio>
@@ -387,6 +388,16 @@ namespace bv2
 		std::sort(names.begin(), names.end());
 		names.erase(std::unique(names.begin(), names.end()), names.end());
 		return names;
+	}
+
+	std::vector<std::string> hostMapNames(const std::vector<std::string>& names)
+	{
+		static const char* const generated[] = {"DM-Placeholder", "TDM-Placeholder", "CTF-Placeholder", "SND-Placeholder"};
+		std::vector<std::string> shown;
+		for (const std::string& name : names)
+			if (std::find(std::begin(generated), std::end(generated), name) == std::end(generated))
+				shown.push_back(name);
+		return shown.empty() ? names : shown;
 	}
 
 	std::string mapFileForRead(const std::string & name)
