@@ -2,7 +2,8 @@
 """Screenshot regression (Phase T7): run the autotest script tests/golden/<name>.txt, which takes `screenshot <name>`,
 with the config lines in tests/golden/<name>.cfg if there is one, and compare the frame with tests/golden/<name>.png
 within a tolerance. A name starting with `art-pack-` runs on the fixture art pack stacked over the base pack
-(tests/art_pack_fixture.py, ROBO-264).
+(tests/art_pack_fixture.py, ROBO-264); with RV2_TEST_ART_PACK set it runs on that real pack instead (ROBO-315), keeps
+the frame as <scratch>/<name>-real.png and fails only when an asset did not load, never on the golden.
 
 Usage: screenshots.py <bv2> <scratch dir> <name> [--update]
 Passes and deletes the client's pref dir (screenshots included) when at most MAX_CHANGED of the pixels differ by more
@@ -88,10 +89,8 @@ def main():
     config = os.path.join(here, "golden", name + ".cfg")  # config lines for this shot only, e.g. the window size
     extra = open(config).read() if os.path.exists(config) else ""
     if name.startswith("art-pack-"):  # the client finds the fixture through BV2_DATA_DIR (ADR 0069)
-        pack = os.path.join(scratch, name + "-pack")
-        shutil.rmtree(pack, ignore_errors=True)
-        art_pack_fixture.make(os.path.join(here, "..", "content", "base-pack.tsv"), pack)
-        os.environ["BV2_DATA_DIR"] = pack
+        os.environ["BV2_DATA_DIR"] = art_pack_fixture.pack_dir(os.path.join(here, "..", "content", "base-pack.tsv"),
+                                                               os.path.join(scratch, name + "-pack"))
     returncode, out = run_client(exe, pref, script, "r_showStats false\n" + extra, own_xvfb=True)  # no FPS counter
     shot = os.path.join(pref, "screenshots", name + ".bmp")
     if returncode != 0 or not os.path.exists(shot):
@@ -99,6 +98,11 @@ def main():
         print(f"FAIL: exit code {returncode}, screenshot {'saved' if os.path.exists(shot) else 'missing'}")
         return 1
     actual = read_bmp(shot)
+    if os.environ.get("RV2_TEST_ART_PACK") and name.startswith("art-pack-"):  # the real pack (ROBO-315): no golden
+        write_png(os.path.join(scratch, name + "-real.png"), *actual)
+        missing = art_pack_fixture.missing_assets(out)
+        print("\n".join(missing) if missing else f"ok: {name} on the real art pack, kept {scratch}/{name}-real.png")
+        return 1 if missing else 0
     if "--update" in sys.argv:
         write_png(golden, *actual)
         print(f"wrote {golden}")
