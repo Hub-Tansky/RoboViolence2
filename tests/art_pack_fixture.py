@@ -15,6 +15,7 @@ Then it runs tools/check-pack.py --base on it; exit 0 when the pack passes.
 """
 import os
 import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -93,6 +94,29 @@ def make(base, out):
     with open(os.path.join(out, "main", "pack.tsv"), "w", encoding="utf-8") as f:
         f.write("\n".join(rows) + "\n")
     return len(rows) - 2
+
+
+# Lines the client prints when an asset fails to load (engine/zeven/src/dkt.cpp, dks.cpp, game/src/AssetRegistry.cpp)
+MISSING = re.compile(r"^(Cannot open texutre file: |dks: cannot load |asset: unknown id ).*$", re.M)
+
+
+def pack_dir(base, out):
+    """The art pack an art-pack test stacks over the base pack: the unpacked real pack RV2_TEST_ART_PACK names
+    (tests/real_art_pack.py, ROBO-315) when it is set, else the fixture, made in out"""
+    real = os.environ.get("RV2_TEST_ART_PACK")
+    if real:
+        return os.path.abspath(real)
+    shutil.rmtree(out, ignore_errors=True)
+    make(base, out)
+    return out
+
+
+def missing_assets(output):
+    """The asset load failures in a client's output, checked only on the real pack (the fixture leaves ids to the base
+    pack on purpose); [] elsewhere"""
+    if not os.environ.get("RV2_TEST_ART_PACK"):
+        return []
+    return [m.group(0) for m in MISSING.finditer(output)]
 
 
 def main():

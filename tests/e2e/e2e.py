@@ -231,11 +231,16 @@ def ctf_capture(run, **client_env):
 
 def ctf_capture_art_pack(run):
     """ctf_capture with the client on the fixture art pack (ROBO-264): it draws the flag carry and capture from the
-    pack's PNGs, stacked over the base pack, and its script still passes"""
-    pack = os.path.join(run.dir, "art-pack")
-    art_pack_fixture.make(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "content", "base-pack.tsv"),
-                          pack)
+    pack's PNGs, stacked over the base pack, and its script still passes. On the real pack (RV2_TEST_ART_PACK,
+    ROBO-315) the client must also load every asset"""
+    pack = art_pack_fixture.pack_dir(
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "content", "base-pack.tsv"),
+        os.path.join(run.dir, "art-pack"))
     ctf_capture(run, BV2_DATA_DIR=pack)
+    for log in run.logs:
+        log.flush()
+    missing = art_pack_fixture.missing_assets(open(os.path.join(run.dir, "e2e-a", "client.log"), errors="replace").read())
+    check(not missing, "the client loaded every asset of the real art pack" + "".join("\n  " + m for m in missing))
 
 
 def ctf_flag_animation(run):
