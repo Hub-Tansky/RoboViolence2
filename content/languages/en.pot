@@ -70,7 +70,7 @@ msgid "Server disconnected"
 msgstr ""
 
 msgctxt "lang_dead"
-msgid "Dead"
+msgid "(Dead)"
 msgstr ""
 
 msgctxt "lang_team"

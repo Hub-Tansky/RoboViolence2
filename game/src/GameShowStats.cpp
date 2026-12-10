@@ -92,7 +92,8 @@ void Game::renderBlueTeam(std::vector<Player*> & blueTeam, int & vPos)
 	{
 		CString showName = blueTeam[j]->name;
 		showName.insert("\x1", 0);
-		if (blueTeam[j]->status == PLAYER_STATUS_DEAD) showName.insert(CString("(%s) ", gameVar.lang_dead.s).s, 0);
+		if (blueTeam[j]->status == PLAYER_STATUS_DEAD)
+			showName.insert((gameVar.lang_dead + " ").s, 0);
 
 		CString pingStr;
 		if (blueTeam[j]->ping*33 < 100) /*"Good"*/
@@ -124,7 +125,8 @@ void Game::renderRedTeam(std::vector<Player*> & redTeam, int & vPos)
 	{
 		CString showName = redTeam[j]->name;
 		showName.insert("\x4", 0);
-		if (redTeam[j]->status == PLAYER_STATUS_DEAD) showName.insert(CString("(%s) ", gameVar.lang_dead.s).s, 0);
+		if (redTeam[j]->status == PLAYER_STATUS_DEAD)
+			showName.insert((gameVar.lang_dead + " ").s, 0);
 
 		CString pingStr;
 		if (redTeam[j]->ping*33 < 100) /*"Good"*/
@@ -155,7 +157,8 @@ void Game::renderFFA(std::vector<Player*> & ffaTeam, int & vPos)
 	{
 		CString showName = ffaTeam[j]->name;
 		showName.insert("\x8", 0);
-		if (ffaTeam[j]->status == PLAYER_STATUS_DEAD) showName.insert((CString("(") + gameVar.lang_dead + ") ").s, 0);
+		if (ffaTeam[j]->status == PLAYER_STATUS_DEAD)
+			showName.insert((gameVar.lang_dead + " ").s, 0);
 		CString pingStr;
 		if (ffaTeam[j]->ping*33 < 100) /*"Good"*/
 			pingStr = CString("\x2") + ffaTeam[j]->ping*33; 
