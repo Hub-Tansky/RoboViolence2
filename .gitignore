@@ -132,9 +132,6 @@ MasterServer/Source/src/linuxmaster
 /docs/assets/
 /docs/ASSETS-LICENSE.md
 
-# Local agent entry point (imports AGENTS.md); not committed
-/CLAUDE.md
-/.CLAUDE.md
 
 # Python bytecode caches from running tools/ and tests/ scripts
 __pycache__/
