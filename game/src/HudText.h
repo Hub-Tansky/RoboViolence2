@@ -32,4 +32,15 @@ namespace ui
 				out += *s;
 		return out;
 	}
+
+	// A console (~) line as drawn (ROBO-327). The chat tab follows the chat rule. The events tab holds kill lines
+	// (marks anywhere) and console output: the typed-command echo (": ...") and system lines (a colour code then
+	// ">") keep their braces, since a typed {RV} is text, not a team mark.
+	inline std::string consoleLine(const char* s, bool eventsTab)
+	{
+		if (!s)
+			return std::string();
+		const bool output = (s[0] == ':' && s[1] == ' ') || ((unsigned char)s[0] < 32 && s[0] && s[1] == '>');
+		return eventsTab && output ? std::string(s) : withoutTeamMarks(s, eventsTab);
+	}
 } // namespace ui

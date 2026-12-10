@@ -17,10 +17,13 @@ int main()
 	check(ui::withoutTeamMarks("{smile} hi", false) == "{smile} hi", "chat: a leading brace without a code stays");
 	check(ui::withoutTeamMarks("}Bob\x08 -----x-----> {Ann", true) == "Bob\x08 -----x-----> Ann", "event: every mark goes");
 
-	// ROBO-327: the console (~) shows the same lines; its events tab drops every mark, its chat tab only the leading one
-	check(ui::withoutTeamMarks("{Zeven \x03[bot]\x08 -----Shotgun-----> }ck Deadpool \x03[bot]", true) ==
+	// ROBO-327: console (~) lines. Events tab: kill lines lose every mark, command echo and system lines keep braces.
+	check(ui::consoleLine("{Zeven \x03[bot]\x08 -----Shotgun-----> }ck Deadpool \x03[bot]", true) ==
 			  "Zeven \x03[bot]\x08 -----Shotgun-----> ck Deadpool \x03[bot]",
 		  "console events tab: kill line loses both marks");
+	check(ui::consoleLine(": set sv_gameName {RV} x", true) == ": set sv_gameName {RV} x", "console: typed command echo keeps braces");
+	check(ui::consoleLine("\x03> sv_gameName {RV} x", true) == "\x03> sv_gameName {RV} x", "console: system line keeps braces");
+	check(ui::consoleLine("}\x04 Robo : \x08{a}", false) == "\x04 Robo : \x08{a}", "console chat tab: mark goes, typed braces stay");
 
 	if (failures == 0)
 		std::printf("hud_text: all passed\n");

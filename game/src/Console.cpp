@@ -274,7 +274,7 @@ void Console::render()
 						float height = dkfGetStringHeight(24, displayMessages[displayMessages.size()-i-1].s);
 						glTranslatef(0,-height,0);
 						// The TTF console font draws the old bitmap font's team marks as braces (ROBO-327)
-						std::string line = ui::withoutTeamMarks(displayMessages[displayMessages.size() - i - 1].s, displayEvents);
+						std::string line = ui::consoleLine(displayMessages[displayMessages.size() - i - 1].s, displayEvents);
 						dkfPrint(24, 20, 0, 0, line.data());
 					}
 				glPopMatrix();
