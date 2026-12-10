@@ -53,7 +53,7 @@ CString Client::respawnLine()
 	if (p->timeToSpawn > 0)
 		return CString("%s", lang::format(gameVar.lang_spawnIn.s, {{"minutes", std::to_string(((int)p->timeToSpawn + 1) / 60)}, {"seconds", CString("%02i", (int)(p->timeToSpawn + 1) % 60).s}}).c_str());
 	if (!gameVar.sv_forceRespawn)
-		return CString("Press %s to spawn", keyManager.getKeyName(gameVar.k_shoot).s);
+		return CString("%s", lang::format(lang::tr("lang_hud_pressToSpawn"), {{"key", keyManager.getKeyName(gameVar.k_shoot).s}}).c_str());
 	return "";
 }
 
@@ -92,9 +92,9 @@ void Client::renderHud()
 			if (Player* other = game->players[i]; other && other->teamID != PLAYER_TEAM_SPECTATOR && other->score > leader->score)
 				leader = other;
 		digits(CString("%i", p->score).s, sx, sy + 58 * R, 45 * R);
-		k::text("Your score", sx + 65 * R, sy + 66 * R, 24 * R, k::BODY, k::INK, k::LEFT, true);
+		k::text(lang::tr("lang_hud_yourScore"), sx + 65 * R, sy + 66 * R, 24 * R, k::BODY, k::INK, k::LEFT, true);
 		digits(CString("%i", leader->score).s, sx, sy + 106 * R, 45 * R);
-		k::text(CString("Leader: %s", leader->name.s).s, sx + 65 * R, sy + 114 * R, 24 * R, k::BODY, k::INK, k::LEFT, true);
+		k::text(lang::format(lang::tr("lang_hud_leader"), {{"player", leader->name.s}}).c_str(), sx + 65 * R, sy + 114 * R, 24 * R, k::BODY, k::INK, k::LEFT, true);
 	}
 	else if (game->gameType == GAME_TYPE_SND)
 		digits(CString("%01i:%02i", (int)((game->roundTimeLeft + 1) / 60), (int)(game->roundTimeLeft + 1) % 60).s, sx, sy + 58 * R, 45 * R);
@@ -103,7 +103,7 @@ void Client::renderHud()
 	const float right = W - 56 * R;
 	if (gameVar.cl_matchMenuHint && !showMenu)
 	{
-		const float w = k::text("Match menu", right, 62 * R, 24 * R, k::BODY, k::INK, k::RIGHT, true);
+		const float w = k::text(lang::tr("lang_options_matchMenu"), right, 62 * R, 24 * R, k::BODY, k::INK, k::RIGHT, true);
 		digits(keyManager.getKeyName(gameVar.k_menuAccess).s, right - w - 13 * R, 54 * R, 34 * R, k::INK, k::RIGHT);
 	}
 
@@ -116,7 +116,7 @@ void Client::renderHud()
 		const int health = std::max(0, (int)std::lround(p->life * 100));
 		const k::Colour& ink = health > 50 ? k::INK : k::AMBER;
 		digits(CString("%i%%", health).s, hx + 21 * R, top + 15 * R, 34 * R, ink, k::CENTRE);
-		k::text("Health", hx - 9 * R, top + 49 * R, 22 * R, k::BODY, k::INK, k::LEFT, true);
+		k::text(lang::tr("lang_hud_health"), hx - 9 * R, top + 49 * R, 22 * R, k::BODY, k::INK, k::LEFT, true);
 		k::flat(hx + 7 * R, top + 83 * R, 19 * R, 131 * R, k::OUTLINE, .82f);
 		if (p->life >= .25f || blink < .25f) // below 25% the bar blinks at 2 Hz
 			k::flat(hx + 10 * R, top + (86 + 125 * (1 - p->life)) * R, 13 * R, 125 * p->life * R, ink);
@@ -130,7 +130,7 @@ void Client::renderHud()
 
 		// the heat bar only with the chaingun (blinking once overheated), the reload bar while anything reloads
 		if (p->weapon && p->weapon->weaponID == WEAPON_CHAIN_GUN && (!p->weapon->overHeated || blink < .25f))
-			bar("Chaingun heat", p->weapon->chainOverHeat, pos + 80 * R, top + 158 * R);
+			bar(lang::tr("lang_hud_chaingunHeat"), p->weapon->chainOverHeat, pos + 80 * R, top + 158 * R);
 		float reload = -1;
 		if (p->weapon && p->weapon->currentFireDelay > 0 && p->weapon->fireDelay >= 1.0f)
 			reload = 1 - p->weapon->currentFireDelay / p->weapon->fireDelay;
@@ -141,7 +141,7 @@ void Client::renderHud()
 		else if (p->meleeDelay > 0 && p->meleeWeapon)
 			reload = 1 - p->meleeDelay / p->meleeWeapon->fireDelay;
 		if (reload >= 0)
-			bar("Reload", reload, pos + 80 * R, top + 204 * R);
+			bar(lang::tr("lang_hud_reload"), reload, pos + 80 * R, top + 204 * R);
 	}
 
 	//--- The respawn line; the match menu shows it under its title instead
@@ -157,7 +157,7 @@ void Client::renderHud()
 	if (chatting.haveFocus())
 	{
 		float textTop = 0;
-		const float w = k::text(isChattingTeam ? "[Team] " : "[All] ", fx, y + 42 * R, chatSize, k::BODY, k::AMBER, k::LEFT, true);
+		const float w = k::text(isChattingTeam ? lang::tr("lang_hud_team") : lang::tr("lang_hud_all"), fx, y + 42 * R, chatSize, k::BODY, k::AMBER, k::LEFT, true);
 		const float lineHeight = k::bind(k::BODY, chatSize, y + 42 * R, textTop);
 		glColor3f(1, 1, 1);
 		chatting.print(lineHeight, fx + w, textTop, 0);

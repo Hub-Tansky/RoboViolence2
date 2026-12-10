@@ -1,0 +1,6 @@
+# ROBO-021, test Polish (tests/data/pl.po): Options > Video & audio, with the Language field under Resolution
+expect-scene menu
+menutab video
+wait 2
+screenshot pl-options
+wait 1

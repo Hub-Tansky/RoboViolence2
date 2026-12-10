@@ -51,7 +51,7 @@ One row per module directory. `tools/check-architecture.sh` fails when a directo
 | `masterserver/` | Target `bv2master`; see [README](masterserver/README.md) |
 | `masterserver/src/` | Master server sources |
 | `tests/` | ctest suite (`tests/CMakeLists.txt`, `ctest -N` lists the tests): unit tests, `harness/` in-process server, `corpus/` packet samples, `autotest/` client scripts, `golden/` screenshot goldens, `e2e/` scenarios |
-| `tools/` | Repo checks (`check-*`, guard files), `review.sh`, `merge-risk.py`, generators (placeholders, icons), `lang-check.py`, the glTF to `.DKO` converter (ADR 0070), packaging and release helpers |
+| `tools/` | Repo checks (`check-*`, guard files), `review.sh`, `merge-risk.py`, generators (placeholders, icons), `lang-check.py`, `lang-literals.py` (hard-coded text, ADR ROBO-021), the glTF to `.DKO` converter (ADR 0070), packaging and release helpers |
 | `tools/playtest/` | Playtest pull agent for the owner's Mac (ADR 0017); see [README](tools/playtest/README.md) |
 | `tools/staging/` | Staging pull deploy and health watch (ADR 0018); see [README](tools/staging/README.md) |
 | `packaging/docker/` | Server and master images (`Dockerfile`), master entrypoint, Caddy for the admin APIs; runbook [docs/ops/runbook.md](docs/ops/runbook.md) |
@@ -63,7 +63,7 @@ One row per module directory. `tools/check-architecture.sh` fails when a directo
 | `packaging/windows/` | Inno Setup installer, Windows manifest and resource template |
 | `content/LaunchScript/` | Dedicated-server launch scripts per mode (ADR 0053) |
 | `content/bots/` | Bot names (`main/bots/names.txt` at runtime) |
-| `content/languages/` | English source `en.pot` (translators' template) and translations; see [README](content/languages/README.md) |
+| `content/languages/` | English source `en.pot` (translators' template, every visible string, ADR ROBO-021) and translations; Options > Video & audio picks one at run time; see [README](content/languages/README.md) |
 | `content/maps/` | The owner's maps (not BV2's) |
 | `content/textures/` | The base pack's real images, GPL (the first-run splash, ADR ROBO-275); the build copies them into `main/textures` |
 | `config/` | Example configs with empty secrets; see [README](config/README.md) |

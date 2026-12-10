@@ -94,6 +94,9 @@ public:
 
 	// Creating menu
 	void createMenu();
+	// Set by the Language picker: update() reloads the language and rebuilds the menus (ROBO-021)
+	bool languageChanged = false;
+	void rebuildMenu();
 #endif
 	// Pour créer, join, disconnecter d'une game
 	void host(CString mapName);

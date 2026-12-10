@@ -17,6 +17,7 @@
 */
 
 #include "AssetRegistry.h"
+#include "FontCodes.h"
 
 #ifndef CONSOLE
 
@@ -869,9 +870,7 @@ void CControl::renderLook()
 		else if (style == "BUTTON")
 		{
 			CString label = text;
-			for (int i = 0; i < label.len(); ++i)
-				if (label.s[i] >= 'a' && label.s[i] <= 'z')
-					label.s[i] = (char)(label.s[i] - 'a' + 'A');
+			bv2::upperFontText(label.s);
 			const k::Kind kind = look == LOOK_PRIMARY ? k::PRIMARY : look == LOOK_DESTRUCTIVE ? k::DESTRUCTIVE
 																							  : k::SECONDARY;
 			k::button(label.s, x, y, w, h, kind, check ? k::ACTIVE : state, label.isNull() || icon.isNull() ? nullptr : icon.s);

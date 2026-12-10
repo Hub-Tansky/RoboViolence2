@@ -17,6 +17,7 @@
 */
 
 #include "SqlStatement.h"
+#include "Lang.h"
 #include "AssetRegistry.h"
 #include "Paths.h"
 #include "Scene.h"
@@ -128,6 +129,14 @@ void Scene::update(float delay)
 	}
 #endif
 	frameID++;
+#ifndef CONSOLE
+	if (languageChanged)
+	{
+		languageChanged = false;
+		gameVar.reloadLanguage();
+		rebuildMenu();
+	}
+#endif
 
 	//--- Update master server client
 	if (master) master->update(delay);
@@ -278,14 +287,14 @@ void Scene::render()
 				glColor3f(1,1,1);
 				if (gameVar.r_showStats)
 				{
-					printRightText((float)res[0], 0, 20, CString("FPS : %i", (int)dkcGetFPS()));
-				//dkfPrint(20,0, 0, 0, CString("FPS : %i", (int)dkcGetFPS()).s);
-               //(size,x-width,y,0,text.s);
+					printRightText((float)res[0], 0, 20, CString("%s", lang::format(lang::tr("lang_hud_fps"), {{"fps", std::to_string((int)dkcGetFPS())}}).c_str()));
+					//dkfPrint(20,0, 0, 0, CString("FPS : %i", (int)dkcGetFPS()).s);
+					//(size,x-width,y,0,text.s);
 					//printRightText((float)res[0], 32, 32, CString("NB PARTICLE : %i", gameVar.ro_nbParticle));
-				//	unsigned long byteSent = (client)?bb_clientGetBytesSent(client->uniqueClientID) + bb_serverGetBytesSent() + bb_peerGetBytesSent():0;
-				//	unsigned long byteRecv = (client)?bb_clientGetBytesReceived(client->uniqueClientID) + bb_serverGetBytesReceived() + bb_peerGetBytesReceived():0;
-				//	printRightText((float)res[0], 64, 32, CString("NET BYTE SENT : %i Kb", (int)byteSent / 1024));
-				//	printRightText((float)res[0], 96, 32, CString("NET BYTE RECV : %i Kb", (int)byteRecv / 1024));
+					//	unsigned long byteSent = (client)?bb_clientGetBytesSent(client->uniqueClientID) + bb_serverGetBytesSent() + bb_peerGetBytesSent():0;
+					//	unsigned long byteRecv = (client)?bb_clientGetBytesReceived(client->uniqueClientID) + bb_serverGetBytesReceived() + bb_peerGetBytesReceived():0;
+					//	printRightText((float)res[0], 64, 32, CString("NET BYTE SENT : %i Kb", (int)byteSent / 1024));
+					//	printRightText((float)res[0], 96, 32, CString("NET BYTE RECV : %i Kb", (int)byteRecv / 1024));
 				}
 
 			glPopAttrib();

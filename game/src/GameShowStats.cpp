@@ -19,6 +19,7 @@
 #ifndef CONSOLE
 #include "Game.h"
 #	include "Lang.h"
+#	include "Lang.h"
 #	include "Helper.h"
 #	include "UiGrid.h"
 
@@ -312,13 +313,13 @@ void Game::renderStats()
 			{
          case GAME_TYPE_SND:
 			case GAME_TYPE_DM:
-				renderStatsSlice(CVector4f(0, 0, 0, .75f), gameVar.lang_playerNameC.s, "Kills", "Death", "Damage", "", "", gameVar.lang_pingC.s, vPos);
+				renderStatsSlice(CVector4f(0, 0, 0, .75f), gameVar.lang_playerNameC.s, (char*)lang::tr("lang_scoreboard_kills"), (char*)lang::tr("lang_scoreboard_death"), (char*)lang::tr("lang_scoreboard_damage"), "", "", gameVar.lang_pingC.s, vPos);
 				vPos += 10;
 				renderFFA(ffaTeam, vPos);
 				renderSpectator(spectatorTeam, vPos);
 				break;
 			case GAME_TYPE_TDM:
-				renderStatsSlice(CVector4f(0, 0, 0, .75f), gameVar.lang_playerNameC.s, "Kills", "Death", "Damage", "","", gameVar.lang_pingC.s, vPos);
+				renderStatsSlice(CVector4f(0, 0, 0, .75f), gameVar.lang_playerNameC.s, (char*)lang::tr("lang_scoreboard_kills"), (char*)lang::tr("lang_scoreboard_death"), (char*)lang::tr("lang_scoreboard_damage"), "", "", gameVar.lang_pingC.s, vPos);
 				vPos += 10;
 				if (blueScore >= redScore) 
 				{
@@ -332,8 +333,8 @@ void Game::renderStats()
 				}
 				renderSpectator(spectatorTeam, vPos);
 				break;
-			case GAME_TYPE_CTF:			
-				renderStatsSlice(CVector4f(0, 0, 0, .75f), gameVar.lang_playerNameC.s, "Kills", "Death", "Damage", "Retrn", "Caps", gameVar.lang_pingC.s, vPos);
+			case GAME_TYPE_CTF:
+				renderStatsSlice(CVector4f(0, 0, 0, .75f), gameVar.lang_playerNameC.s, (char*)lang::tr("lang_scoreboard_kills"), (char*)lang::tr("lang_scoreboard_death"), (char*)lang::tr("lang_scoreboard_damage"), (char*)lang::tr("lang_scoreboard_retrn"), (char*)lang::tr("lang_scoreboard_caps"), gameVar.lang_pingC.s, vPos);
 				vPos += 10;
 				if (blueWin >= redWin) 
 				{

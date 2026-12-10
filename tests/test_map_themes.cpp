@@ -60,7 +60,7 @@ int main()
 
 	// Folders and names
 	const char* folders[] = {"wasteland", "foundry", "winter-coming", "scrap-deck"};
-	const char* labels[] = {"Wasteland", "Foundry", "Winter Coming", "Scrap Deck"};
+	const char* labels[] = {"lang_theme_wasteland", "lang_theme_foundry", "lang_theme_winterComing", "lang_theme_scrapDeck"}; // en.pot keys (ROBO-021)
 	for (int l = 0; l < bv2::LOOK_COUNT; ++l)
 	{
 		check(std::strcmp(bv2::LOOK_FOLDERS[l], folders[l]) == 0, "look folder name");

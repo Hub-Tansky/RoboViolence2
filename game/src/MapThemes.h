@@ -24,7 +24,7 @@ namespace bv2
 		LOOK_COUNT
 	};
 	const char* const LOOK_FOLDERS[LOOK_COUNT] = {"wasteland", "foundry", "winter-coming", "scrap-deck"};
-	const char* const LOOK_LABELS[LOOK_COUNT] = {"Wasteland", "Foundry", "Winter Coming", "Scrap Deck"};
+	const char* const LOOK_LABELS[LOOK_COUNT] = {"lang_theme_wasteland", "lang_theme_foundry", "lang_theme_winterComing", "lang_theme_scrapDeck"};
 	// A theme id the table does not know (a newer or broken map) gets this look
 	const MapLook LOOK_FALLBACK = LOOK_WASTELAND;
 

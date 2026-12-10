@@ -36,16 +36,20 @@ static float bakedWidth(const bv2::BakedFont& f, const std::string& text)
 }
 
 // The English texts of en.pot (`msgid "..."`, `msgid_plural "..."`, colour tags dropped), plus strings the HUD
-// builds itself
+// builds itself. Only BV2-era keys (`lang_name`, no area): those screens were laid out for babo.tga. Keys with an area
+// (`lang_options_x`, ROBO-021) are the new GUI's, drawn by UiKit at mock-up sizes; ROBO-319 checks them per box.
 static std::vector<std::string> strings(const char* pot)
 {
 	static const char* const TAGS[] = {"{blue}", "{green}", "{cyan}", "{red}", "{pink}", "{orange}", "{grey}", "{reset}", "{yellow}"};
 	std::vector<std::string> out = {"0123456789", "100", "-999", "99:59"};
 	std::ifstream in(pot);
+	bool legacy = false;
 	for (std::string line; std::getline(in, line);)
 	{
+		if (line.rfind("msgctxt \"lang_", 0) == 0)
+			legacy = line.find('_', 14) == std::string::npos;
 		const size_t open = line.find(" \"");
-		if ((line.rfind("msgid ", 0) != 0 && line.rfind("msgid_plural ", 0) != 0) || line.size() < open + 4)
+		if (!legacy || (line.rfind("msgid ", 0) != 0 && line.rfind("msgid_plural ", 0) != 0) || line.size() < open + 4)
 			continue; // the header's empty msgid too
 		std::string text = line.substr(open + 2, line.size() - open - 3);
 		for (const char* tag : TAGS)

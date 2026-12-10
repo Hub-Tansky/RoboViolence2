@@ -60,6 +60,12 @@ def main():
     if r.returncode != 0 or "which the font lacks" in r.stdout:
         print(f"FAIL polish: exit {r.returncode}\n{r.stdout}")
         failures += 1
+    # ROBO-021: the screenshot goldens' test Polish passes the check
+    shutil.copy(os.path.join(ROOT, "tests", "data", "pl.po"), lang_dir)
+    r = subprocess.run([sys.executable, CHECK, lang_dir], capture_output=True, encoding="utf-8")
+    if r.returncode != 0 or "ok: translations" not in r.stdout:
+        print(f"FAIL tests/data/pl.po: exit {r.returncode}\n{r.stdout}")
+        failures += 1
     with open(os.path.join(lang_dir, "en.pot"), "a", encoding="utf-8") as f:
         f.write('\nmsgctxt "lang_quit"\nmsgid "again"\nmsgstr ""\n')
     os.remove(os.path.join(lang_dir, "pl.po"))

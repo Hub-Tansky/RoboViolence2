@@ -1,0 +1,5 @@
+# ROBO-021, test Polish (tests/data/pl.po): Main menu (Game Browser tab, the one it opens on) after the intro (Phase T7)
+expect-scene menu
+wait 2
+screenshot pl-main-menu
+wait 1

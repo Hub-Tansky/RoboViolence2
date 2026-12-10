@@ -19,6 +19,7 @@
 #include "AssetRegistry.h"
 #include "SkinTexture.h"
 #include "Skins.h"
+#include "Lang.h"
 
 #ifndef CONSOLE
 
@@ -62,7 +63,7 @@ CUserLogin::CUserLogin(CControl * in_parent, CControl * in_alignTo)
 	instance = new CControl(parent, CVector2i(0, 0), in_parent->size, "", this, "FRAME");
 	instance->noFill = true;
 
-	instance->addText(CVector2i(0, u(151)), CVector2i(u(958), u(28)), "Choose your name", 22 * ui::kit::R);
+	instance->addText(CVector2i(0, u(151)), CVector2i(u(958), u(28)), lang::tr("lang_appearance_chooseYourName"), 22 * ui::kit::R);
 	txt_playerName = new CControl(instance, CVector2i(0, u(181)), CVector2i(std::min(u(958), w), u(46)), gameVar.cl_playerName, this, "EDIT");
 	txt_playerName->fontSize = 25 * ui::kit::R;
 	txt_playerName->SetMaxCarac(24);
@@ -259,15 +260,15 @@ void CUserLogin::Paint(CControl* control)
 	const bool hot = menuManager.hoveringControl == control;
 	if (control == instance)
 	{
-		k::pageTitle("Appearance", "Choose the name and skin other players see in matches.", x, y);
+		k::pageTitle(lang::tr("lang_menu_appearance"), lang::tr("lang_appearance_chooseTheNameAndSkin"), x, y);
 		const float sw = std::min(956 * R, w);
-		k::text("Skin", x, y + 243 * R, 37 * R, k::HEADING);
+		k::text(lang::tr("lang_appearance_skin"), x, y + 243 * R, 37 * R, k::HEADING);
 		k::line(x, y + 286 * R, x + sw);
 		const float px = x + 990 * R, pw = x + w - px;
-		k::text("Skin preview", px, y + 151 * R, 37 * R, k::HEADING);
+		k::text(lang::tr("lang_appearance_skinPreview"), px, y + 151 * R, 37 * R, k::HEADING);
 		k::line(px, y + 194 * R, px + pw);
 		k::plate(px, y + 215 * R, pw, 480 * R, k::PANEL);
-		k::text(bv2::skins::displayName(gameVar.cl_skin.s).c_str(), px, y + 708 * R, 37 * R, k::HEADING);
+		k::text(lang::tr(bv2::skins::displayName(gameVar.cl_skin.s).c_str()), px, y + 708 * R, 37 * R, k::HEADING);
 		return;
 	}
 	for (int i = 0; i < CARDS; ++i)
@@ -286,13 +287,13 @@ void CUserLogin::Paint(CControl* control)
 			const bool faces = bv2::fullColourSkinsInstalled();
 			const unsigned int tex = k::texture((faces ? bv2::skins::colourId(name) : bv2::skins::legacyId(bv2::skins::legacyName(name))).c_str());
 			k::imagePart(tex, x + (w - 84 * R) / 2, y + 7 * R, 84 * R, 86 * R, FACE_U0, FACE_V0, FACE_U1, FACE_V1);
-			k::text(bv2::skins::displayName(name).c_str(), x + w / 2, y + 98 * R, 22 * R, k::BODY_STRONG, selected ? k::AMBER : k::INK, k::CENTRE);
+			k::text(lang::tr(bv2::skins::displayName(name).c_str()), x + w / 2, y + 98 * R, 22 * R, k::BODY_STRONG, selected ? k::AMBER : k::INK, k::CENTRE);
 			return;
 		}
 	if (control == fld_page)
 	{
 		const int pages = std::max(1, ((int)skinChoices.size() + CARDS - 1) / CARDS);
-		k::field(CString("Page %i of %i", page + 1, pages).s, x, y, w, h, hot ? k::HOVER : k::NORMAL, k::FIELD_CYCLE);
+		k::field(lang::format(lang::tr("lang_appearance_page"), {{"page", std::to_string(page + 1)}, {"pages", std::to_string(pages)}}).c_str(), x, y, w, h, hot ? k::HOVER : k::NORMAL, k::FIELD_CYCLE);
 		return;
 	}
 	if (control == pic_babo)

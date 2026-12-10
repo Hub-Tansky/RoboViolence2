@@ -21,6 +21,9 @@
 #ifndef CONSOLE
 
 #include "Scene.h"
+#	include "Lang.h"
+
+extern CControl* btn_resume;
 
 // Creating menu
 void Scene::createMenu()
@@ -37,6 +40,28 @@ void Scene::createMenu()
 
 	//--- Create the main tab container
 	mainTab = new CMainTab(menuManager.root);
+}
+
+// A language change: the menus are built from the texts, so build them again and show Options > Video & audio, where
+// the picker is (ROBO-021)
+void Scene::rebuildMenu()
+{
+	const bool resume = btn_resume && btn_resume->enable;
+	const bool visible = menuManager.root->visible;
+	for (CPanel* page : std::initializer_list<CPanel*>{mainTab->profile, mainTab->browser, mainTab->host, mainTab->editor, mainTab->option, mainTab->welcome})
+		delete page;
+	delete menuManager.root; // and every control under it
+	delete mainTab;
+	createMenu();
+	btn_resume->enable = resume;
+	menuManager.root->visible = visible;
+	mainTab->showTab(mainTab->btn_option, mainTab->option);
+	mainTab->option->showSub(COption::SUB_VIDEO);
+	if (client) // the in-match menu's own buttons
+	{
+		client->btn_disconnect->text = lang::tr("lang_disconnect");
+		client->btn_mainMenu->text = lang::tr("lang_match_mainMenu");
+	}
 }
 
 #endif

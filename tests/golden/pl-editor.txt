@@ -1,0 +1,7 @@
+# ROBO-021, test Polish (tests/data/pl.po): the map editor on a new 32 x 32 map (tool and file rows, status line)
+expect-scene menu
+edit PlTest 32 32
+expect-scene editor
+wait 2
+screenshot pl-editor
+wait 1

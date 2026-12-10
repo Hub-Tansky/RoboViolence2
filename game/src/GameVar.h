@@ -568,6 +568,8 @@ public:
 	// Load languageFile (relative to the data root; empty: the OS language) over en.pot and refresh the weapon names;
 	// call after pathsInit()
 	bool reloadLanguage();
+	// The folders languages load from: the package's main/languages/, then a BV2_DATA_DIR pack's
+	std::vector<std::string> languageDirs();
 	bool isLanguageLoaded();
 #endif
 };

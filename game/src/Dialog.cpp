@@ -17,6 +17,7 @@
 */
 
 #include "AssetRegistry.h"
+#include "Lang.h"
 
 #ifndef CONSOLE
 #include "Dialog.h"
@@ -34,9 +35,10 @@ namespace
 	class QuitDialog : public IDialog
 	{
 	public:
-		explicit QuitDialog(unsigned int font) : IDialog(font, "Quit game?", CVector2i(ui::kit::u(614), 0), ButtonsOKCancel)
+		explicit QuitDialog(unsigned int font)
+			: IDialog(font, lang::tr("lang_dialog_quitGame"), CVector2i(ui::kit::u(614), 0), ButtonsOKCancel)
 		{
-			setLabels("Quit");
+			setLabels(lang::tr("lang_quit"));
 			btn_ok->look = CControl::LOOK_PRIMARY;
 			btn_ok->defaultButton = true;
 		}
@@ -53,13 +55,13 @@ namespace
 
 	public:
 		PasswordDialog(unsigned int font, const CString& server, const CString& in_address)
-			: IDialog(font, "Server password", CVector2i(ui::kit::u(654), ui::kit::u(130)), ButtonsOKCancel), address(in_address)
+			: IDialog(font, lang::tr("lang_browser_serverPassword"), CVector2i(ui::kit::u(654), ui::kit::u(130)), ButtonsOKCancel), address(in_address)
 		{
 			using ui::kit::u;
-			setLabels("Join");
+			setLabels(lang::tr("lang_browser_join"));
 			const int w = dialogFrame->size[0];
-			dialogFrame->addText(CVector2i(0, 0), CVector2i(w, u(34)), CString("Enter the password to join %s.", server.s), 26 * ui::kit::R);
-			dialogFrame->addText(CVector2i(0, u(48)), CVector2i(w, u(28)), "Server password", 22 * ui::kit::R);
+			dialogFrame->addText(CVector2i(0, 0), CVector2i(w, u(34)), CString("%s", lang::format(lang::tr("lang_dialog_enterPassword"), {{"server", server.s}}).c_str()), 26 * ui::kit::R);
+			dialogFrame->addText(CVector2i(0, u(48)), CVector2i(w, u(28)), lang::tr("lang_browser_serverPassword"), 22 * ui::kit::R);
 			field = new CControl(dialogFrame, CVector2i(0, u(78)), CVector2i(w, u(46)), "", this, "EDIT");
 			field->password = true;
 			field->fontSize = 25 * ui::kit::R;
@@ -100,21 +102,21 @@ namespace
 
 	public:
 		explicit NewMapDialog(unsigned int font)
-			: IDialog(font, "New map", CVector2i(ui::kit::u(654), ui::kit::u(254)), ButtonsOKCancel)
+			: IDialog(font, lang::tr("lang_editor_newMap"), CVector2i(ui::kit::u(654), ui::kit::u(254)), ButtonsOKCancel)
 		{
 			using ui::kit::u;
 			const float R = ui::kit::R;
-			setLabels("Create map");
+			setLabels(lang::tr("lang_dialog_createMap"));
 			const int w = dialogFrame->size[0], col = (w - u(20)) / 2;
-			dialogFrame->addText(CVector2i(0, 0), CVector2i(col, u(28)), "Map name", 22 * R);
-			dialogFrame->addText(CVector2i(col + u(20), 0), CVector2i(col, u(28)), "Author", 22 * R);
+			dialogFrame->addText(CVector2i(0, 0), CVector2i(col, u(28)), lang::tr("lang_dialog_mapName"), 22 * R);
+			dialogFrame->addText(CVector2i(col + u(20), 0), CVector2i(col, u(28)), lang::tr("lang_editor_author"), 22 * R);
 			name = new CControl(dialogFrame, CVector2i(0, u(30)), CVector2i(col, u(46)), "", this, "EDIT");
 			name->SetMaxCarac(15);
 			author = new CControl(dialogFrame, CVector2i(col + u(20), u(30)), CVector2i(col, u(46)), gameVar.cl_mapAuthorName, this, "EDIT");
 			author->SetMaxCarac(24);
-			dialogFrame->addText(CVector2i(0, u(100)), CVector2i(w, u(34)), "Enter 16-64 tiles for each side.", 25 * R);
-			dialogFrame->addText(CVector2i(0, u(146)), CVector2i(col, u(28)), "Width", 22 * R);
-			dialogFrame->addText(CVector2i(col + u(20), u(146)), CVector2i(col, u(28)), "Height", 22 * R);
+			dialogFrame->addText(CVector2i(0, u(100)), CVector2i(w, u(34)), lang::tr("lang_dialog_enter1664TilesFor"), 25 * R);
+			dialogFrame->addText(CVector2i(0, u(146)), CVector2i(col, u(28)), lang::tr("lang_dialog_width"), 22 * R);
+			dialogFrame->addText(CVector2i(col + u(20), u(146)), CVector2i(col, u(28)), lang::tr("lang_dialog_height"), 22 * R);
 			width = spin(0, u(176), col);
 			height = spin(col + u(20), u(176), col);
 			for (CControl* field : {name, author})
@@ -185,9 +187,9 @@ IDialog::IDialog(unsigned int font, CString dialogTitle, CVector2i size, DialogB
 	const bool ok = buttons == ButtonsOK || buttons == ButtonsOKCancel, cancel = buttons == ButtonsOKCancel || buttons == ButtonsYesNoCancel;
 	const bool yesNo = buttons == ButtonsYesNo || buttons == ButtonsYesNoCancel;
 	btn_ok = ok ? new CControl(dialogFrameButtons, CVector2i(0, 0), CVector2i(0, 0), "OK", this, "BUTTON") : 0;
-	btn_yes = yesNo ? new CControl(dialogFrameButtons, CVector2i(0, 0), CVector2i(0, 0), "Yes", this, "BUTTON") : 0;
-	btn_no = yesNo ? new CControl(dialogFrameButtons, CVector2i(0, 0), CVector2i(0, 0), "No", this, "BUTTON") : 0;
-	btn_cancel = cancel ? new CControl(dialogFrameButtons, CVector2i(0, 0), CVector2i(0, 0), "Cancel", this, "BUTTON") : 0;
+	btn_yes = yesNo ? new CControl(dialogFrameButtons, CVector2i(0, 0), CVector2i(0, 0), lang::tr("lang_yesQ"), this, "BUTTON") : 0;
+	btn_no = yesNo ? new CControl(dialogFrameButtons, CVector2i(0, 0), CVector2i(0, 0), lang::tr("lang_noQ"), this, "BUTTON") : 0;
+	btn_cancel = cancel ? new CControl(dialogFrameButtons, CVector2i(0, 0), CVector2i(0, 0), lang::tr("lang_cancel"), this, "BUTTON") : 0;
 	layoutButtons();
 	menuManager.showDialog(this);
 }
