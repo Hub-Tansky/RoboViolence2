@@ -4,7 +4,8 @@
 Each map: a valid map name (the rule of bv2::isMapName, game/src/Paths.cpp), version 20202 or 20203 (with the decoration section), a sane size, author set, every spawn and both flag pods on a
 passable cell inside the map, all of them in one connected area, and flag pods at height 0: ServerCTF.cpp picks up a
 flag within 0.25 of the pod measured with the player at z 0, so a pod at z 0.25 can never be taken. The CTF, TDM and
-FFA launch scripts name only maps that exist here.
+FFA launch scripts name only maps that exist here. Each map shows the look the owner chose for it (ROBO-329): the theme id in
+its header maps to a look through THEME_LOOKS in game/src/MapThemes.h.
 
 Usage: test_content_maps.py <repo root>
 """
@@ -18,6 +19,20 @@ DEVICE_NAMES = {"CON", "PRN", "AUX", "NUL"} | {f"{d}{i}" for d in ("COM", "LPT")
 root = sys.argv[1]
 maps_dir = os.path.join(root, "content", "maps")
 failures = []
+# The look of each game map (ROBO-329, owner 2026-12-10)
+LOOKS = {
+    "DM-CyberLab": "SCRAP_DECK", "DirtyTroll": "SCRAP_DECK", "Relay": "SCRAP_DECK",
+    "DM-LongDesert": "WASTELAND", "GrimSiege": "WASTELAND",
+    "DM-Hangar": "FOUNDRY", "Rig": "FOUNDRY", "ThunderWorld": "FOUNDRY",
+    "DM-RebelBunker": "WINTER_COMING", "RuinDome": "WINTER_COMING",
+}
+
+
+def theme_looks():
+    """THEME_LOOKS from MapThemes.h: the look of each theme id, in id order"""
+    header = open(os.path.join(root, "game", "src", "MapThemes.h")).read()
+    table = re.search(r"THEME_LOOKS\[\] = \{(.*?)\};", header, re.S).group(1)
+    return re.findall(r"LOOK_([A-Z_]+),", table)
 
 
 def fail(msg):
@@ -37,6 +52,13 @@ def check_map(path):
     author = data[4:29].split(b"\0")[0].decode("latin1")
     if not author:
         fail(f"{name}: no author")
+    theme, = struct.unpack_from("<h", data, 29)
+    looks = theme_looks()
+    look = looks[theme] if 0 <= theme < len(looks) else "WASTELAND"  # LOOK_FALLBACK
+    if name not in LOOKS:
+        fail(f"{name}: no look chosen for it in LOOKS")
+    elif look != LOOKS[name]:
+        fail(f"{name}: theme id {theme} shows {look}, want {LOOKS[name]}")
     w, h = struct.unpack_from("<hh", data, 33)
     if not (8 <= w <= 128 and 8 <= h <= 128):
         return fail(f"{name}: size {w}x{h}")
