@@ -1,0 +1,80 @@
+name: art-pack
+# The art pack game/src/ArtPack.cpp pins, checked for real (ROBO-315, ADR ROBO-315): CI builds use RV2_ASSETS=none and
+# every other art-pack test runs on the flat-colour fixture (ROBO-264), so only this job sees the pack players download.
+# It downloads the pinned pack, checks byte count, SHA-256 and check-pack.py --base (tests/real_art_pack.py), then runs
+# the art-pack client tests on it with RV2_TEST_ART_PACK: the four map looks, a CTF capture and the art-pack-* screenshot
+# scripts, failing on any asset the client could not load. The screenshots are an artifact for a look, not goldens.
+# On a PR that changes the pin, nightly on main (a failure pings ntfy), and by hand.
+on:
+  pull_request:
+    paths:
+      - game/src/ArtPack.cpp
+      - tests/real_art_pack.py
+      - tests/test_real_art_pack.py
+      - tests/art_pack_fixture.py
+      - tests/run_autotest.py
+      - tests/screenshots.py
+      - tests/e2e/e2e.py
+      - .github/workflows/art-pack.yml
+  schedule:
+    - cron: '17 4 * * *'  # 04:17 UTC daily, after flake-watch
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: art-pack-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}  # a hand-started run never cancels the nightly
+jobs:
+  art-pack:
+    name: art-pack (not required)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-vcpkg
+        id: setup
+        with:
+          cache-key: linux-x64-asan
+      - name: Extra packages
+        run: sudo apt-get install -y xvfb libgl1-mesa-dri
+      - name: The pinned art pack matches its pin and passes check-pack.py
+        id: pack
+        timeout-minutes: 15  # step timeouts fail the step, so the ping still runs (a job timeout would skip it)
+        run: python3 -B tests/real_art_pack.py "$RUNNER_TEMP/art-pack" --cache "$RUNNER_TEMP/art-cache"
+      - run: cmake --preset linux-x64-asan
+      - run: cmake --build --preset linux-x64-asan
+      - name: Art-pack client tests on the real pack
+        id: tests
+        timeout-minutes: 30
+        env:
+          ASAN_OPTIONS: detect_leaks=0
+          RV2_TEST_ART_PACK: ${{ runner.temp }}/art-pack
+        run: >-
+          ctest --test-dir build/linux-x64-asan --output-on-failure --no-tests=error
+          -R '^(autotest_art_pack_looks|e2e_ctf_capture_art_pack|screenshot_art-pack-.*)$'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: art-pack-screenshots
+          path: build/linux-x64-asan/test-scratch/screenshots/*-real.png
+          if-no-files-found: ignore
+      # Same ntfy call as flake-watch: the topic is a secret, so it reaches curl as config on stdin
+      - name: Ping the owner
+        if: failure() && github.event_name == 'schedule'
+        shell: bash
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          PACK: ${{ steps.pack.outcome }}
+          TESTS: ${{ steps.tests.outcome }}
+        run: |
+          if [ -z "$NTFY_TOPIC" ]; then echo "No NTFY_TOPIC secret: no notification"; exit 0; fi
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [ "$PACK" = "failure" ]; then what="the pinned art pack fails its pin or check-pack.py"
+          elif [ "$TESTS" = "failure" ]; then what="a client test fails on the pinned art pack"
+          else what="setup or build failed, not the art pack"; fi
+          printf 'url = "https://ntfy.sh/%s"\n' "$NTFY_TOPIC" |
+            curl -fsS --max-time 10 -K - -H "Title: RV2 art pack check failed" -H "Click: $url" \
+              -d "${GITHUB_SHA::7} $what. $url" > /dev/null
+          echo "notified: $what"
