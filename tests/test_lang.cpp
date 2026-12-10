@@ -149,7 +149,7 @@ int main(int argc, char ** argv)
 	check(lang::pickFile({dir}, {"pl_PL", "de"}) == dir + "pl_PL.po", "exact ll_CC first");
 	check(lang::pickFile({dir}, {"de_AT"}) == dir + "de.po", "ll when ll_CC is missing");
 	check(lang::pickFile({dir}, {"ja_JP", "pl_CA"}) == dir + "pl.po", "PO without glyphs skipped");
-	check(lang::pickFile({dir}, {"en_US", "de"}) == dir + "de.po", "no en.po: the next language");
+	check(lang::pickFile({dir}, {"en_US", "de"}).empty() && lang::pickFile({dir}, {"en", "de"}).empty(), "English preferred stays English");
 	check(lang::pickFile({dir}, {"xx"}).empty() && lang::pickFile({dir}, {}).empty(), "unknown locale: English");
 
 	// Several folders (package, then player's data): a name in an earlier folder wins, a later folder fills gaps

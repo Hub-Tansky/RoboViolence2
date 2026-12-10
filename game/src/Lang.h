@@ -33,7 +33,7 @@ namespace lang
 	bool readPo(const std::string& path, Catalog& out, bool* allGlyphs, bool source = false);
 	// The file for the OS locales ("ll_CC" or "ll", most preferred first): <dir>ll_CC.po, then <dir>ll.po, each name in
 	// every dir in order (the package's, then the player's data), skipping a PO the font can't render; "" (English)
-	// when none exists. dirs[0] holds en.pot.
+	// when none exists or an English locale comes first. dirs[0] holds en.pot.
 	std::string pickFile(const std::vector<std::string> & dirs, const std::vector<std::string> & locales);
 	// The saved languageFile to use: "" (the OS language) for a .lang path, the format before ROBO-317, so old
 	// configs follow the OS (PNS-47)

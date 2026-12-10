@@ -408,6 +408,8 @@ namespace lang
 		readPo(dirs[0] + "en.pot", english, 0, true);
 		for (size_t i = 0; i < locales.size(); ++i)
 		{
+			if (locales[i] == "en" || locales[i].compare(0, 3, "en_") == 0)
+				return ""; // English comes first: en.pot is English
 			std::vector<std::string> names(1, locales[i]);
 			size_t us = locales[i].find('_');
 			if (us != std::string::npos)
