@@ -10,7 +10,11 @@ on:
     paths:
       - game/src/ArtPack.cpp
       - tests/real_art_pack.py
+      - tests/test_real_art_pack.py
       - tests/art_pack_fixture.py
+      - tests/run_autotest.py
+      - tests/screenshots.py
+      - tests/e2e/e2e.py
       - .github/workflows/art-pack.yml
   schedule:
     - cron: '17 4 * * *'  # 04:17 UTC daily, after flake-watch
@@ -19,7 +23,7 @@ permissions:
   contents: read
 concurrency:
   group: art-pack-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}  # a hand-started run never cancels the nightly
 jobs:
   art-pack:
     name: art-pack (not required)
@@ -37,11 +41,13 @@ jobs:
         run: sudo apt-get install -y xvfb libgl1-mesa-dri
       - name: The pinned art pack matches its pin and passes check-pack.py
         id: pack
+        timeout-minutes: 15  # step timeouts fail the step, so the ping still runs (a job timeout would skip it)
         run: python3 -B tests/real_art_pack.py "$RUNNER_TEMP/art-pack" --cache "$RUNNER_TEMP/art-cache"
       - run: cmake --preset linux-x64-asan
       - run: cmake --build --preset linux-x64-asan
       - name: Art-pack client tests on the real pack
         id: tests
+        timeout-minutes: 30
         env:
           ASAN_OPTIONS: detect_leaks=0
           RV2_TEST_ART_PACK: ${{ runner.temp }}/art-pack

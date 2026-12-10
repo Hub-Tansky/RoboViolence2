@@ -50,7 +50,12 @@ def fetch(pin, cache):
     if not (os.path.exists(archive) and sha256(archive) == pin["sha256"]):
         print(f"downloading {pin['url']}")
         with urllib.request.urlopen(pin["url"], timeout=120) as r, open(archive + ".part", "wb") as f:
-            shutil.copyfileobj(r, f)
+            got = 0
+            while block := r.read(1 << 16):  # stop past the pinned size: a wrong URL can't fill the disk
+                got += len(block)
+                if got > pin["bytes"]:
+                    break
+                f.write(block)
         os.replace(archive + ".part", archive)
     size, digest = os.path.getsize(archive), sha256(archive)
     if digest != pin["sha256"]:

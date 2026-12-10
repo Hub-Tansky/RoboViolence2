@@ -79,5 +79,20 @@ with tempfile.TemporaryDirectory() as d:
     code, text = run(d, pin_file(d, data, "file://" + src))
     check("no pack.tsv fails", code == 1 and "pack.tsv" in text, text)
 
+# Each MISSING prefix is still printed by the client (a fixed typo there would blind the check), and missing_assets
+# reports load failures only on the real pack
+sources = {"Cannot open texutre file: ": "engine/zeven/src/dkt.cpp", "dks: cannot load ": "engine/zeven/src/dks.cpp",
+           "asset: unknown id ": "game/src/AssetRegistry.cpp"}
+for prefix, src in sources.items():
+    check(f"{prefix!r} in the MISSING pattern", prefix in art_pack_fixture.MISSING.pattern)
+    check(f"{src} prints {prefix!r}", prefix.split("%")[0] in open(os.path.join(HERE, "..", src), errors="replace").read())
+log = "x\nCannot open texutre file: main/a.png\ndks: cannot load b.wav\nok\n"
+os.environ.pop("RV2_TEST_ART_PACK", None)
+check("fixture: no missing-asset check", art_pack_fixture.missing_assets(log) == [])
+os.environ["RV2_TEST_ART_PACK"] = "/nonexistent"
+check("real pack: load failures listed",
+      art_pack_fixture.missing_assets(log) == ["Cannot open texutre file: main/a.png", "dks: cannot load b.wav"])
+del os.environ["RV2_TEST_ART_PACK"]
+
 print("ok" if failures == 0 else f"{failures} failure(s)")
 sys.exit(1 if failures else 0)
