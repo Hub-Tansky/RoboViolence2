@@ -86,7 +86,7 @@ Editor2::Editor2(CString mapName, unsigned int font, int sizeX, int sizeY)
 	tools.push_back(new ToolAddLine(ToolAddLine::LINE_VERTICAL));
 	tools.push_back(new ToolRemoveLine(ToolRemoveLine::LINE_HORIZONTAL));
 	tools.push_back(new ToolRemoveLine(ToolRemoveLine::LINE_VERTICAL));
-	tools.push_back(new ToolDecor()); // 18
+	tools.push_back(new ToolDecor()); // TOOL_DECOR
 
 	// Editor root
 	editorRoot = new CControl();
@@ -697,7 +697,7 @@ namespace
 								 {&Editor2::btn_block3, 4, "Wall height 3", "3", "brush", 0},
 								 {&Editor2::btn_block4, 5, "Wall height 4", "4", "brush", 0},
 								 {&Editor2::btn_block5, 6, "Wall height 5", "5", "brush", 0},
-								 {&Editor2::btn_decor, 18, "Decoration", "K", "brush", 0},
+								 {&Editor2::btn_decor, TOOL_DECOR, "Decoration", "K", "brush", 0},
 								 {&Editor2::btn_spawn, 11, "Shared spawn", "U", "player", 0},
 								 {&Editor2::btn_blueSpawn, 13, "Blue spawn", "J", "player", 1},
 								 {&Editor2::btn_redSpawn, 12, "Red spawn", "M", "player", 2},
@@ -739,7 +739,7 @@ void Editor2::Paint(CControl* control)
 																						: "Map settings";
 		k::text(section, x + 29 * R, y + 176 * R, 37 * R, k::HEADING);
 		k::line(x + 29 * R, y + 219 * R, x + w - 29 * R);
-		if (frameTerrain->visible && active == 18)
+		if (frameTerrain->visible && active == TOOL_DECOR)
 		{
 			const char* hints[4] = {"Left: floor plate or wall top", "Right: floor decal or wall side", "Shift + left: wall-top prop",
 									"Shift + right: back to automatic"};
@@ -862,7 +862,7 @@ void Editor2::Click(CControl* control)
 	}
 	if (control == btn_decor)
 	{
-		ActivateTool(18);
+		ActivateTool(TOOL_DECOR);
 		return;
 	}
 	if (control == btn_redFlag)

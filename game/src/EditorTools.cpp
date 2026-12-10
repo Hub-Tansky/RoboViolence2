@@ -565,6 +565,7 @@ void ToolAddLine::LeftClick(Editor2 * editor, float delay)
 		{
 			map_cell * temp = editor->map->cells;
 			editor->map->size[1] += 1;
+			bv2::decor::shiftOverrides(editor->map->decorOverrides, 1, editor->cellCursor[1], 1); // ROBO-298
 			editor->map->cells = new map_cell[editor->map->size[0] * editor->map->size[1]];
 			// Copy old cells
 			for(int j = 0; j < editor->cellCursor[1]; ++j)
@@ -640,6 +641,7 @@ void ToolAddLine::LeftClick(Editor2 * editor, float delay)
 		{
 			map_cell * temp = editor->map->cells;
 			editor->map->size[0] += 1;
+			bv2::decor::shiftOverrides(editor->map->decorOverrides, 0, editor->cellCursor[0], 1); // ROBO-298
 			editor->map->cells = new map_cell[editor->map->size[0] * editor->map->size[1]];
 			// Copy old cells
 			for(int j = 0; j < editor->map->size[1]; ++j)
@@ -794,6 +796,7 @@ void ToolRemoveLine::LeftClick(Editor2 * editor, float delay)
 		{
 			map_cell * temp = editor->map->cells;
 			editor->map->size[1] -= 1;
+			bv2::decor::shiftOverrides(editor->map->decorOverrides, 1, editor->cellCursor[1], -1); // ROBO-298
 			editor->map->cells = new map_cell[editor->map->size[0] * editor->map->size[1]];
 			// Copy old cells
 			for(int j = 0; j < editor->cellCursor[1]; ++j)
@@ -858,6 +861,7 @@ void ToolRemoveLine::LeftClick(Editor2 * editor, float delay)
 		{
 			map_cell * temp = editor->map->cells;
 			editor->map->size[0] -= 1;
+			bv2::decor::shiftOverrides(editor->map->decorOverrides, 0, editor->cellCursor[0], -1); // ROBO-298
 			editor->map->cells = new map_cell[editor->map->size[0] * editor->map->size[1]];
 			// Copy old cells
 			for(int j = 0; j < editor->map->size[1]; ++j)

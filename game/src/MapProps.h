@@ -49,6 +49,9 @@ namespace bv2
 			{160, 80}, // Scrap Deck: tyres, doors, drums, an exhaust pipe (cell 5, smoking: ROBO-311)
 		};
 
+		// MapOverrides.h cycles prop overrides over cells 4 .. 15 and checks decal cells against a 4 x 4 atlas
+		static_assert(PC_LOOSE_FIRST == 4 && PC_COUNT == 16, "update overrideChoices in MapOverrides.h");
+
 		const int RUN_MIN = 3; // a run needs this many cells of one straight wall of one height
 		const int RUN_MAX = 6;
 

@@ -28,6 +28,8 @@
 class ITool;
 class IDialog;
 
+const size_t TOOL_DECOR = 18; // ROBO-298: index of ToolDecor in Editor2::tools
+
 class Editor2 : public CListener
 {
 public:

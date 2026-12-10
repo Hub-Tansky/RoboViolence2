@@ -64,7 +64,7 @@ int main()
 	check(readOverrides(bad, g.w, g.h, r) && r.cells.size() == 1, "out-of-map and unknown-kind overrides are dropped");
 	Buffer huge;
 	huge.put(g.w * g.h * OV_KIND_COUNT + 1);
-	check(!readOverrides(huge, g.w, g.h, r), "an impossible count fails the map");
+	check(!readOverrides(huge, g.w, g.h, r) && r.cells.empty(), "an impossible count is rejected and reads as no overrides");
 	Buffer empty;
 	writeOverrides(empty, Overrides());
 	check(readOverrides(empty, g.w, g.h, r) && r.cells.empty(), "an empty section is no overrides");
@@ -114,10 +114,22 @@ int main()
 	check(takeDecorSection(version) && version == 20202, "20203 reads as 20202 with the section");
 	check(!takeDecorSection(version) && version == 20202, "20202 has no section");
 
+	int v;
+	// inserting or removing a row or column moves the overrides with their cells
+	Overrides m;
+	m.set(2, 1, OV_WALL_TOP, BASE_FILL_B);
+	m.set(2, 3, OV_FLOOR_PLATE, 1);
+	m.set(4, 3, OV_PROP, 5);
+	shiftOverrides(m, 1, 2, 1); // a row inserted at y 2
+	check(m.get(2, 1, OV_WALL_TOP, v) && m.get(2, 4, OV_FLOOR_PLATE, v) && m.get(4, 4, OV_PROP, v) && m.cells.size() == 3,
+		  "an inserted row moves the overrides at and above it");
+	shiftOverrides(m, 0, 4, -1); // column x 4 removed
+	check(!m.get(4, 4, OV_PROP, v) && m.get(2, 4, OV_FLOOR_PLATE, v) && m.cells.size() == 2,
+		  "a removed column takes its overrides with it");
+
 	// the editor's cycle: auto, each choice, then auto again
 	Overrides c;
 	const size_t n = overrideChoices(OV_WALL_TOP, 6).size();
-	int v;
 	for (size_t i = 0; i < n; ++i)
 	{
 		cycleOverride(c, 1, 1, OV_WALL_TOP, 6);

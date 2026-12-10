@@ -48,6 +48,23 @@ namespace bv2
 			}
 		};
 
+		// The editor inserts (delta 1) or removes (delta -1) row or column `at` along axis 0 (x) or 1 (y): overrides move
+		// with their cells, and a removed line's go with it
+		inline void shiftOverrides(Overrides& o, int axis, int at, int delta)
+		{
+			std::map<std::tuple<int, int, int>, int> moved;
+			for (const auto& e : o.cells)
+			{
+				int c[2] = {std::get<0>(e.first), std::get<1>(e.first)};
+				if (delta < 0 && c[axis] == at)
+					continue;
+				if (c[axis] >= at)
+					c[axis] += delta;
+				moved[std::make_tuple(c[0], c[1], std::get<2>(e.first))] = e.second;
+			}
+			o.cells.swap(moved);
+		}
+
 		// The choices the editor cycles through for a kind, in order; past the last one the cell goes back to auto
 		inline std::vector<int> overrideChoices(int kind, int plateCount)
 		{
@@ -147,7 +164,7 @@ namespace bv2
 			}
 		}
 
-		// Overrides outside a w x h map or of an unknown kind are dropped; false when the count is impossible. Without the
+		// Overrides outside a w x h map or of an unknown kind are dropped; an impossible count reads as no overrides (false). Without the
 		// section (a 20202 map) it reads nothing.
 		template <class In>
 		bool readOverrides(In& in, int w, int h, Overrides& o, bool present = true)
