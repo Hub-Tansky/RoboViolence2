@@ -1153,8 +1153,9 @@ bool GameVar::reloadLanguage()
 	languageLoaded = lang::load(dir, file, catalog);
 	if (!languageLoaded) return false;
 	lang::use(catalog);
-	for (int i=0;i<(int)langs.size();++i)
-		*(langs[i].varPtr) = CString("%s", lang::tr(langs[i].varName.s));
+	for (int i = 0; i < (int)langs.size(); ++i)
+		if (catalog.texts.count(langs[i].varName.s)) // a member en.pot lacks stays as it is (empty)
+			*(langs[i].varPtr) = CString("%s", lang::tr(langs[i].varName.s));
 	weapons[WEAPON_DUAL_MACHINE_GUN]->weaponName = lang_dualMachineGun;
 	weapons[WEAPON_SMG]->weaponName = lang_subMachineGun;
 	weapons[WEAPON_CHAIN_GUN]->weaponName = lang_changGun;

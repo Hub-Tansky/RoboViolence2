@@ -10,7 +10,7 @@ The game's strings. Format and fallback: [ADR 0011](../../docs/decisions/0011-ge
 ## Text rules (en.pot and every translation)
 
 - Placeholders are named: `{player} joined the game`. A translation may move them but must keep every one and add none.
-- Colours are tags: `{blue} {green} {cyan} {red} {pink} {orange} {grey} {yellow}`, `{reset}` back to white. Keep the same tags; `\x` escapes are rejected.
+- Colours are tags: `{blue} {green} {cyan} {red} {pink} {orange} {grey} {yellow}`, `{reset}` back to white. Keep the same tags; `\x` escapes (the old format) make the whole file fail to load: rewrite them as tags.
 - Plurals: `msgid_plural` in `en.pot`; a translation sets `Plural-Forms` in its header and fills `msgstr[0]` to `msgstr[n-1]` in that order. `{n}` is the count.
 - No sentences built from pieces and no gendered wording about players (`{oldName} is now {newName}`, not "changed his name").
 - In code: `lang::tr("lang_x")`, `lang::format(text, {{"player", name}})`, `lang::trn("lang_x", count)` (`game/src/Lang.h`).
