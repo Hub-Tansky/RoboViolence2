@@ -29,10 +29,10 @@ LOOKS = {
 
 
 def theme_looks():
-    """THEME_LOOKS from MapThemes.h: the look of each theme id, in id order"""
+    """THEME_LOOKS and LOOK_FALLBACK from MapThemes.h: the look of each theme id in id order, and of an unknown id"""
     header = open(os.path.join(root, "game", "src", "MapThemes.h")).read()
     table = re.search(r"THEME_LOOKS\[\] = \{(.*?)\};", header, re.S).group(1)
-    return re.findall(r"LOOK_([A-Z_]+),", table)
+    return re.findall(r"LOOK_([A-Z_]+),", table), re.search(r"LOOK_FALLBACK = LOOK_([A-Z_]+);", header).group(1)
 
 
 def fail(msg):
@@ -53,8 +53,8 @@ def check_map(path):
     if not author:
         fail(f"{name}: no author")
     theme, = struct.unpack_from("<h", data, 29)
-    looks = theme_looks()
-    look = looks[theme] if 0 <= theme < len(looks) else "WASTELAND"  # LOOK_FALLBACK
+    looks, fallback = theme_looks()
+    look = looks[theme] if 0 <= theme < len(looks) else fallback
     if name not in LOOKS:
         fail(f"{name}: no look chosen for it in LOOKS")
     elif look != LOOKS[name]:
