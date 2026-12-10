@@ -632,16 +632,12 @@ void Map::reloadWeather()
 		fogDensity = 0;
 		m_weather = new CSnow();
 	}
-	if (weather == WEATHER_LAVA)
-	{
+	if (weather == WEATHER_LAVA || weather == WEATHER_SANDSTORM)
 		fogDensity = 0;
-		m_weather = new CLava();
-	}
-	if (weather == WEATHER_SANDSTORM)
-	{
-		fogDensity = 0;
-		m_weather = new CLava("sounds/wind"); // CLava loops any ambient sound: Wasteland's wind
-	}
+	// CLava loops any ambient sound: Wasteland's wind, Foundry's lava, Scrap Deck's machinery (ROBO-277)
+	const char* ambient = bv2::lookAmbientSound(bv2::themeLook(theme));
+	if (ambient && !m_weather)
+		m_weather = new CLava(ambient);
 }
 
 void Map::regenCell(int i, int j)

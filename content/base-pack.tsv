@@ -320,6 +320,7 @@ sounds/lava	sounds/lava.wav	sound	WAV 1ch 11025 Hz 8-bit 5.64 s	Robo Violence 2 
 sounds/lavasteam	sounds/lavasteam.wav	sound	WAV 1ch 11025 Hz 8-bit 0.86 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
 sounds/overHeat	sounds/overHeat.wav	sound	WAV 1ch 22050 Hz 16-bit 3.90 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
 sounds/rain2	sounds/rain2.wav	sound	WAV 1ch 11025 Hz 8-bit 5.56 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/scrapdeck	sounds/scrapdeck.wav	sound	WAV 1ch 11025 Hz 8-bit 4.00 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
 sounds/return	sounds/return.wav	sound	WAV 1ch 44100 Hz 16-bit 0.99 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
 sounds/ric1	sounds/ric1.wav	sound	WAV 1ch 22050 Hz 8-bit 1.33 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
 sounds/ric2	sounds/ric2.wav	sound	WAV 1ch 22050 Hz 8-bit 0.40 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
