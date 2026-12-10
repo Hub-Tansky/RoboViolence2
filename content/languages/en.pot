@@ -631,14 +631,17 @@ msgid_plural "Autobalance in {n} seconds"
 msgstr[0] ""
 msgstr[1] ""
 
-msgctxt "lang_languageName"
+#. Options > Video & audio > Language field: this language's name in itself (Polski, Deutsch, Français), never translated into English
+msgctxt "lang_options_languageName"
 msgid "English"
 msgstr ""
 
+#. Options > Video & audio > Display: label above the Language field, under Resolution
 msgctxt "lang_options_language"
 msgid "Language"
 msgstr ""
 
+#. Options > Video & audio > Language field: the first choice, follow the operating system's language
 msgctxt "lang_options_systemLanguage"
 msgid "System default"
 msgstr ""
@@ -1714,22 +1717,22 @@ msgid "Size: {width}x{height}"
 msgstr ""
 
 #. In match: event feed line. {player} = player who captured the flag
-msgctxt "lang_redTeamScores"
+msgctxt "lang_hud_redTeamScores"
 msgid "{red}{player} {reset}scores for the Red team!"
 msgstr ""
 
 #. In match: event feed line. {player} = player who captured the flag
-msgctxt "lang_blueTeamScores"
+msgctxt "lang_hud_blueTeamScores"
 msgid "{blue}{player} {reset}scores for the Blue team!"
 msgstr ""
 
 #. In match: event feed line when a vote ends
-msgctxt "lang_votePassed"
+msgctxt "lang_hud_votePassed"
 msgid "{yellow}Vote passed"
 msgstr ""
 
 #. In match: event feed line when a vote ends
-msgctxt "lang_voteFailed"
+msgctxt "lang_hud_voteFailed"
 msgid "{yellow}Vote failed"
 msgstr ""
 

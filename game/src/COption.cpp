@@ -222,7 +222,12 @@ COption::COption(CControl * in_parent, CControl * in_alignTo)
 	chk_latency = new CControl(page, CVector2i(lx, diagnostics + u(48)), CVector2i(inner, u(27)), lang::tr("lang_options_showYourPingOverTime"), this, "CHECK");
 	chk_latency->check = gameVar.r_showLatency;
 
-	for (CControl* field : {fld_displayMode, fld_resolution, fld_chatSize, fld_eventSize})
+	for (const auto& entry : lang::languages(gameVar.languageDirs())) // the page is built again on a language change
+	{
+		languageFiles.push_back("main/languages/" + fileName(entry.first));
+		languageNames.push_back(entry.second);
+	}
+	for (CControl* field : {fld_displayMode, fld_resolution, fld_language, fld_chatSize, fld_eventSize})
 		field->noFill = true;
 
 	showSub(SUB_CONTROLS);
@@ -292,14 +297,7 @@ void COption::Click(CControl * control)
 	if (control == fld_language)
 	{
 		// "" (System default), then each language; applies at once (Scene::update rebuilds the menus)
-		const std::vector<std::pair<std::string, std::string>> list = lang::languages(gameVar.languageDirs());
-		int at = 0;
-		for (int i = 0; i < (int)list.size(); ++i)
-			if (CString("main/languages/%s", fileName(list[i].first).c_str()) == gameVar.languageFile)
-				at = i + 1;
-		at = (at + cycleStep(control) + (int)list.size() + 1) % ((int)list.size() + 1);
-		gameVar.languageFile = at ? CString("main/languages/%s", fileName(list[at - 1].first).c_str()) : CString("");
-		scene->languageChanged = true;
+		gameVar.languageFile = CString("%s", lang::nextLanguageFile(gameVar.languageFile.s, languageFiles, cycleStep(control)).c_str());
 	}
 	if (control == fld_resolution)
 	{
@@ -433,9 +431,9 @@ void COption::Paint(CControl* control)
 	std::string language = lang::tr("lang_options_systemLanguage");
 	if (control == fld_language)
 	{
-		for (const auto& entry : lang::languages(gameVar.languageDirs()))
-			if (CString("main/languages/%s", fileName(entry.first).c_str()) == gameVar.languageFile)
-				language = entry.second;
+		for (size_t i = 0; i < languageFiles.size(); ++i)
+			if (languageFiles[i] == gameVar.languageFile.s)
+				language = languageNames[i];
 		value = language.c_str();
 	}
 	if (control == fld_chatSize)

@@ -40,6 +40,7 @@ void Scene::createMenu()
 
 	//--- Create the main tab container
 	mainTab = new CMainTab(menuManager.root);
+	menuLanguage = gameVar.languageFile.s;
 }
 
 // A language change: the menus are built from the texts, so build them again and show Options > Video & audio, where
@@ -52,7 +53,9 @@ void Scene::rebuildMenu()
 		delete page;
 	delete menuManager.root; // and every control under it
 	delete mainTab;
+	const int welcomeRuns = gameVar.cl_welcomeRuns; // a new CMainTab counts a Welcome run
 	createMenu();
+	gameVar.cl_welcomeRuns = welcomeRuns;
 	btn_resume->enable = resume;
 	menuManager.root->visible = visible;
 	mainTab->showTab(mainTab->btn_option, mainTab->option);

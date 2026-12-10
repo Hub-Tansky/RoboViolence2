@@ -129,18 +129,16 @@ void Scene::update(float delay)
 	}
 #endif
 	frameID++;
+
+	//--- Update master server client
+	if (master)
+		master->update(delay);
 #ifndef CONSOLE
-	if (languageChanged)
+	if (mainTab && menuLanguage != gameVar.languageFile.s)
 	{
-		languageChanged = false;
 		gameVar.reloadLanguage();
 		rebuildMenu();
 	}
-#endif
-
-	//--- Update master server client
-	if (master) master->update(delay);
-#ifndef CONSOLE
 	if (mainTab)
 	{
 		// The master session now stays open between refreshes.

@@ -162,17 +162,17 @@ int main(int argc, char ** argv)
 	check(lang::pickFile({dir, data}, {"de"}) == dir + "de.po", "package wins over the player's data");
 	check(lang::pickFile({dir, data}, {"nl", "de"}) == data + "nl.po", "locale order beats folder order");
 
-	// ROBO-021: the picker's list: every .po by its own name (lang_languageName), an untranslated name by file name,
+	// ROBO-021: the picker's list: every .po by its own name (lang_options_languageName), an untranslated name by file name,
 	// a name in an earlier folder once, sorted by name
 	const std::string pick = dir + "pick/", pickData = pick + "data/";
 	std::filesystem::create_directories(pickData);
-	writeFile(pick + "en.pot", "msgctxt \"lang_languageName\"\nmsgid \"English\"\nmsgstr \"\"\n");
-	writeFile(pick + "pl.po", "msgctxt \"lang_languageName\"\nmsgid \"English\"\nmsgstr \"Polski\"\n");
-	writeFile(pick + "de.po", "msgctxt \"lang_languageName\"\nmsgid \"English\"\nmsgstr \"Deutsch\"\n");
-	writeFile(pick + "nl.po", "msgctxt \"lang_languageName\"\nmsgid \"English\"\nmsgstr \"\"\n");
+	writeFile(pick + "en.pot", "msgctxt \"lang_options_languageName\"\nmsgid \"English\"\nmsgstr \"\"\n");
+	writeFile(pick + "pl.po", "msgctxt \"lang_options_languageName\"\nmsgid \"English\"\nmsgstr \"Polski\"\n");
+	writeFile(pick + "de.po", "msgctxt \"lang_options_languageName\"\nmsgid \"English\"\nmsgstr \"Deutsch\"\n");
+	writeFile(pick + "nl.po", "msgctxt \"lang_options_languageName\"\nmsgid \"English\"\nmsgstr \"\"\n");
 	writeFile(pick + "bad.po", "msgctxt \"lang_a\"\nmsgstr \"no msgid end\n");
-	writeFile(pickData + "de.po", "msgctxt \"lang_languageName\"\nmsgid \"English\"\nmsgstr \"Deutsch (data)\"\n");
-	writeFile(pickData + "cs.po", "msgctxt \"lang_languageName\"\nmsgid \"English\"\nmsgstr \"\xc4\x8c"
+	writeFile(pickData + "de.po", "msgctxt \"lang_options_languageName\"\nmsgid \"English\"\nmsgstr \"Deutsch (data)\"\n");
+	writeFile(pickData + "cs.po", "msgctxt \"lang_options_languageName\"\nmsgid \"English\"\nmsgstr \"\xc4\x8c"
 								  "e\xc5\xa1tina\"\n");
 	std::string list;
 	for (const auto& p : lang::languages({pick, pickData}))
@@ -187,6 +187,12 @@ int main(int argc, char ** argv)
 	}
 	const std::string czech = std::string(1, (char)bv2::fontByteFor(0x10C)) + "e" + (char)bv2::fontByteFor(0x161) + "tina";
 	check(list == "Deutsch=de.po;Polski=pl.po;nl=nl.po;" + czech + "=data/cs.po;", "language list by own name, package first, bad PO left out");
+	// The Language field cycles System default ("") and each file, both ways; an unknown file counts as System default
+	const std::vector<std::string> files = {"main/languages/de.po", "main/languages/pl.po"};
+	check(lang::nextLanguageFile("", files, 1) == files[0] && lang::nextLanguageFile(files[0], files, 1) == files[1] &&
+			  lang::nextLanguageFile(files[1], files, 1) == "" && lang::nextLanguageFile("", files, -1) == files[1] &&
+			  lang::nextLanguageFile("main/languages/gone.po", files, 1) == files[0] && lang::nextLanguageFile("", {}, 1) == "",
+		  "Language field cycle");
 
 	// PNS-47, ROBO-317: a saved .lang path (the old format) follows the OS; anything else is kept
 	check(lang::savedFile("main/languages/en.lang").empty() && lang::savedFile("main/languages/fr.lang").empty(), ".lang means the OS language");

@@ -165,12 +165,12 @@ void Client::recvPacket(char * wire, int size, int typeID)
 				game->voting.votingInProgress = false;
 				if (voteResult.passed)
 				{
-					eventMessages.push_back(CString("%s", lang::tr("lang_votePassed")));
+					eventMessages.push_back(CString("%s", lang::tr("lang_hud_votePassed")));
 					console->add(CString("\x9Vote passed"));
 				}
 				else
 				{
-					eventMessages.push_back(CString("%s", lang::tr("lang_voteFailed")));
+					eventMessages.push_back(CString("%s", lang::tr("lang_hud_voteFailed")));
 					console->add(CString("\x9Vote failed"));
 				}
 			}
@@ -1028,7 +1028,7 @@ void Client::recvPacket(char * wire, int size, int typeID)
 
 						if (flagState.flagID == 0)
 						{
-							CString message("%s", lang::format(lang::tr("lang_redTeamScores"), {{"player", game->players[flagState.playerID]->name.s}}).c_str());
+							CString message("%s", lang::format(lang::tr("lang_hud_redTeamScores"), {{"player", game->players[flagState.playerID]->name.s}}).c_str());
 							//console->add(CString("\x3> \x4Red team scores!"));
 							//eventMessages.push_back(gameVar.lang_redScore);
 							eventMessages.push_back(message);
@@ -1038,7 +1038,7 @@ void Client::recvPacket(char * wire, int size, int typeID)
 						}
 						else
 						{
-							CString message("%s", lang::format(lang::tr("lang_blueTeamScores"), {{"player", game->players[flagState.playerID]->name.s}}).c_str());
+							CString message("%s", lang::format(lang::tr("lang_hud_blueTeamScores"), {{"player", game->players[flagState.playerID]->name.s}}).c_str());
 							//console->add(CString("\x3>\x1 Blue team scores!"));
 							//eventMessages.push_back(gameVar.lang_blueScore);
 							eventMessages.push_back(message);

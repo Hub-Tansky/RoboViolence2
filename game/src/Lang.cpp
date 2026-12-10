@@ -444,8 +444,8 @@ namespace lang
 				Catalog texts = english;
 				if (!readPo(dir + file, texts, 0))
 					continue;
-				const std::string own = texts.texts["lang_languageName"];
-				const bool named = !own.empty() && own != english.texts["lang_languageName"];
+				const std::string own = texts.texts["lang_options_languageName"];
+				const bool named = !own.empty() && own != english.texts["lang_options_languageName"];
 				byFile[file] = std::make_pair(dir + file, named ? own : file.substr(0, file.size() - 3));
 			}
 		}
@@ -455,6 +455,17 @@ namespace lang
 		std::sort(out.begin(), out.end(), [](const std::pair<std::string, std::string>& a, const std::pair<std::string, std::string>& b)
 				  { return a.second < b.second; });
 		return out;
+	}
+
+	std::string nextLanguageFile(const std::string& current, const std::vector<std::string>& files, int step)
+	{
+		const int count = (int)files.size() + 1;
+		int at = 0;
+		for (int i = 0; i < (int)files.size(); ++i)
+			if (files[i] == current)
+				at = i + 1;
+		at = ((at + step) % count + count) % count;
+		return at ? files[at - 1] : "";
 	}
 
 	std::string savedFile(const std::string & languageFile)
