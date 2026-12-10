@@ -21,5 +21,4 @@
 - `reloadTheme` no longer overwrites `theme` with grass for an unknown id or `cl_grassTextureForAllMaps`; ice slide, lava smoke and reflection follow the map's real id or look in both cases.
 - Fog and rain weathers are no longer picked by any map; their code stays.
 - A map saved by the editor on a look keeps a valid old id, so an older build shows its BV2 theme.
-- "Never rewritten" means no migration of map files. The game's own maps in `content/maps` may change their id to the editor's id for another look, as the editor's Theme button does (ROBO-329: Rig, DM-Hangar and ThunderWorld to lava, DM-RebelBunker to winter).
 - Rejected: new ids 23 to 26 (older builds would fall back to grass); migrating map files (owner chose alias).
