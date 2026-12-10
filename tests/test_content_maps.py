@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The game's own maps (content/maps) are playable as the server reads them (game/src/Map.cpp, version 20202).
+"""The game's own maps (content/maps) are playable as the server reads them (game/src/Map.cpp, version 20202 or 20203).
 
-Each map: a valid map name (the rule of bv2::isMapName, game/src/Paths.cpp), version 20202, a sane size, author set, every spawn and both flag pods on a
+Each map: a valid map name (the rule of bv2::isMapName, game/src/Paths.cpp), version 20202 or 20203 (with the decoration section), a sane size, author set, every spawn and both flag pods on a
 passable cell inside the map, all of them in one connected area, and flag pods at height 0: ServerCTF.cpp picks up a
 flag within 0.25 of the pod measured with the player at z 0, so a pod at z 0.25 can never be taken. The CTF, TDM and
 FFA launch scripts name only maps that exist here.
@@ -32,8 +32,8 @@ def check_map(path):
             or name.upper() in DEVICE_NAMES:
         fail(f"{name}: not a valid map name")
     version, = struct.unpack_from("<I", data, 0)
-    if version != 20202:
-        return fail(f"{name}: version {version}, want 20202")
+    if version not in (20202, 20203):
+        return fail(f"{name}: version {version}, want 20202 or 20203")
     author = data[4:29].split(b"\0")[0].decode("latin1")
     if not author:
         fail(f"{name}: no author")
@@ -61,6 +61,9 @@ def check_map(path):
                 o += 2 + 12 * k
         elif sid not in (0, 1):
             return fail(f"{name}: unknown game-type section {sid}")
+    if version == 20203:  # decoration section: a count, then x, y, kind, value per override (ROBO-298)
+        k, = struct.unpack_from("<h", data, o)
+        o += 2 + 8 * k
     if o != len(data):
         fail(f"{name}: {len(data) - o} bytes after the last section")
     if n < 8:

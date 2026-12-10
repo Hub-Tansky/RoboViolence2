@@ -163,4 +163,18 @@ public:
 	virtual void NotifyActivate(bool active);
 };
 
+// ROBO-298: decoration overrides on the cell under the cursor. Left: floor plate or wall top; right: floor decal or wall
+// side; Shift + left: wall-top prop; Shift + right: back to the automatic picks. Each click steps to the next choice.
+class ToolDecor : public ITool
+{
+public:
+	virtual void render(Editor2* editor);
+	virtual void LeftClick(Editor2* editor, float delay);
+	virtual void RightClick(Editor2* editor, float delay);
+	virtual void MiddleClick(Editor2* editor, float delay);
+
+private:
+	void cycle(Editor2* editor, bool left);
+};
+
 #endif

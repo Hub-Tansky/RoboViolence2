@@ -208,6 +208,7 @@ Map::Map(CString mapFilename, Game* _game, unsigned int font, bool editor, int s
 		console->add(mapStr);
 		// On le load ici
 		unsigned long mapVersion = file.getULong();
+		const bool decorSection = bv2::decor::takeDecorSection(mapVersion); // ROBO-298
 
 		switch (mapVersion)
 		{
@@ -427,6 +428,7 @@ Map::Map(CString mapFilename, Game* _game, unsigned int font, bool editor, int s
                             break;
 					}
 				}
+				bv2::decor::readOverrides(file, size[0], size[1], decorOverrides, decorSection);
 				break;
 			}
 		default: // R5: an unknown version leaves the map unread
@@ -1563,6 +1565,8 @@ bool GetMapData(CString name, unsigned int & texture, CVector2i & textureSize, C
 	{
 		map_cell * cells = 0;
 		unsigned long mapVersion = file.getULong();
+		if (mapVersion == 20203)
+			mapVersion = 20202; // and the decoration section (ROBO-298), not needed here
 
 		switch (mapVersion)
 		{

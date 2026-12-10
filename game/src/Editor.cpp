@@ -86,6 +86,7 @@ Editor2::Editor2(CString mapName, unsigned int font, int sizeX, int sizeY)
 	tools.push_back(new ToolAddLine(ToolAddLine::LINE_VERTICAL));
 	tools.push_back(new ToolRemoveLine(ToolRemoveLine::LINE_HORIZONTAL));
 	tools.push_back(new ToolRemoveLine(ToolRemoveLine::LINE_VERTICAL));
+	tools.push_back(new ToolDecor()); // 18
 
 	// Editor root
 	editorRoot = new CControl();
@@ -135,12 +136,13 @@ Editor2::Editor2(CString mapName, unsigned int font, int sizeX, int sizeY)
 				  top = i < 14 ? u(241) : u(400);
 		*rows[i] = new CControl(frame, CVector2i(u(29), top + row * u(65)), CVector2i(u(558), u(54)), "", this, "BUTTON");
 	}
+	btn_decor = new CControl(frameTerrain, CVector2i(u(29), u(241) + 7 * u(65)), CVector2i(u(558), u(54)), "", this, "BUTTON");
 	btn_theme = new CControl(frameSize, CVector2i(u(29), u(260)), CVector2i(u(558), u(46)), "", this, "BUTTON");
 	btn_clearMap = new CControl(frameSize, CVector2i(u(29), u(680)), CVector2i(u(180), u(48)), "Clear map", this, "BUTTON");
 	btn_clearMap->look = CControl::LOOK_DESTRUCTIVE;
 
 	for (CControl* control : {frameMain, frameTerrain, frameObjects, frameSize, frameFile, btn_ground, btn_alternative, btn_block1,
-							  btn_block2, btn_block3, btn_block4, btn_block5, btn_spawn, btn_blueSpawn, btn_redSpawn, btn_blueFlag, btn_redFlag, btn_bombSite1,
+							  btn_block2, btn_block3, btn_block4, btn_block5, btn_decor, btn_spawn, btn_blueSpawn, btn_redSpawn, btn_blueFlag, btn_redFlag, btn_bombSite1,
 							  btn_bombSite2, btn_insertLineH, btn_insertLineV, btn_removeLineH, btn_removeLineV, btn_theme, btn_new, btn_open, btn_save, btn_saveAs})
 		control->noFill = true; // drawn by Paint
 	ShowFrame(frameTerrain);
@@ -298,6 +300,10 @@ void Editor2::update(float delay)
 		if (dkiGetState(DIK_5))
 		{
 			Click(btn_block5);
+		}
+		if (dkiGetState(DIK_K))
+		{
+			Click(btn_decor);
 		}
 		if (dkiGetState(DIK_B))
 		{
@@ -575,7 +581,7 @@ bool Editor2::Save(CString mapName)
 	}
 	else
 	{
-// 20202 version save
+		// 20203 version save
 		// save version
 		file.put((unsigned long)MAP_VERSION);
 		// save author name
@@ -664,6 +670,8 @@ bool Editor2::Save(CString mapName)
 		// now save the spawns
 		file.put((int)map->red_spawns.size());
 		for (i=0;i<(int)map->red_spawns.size();++i) file.put(map->red_spawns[i]);
+		// ROBO-298: the decoration section
+		bv2::decor::writeOverrides(file, map->decorOverrides);
 
 		isDirty = false;
 	}
@@ -689,6 +697,7 @@ namespace
 								 {&Editor2::btn_block3, 4, "Wall height 3", "3", "brush", 0},
 								 {&Editor2::btn_block4, 5, "Wall height 4", "4", "brush", 0},
 								 {&Editor2::btn_block5, 6, "Wall height 5", "5", "brush", 0},
+								 {&Editor2::btn_decor, 18, "Decoration", "K", "brush", 0},
 								 {&Editor2::btn_spawn, 11, "Shared spawn", "U", "player", 0},
 								 {&Editor2::btn_blueSpawn, 13, "Blue spawn", "J", "player", 1},
 								 {&Editor2::btn_redSpawn, 12, "Red spawn", "M", "player", 2},
@@ -730,6 +739,13 @@ void Editor2::Paint(CControl* control)
 																						: "Map settings";
 		k::text(section, x + 29 * R, y + 176 * R, 37 * R, k::HEADING);
 		k::line(x + 29 * R, y + 219 * R, x + w - 29 * R);
+		if (frameTerrain->visible && active == 18)
+		{
+			const char* hints[4] = {"Left: floor plate or wall top", "Right: floor decal or wall side", "Shift + left: wall-top prop",
+									"Shift + right: back to automatic"};
+			for (int i = 0; i < 4; ++i)
+				k::text(hints[i], x + 29 * R, y + (770.f + (float)i * 34) * R, 24 * R, k::BODY, k::DIM);
+		}
 		if (frameSize->visible)
 		{
 			k::text("Map look", x + 29 * R, y + 230 * R, 22 * R);
@@ -844,6 +860,11 @@ void Editor2::Click(CControl* control)
 		ActivateTool(6);
 		return;
 	}
+	if (control == btn_decor)
+	{
+		ActivateTool(18);
+		return;
+	}
 	if (control == btn_redFlag)
 	{
 		ActivateTool(7);
@@ -921,6 +942,7 @@ void Editor2::Click(CControl* control)
 		map->flagPodPos[1].set(0.0f, 0.0f, 0.0f);
 		map->objective[0].set(0.0f, 0.0f, 0.0f);
 		map->objective[1].set(0.0f, 0.0f, 0.0f);
+		map->decorOverrides.cells.clear();
 		for(int j = 0; j < map->size[1]; ++j)
 		{
 			for(int i = 0; i < map->size[0]; ++i)

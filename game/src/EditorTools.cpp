@@ -939,5 +939,77 @@ void ToolRemoveLine::NotifyActivate(bool active)
 	}
 }
 
+void ToolDecor::render(Editor2* editor)
+{
+	const float x0 = (float)editor->cellCursor[0] + Selection, y0 = (float)editor->cellCursor[1] + Selection;
+	const float x1 = x0 + 1 - 2 * Selection, y1 = y0 + 1 - 2 * Selection;
+	glPushAttrib(GL_ALL_ATTRIB_BITS);
+	glDisable(GL_DEPTH_TEST);
+	glDisable(GL_TEXTURE_2D);
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glLineWidth(2);
+	glColor4f(0.0f, 1.0f, 1.0f, 0.6f);
+	glBegin(GL_LINE_LOOP);
+	glVertex2f(x0, y1);
+	glVertex2f(x0, y0);
+	glVertex2f(x1, y0);
+	glVertex2f(x1, y1);
+	glEnd();
+	glPopAttrib();
+}
+
+void ToolDecor::cycle(Editor2* editor, bool left)
+{
+	using namespace bv2::decor;
+	Map* map = editor->map;
+	const int x = editor->cellCursor[0], y = editor->cellCursor[1];
+	const bool floor = map->decorGrid().at(x, y) == 0;
+	const bool shift = dkiGetState(DIK_LSHIFT) || dkiGetState(DIK_RSHIFT);
+	static const char* const NAMES[OV_KIND_COUNT] = {"floor plate", "floor decal", "wall top", "wall side", "wall-top prop", "spray"};
+	if (shift && !left)
+	{
+		map->decorOverrides.clearCell(x, y);
+		console->add(CString("\x3> Tile %i, %i: automatic decoration", x, y));
+	}
+	else
+	{
+		const int kind = shift ? (floor ? -1 : OV_PROP) : floor ? (left ? OV_FLOOR_PLATE : OV_FLOOR_DECAL)
+																: (left ? OV_WALL_TOP : OV_WALL_SIDE);
+		if (kind < 0)
+			return;
+		cycleOverride(map->decorOverrides, x, y, kind, map->floorPlateCount());
+		int v;
+		if (!map->decorOverrides.get(x, y, kind, v))
+			console->add(CString("\x3> Tile %i, %i %s: auto", x, y, NAMES[kind]));
+		else if (v == OV_NONE)
+			console->add(CString("\x3> Tile %i, %i %s: none", x, y, NAMES[kind]));
+		else
+			console->add(CString("\x3> Tile %i, %i %s: %i", x, y, NAMES[kind], v));
+	}
+	map->regenTex(); // rebuilds the map pieces and props
+	editor->isDirty = true;
+}
+
+void ToolDecor::LeftClick(Editor2* editor, float delay)
+{
+	if (dkiGetState(DKI_MOUSE_BUTTON1) == DKI_DOWN) // one step per click, not per frame held
+		cycle(editor, true);
+	(void)delay;
+}
+
+void ToolDecor::RightClick(Editor2* editor, float delay)
+{
+	if (dkiGetState(DKI_MOUSE_BUTTON2) == DKI_DOWN)
+		cycle(editor, false);
+	(void)delay;
+}
+
+void ToolDecor::MiddleClick(Editor2* editor, float delay)
+{
+	(void)editor;
+	(void)delay;
+}
+
 #endif
 

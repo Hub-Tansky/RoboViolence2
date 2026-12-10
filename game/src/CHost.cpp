@@ -59,6 +59,8 @@ unsigned int loadMapPreview(CString mapFilename)
 		// On le load ici
 		unsigned long mapVersion = file.getULong();
 
+		if (mapVersion == 20203)
+			mapVersion = 20202; // and the decoration section (ROBO-298), not needed here
 		switch (mapVersion)
 		{
 		case 10010:

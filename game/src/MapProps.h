@@ -7,6 +7,7 @@
 #define BV2_MAP_PROPS_H
 
 #include "MapDecor.h"
+#include "MapOverrides.h"
 #include "MapThemes.h"
 
 #include <algorithm>
@@ -144,7 +145,8 @@ namespace bv2
 		}
 
 		// Where the look's props go on this map. Salts 50-59, apart from MapDecor's and MapLight's (59: smoke phase).
-		inline std::vector<Prop> placeProps(const Grid& g, int look)
+		// A prop override (ROBO-298) replaces whatever the cell got: a loose prop of its choice, or none.
+		inline std::vector<Prop> placeProps(const Grid& g, int look, const decor::Overrides& ov = decor::Overrides())
 		{
 			const LookProps& L = LOOK_PROPS[look >= 0 && look < LOOK_COUNT ? look : LOOK_FALLBACK];
 			std::vector<Prop> out;
@@ -217,6 +219,22 @@ namespace bv2
 					P.size = 0.8f; // loose props keep their shadow direction: no turn, no mirror
 					out.push_back(P);
 				}
+
+			int v;
+			out.erase(std::remove_if(out.begin(), out.end(), [&](const Prop& P)
+									 { return ov.get(P.x, P.y, decor::OV_PROP, v); }),
+					  out.end());
+			for (const auto& e : ov.cells)
+			{
+				const int x = std::get<0>(e.first), y = std::get<1>(e.first);
+				if (std::get<2>(e.first) != decor::OV_PROP || e.second < PC_LOOSE_FIRST || e.second >= PC_COUNT || !top(x, y))
+					continue;
+				Prop P;
+				P.x = x, P.y = y, P.z = top(x, y);
+				P.cell = e.second;
+				P.size = 0.8f;
+				out.push_back(P);
+			}
 			return out;
 		}
 	}

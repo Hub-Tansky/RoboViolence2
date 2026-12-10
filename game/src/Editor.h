@@ -82,6 +82,7 @@ public:
 	CControl * btn_block3;
 	CControl * btn_block4;
 	CControl * btn_block5;
+	CControl* btn_decor; // ROBO-298: decoration overrides
 
 	CControl * frameObjects;
 	CControl * btn_redFlag;

@@ -24,6 +24,7 @@
 #include "GameVar.h"
 #include "Player.h"
 #include "CAStar.h"
+#include "MapOverrides.h"
 
 #ifndef CONSOLE
 #	include "CMeshBuilder.h"
@@ -75,7 +76,7 @@
 #define COLLISION_EPSILON 0.05f
 #define BOUNCE_FACTOR 0.45f
 
-#define MAP_VERSION 20202
+#define MAP_VERSION 20203 // 20203 adds the decoration section (ROBO-298); 20202 still loads
 
 #define FLAG_BLUE 0
 #define FLAG_RED 1
@@ -149,6 +150,7 @@ public:
 	CAStar* aStar;
 	// Ses cells
 	map_cell* cells;
+	bv2::decor::Overrides decorOverrides; // ROBO-298: the map maker's own decoration picks
 #ifndef CONSOLE
 	// La position de la camera
 	CVector3f camPos;
@@ -305,6 +307,7 @@ public:
 	bool hasFloorPieces() const;
 	bool hasWallPieces() const;
 	bv2::decor::Grid decorGrid() const;
+	int floorPlateCount() const; // floor_plate_N files the look has (ROBO-298 editor cycles them)
 	void buildGroundPieces(CMeshBuilder& builder, bool splat);
 	void buildFloorAO(CMeshBuilder& builder, const bv2::decor::Grid& grid);
 	void bakeFloorAO(const bv2::decor::Grid& grid, int texelsPerCell, int width, int height);
