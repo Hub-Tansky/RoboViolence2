@@ -444,10 +444,16 @@ namespace lang
 		g_current = catalog;
 	}
 
-	const char* tr(const char* key)
+	const char* find(const char* key)
 	{
 		Texts::const_iterator it = g_current.texts.find(key);
-		return it == g_current.texts.end() ? key : it->second.c_str();
+		return it == g_current.texts.end() ? 0 : it->second.c_str();
+	}
+
+	const char* tr(const char* key)
+	{
+		const char* text = find(key);
+		return text ? text : key;
 	}
 
 	std::string trn(const char* key, long n, const Args& args)

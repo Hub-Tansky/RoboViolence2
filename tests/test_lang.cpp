@@ -112,6 +112,7 @@ int main(int argc, char ** argv)
 	lang::use(en);
 	check(lang::trn("lang_k", 1, {{"x", "y"}}) == "1 kill" && lang::trn("lang_k", 0) == "0 kills", "English forms");
 	check(std::string(lang::tr("lang_a")) == "A {player}" && std::string(lang::tr("lang_zz")) == "lang_zz", "tr: text or the key");
+	check(lang::find("lang_a") && !lang::find("lang_zz"), "find: null for a key en.pot lacks (GameVar leaves that member empty)");
 
 	// FontCodes.h (ADR 0067): every glyph byte maps to one code point and back, babo.tga's fallback letters are ASCII,
 	// and typed letters become font bytes (ROBO-238)

@@ -23,7 +23,7 @@ The game's strings. Format and fallback: [ADR 0011](../../docs/decisions/0011-ge
 
 ## How the game picks a language
 
-- `languageFile ""` (the default): the OS languages in preference order; for each, `<ll>_<CC>.po` then `<ll>.po`; English if none matches.
+- `languageFile ""` (the default): the OS languages in preference order; for each, `<ll>_<CC>.po` then `<ll>.po`; English if none matches. An English locale (`en`, `en_*`) earlier in the list picks English (`en.pot`) and ends the search; a regional English PO needs `languageFile`.
 - `languageFile "main/languages/<file>.po"` in the config always wins. A saved `.lang` path (the old format) counts as `""` and is saved back empty (PNS-47).
 - Every key or plural form missing from the chosen file shows in English.
 - The files are read from the package's `main/languages/`, then from the data root's; for the same name the package wins ([ADR 0016](../../docs/decisions/0016-player-data-lookup-and-package-content.md)).

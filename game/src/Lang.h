@@ -53,6 +53,8 @@ namespace lang
 	void use(const Catalog& catalog);
 	// The current text of key; the key itself if no file has it
 	const char* tr(const char* key);
+	// The current text of key; null if en.pot lacks it
+	const char* find(const char* key);
 	// The plural form of key for n, with {n} and args filled in
 	std::string trn(const char* key, long n, const Args& args = Args());
 }
