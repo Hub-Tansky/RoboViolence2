@@ -21,6 +21,7 @@ CASES = [
     ("docs dir", "pull_request", ["docs/build/windows.md", "docs/decisions/0001-x.md"], True),
     ("one .cpp", "pull_request", ["README.md", "game/src/Game.cpp"], False),
     ("AGENTS.md steers agents", "pull_request", ["AGENTS.md"], False),
+    ("CLAUDE.md steers agents", "pull_request", ["CLAUDE.md"], False),
     ("REVIEW.md steers the gate", "pull_request", ["REVIEW.md"], False),
     ("workflow", "pull_request", [".github/workflows/README.md"], False),
     ("skills", "pull_request", [".claude/skills/x/SKILL.md"], False),
