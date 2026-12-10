@@ -11,7 +11,7 @@ Pick your OS: [macOS](macos.md), [Linux](linux.md), [Windows](windows.md). Each 
 
 Run `tools/setup-dev.sh` (or `tools/setup-dev.ps1` on Windows) once to activate the repository hooks. The clang-tidy hook uses the compile database from `cmake --preset macos-arm64`. On other platforms, use `SKIP=clang-tidy` for commits that touch C++. See [ADR 0045](../decisions/0045-cpp-lint-pre-commit-on-changed-lines.md).
 
-Warnings are errors (`bv2_target_strict`) on `babonet`, `dko` and `zeven_core`; add a target once it is clean.
+Warnings are errors on targets that call `bv2_target_strict` (`CMakeLists.txt:99`); add a target once it builds without warnings.
 
 ## Game data
 
