@@ -110,6 +110,10 @@ int main()
 	for (const props::Prop& P : props::placeProps(g, 0, none))
 		check(!(P.x == 0 && P.y == 2), "a none prop override clears the wall top");
 
+	unsigned long version = 20203;
+	check(takeDecorSection(version) && version == 20202, "20203 reads as 20202 with the section");
+	check(!takeDecorSection(version) && version == 20202, "20202 has no section");
+
 	// the editor's cycle: auto, each choice, then auto again
 	Overrides c;
 	const size_t n = overrideChoices(OV_WALL_TOP, 6).size();
