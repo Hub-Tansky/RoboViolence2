@@ -11,6 +11,8 @@ Pick your OS: [macOS](macos.md), [Linux](linux.md), [Windows](windows.md). Each 
 
 Run `tools/setup-dev.sh` (or `tools/setup-dev.ps1` on Windows) once to activate the repository hooks. The clang-tidy hook uses the compile database from `cmake --preset macos-arm64`. On other platforms, use `SKIP=clang-tidy` for commits that touch C++. See [ADR 0045](../decisions/0045-cpp-lint-pre-commit-on-changed-lines.md).
 
+Warnings are errors (`bv2_target_strict`) on `babonet`, `dko` and `zeven_core`; add a target once it is clean.
+
 ## Game data
 
 - The game plays on the base pack (generated placeholders and the game's own maps, built from this repository) with the game's art pack on top. The original BaboViolent 2 data is unsupported ([ADR ROBO-278](../decisions/ROBO-278-drop-bv2-asset-compatibility.md)).
@@ -62,7 +64,7 @@ Workflows are in `.github/workflows/`. Run them locally with `tools/review.sh` (
 
 A PR that changes only docs-tier paths (the review gate's docs tier, REVIEW.md section 5, except `docs/build/linux.md`, which `package-check` reads) skips the build steps of `build`, `smoke`, `tidy` and `images`; the jobs still report success. Push to `main`, `release/*` and tags always runs everything ([ADR 0068](../decisions/0068-docs-only-prs-skip-the-build.md)). A new step in those jobs needs `if: env.DOCS_ONLY != 'true'` (ctest `docs_only` checks).
 
-The repository’s **main protection** ruleset requires these checks.
+The repository's **main protection** ruleset requires these checks.
 
 - `build`: Windows and Linux on PRs; also macOS on pushes to `main`, `release/*`, tags and a nightly run on `main` (01:23 UTC), since hosted macOS runners often never start ([ADR ROBO-268](../decisions/ROBO-268-macos-builds-on-main-and-nightly.md)). Debug and `-release` presets. Uploads the Release `roboviolence2-<preset>` packages, the Windows installer and the macOS `.dmg`. The separate `release` job (not required) checks on every run that the release files are there and publishes them on a `v*` tag (ADR 0020).
 - `smoke`: Linux ASan, ctest and a 10 s client run under xvfb.

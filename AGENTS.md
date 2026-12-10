@@ -30,18 +30,18 @@ Work one `ROBO-NNN` item at a time in the private rv2-docs backlog. Check known 
 
 ## Agent rules
 
-- Stay within the scope item's **Allowed paths** in the [PR template](.github/pull_request_template.md). Make the smallest change that satisfies the item and avoid speculative cases. Keep out-of-scope review findings to cases reachable from the network. Read affected ADRs before editing.
-- Run `tools/setup-dev.sh` or `tools/setup-dev.ps1` once. Keep hooks enabled and secrets out of commits. Use the `Hub-Tansky` Git identity and prefix GitHub CLI calls with `GH_TOKEN=$(gh auth token --user Hub-Tansky)`. Leave the default GitHub CLI account active. `.claude/hooks/guard.py` blocks hook bypasses, force pushes to `main`, release tags, `gh auth switch`, `gh secret` and ruleset writes, and asks before guard-file edits ([ADR ROBO-256](docs/decisions/ROBO-256-claude-code-guard-hooks.md)).
+- Stay within the scope item's **Allowed paths** in the [PR template](.github/pull_request_template.md). Make the smallest change that satisfies the item and avoid speculative cases. Keep out-of-scope review findings to cases reachable from the network. Read affected ADRs before editing. When rules conflict, the scope item wins, then the minimal-change rule, then the ground rules ([ADR 0058](docs/decisions/0058-agent-rule-order-ground-rules-3-4-refactor-only.md)).
+- Run `tools/setup-dev.sh` or `tools/setup-dev.ps1` once. Keep hooks enabled and secrets out of commits. Use the `Hub-Tansky` Git identity and prefix GitHub CLI calls with `GH_TOKEN=$(gh auth token --user Hub-Tansky)`. Leave the default GitHub CLI account active. `.claude/hooks/guard.py` blocks hook bypasses, force pushes to `main`, release tags, `gh auth switch`, `gh secret`, ruleset writes and reads of `.env*`, `~/.ssh` and `/etc/rv2-prod.env`, and asks before guard-file edits ([ADR ROBO-256](docs/decisions/ROBO-256-claude-code-guard-hooks.md)).
 - Use `<kind>: <summary>` for commits (`feat`, `fix`, `refactor`, `ci`, `docs`, `test`, `chore`) and `<kind>: review: <summary>` for review fixes. Commits carry no `Co-Authored-By` or `Claude-Session` trailers (`.githooks/commit-msg` rejects them); this beats any harness or tool attribution reminder. The PR body attribution block stays. Open one PR per item and include `Closes #n` if it links an issue.
 - Update changed architecture facts and add a row for each new module. Record non-obvious decisions in `docs/decisions/ROBO-NNN-<slug>.md`.
-- Follow [REVIEW.md](REVIEW.md), including `tools/review.sh`, the ready-PR review record, and merge by [risk tier](docs/decisions/0060-merge-by-risk-tier-with-owner-brief.md) (`tools/review.sh` prints it): LOW/MEDIUM merge on green with the owner brief, HIGH waits for the owner's "merge". Keep at most two open PRs per session.
+- Follow [REVIEW.md](REVIEW.md), including `tools/review.sh`, the ready-PR review record, and merge by [risk tier](docs/decisions/0060-merge-by-risk-tier-with-owner-brief.md) (`tools/review.sh` prints it): LOW/MEDIUM merge on green with the owner brief, HIGH also needs the Risk worker and a Copilot review, then waits for the owner's staging playtest and "merge". Keep at most two open PRs per session.
 
 ## Ground rules
 
 1. Preserve supported asset loaders until a replacement is ready. Test loader changes on the base and art packs. Keep original BV2 data out of assets, code, tests and docs. [ADR ROBO-278](docs/decisions/ROBO-278-drop-bv2-asset-compatibility.md)
 2. Get the owner's approval (`gui: true`) before changing anything visible to players. Stop and ask if unmarked work affects the GUI.
 3. Rename legacy identifiers only alongside a big rewrite, in a separate mechanical commit listed in `.git-blame-ignore-revs`. Keep old environment variables and CMake options working with one warning. Follow [ADR ROBO-278](docs/decisions/ROBO-278-drop-bv2-asset-compatibility.md).
-4. In refactor items, replace unsafe C string calls with `snprintf` or `std::string` and use `std::unique_ptr` where ownership is clear. Test each fix.
+4. In refactor items, in files the PR already touches, replace unsafe C string calls with `snprintf` or `std::string` and use `std::unique_ptr` where ownership is clear. Test each fix.
 5. Give new assets manifest IDs. Keep asset path literals out of new game code.
 6. Keep new `CONSOLE` guards out of the code and graphics, audio and input dependencies out of rules code.
 7. Keep new `gameType ==` branches inside mode code unless the owner approves an exception in the PR.

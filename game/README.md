@@ -28,6 +28,6 @@ The game: client, listen server, dedicated server and map editor from one codeba
 ## Protocol
 
 - Legacy messages use raw structs from `src/netPacket.h`. Positions use `short` scaled by 100 and velocities use `char` scaled by 10. Bump `GAME_VERSION_SV/CL` in `Server.h` and `Client.h` when a struct layout changes. Keep retired message IDs reserved.
-- Validate new message types in `Server::checkPacket` (`ServerRecv.cpp`) and `checkServerPacket` (`ClientRecv.cpp`) as applicable before dispatch. Check message size, sender slot, index ranges and string termination. Pass wire text as data to `CString`, for example `CString("%s", text)`. [ADR 0021](../docs/decisions/0021-cstring-one-argument-is-text.md)
+- Validate new message types in `Server::checkPacket` (`ServerRecv.cpp`) and `checkServerPacket` (`ClientRecv.cpp`) before dispatch; each new message type needs an entry in that table. Check exact message size, sender slot, index ranges and string termination. Pass wire text as data to `CString`, for example `CString("%s", text)`. [ADR 0021](../docs/decisions/0021-cstring-one-argument-is-text.md)
 - For each new or changed message, add field-by-field reading and writing, a sample in `tests/corpus/` and a line in the Network row of [ARCHITECTURE.md](../ARCHITECTURE.md). Send IDs in place of file names or paths. [ADR 0062](../docs/decisions/0062-asset-packs-mode-modules-client-independent-server.md)
 - `playerID` is a slot (0–31). Pass the connection's `babonetID` to `bb_serverSend`. A destination of 0 broadcasts.
