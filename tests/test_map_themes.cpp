@@ -3,6 +3,7 @@
 
 #include <cstdio>
 #include <cstring>
+#include <string>
 
 static int g_fail = 0;
 
@@ -76,6 +77,17 @@ int main()
 	check(bv2::lookWeather(bv2::themeLook(themeId("frozen"))) == bv2::LOOK_WEATHER_SNOW, "Winter Coming has snow");
 	check(bv2::lookWeather(bv2::themeLook(themeId("rainy"))) == bv2::LOOK_WEATHER_NONE, "Scrap Deck has none (no rain)");
 	check(bv2::lookWeather(bv2::themeLook(99)) == bv2::LOOK_WEATHER_SANDSTORM, "an unknown id gets Wasteland's wind");
+
+	// Ambient sound per look (ROBO-277): Scrap Deck loops its own, Winter Coming none
+	auto ambient = [&](const char* theme)
+	{
+		const char* id = bv2::lookAmbientSound(bv2::themeLook(themeId(theme)));
+		return std::string(id ? id : "");
+	};
+	check(ambient("rock") == "sounds/wind", "Wasteland loops the wind");
+	check(ambient("wooden") == "sounds/lava", "Foundry loops the lava sound");
+	check(ambient("rainy") == "sounds/scrapdeck", "Scrap Deck loops its machinery");
+	check(ambient("frozen").empty(), "Winter Coming loops nothing");
 
 	// The editor cycles exactly the four looks and writes an old id that resolves back to the same look
 	bv2::MapLook look = bv2::LOOK_WASTELAND;

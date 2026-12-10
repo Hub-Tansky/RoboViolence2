@@ -77,6 +77,16 @@ namespace bv2
 											: LOOK_WEATHER_NONE;
 	}
 
+	// Ambient sound a look loops (ROBO-277): Wasteland wind, Foundry lava (a furnace loop in the art pack), Scrap Deck
+	// machinery; Winter Coming none (nullptr)
+	constexpr const char* lookAmbientSound(MapLook look)
+	{
+		return look == LOOK_WASTELAND	 ? "sounds/wind"
+			   : look == LOOK_FOUNDRY	 ? "sounds/lava"
+			   : look == LOOK_SCRAP_DECK ? "sounds/scrapdeck"
+										 : nullptr;
+	}
+
 	// The look after this one, for the editor's Theme button
 	inline MapLook nextLook(MapLook look)
 	{
