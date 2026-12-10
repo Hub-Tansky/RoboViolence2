@@ -59,6 +59,7 @@ unsigned int loadMapPreview(CString mapFilename)
 		// On le load ici
 		unsigned long mapVersion = file.getULong();
 
+		bv2::decor::takeDecorSection(mapVersion); // ROBO-298: the section is not needed here
 		switch (mapVersion)
 		{
 		case 10010:

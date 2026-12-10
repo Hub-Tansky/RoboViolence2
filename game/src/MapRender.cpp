@@ -471,6 +471,14 @@ bv2::decor::Grid Map::decorGrid() const
 	return g;
 }
 
+int Map::floorPlateCount() const
+{
+	int n = 0;
+	for (int i = 0; i < bv2::FLOOR_PLATE_COUNT; ++i)
+		n += tex_piece[bv2::PIECE_FLOOR_PLATE_0 + i] != 0;
+	return n;
+}
+
 void Map::buildGroundPieces(CMeshBuilder& builder, bool splat)
 {
 	const Grid g = decorGrid();
@@ -491,7 +499,8 @@ void Map::buildGroundPieces(CMeshBuilder& builder, bool splat)
 		{
 			if (g.at(i, j))
 				continue;
-			const FloorPick& f = picks[(size_t)j * g.w + i] = pickFloor(g, i, j, plateCount);
+			FloorPick& f = picks[(size_t)j * g.w + i] = pickFloor(g, i, j, plateCount);
+			applyFloor(f, decorOverrides, i, j, plateCount);
 			builder.bind(CMaterial(plates[f.plate], splat ? CMaterial::BLEND_ALPHA : CMaterial::BLEND_NONE, true));
 			float p[4][3], uv[4][2], alpha[4];
 			for (int k = 0; k < 4; ++k)
@@ -596,7 +605,8 @@ void Map::buildWallPieces(CMeshBuilder& builder)
 			const int hh = g.at(i, j);
 			if (!hh)
 				continue;
-			const WallPick& w = picks[(size_t)j * g.w + i] = pickWall(g, i, j);
+			WallPick& w = picks[(size_t)j * g.w + i] = pickWall(g, i, j);
+			applyWall(w, decorOverrides, i, j);
 			const float z = (float)hh;
 
 			// top: taller walls to the left, above or diagonally darken it, as the old top did
@@ -932,7 +942,7 @@ void Map::buildProps()
 	if (isServer || !tex_props || !hasFloorPieces())
 		return;
 	const bv2::decor::Grid g = decorGrid();
-	props = bv2::props::placeProps(g, mapLook());
+	props = bv2::props::placeProps(g, mapLook(), decorOverrides);
 	int tops = 0;
 	for (int h : g.heights)
 		tops += h > 0 && h != bv2::decor::BORDER;

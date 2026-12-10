@@ -345,6 +345,12 @@ target_include_directories(test_map_props PRIVATE ${CMAKE_SOURCE_DIR}/game/src)
 bv2_target_defaults(test_map_props)
 add_test(NAME map_props COMMAND test_map_props)
 
+# ROBO-298: decoration overrides: the .bvm section round trip and the picks they replace
+add_executable(test_map_overrides test_map_overrides.cpp)
+target_include_directories(test_map_overrides PRIVATE ${CMAKE_SOURCE_DIR}/game/src)
+bv2_target_defaults(test_map_overrides)
+add_test(NAME map_overrides COMMAND test_map_overrides)
+
 # ROBO-258: skin names, bot faces, picker order and the team mask recolour
 add_executable(test_skins test_skins.cpp)
 target_include_directories(test_skins PRIVATE ${CMAKE_SOURCE_DIR}/game/src)
