@@ -2,6 +2,7 @@
 // ROBO-310: text rules for HUD lines drawn with the TTF fonts. Colour codes are bytes below 32 (CFont display lists
 // 1-9 set the colour); the old bitmap font drew { and } as blue and red team marks, the TTF fonts draw them as braces.
 
+#include <cstring>
 #include <string>
 
 namespace ui
@@ -33,14 +34,15 @@ namespace ui
 		return out;
 	}
 
-	// A console (~) line as drawn (ROBO-327). The chat tab follows the chat rule. The events tab holds kill lines
-	// (marks anywhere) and console output: the typed-command echo (": ...") and system lines (a colour code then
-	// ">") keep their braces, since a typed {RV} is text, not a team mark.
+	// A console (~) line as drawn (ROBO-327). The chat tab follows the chat rule. On the events tab only kill lines
+	// carry team marks (Player.cpp builds them around "-----> "); every other line is console output (command echo,
+	// getvar, server info, player list) where a brace is text, so it stays.
 	inline std::string consoleLine(const char* s, bool eventsTab)
 	{
 		if (!s)
 			return std::string();
-		const bool output = (s[0] == ':' && s[1] == ' ') || ((unsigned char)s[0] < 32 && s[0] && s[1] == '>');
-		return eventsTab && output ? std::string(s) : withoutTeamMarks(s, eventsTab);
+		if (eventsTab && !std::strstr(s, "-----> "))
+			return std::string(s);
+		return withoutTeamMarks(s, eventsTab);
 	}
 } // namespace ui
