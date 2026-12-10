@@ -206,7 +206,7 @@ def main():
     stage_licences(runtime, stage)
 
     # sqlite3 is a dependency on every OS: its licence proves the vcpkg glob found the ports
-    required = [client, *servers_and_dbs, *scripts, "main/LaunchScript/CTF.cfg", "main/languages/en.lang",
+    required = [client, *servers_and_dbs, *scripts, "main/LaunchScript/CTF.cfg", "main/languages/en.pot",
                 "LICENSE.txt", "NOTICE.txt", *("licenses/" + f for f in LEGAL), "licenses/sqlite3.txt", "licenses/glad.txt"]
     missing = [f for f in required if not (stage / f).is_file()]
     if missing:

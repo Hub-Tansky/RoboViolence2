@@ -18,7 +18,8 @@
 
 #ifndef CONSOLE
 #include "Game.h"
-#include "Helper.h"
+#	include "Lang.h"
+#	include "Helper.h"
 #	include "UiGrid.h"
 
 void renderStatsSlice(const CVector4f & sliceColor, char * text1, char* c1, char* c2, char* c3, char* c4, char* c5, char * pingText, int & vPos)
@@ -149,7 +150,7 @@ void Game::renderRedTeam(std::vector<Player*> & redTeam, int & vPos)
 void Game::renderFFA(std::vector<Player*> & ffaTeam, int & vPos)
 {
 	// All Team
-	renderStatsSlice(CVector4f(1, 1, 1, .75f), CString(gameVar.lang_freeForAllC.s, redWin+blueWin).s,"","","","", CString(""/*%i", blueScore + redScore*/).s, CString("%i", ffaPing*33).s, vPos);
+	renderStatsSlice(CVector4f(1, 1, 1, .75f), CString("%s", lang::format(gameVar.lang_freeForAllC.s, {{"score", std::to_string(redWin + blueWin)}}).c_str()).s, "", "", "", "", CString("" /*%i", blueScore + redScore*/).s, CString("%i", ffaPing * 33).s, vPos);
 	for (int j=0;j<(int)ffaTeam.size();++j)
 	{
 		CString showName = ffaTeam[j]->name;

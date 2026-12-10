@@ -1,13 +1,14 @@
 // ROBO-264, ROBO-265: text fit for a replacement TTF font (Teko, the new art's font). Every English menu and HUD string in
-// en.lang, plus the numbers the HUD draws, may be at most 20 % wider than with BV2's babo.tga (owner 2026-11-24: accept
+// en.pot, plus the numbers the HUD draws, may be at most 20 % wider than with BV2's babo.tga (owner 2026-11-24: accept
 // longer text, the layout stays), and every font byte must bake a glyph, its own or the plain letter babo.tga draws for
 // it (the characters translations may use). No GL context needed.
-// Usage: test_text_fit <en.lang> <font.ttf>...
+// Usage: test_text_fit <en.pot> <font.ttf>...
 #include "FontCodes.h"
 #include "babo_widths.h"
 #include "dkf_ttf.h"
 
 #include <cstdio>
+#include <cstring>
 #include <fstream>
 #include <string>
 #include <vector>
@@ -34,17 +35,23 @@ static float bakedWidth(const bv2::BakedFont& f, const std::string& text)
 	return w;
 }
 
-// The values of en.lang (`key<TABs>value`), plus strings the HUD builds itself
-static std::vector<std::string> strings(const char* lang)
+// The English texts of en.pot (`msgid "..."`, `msgid_plural "..."`, colour tags dropped), plus strings the HUD
+// builds itself
+static std::vector<std::string> strings(const char* pot)
 {
+	static const char* const TAGS[] = {"{blue}", "{green}", "{cyan}", "{red}", "{pink}", "{orange}", "{grey}", "{reset}", "{yellow}"};
 	std::vector<std::string> out = {"0123456789", "100", "-999", "99:59"};
-	std::ifstream in(lang);
+	std::ifstream in(pot);
 	for (std::string line; std::getline(in, line);)
 	{
-		const size_t tab = line.find('\t');
-		const size_t value = line.find_first_not_of('\t', tab);
-		if (line.rfind("lang_", 0) == 0 && tab != std::string::npos && value != std::string::npos)
-			out.push_back(line.substr(value));
+		const size_t open = line.find(" \"");
+		if ((line.rfind("msgid ", 0) != 0 && line.rfind("msgid_plural ", 0) != 0) || line.size() < open + 4)
+			continue; // the header's empty msgid too
+		std::string text = line.substr(open + 2, line.size() - open - 3);
+		for (const char* tag : TAGS)
+			for (size_t at; (at = text.find(tag)) != std::string::npos;)
+				text.erase(at, strlen(tag));
+		out.push_back(text);
 	}
 	return out;
 }
@@ -53,7 +60,7 @@ int main(int argc, char** argv)
 {
 	if (argc < 3)
 	{
-		std::printf("usage: test_text_fit <en.lang> <font.ttf>...\n");
+		std::printf("usage: test_text_fit <en.pot> <font.ttf>...\n");
 		return 2;
 	}
 	const std::vector<std::string> texts = strings(argv[1]);

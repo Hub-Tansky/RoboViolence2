@@ -17,6 +17,7 @@
 */
 
 #include "Paths.h"
+#include "Lang.h"
 #include "AssetRegistry.h"
 #include "Game.h"
 #include "MapThemes.h"
@@ -947,19 +948,22 @@ int Game::assignPlayerTeam(int playerID, char teamRequested, Client * client)
 			case PLAYER_TEAM_SPECTATOR:
 				console->add(CString("%s\x8 goes spectator ID:%i",players[playerID]->name.s, playerID));
 #ifndef CONSOLE
-				if (client) client->eventMessages.push_back(CString(gameVar.lang_goesSpectator.s,players[playerID]->name.s));
+				if (client)
+					client->eventMessages.push_back(CString("%s", lang::format(gameVar.lang_goesSpectator.s, {{"player", players[playerID]->name.s}}).c_str()));
 #endif
 				break;
 			case PLAYER_TEAM_BLUE:
 				console->add(CString("%s\x1 joins blue team ID:%i",players[playerID]->name.s,playerID));
 #ifndef CONSOLE
-				if (client) client->eventMessages.push_back(CString(gameVar.lang_joinBlueTeamP.s,players[playerID]->name.s));
+				if (client)
+					client->eventMessages.push_back(CString("%s", lang::format(gameVar.lang_joinBlueTeamP.s, {{"player", players[playerID]->name.s}}).c_str()));
 #endif
 				break;
 			case PLAYER_TEAM_RED:
 				console->add(CString("%s\x4 joins red team ID:%i",players[playerID]->name.s, playerID));
 #ifndef CONSOLE
-				if (client) client->eventMessages.push_back(CString(gameVar.lang_joinRedTeamP.s,players[playerID]->name.s));
+				if (client)
+					client->eventMessages.push_back(CString("%s", lang::format(gameVar.lang_joinRedTeamP.s, {{"player", players[playerID]->name.s}}).c_str()));
 #endif
 				break;
 			}

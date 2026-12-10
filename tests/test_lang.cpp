@@ -1,4 +1,5 @@
-// Phase B step 13: the PO parser, English fallback per key, OS locale matching and the glyph skip (game/src/Lang.cpp).
+// Phase B step 13, ROBO-317: the PO parser, English fallback per key and per plural form, placeholders, colour tags,
+// plural rules, OS locale matching and the glyph skip (game/src/Lang.cpp).
 #include "FontCodes.h"
 #include "Lang.h"
 
@@ -19,51 +20,98 @@ int main(int argc, char ** argv)
 	if (argc < 2) { std::printf("usage: test_lang <scratch dir>\n"); return 2; }
 	std::string dir = std::string(argv[1]) + "/lang-";
 
-	// PO parser over English texts: header, comments, escapes, multi-line strings, untranslated entries, entries
-	// without msgctxt, keys English lacks
-	lang::Texts t = {{"lang_a", "A %s"}, {"lang_b", "B"}, {"lang_e", "E"}};
+	// The English source (en.pot): msgid and msgid_plural are the texts; header, comments, escapes, continuation lines,
+	// CRLF, colour tags
+	const std::string pot = "msgid \"\"\nmsgstr \"\"\n\"Content-Type: text/plain; charset=UTF-8\\n\"\n\n"
+							"#. Main menu\nmsgctxt \"lang_a\"\nmsgid \"A {player}\"\nmsgstr \"\"\n\n"
+							"msgctxt \"lang_b\"\r\nmsgid \"B \\\"q\\\" \"\r\n\"{red}x\\\\y\\n{reset}{bogus}\"\r\nmsgstr \"\"\r\n\n"
+							"msgctxt \"lang_e\"\nmsgid \"E\"\nmsgstr \"\"\n\n"
+							"msgctxt \"lang_k\"\nmsgid \"{n} kill\"\nmsgid_plural \"{n} kills\"\nmsgstr[0] \"\"\nmsgstr[1] \"\"\n";
+	lang::Catalog en;
+	check(lang::parsePo(pot, en, 0, true), "source parses");
+	check(en.texts["lang_a"] == "A {player}" && en.texts["lang_e"] == "E", "msgid is the English text");
+	check(en.texts["lang_b"] == "B \"q\" \x04x\\y\n\x08{bogus}", "escapes, continuation, CRLF; colour tags are bytes 1-9, other braces stay");
+	check(en.plurals["lang_k"].english.size() == 2 && en.plurals["lang_k"].english[1] == "{n} kills" && !en.texts.count("lang_k"),
+		  "msgid_plural entry: English one and other");
+	check(en.rule == "n != 1", "English plural rule by default");
+
+	// Translations over English: untranslated entries, entries without msgctxt and unknown keys skipped; Latin-1 and
+	// Polish letters become font bytes
+	lang::Catalog t = en;
 	bool glyphs = false;
-	check(lang::parsePo("msgid \"\"\nmsgstr \"Content-Type: text/plain; charset=UTF-8\\n\"\n\n"
-		"# comment\nmsgctxt \"lang_a\"\nmsgid \"A %s\"\nmsgstr \"\\x4Zw\\\"x\\\\y\\n\"\n\"%s cd\"\n\n"
-		"msgctxt \"lang_b\"\nmsgid \"B\"\nmsgstr \"\"\n\nmsgid \"C\"\nmsgstr \"c\"\n"
-		"msgctxt \"lang_x\"\nmsgid \"X\"\nmsgstr \"x\"\n"
-		"msgctxt \"lang_e\"\r\nmsgid \"E\"\r\nmsgstr \"\xc3\xa9t\xc3\xa9\"\r\n", t, &glyphs), "PO parses");
-	check(t["lang_a"] == "\x04Zw\"x\\y\n%s cd", "escapes and continuation lines");
-	check(t["lang_b"] == "B", "untranslated entry keeps English");
-	check(t.size() == 3 && t["lang_e"] == "\x82t\x82", "no msgctxt and unknown key skipped; CRLF; e-acute is font byte 130");
-	check(glyphs, "Latin-1 letters have glyphs");
+	check(lang::parsePo("msgctxt \"lang_a\"\nmsgid \"A {player}\"\nmsgstr \"{blue}\xc3\xa9t\xc3\xa9 {player}\"\n"
+						"msgctxt \"lang_e\"\nmsgid \"E\"\nmsgstr \"\"\n\nmsgid \"C\"\nmsgstr \"c\"\n"
+						"msgctxt \"lang_x\"\nmsgid \"X\"\nmsgstr \"x\"\n",
+						t, &glyphs),
+		  "PO parses");
+	check(t.texts["lang_a"] == "\x01\x82t\x82 {player}" && glyphs, "translated, tag and e-acute (font byte 130)");
+	check(t.texts["lang_e"] == "E" && t.texts.size() == 3, "untranslated keeps English; no msgctxt and unknown key skipped");
+	lang::Catalog pl = en;
+	check(lang::parsePo("msgctxt \"lang_e\"\nmsgid \"E\"\nmsgstr \"\xc5\x81\xc3\xb3"
+						"d\xc5\xba\"\n",
+						pl, &glyphs) &&
+			  glyphs &&
+			  pl.texts["lang_e"] == "\xb5\xa2"
+									"d\xbc",
+		  "Polish letters are font bytes 160-255 (ROBO-238, FontCodes.h)");
+	lang::Catalog ru = en;
+	check(lang::parsePo("msgctxt \"lang_e\"\nmsgid \"E\"\nmsgstr \"\xd0\x96x\"\n", ru, &glyphs) && !glyphs && ru.texts["lang_e"] == "?x",
+		  "a letter without a glyph (Cyrillic) becomes '?'");
+
+	// Placeholders: a translation may reorder them but must keep the same set, or English stays (ROBO-317)
+	lang::Catalog r = {{{"two", "{old} is now {new}"}, {"one", "{player} joined"}, {"miss", "{player} joined"}}, {}, "n != 1"};
+	check(lang::parsePo("msgctxt \"two\"\nmsgid \"x\"\nmsgstr \"{new} (was {old})\"\n"
+						"msgctxt \"one\"\nmsgid \"{player} joined\"\nmsgstr \"{gracz} dolaczyl\"\n"
+						"msgctxt \"miss\"\nmsgid \"{player} joined\"\nmsgstr \"Dolaczyl\"\n",
+						r, 0),
+		  "placeholder PO parses");
+	check(r.texts["two"] == "{new} (was {old})", "reordered placeholders: translated");
+	check(r.texts["one"] == "{player} joined" && r.texts["miss"] == "{player} joined", "renamed or dropped placeholder: English stays");
+	check(lang::placeholders("{red}{b} {a}{b} {} {x y}") == "a\nb\n", "placeholder set: sorted, tags and non-names left out");
+	check(lang::format("{a}-{b}-{a}-{c}", {{"a", "1"}, {"b", "{a}"}}) == "1-{a}-1-{c}", "format fills names once; unknown stay");
+
+	// Rejected PO
 	check(!lang::parsePo("msgctxt \"a\"\nmsgid \"A\"\nmsgstr \"unterminated\n", t, 0), "bad quote rejected");
-	check(!lang::parsePo("msgctxt \"a\"\nmsgstr[0] \"x\"\n", t, 0), "unknown keyword rejected");
+	check(!lang::parsePo("msgctxt \"a\"\nmsgstr_x \"x\"\n", t, 0), "unknown keyword rejected");
 	check(!lang::parsePo("\"orphan\"\n", t, 0), "continuation without a keyword rejected");
 	check(!lang::parsePo("msgctxt \"a\"\nmsgid \"A\"\nmsgstr \"x\"\nmsgstr \"y\"\n", t, 0), "repeated keyword rejected");
-	check(!lang::parsePo("msgctxt \"a\"\nmsgid \"A\"\nmsgstr \"x\\ty\"\n", t, 0), "\\t escape rejected (byte 9 is a colour code)");
+	check(!lang::parsePo("msgctxt \"a\"\nmsgid \"A\"\nmsgstr \"x\\ty\"\n", t, 0), "\\t escape rejected");
+	check(!lang::parsePo("msgctxt \"a\"\nmsgid \"A\"\nmsgstr \"x\\x4y\"\n", t, 0), "\\x colour escape rejected (tags instead)");
 	check(!lang::parsePo("msgctxt \"a\"\nmsgid \"A\"\nmsgstr \"x\ty\"\n", t, 0), "raw tab rejected");
 	check(!lang::parsePo("msgctxt \"a\"\nmsgid \"A\"\nmsgstr \"x\x02y\"\n", t, 0), "raw colour byte rejected");
+	check(!lang::parsePo("msgctxt \"a\"\nmsgid \"A\"\nmsgid_plural \"B\"\nmsgstr[1] \"x\"\n", t, 0), "msgstr[n] out of order rejected");
+	check(!lang::parsePo("msgctxt \"a\"\nmsgid \"A\"\nmsgstr[0] \"x\"\n", t, 0), "msgstr[0] without msgid_plural rejected");
+	check(!lang::parsePo("msgctxt \"a\"\nmsgid_plural \"B\"\nmsgid \"A\"\nmsgstr \"x\"\n", t, 0), "msgid_plural before msgid rejected");
 
-	// printf conversions: a translation must keep the English text's (not its own msgid's), or English stays
-	lang::Texts f = {{"ok", "Spawn in %i:%02i, 100%%"}, {"type", "%s joined"}, {"extra", "%s joined"},
-		{"n", "Quit"}, {"lone", "Quit"}, {"msgid", "%s joined"}};
-	check(lang::parsePo("msgctxt \"ok\"\nmsgid \"Spawn in %i:%02i, 100%%\"\nmsgstr \"Za %i:%02i, 100%%\"\n"
-		"msgctxt \"type\"\nmsgid \"%s joined\"\nmsgstr \"%i dolaczyl\"\n"
-		"msgctxt \"extra\"\nmsgid \"%s joined\"\nmsgstr \"%s %s dolaczyl\"\n"
-		"msgctxt \"n\"\nmsgid \"Quit\"\nmsgstr \"%n\"\n"
-		"msgctxt \"lone\"\nmsgid \"Quit\"\nmsgstr \"Wyjdz %\"\n"
-		"msgctxt \"msgid\"\nmsgid \"%i joined\"\nmsgstr \"%i dolaczyl\"\n", f, 0), "PO with bad conversions parses");
-	check(f["ok"] == "Za %i:%02i, 100%%", "same conversions: translated");
-	check(f["type"] == "%s joined" && f["extra"] == "%s joined" && f["n"] == "Quit" && f["lone"] == "Quit",
-		"changed, extra, %n or lone % conversions: English stays");
-	check(f["msgid"] == "%s joined", "a msgid that agrees with a bad msgstr doesn't count");
+	// Plural rules (CLDR via Plural-Forms): en, pl, ru, ja; a malformed rule is -1
+	const char* PL = "(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2)";
+	const char* RU = "(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2)";
+	check(lang::pluralIndex("n != 1", 1) == 0 && lang::pluralIndex("n != 1", 0) == 1 && lang::pluralIndex("(n != 1)", 2) == 1, "en");
+	check(lang::pluralIndex(PL, 1) == 0 && lang::pluralIndex(PL, 3) == 1 && lang::pluralIndex(PL, 5) == 2 &&
+			  lang::pluralIndex(PL, 12) == 2 && lang::pluralIndex(PL, 22) == 1 && lang::pluralIndex(PL, 21) == 2,
+		  "pl");
+	check(lang::pluralIndex(RU, 1) == 0 && lang::pluralIndex(RU, 21) == 0 && lang::pluralIndex(RU, 11) == 2 &&
+			  lang::pluralIndex(RU, 3) == 1 && lang::pluralIndex(RU, 13) == 2 && lang::pluralIndex(RU, 5) == 2,
+		  "ru");
+	check(lang::pluralIndex("0", 1) == 0 && lang::pluralIndex("0", 7) == 0, "ja");
+	check(lang::pluralIndex("n %", 1) < 0 && lang::pluralIndex("n ? 1", 1) < 0 && lang::pluralIndex("x", 1) < 0 &&
+			  lang::pluralIndex("n % 0", 1) < 0 && lang::pluralIndex("(n", 1) < 0 && lang::pluralIndex("!n", 0) == 1,
+		  "malformed rules");
 
-	lang::Texts pl = {{"lang_a", "A"}};
-	check(lang::parsePo("msgctxt \"lang_a\"\nmsgid \"A\"\nmsgstr \"\xc5\x81\xc3\xb3"
-						"d\xc5\xba \xc3\xa9\"\n",
-						pl, &glyphs) &&
-			  glyphs && pl["lang_a"] == "\xb5\xa2"
-										"d\xbc \x82",
-		  "Polish letters and o-acute are font bytes 160-255 (ROBO-238, FontCodes.h)");
-	lang::Texts ru = {{"lang_a", "A"}};
-	check(lang::parsePo("msgctxt \"lang_a\"\nmsgid \"A\"\nmsgstr \"\xd0\x96x\"\n", ru, &glyphs) && !glyphs && ru["lang_a"] == "?x",
-		  "a letter without a glyph (Cyrillic) becomes '?'");
+	// A translation's plural forms in its own order; a missing or bad form falls back to English for that count
+	lang::Catalog pk = en;
+	check(lang::parsePo(std::string("msgid \"\"\nmsgstr \"Plural-Forms: nplurals=3; plural=") + PL + ";\\n\"\n\n"
+																									 "msgctxt \"lang_k\"\nmsgid \"{n} kill\"\nmsgid_plural \"{n} kills\"\nmsgstr[0] \"{n} zab\"\nmsgstr[1] \"\"\nmsgstr[2] \"{x} zabojstw\"\n",
+						pk, 0),
+		  "plural PO parses");
+	check(pk.rule == PL, "Plural-Forms sets the rule");
+	lang::use(pk);
+	check(lang::trn("lang_k", 1) == "1 zab", "translated form");
+	check(lang::trn("lang_k", 3) == "3 kills" && lang::trn("lang_k", 5) == "5 kills", "empty or bad form: English");
+	check(lang::trn("lang_none", 2) == "lang_none", "unknown plural key shows the key");
+	lang::use(en);
+	check(lang::trn("lang_k", 1, {{"x", "y"}}) == "1 kill" && lang::trn("lang_k", 0) == "0 kills", "English forms");
+	check(std::string(lang::tr("lang_a")) == "A {player}" && std::string(lang::tr("lang_zz")) == "lang_zz", "tr: text or the key");
 
 	// FontCodes.h (ADR 0067): every glyph byte maps to one code point and back, babo.tga's fallback letters are ASCII,
 	// and typed letters become font bytes (ROBO-238)
@@ -82,45 +130,40 @@ int main(int argc, char ** argv)
 	check(bv2::fontTextToLatin1(std::string("ba") + (char)165 + "o " + (char)130 + (char)182) == "ba\xf1o \xe9?",
 		  "a typed path goes back to Latin-1 (ADR 0042)");
 
-	// .lang and the English fallback: en.lang first, the chosen file on top
-	writeFile(dir + "en.lang", "lang_a\t\t\tApple\nlang_b\t\t\t%s\\x8 bee\\n\xe9\n\nEND\n");
-	writeFile(dir + "fr.lang", "lang_a\t\t\tPomme\nEND\n");
+	// en.pot and the English fallback: en.pot first, the chosen file on top
+	writeFile(dir + "en.pot", "msgctxt \"lang_a\"\nmsgid \"Apple\"\nmsgstr \"\"\nmsgctxt \"lang_b\"\nmsgid \"Bee\"\nmsgstr \"\"\n");
 	writeFile(dir + "de.po", "msgctxt \"lang_a\"\nmsgid \"Apple\"\nmsgstr \"Apfel\"\n");
 	writeFile(dir + "ja.po", "msgctxt \"lang_a\"\nmsgid \"Apple\"\nmsgstr \"\xe3\x82\xa2\"\n");
 	writeFile(dir + "pl.po", "msgctxt \"lang_a\"\nmsgid \"Apple\"\nmsgstr \"Jablko\"\n");
-	lang::Texts en;
-	check(lang::load(dir, "", en) && en["lang_a"] == "Apple" && en["lang_b"] == "%s\x08 bee\n\x82", ".lang escapes and Latin-1");
-	lang::Texts fr;
-	check(lang::load(dir, dir + "fr.lang", fr) && fr["lang_a"] == "Pomme" && fr["lang_b"] == en["lang_b"], ".lang over English");
-	lang::Texts de;
-	check(lang::load(dir, dir + "de.po", de) && de["lang_a"] == "Apfel" && de["lang_b"] == en["lang_b"], "PO over English");
-	lang::Texts ja;
-	check(lang::load(dir, dir + "ja.po", ja) && ja["lang_a"] == "?", "a PO set by hand loads without glyphs");
-	lang::Texts none;
+	lang::Catalog def;
+	check(lang::load(dir, "", def) && def.texts["lang_a"] == "Apple", "English alone");
+	lang::Catalog de;
+	check(lang::load(dir, dir + "de.po", de) && de.texts["lang_a"] == "Apfel" && de.texts["lang_b"] == "Bee", "PO over English");
+	lang::Catalog ja;
+	check(lang::load(dir, dir + "ja.po", ja) && ja.texts["lang_a"] == "?", "a PO set by hand loads without glyphs");
+	lang::Catalog none;
 	check(!lang::load(dir, dir + "xx.po", none), "a missing file fails");
-	writeFile(dir + "noend.lang", "lang_a\tA\n");
-	check(!lang::readLang(dir + "noend.lang", none), ".lang without END fails");
 
-	// Locale matching: exact ll_CC, then ll, in preference order; PO before .lang; a PO without glyphs is skipped
-	writeFile(dir + "pl_PL.lang", "lang_a\tPL\nEND\n");
-	check(lang::pickFile({dir}, {"pl_PL", "de"}) == dir + "pl_PL.lang", "exact ll_CC first");
+	// Locale matching: exact ll_CC, then ll, in preference order; a PO without glyphs is skipped
+	writeFile(dir + "pl_PL.po", "msgctxt \"lang_a\"\nmsgid \"Apple\"\nmsgstr \"PL\"\n");
+	check(lang::pickFile({dir}, {"pl_PL", "de"}) == dir + "pl_PL.po", "exact ll_CC first");
 	check(lang::pickFile({dir}, {"de_AT"}) == dir + "de.po", "ll when ll_CC is missing");
-	check(lang::pickFile({dir}, {"ja_JP", "fr_CA"}) == dir + "fr.lang", "PO without glyphs skipped");
-	check(lang::pickFile({dir}, {"en_US", "de"}) == dir + "en.lang", "English preferred stays English");
+	check(lang::pickFile({dir}, {"ja_JP", "pl_CA"}) == dir + "pl.po", "PO without glyphs skipped");
+	check(lang::pickFile({dir}, {"en_US", "de"}) == dir + "de.po", "no en.po: the next language");
 	check(lang::pickFile({dir}, {"xx"}).empty() && lang::pickFile({dir}, {}).empty(), "unknown locale: English");
 
 	// Several folders (package, then player's data): a name in an earlier folder wins, a later folder fills gaps
 	const std::string data = dir + "data/";
 	std::filesystem::create_directories(data);
-	writeFile(data + "nl.lang", "lang_a\tAppel\nEND\n");
-	writeFile(data + "de.lang", "lang_a\tApfel\nEND\n");
-	check(lang::pickFile({dir, data}, {"nl_NL"}) == data + "nl.lang", "player's data fills a missing language");
+	writeFile(data + "nl.po", "msgctxt \"lang_a\"\nmsgid \"Apple\"\nmsgstr \"Appel\"\n");
+	writeFile(data + "de.po", "msgctxt \"lang_a\"\nmsgid \"Apple\"\nmsgstr \"Apfel2\"\n");
+	check(lang::pickFile({dir, data}, {"nl_NL"}) == data + "nl.po", "player's data fills a missing language");
 	check(lang::pickFile({dir, data}, {"de"}) == dir + "de.po", "package wins over the player's data");
-	check(lang::pickFile({dir, data}, {"nl", "de"}) == data + "nl.lang", "locale order beats folder order");
+	check(lang::pickFile({dir, data}, {"nl", "de"}) == data + "nl.po", "locale order beats folder order");
 
-	// PNS-47: the pre-step-13 saved default follows the OS; anything else is kept
-	check(lang::savedFile("main/languages/en.lang").empty(), "old default means the OS language");
-	check(lang::savedFile("main/languages/fr.lang") == "main/languages/fr.lang" && lang::savedFile("").empty(), "other values kept");
+	// PNS-47, ROBO-317: a saved .lang path (the old format) follows the OS; anything else is kept
+	check(lang::savedFile("main/languages/en.lang").empty() && lang::savedFile("main/languages/fr.lang").empty(), ".lang means the OS language");
+	check(lang::savedFile("main/languages/fr.po") == "main/languages/fr.po" && lang::savedFile("").empty(), "other values kept");
 
 	if (!failures) std::printf("ok: lang\n");
 	return failures ? 1 : 0;

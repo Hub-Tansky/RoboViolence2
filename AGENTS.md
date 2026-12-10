@@ -83,7 +83,7 @@ Multi-context: `CONTEXT-MAP.md` lists the glossaries (root `CONTEXT.md` for code
 
 ## Ground rules
 
-1. **No BV2 compatibility** ([ADR ROBO-278](docs/decisions/ROBO-278-drop-bv2-asset-compatibility.md)). The original BV2 assets, maps and config are unsupported: no new code, test, doc or fallback considers them. The original-asset hash checks stay. A loader change is tested on the base pack and the art pack. Formats those packs or `content/maps/` use (`.DKO`, `.bvm`, TGA, WAV, the bitmap font, `.lang`) keep their loaders; a new format may replace an old one.
+1. **No BV2 compatibility** ([ADR ROBO-278](docs/decisions/ROBO-278-drop-bv2-asset-compatibility.md)). The original BV2 assets, maps and config are unsupported: no new code, test, doc or fallback considers them. The original-asset hash checks stay. A loader change is tested on the base pack and the art pack. Formats those packs or `content/maps/` use (`.DKO`, `.bvm`, TGA, WAV, the bitmap font) keep their loaders; a new format may replace an old one.
 2. **GUI freeze** ([ADR 0010](docs/decisions/0010-bv2-asset-compat-and-gui-freeze.md), kept by ADR ROBO-278). Menus, HUD, layout, fonts and visible text stay as they are. Work marked **[GUI]** changes what the player sees and needs the owner's explicit approval, noted in its scope item (`gui: true`), before work starts. If unmarked work turns out to change the interface, stop and ask.
 3. **Renaming only with big rewrites** ([ADR ROBO-278](docs/decisions/ROBO-278-drop-bv2-asset-compatibility.md), ROBO-282). Names players and admins see become `RoboViolence` / `roboviolence` (folders, files, binaries, packages); names inside become `robo` / `ROBO_` (namespace `robo::`, env vars `ROBO_*`, CMake options and targets), also the existing `RV2_*` names. Only an item that already rewrites a file or module (a big rewrite: most of its lines change, or it moves or splits, as in ROBO-012, ROBO-017, ROBO-018) renames the `bv2`/`babo`/`RV2_` names in it, in its own `git mv` or mechanical commit listed in `.git-blame-ignore-revs`; tests and goldens unchanged by that commit. A renamed env var or CMake option keeps its old name working with one warning line. Never a standalone rename PR, except the user folder move (ROBO-281); cvars, protocol version and master IDs stay until ROBO-017.
 4. In items of kind `refactor` only: **Touch-and-improve** (PNS-19). In files a PR already touches, replace raw `sprintf`/`strcpy`/`strcat` with `snprintf` or `std::string`, and use `std::unique_ptr` where ownership is clear. Add a test with each fix.
@@ -100,11 +100,7 @@ PNS-n is an old id: scope item ROBO-0nn carries it in `aliases`.
 
 ## Deprecated, to be removed
 
-Kept only for compatibility; remove once the trigger holds, each removal with an ADR.
-
-| Item | Kept for | Remove when |
-|---|---|---|
-| `.lang` language files and their loader (`game/src/GameVar.cpp` `loadLanguage`) | `content/languages/en.lang`, the source of `en.pot` (ADR 0011); BV2 data is unsupported since ADR ROBO-278 | `en.po` replaces `en.lang` as the source for `en.pot` (old-format cleanup, ROBO-285); `.po` becomes the only format |
+Kept only for compatibility; remove once the trigger holds, each removal with an ADR. None at present (`.lang` files went with ROBO-317).
 
 ## Compile-time variants
 

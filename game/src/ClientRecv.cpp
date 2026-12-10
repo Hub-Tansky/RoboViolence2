@@ -17,6 +17,7 @@
 */
 
 #include "AssetRegistry.h"
+#include "Lang.h"
 
 #ifndef CONSOLE
 #include "Client.h"
@@ -321,7 +322,7 @@ void Client::recvPacket(char * wire, int size, int typeID)
 			memcpy(game->players[playerInfo.playerID]->playerIP, playerInfo.playerIP, 16);
 			// On a son nom! on le print
 			console->add(CString("\x3> %s joined the game", playerInfo.playerName));
-			eventMessages.push_back(CString(gameVar.lang_joinedTheGame.s, playerInfo.playerName));
+			eventMessages.push_back(CString("%s", lang::format(gameVar.lang_joinedTheGame.s, {{"player", playerInfo.playerName}}).c_str()));
 			break;
 		}
 	case NET_CLSV_SVCL_CHAT:
@@ -348,7 +349,7 @@ void Client::recvPacket(char * wire, int size, int typeID)
 			{
 				game->players[playerDisconnect.playerID]->kill(true);
 				console->add(CString("\x3> Player disconnected : %s ID:%i", game->players[playerDisconnect.playerID]->name.s, playerDisconnect.playerID));
-				eventMessages.push_back(CString(gameVar.lang_playerDisconnected.s, game->players[playerDisconnect.playerID]->name.s));
+				eventMessages.push_back(CString("%s", lang::format(gameVar.lang_playerDisconnected.s, {{"player", game->players[playerDisconnect.playerID]->name.s}}).c_str()));
 				ZEVEN_SAFE_DELETE(game->players[playerDisconnect.playerID]);
 			}
 			break;
@@ -594,7 +595,7 @@ void Client::recvPacket(char * wire, int size, int typeID)
 			if (game->players[playerChangeName.playerID])
 			{
 				console->add(CString("\x3> Player %s changed his name for %s", game->players[playerChangeName.playerID]->name.s, playerChangeName.playerName));
-				eventMessages.push_back(CString(gameVar.lang_playerChangedHisNameFor.s, game->players[playerChangeName.playerID]->name.s, playerChangeName.playerName));
+				eventMessages.push_back(CString("%s", lang::format(gameVar.lang_playerChangedHisNameFor.s, {{"oldName", game->players[playerChangeName.playerID]->name.s}, {"newName", playerChangeName.playerName}}).c_str()));
 				game->players[playerChangeName.playerID]->name = playerChangeName.playerName;
 			}
 			break;

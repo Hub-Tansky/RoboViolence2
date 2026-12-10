@@ -17,6 +17,7 @@
 */
 
 #include "AssetRegistry.h"
+#include "Lang.h"
 
 #ifndef CONSOLE
 
@@ -153,7 +154,7 @@ void CMainTab::renderShell()
 	}
 	k::flat(0, 992 * R, W, H - 992 * R, k::RAISED);
 	k::line(0, 992 * R, W);
-	k::text(CString(gameVar.lang_version.s, g_releaseVersion).s, left + width, 1020 * R, 22 * R, k::BODY, k::DIM, k::RIGHT);
+	k::text(lang::format(gameVar.lang_version.s, {{"version", g_releaseVersion}}).c_str(), left + width, 1020 * R, 22 * R, k::BODY, k::DIM, k::RIGHT);
 	btn_resume->localPos.set((int)(left - ui::shift(ui::ANCHOR_CENTRE)), (int)(1007 * R));
 	btn_resume->visible = btn_resume->enable;
 	if (current && current->action)

@@ -1,31 +1,30 @@
 #!/usr/bin/env python3
-"""Translation checks (run by tools/check-hygiene.py, CI `hygiene` job; ADR 0011).
+"""Translation checks (run by tools/check-hygiene.py, CI `hygiene` job; ADR 0011, ADR ROBO-317).
 
-Fails when en.pot is out of date, a content/languages/*.po file is not valid PO as the game parses it
-(game/src/Lang.cpp), has a key en.lang doesn't have, or changes a key's printf conversions. Warns about characters
-the font lacks; reports untranslated keys per language.
+en.pot is the English source. Fails when en.pot or a content/languages/*.po file is not valid PO as the game parses it
+(game/src/Lang.cpp), a .po has a key en.pot doesn't have, changes a text's set of {placeholders}, changes its colour
+tags ({red}, {reset}, ...), or has plural forms that don't match its Plural-Forms header. Warns about
+characters the font lacks; reports untranslated keys per language.
 Usage: tools/lang-check.py [languages dir]   (default content/languages)
 Python 3, stdlib only.
 """
 import glob
-import importlib.util
 import os
 import re
 import sys
+from collections import Counter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANG_DIR = os.path.join(ROOT, "content", "languages")
 sys.dont_write_bytecode = True  # no tools/__pycache__ in the checkout (review.sh scope)
 sys.stdout.reconfigure(encoding="utf-8")  # warnings quote non-ASCII text; Windows consoles default to cp1252
-_spec = importlib.util.spec_from_file_location("lang_to_pot", os.path.join(ROOT, "tools", "lang-to-pot.py"))
-lang_to_pot = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(lang_to_pot)
 
-ESCAPES = re.compile(r'\\(?:[n"\\]|x[1-9])')
+ESCAPES = re.compile(r'\\[n"\\]')
 QUOTED = re.compile(r'"((?:[^"\\]|\\.)*)"$')
-KEYWORDS = ("msgctxt", "msgid", "msgstr")
-# printf conversions, as formatSpecs() in game/src/Lang.cpp finds them ("%%" is left out)
-SPECS = re.compile(r"%%|%[-+ #0-9.hlLqjzt]*[a-zA-Z]?")
+KEYWORDS = re.compile(r"msgctxt|msgid|msgid_plural|msgstr|msgstr\[(\d+)\]$")
+# The font's colour bytes 1-9 as tags (game/src/Lang.cpp TAGS)
+TAGS = ("blue", "green", "cyan", "red", "pink", "orange", "grey", "reset", "yellow")
+BRACED = re.compile(r"\{([A-Za-z0-9_]+)\}")
 
 
 def font_letters():
@@ -38,76 +37,156 @@ def font_letters():
     letters |= {chr(int(h, 16)) for h in re.findall(r"\{0x([0-9A-Fa-f]+), '", text)}
     if len(letters) != 128:
         raise SystemExit(f"lang-check: read {len(letters)} letters from FontCodes.h, expected 128")
-    return letters | set("\u0218\u0219\u021a\u021b")
+    return letters | set("ȘșȚț")
 
 
 FONT_LETTERS = font_letters()
 
 
-def specs(text):
-    return [m for m in SPECS.findall(text) if m != "%%"]
+def placeholders(text):
+    return {n for n in BRACED.findall(text) if n not in TAGS}
+
+
+def tags(text):
+    return Counter(n for n in BRACED.findall(text) if n in TAGS)
 
 
 def read_po(path):
-    """{msgctxt: msgstr} of the translated entries; raises ValueError where the game's parser would fail."""
-    entries, cur, field = {}, {}, None
+    """[entry] of a PO file, each a dict with msgctxt, msgid, msgid_plural (optional), msgstr (a list: one string, or
+    msgstr[0..]) and comments (the "#." lines); raises ValueError where the game's parser would fail."""
+    entries, cur, field = [], {}, None
 
     def flush():
-        if cur.get("msgctxt") and cur.get("msgstr"):
-            entries[cur["msgctxt"]] = cur["msgstr"]
+        if cur:
+            entries.append(cur)
 
     with open(path, encoding="utf-8") as f:
         for n, line in enumerate(f, 1):
             line = line.rstrip("\r\n").lstrip(" \t")
-            if not line or line.startswith("#"):
+            if not line:
+                continue
+            if line.startswith("#"):
+                if line.startswith("#.") and "msgstr" in cur:
+                    flush()
+                    cur, field = {}, None
+                if line.startswith("#."):
+                    cur.setdefault("comments", []).append(line[2:].strip())
                 continue
             keyword, _, rest = line.partition(" ")
             if line.startswith('"'):
                 keyword, rest = None, line
-            elif keyword not in KEYWORDS:
-                raise ValueError(f"{path}:{n}: unknown keyword {keyword!r}")
-            elif keyword != "msgstr" and "msgstr" in cur:
-                flush()
-                cur = {}
-            if keyword in cur:
-                raise ValueError(f"{path}:{n}: {keyword} twice in one entry")
-            field = keyword or field
-            m = QUOTED.match(rest)
-            if not m or field is None or ESCAPES.sub("", m.group(1)).count("\\") or re.search(r"[\x00-\x1f]", m.group(1)):
+            else:
+                m = KEYWORDS.fullmatch(keyword)
+                if not m:
+                    raise ValueError(f"{path}:{n}: unknown keyword {keyword!r}")
+                if keyword in ("msgctxt", "msgid") and "msgstr" in cur:
+                    flush()
+                    cur = {}
+                if keyword in cur or (keyword == "msgid_plural" and ("msgid" not in cur or "msgstr" in cur)):
+                    raise ValueError(f"{path}:{n}: {keyword} twice or out of place")
+                if keyword.startswith("msgstr"):
+                    want = f"msgstr[{len(cur.get('msgstr', []))}]" if "msgid_plural" in cur else "msgstr"
+                    if keyword != want or ("msgid_plural" not in cur and "msgstr" in cur):
+                        raise ValueError(f"{path}:{n}: {keyword} out of order")
+                    cur.setdefault("msgstr", []).append("")
+                    field = ("msgstr", len(cur["msgstr"]) - 1)
+                else:
+                    cur[keyword] = ""
+                    field = (keyword, None)
+            q = QUOTED.match(rest)
+            if not q or field is None or ESCAPES.sub("", q.group(1)).count("\\") or re.search(r"[\x00-\x1f]", q.group(1)):
                 raise ValueError(f"{path}:{n}: bad string")
-            cur[field] = cur.get(field, "") + m.group(1)
+            if field[1] is None:
+                cur[field[0]] += q.group(1)
+            else:
+                cur["msgstr"][field[1]] += q.group(1)
     flush()
     return entries
 
 
+def header_value(entries, name):
+    for e in entries:
+        if "msgctxt" not in e and e.get("msgid") == "":
+            m = re.search(re.escape(name) + r":\s*([^\\]*)", e["msgstr"][0])
+            return m[1].strip() if m else None
+    return None
+
+
+def check_text(name, key, text, english, allowed):
+    """Problems of one translated text against its English: placeholders and colour tags."""
+    bad = 0
+    unknown = placeholders(text) - allowed
+    if unknown:
+        print(f"{name}: {key} uses placeholders {sorted(unknown)} the English lacks")
+        bad += 1
+    if tags(text) != tags(english):
+        print(f"{name}: {key} changes the colour tags {dict(tags(english))} to {dict(tags(text))}")
+        bad += 1
+    odd = sorted({c for c in text if ord(c) > 127 and c not in FONT_LETTERS})
+    if odd:
+        print(f"{name}: warning: {key} uses {''.join(odd)}, which the font lacks: the OS default skips this file")
+    return bad
+
+
 def check_po(name, entries, english):
     """Prints the problems of one translation; returns how many fail the check."""
-    bad = 0
-    for k in sorted(entries):
-        if k not in english:
-            print(f"{name}: unknown key {k}")
+    bad, done = 0, set()
+    rule = header_value(entries, "Plural-Forms")
+    nplurals = int(re.search(r"nplurals\s*=\s*(\d+)", rule)[1]) if rule and "nplurals" in rule else 2
+    for e in entries:
+        key = e.get("msgctxt")
+        if not key or not any(e.get("msgstr", [])):
+            continue
+        if key not in english:
+            print(f"{name}: unknown key {key}")
             bad += 1
             continue
-        if specs(entries[k]) != specs(english[k]):
-            print(f"{name}: {k} changes the conversions {specs(english[k])} to {specs(entries[k])}")
+        en = english[key]
+        if ("msgid_plural" in en) != ("msgid_plural" in e):
+            print(f"{name}: {key} must {'' if 'msgid_plural' in en else 'not '}have plural forms, as en.pot")
             bad += 1
-        odd = sorted({c for c in entries[k] if ord(c) > 127 and c not in FONT_LETTERS})
-        if odd:
-            print(f"{name}: warning: {k} uses {''.join(odd)}, which the font lacks: the OS default skips this file")
-    missing = [k for k in english if k not in entries]
+            continue
+        if "msgid_plural" in en:
+            if len(e["msgstr"]) != nplurals:
+                print(f"{name}: {key} has {len(e['msgstr'])} plural forms, Plural-Forms says {nplurals}")
+                bad += 1
+            allowed = placeholders(en["msgid"] + en["msgid_plural"])
+            for text in e["msgstr"]:
+                bad += check_text(name, key, text, en["msgid"], allowed) if text else 0
+        else:
+            text, allowed = e["msgstr"][0], placeholders(en["msgid"])
+            bad += check_text(name, key, text, en["msgid"], allowed)
+            if placeholders(text) != allowed:
+                print(f"{name}: {key} drops placeholders {sorted(allowed - placeholders(text))}")
+                bad += 1
+        done.add(key)
+    missing = [k for k in english if k not in done]
     if missing:
         print(f"{name}: {len(missing)} of {len(english)} keys untranslated (English shown): {', '.join(missing[:5])}"
               + (", ..." if len(missing) > 5 else ""))
     return bad
 
 
+def read_english(lang_dir):
+    """{key: entry} of en.pot; raises ValueError for invalid PO or a repeated key."""
+    english = {}
+    for e in read_po(os.path.join(lang_dir, "en.pot")):
+        key = e.get("msgctxt")
+        if not key:
+            continue
+        if key in english:
+            raise ValueError(f"en.pot: {key} twice")
+        english[key] = e
+    return english
+
+
 def main(lang_dir=LANG_DIR):
     bad = 0
-    with open(os.path.join(lang_dir, "en.pot"), encoding="utf-8") as f:
-        if f.read() != lang_to_pot.pot_text(lang_dir):
-            print("en.pot is out of date: run tools/lang-to-pot.py")
-            bad += 1
-    english = dict(lang_to_pot.read_lang(os.path.join(lang_dir, "en.lang")))
+    try:
+        english = read_english(lang_dir)
+    except ValueError as e:
+        print(e)
+        return 1
     for path in sorted(glob.glob(os.path.join(lang_dir, "*.po"))):
         try:
             bad += check_po(os.path.basename(path), read_po(path), english)

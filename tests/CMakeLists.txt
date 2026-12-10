@@ -243,7 +243,7 @@ if(TARGET zeven_client)
   add_executable(test_text_fit test_text_fit.cpp)
   target_link_libraries(test_text_fit PRIVATE zeven_client)
   bv2_target_defaults(test_text_fit)
-  add_test(NAME text_fit COMMAND test_text_fit "${CMAKE_SOURCE_DIR}/content/languages/en.lang"
+  add_test(NAME text_fit COMMAND test_text_fit "${CMAKE_SOURCE_DIR}/content/languages/en.pot"
     "${CMAKE_CURRENT_SOURCE_DIR}/data/Teko-SemiBold-subset.ttf" "${CMAKE_CURRENT_SOURCE_DIR}/data/Teko-Bold-subset.ttf")
 endif()
 

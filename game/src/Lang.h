@@ -1,29 +1,58 @@
-// Language files (Phase B step 13, ADR 0011): original .lang files and gettext PO, English fallback per key, and the
-// OS language picked when languageFile is empty. Texts come out in the font's byte encoding (CFont glyphs 32-159).
+// Language files (ADR 0011, ADR ROBO-317): gettext PO with en.pot as the English source, English fallback per key
+// and per plural form, named placeholders, colour tags, and the OS language picked when languageFile is empty. Texts
+// come out in the font's byte encoding (CFont glyphs 32-255, colour codes 1-9).
 #pragma once
 #include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace lang
 {
 	typedef std::map<std::string, std::string> Texts; // key (lang_*) -> text
 
-	// .lang: "key<TAB>text" lines up to an "END" line; Latin-1 accented letters map to the font's 128-159
-	bool readLang(const std::string & path, Texts & out);
-	// PO: msgctxt is the key, msgstr the UTF-8 text, applied over out (English). Untranslated entries, keys out
-	// lacks and texts whose printf conversions differ from out's are skipped. allGlyphs (optional) is set to false
+	// A msgid_plural entry: English one/other forms, and the translation's forms in its Plural-Forms order ("" =
+	// untranslated, English shown for that form)
+	struct Plural
+	{
+		std::vector<std::string> english, forms;
+	};
+
+	struct Catalog
+	{
+		Texts texts;
+		std::map<std::string, Plural> plurals;
+		std::string rule = "n != 1"; // Plural-Forms "plural=" expression of the translation
+	};
+
+	// PO text. source (en.pot): each keyed msgid (and msgid_plural) is an English text. Otherwise each msgstr (or
+	// msgstr[n]) replaces the English of a key out already has, if its {placeholders} match; Plural-Forms sets
+	// out.rule. Colour tags ({blue}, {reset}, ...) become the font's colour bytes. allGlyphs (optional) is set to false
 	// when a translation uses a character the font lacks, which shows as '?'
-	bool parsePo(const std::string & text, Texts & out, bool * allGlyphs);
-	bool readPo(const std::string & path, Texts & out, bool * allGlyphs);
-	// The file for the OS locales ("ll_CC" or "ll", most preferred first): <dir>ll_CC, then <dir>ll, .po before .lang,
-	// each name in every dir in order (the package's, then the player's data), skipping a PO the font can't render
-	// (parsed here and again by load: one small file, once per start); "" (English) when none exists.
-	// dirs[0] holds en.lang.
+	bool parsePo(const std::string& text, Catalog& out, bool* allGlyphs, bool source = false);
+	bool readPo(const std::string& path, Catalog& out, bool* allGlyphs, bool source = false);
+	// The file for the OS locales ("ll_CC" or "ll", most preferred first): <dir>ll_CC.po, then <dir>ll.po, each name in
+	// every dir in order (the package's, then the player's data), skipping a PO the font can't render; "" (English)
+	// when none exists. dirs[0] holds en.pot.
 	std::string pickFile(const std::vector<std::string> & dirs, const std::vector<std::string> & locales);
-	// The saved languageFile to use: "" (the OS language) for "main/languages/en.lang", the value builds before
-	// Phase B step 13 saved as their default, so upgraded configs follow the OS (PNS-47)
+	// The saved languageFile to use: "" (the OS language) for a .lang path, the format before ROBO-317, so old
+	// configs follow the OS (PNS-47)
 	std::string savedFile(const std::string & languageFile);
-	// <dir>en.lang, then file ("" for none) on top of it, so a key the file lacks stays English
-	bool load(const std::string & dir, const std::string & file, Texts & out);
+	// <dir>en.pot, then file ("" for none) on top of it, so a key the file lacks stays English
+	bool load(const std::string& dir, const std::string& file, Catalog& out);
+
+	// The plural form index of a Plural-Forms expression for n; -1 if the expression is malformed
+	int pluralIndex(const std::string& rule, long n);
+	// The sorted {placeholder} names of a text, colour tags left out, one per line
+	std::string placeholders(const std::string& text);
+	// text with each {name} replaced by its value; unknown names stay as written
+	typedef std::vector<std::pair<std::string, std::string>> Args;
+	std::string format(const std::string& text, const Args& args);
+
+	// The catalog tr() and trn() read (GameVar::reloadLanguage sets it)
+	void use(const Catalog& catalog);
+	// The current text of key; the key itself if no file has it
+	const char* tr(const char* key);
+	// The plural form of key for n, with {n} and args filled in
+	std::string trn(const char* key, long n, const Args& args = Args());
 }

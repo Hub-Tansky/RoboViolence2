@@ -3,35 +3,52 @@
 #include "FontCodes.h"
 
 #include <cctype>
-#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <set>
 #include <sstream>
 
 namespace lang
 {
 	namespace
 	{
-		// Font byte for a code point, or -1: the colour codes \x1-\x9, newline and the glyphs of FontCodes.h
-		int fontByte(unsigned int c)
+		// Colour tags for the font's colour bytes 1-9 (CFont display lists); {reset} is white, the default text colour
+		const char* const TAGS[9] = {"blue", "green", "cyan", "red", "pink", "orange", "grey", "reset", "yellow"};
+
+		int tagByte(const std::string& name)
 		{
-			if ((c >= 1 && c <= 9) || c == '\n')
-				return (int)c;
-			return bv2::fontByteFor(c);
+			for (int i = 0; i < 9; ++i)
+				if (name == TAGS[i])
+					return i + 1;
+			return 0;
 		}
 
-		// UTF-8 to font bytes; a character without a glyph (or a bad byte) becomes '?' and clears ok
+		// UTF-8 to font bytes, colour tags to colour bytes; a character without a glyph (or a bad byte) becomes '?'
+		// and clears ok
 		std::string utf8ToFont(const std::string & s, bool & ok)
 		{
 			std::string out;
 			for (size_t i = 0; i < s.size();)
 			{
+				if (s[i] == '{')
+				{
+					size_t end = s.find('}', i);
+					int tag = end == std::string::npos ? 0 : tagByte(s.substr(i + 1, end - i - 1));
+					if (tag)
+					{
+						out += (char)tag;
+						i = end + 1;
+						continue;
+					}
+				}
 				unsigned char b = (unsigned char)s[i];
 				int len = b < 0x80 ? 1 : (b >> 5) == 6 ? 2 : (b >> 4) == 14 ? 3 : (b >> 3) == 30 ? 4 : 0;
 				unsigned int c = len == 1 ? b : len == 2 ? (b & 0x1fu) : len == 3 ? (b & 0x0fu) : (b & 0x07u);
 				for (int k = 1; k < len && i + k < s.size(); ++k)
 					c = (c << 6) | ((unsigned char)s[i + k] & 0x3fu);
-				int f = len && i + len <= s.size() ? fontByte(c) : -1;
+				int f = !len || i + len > s.size() ? -1 : c == '\n' ? '\n'
+																	: bv2::fontByteFor(c);
 				if (f < 0)
 					ok = false;
 				out += f < 0 ? '?' : (char)f;
@@ -48,39 +65,19 @@ namespace lang
 			for (size_t i = 1; i + 1 < s.size(); ++i)
 			{
 				char c = s[i];
-				if ((unsigned char)c < 32)
-					return false; // raw control bytes: 1-9 are colour codes
-				if (c == '"')
-					return false;
+				if ((unsigned char)c < 32 || c == '"')
+					return false; // raw control bytes: colours are tags
 				if (c == '\\')
 				{
-					if (++i + 1 >= s.size())
+					c = s[++i];
+					if (i + 1 >= s.size() || (c != 'n' && c != '"' && c != '\\'))
 						return false;
-					c = s[i];
-					if (c == 'n') c = '\n';
-					else if (c == 'x' && i + 2 < s.size() && s[i + 1] >= '1' && s[i + 1] <= '9') c = (char)(s[++i] - '0');
-					else if (c != '"' && c != '\\') return false;
+					if (c == 'n')
+						c = '\n';
 				}
 				out += c;
 			}
 			return true;
-		}
-
-		// The printf conversions in a text, "%%" left out; the game formats lang_* texts with them
-		std::string formatSpecs(const std::string & s)
-		{
-			std::string specs;
-			for (size_t i = 0; i < s.size(); ++i)
-			{
-				if (s[i] != '%') continue;
-				if (i + 1 < s.size() && s[i + 1] == '%') { ++i; continue; }
-				size_t j = i + 1;
-				while (j < s.size() && s[j] && strchr("-+ #0123456789.hlLqjzt", s[j])) ++j;
-				if (j < s.size() && isalpha((unsigned char)s[j])) ++j;
-				specs += s.substr(i, j - i) + ' ';
-				i = j - 1;
-			}
-			return specs;
 		}
 
 		bool exists(const std::string & path)
@@ -89,84 +86,259 @@ namespace lang
 			return f.good();
 		}
 
-		bool endsWith(const std::string & s, const char * end)
+		// A Plural-Forms expression, parsed by recursive descent (C operators, as gettext's)
+		struct Rule
 		{
-			size_t n = strlen(end);
-			return s.size() >= n && s.compare(s.size() - n, n, end) == 0;
-		}
-	}
+			const char* p;
+			long n;
+			bool ok;
 
-	bool readLang(const std::string & path, Texts & out)
-	{
-		FILE * fic = fopen(path.c_str(), "r");
-		if (!fic) return false;
-
-		char varName[256];
-		char varValue[512];
-		while (true)
-		{
-			if (fscanf(fic, "%255s", varName) != 1) { fclose(fic); return false; } // no END line
-			if (strcmp(varName, "END") == 0)
+			void space()
 			{
-				fclose(fic);
+				while (*p == ' ')
+					++p;
+			}
+			bool eat(const char* op)
+			{
+				space();
+				size_t len = strlen(op);
+				if (strncmp(p, op, len) != 0)
+					return false;
+				if (len == 1 && strchr("<>=!&|", *op) && (p[1] == '=' || p[1] == *op) && !(*op == '!' && p[1] == '!'))
+					return false; // "<" must not match "<=", "|" must not match "||"
+				p += len;
 				return true;
 			}
-			for (int i = 0;;)
+			long primary()
 			{
-				int character = fgetc(fic);
-				for (int k = 0; k < 32; ++k)
-					if ((unsigned int)character == bv2::FONT_LATIN1[k])
-					{
-						character = 128 + k;
-						break;
-					}
-				if (character == '\t')
-					continue;
-				if (character == '\n' || character == EOF || i >= 510) // end of line, end of file or buffer full
+				space();
+				if (eat("("))
 				{
-					varValue[i] = '\0';
-					break;
+					long v = ternary();
+					if (!eat(")"))
+						ok = false;
+					return v;
 				}
-				if (character == '\\')
+				if (eat("!"))
+					return !primary();
+				if (*p == 'n')
 				{
-					character = fgetc(fic);
-					switch (character)
-					{
-					case 'x':
-						character = fgetc(fic);
-						if (character >= '1' && character <= '9') character -= '0';
-						break;
-					case 'n':
-						character = '\n';
-						break;
-					}
+					++p;
+					return n;
 				}
-				varValue[i] = (char)character;
-				++i;
+				if (isdigit((unsigned char)*p))
+					return strtol(p, (char**)&p, 10);
+				ok = false;
+				return 0;
 			}
-			out[varName] = varValue;
+			long mul()
+			{
+				long v = primary();
+				for (;;)
+				{
+					if (eat("*"))
+						v *= primary();
+					else if (eat("/") || eat("%"))
+					{
+						bool mod = p[-1] == '%';
+						long d = primary();
+						if (!d)
+						{
+							ok = false;
+							return 0;
+						}
+						v = mod ? v % d : v / d;
+					}
+					else
+						return v;
+				}
+			}
+			long add()
+			{
+				long v = mul();
+				for (;;)
+					if (eat("+"))
+						v += mul();
+					else if (eat("-"))
+						v -= mul();
+					else
+						return v;
+			}
+			long rel()
+			{
+				long v = add();
+				for (;;)
+					if (eat("<="))
+						v = v <= add();
+					else if (eat(">="))
+						v = v >= add();
+					else if (eat("<"))
+						v = v < add();
+					else if (eat(">"))
+						v = v > add();
+					else
+						return v;
+			}
+			long eq()
+			{
+				long v = rel();
+				for (;;)
+					if (eat("=="))
+						v = v == rel();
+					else if (eat("!="))
+						v = v != rel();
+					else
+						return v;
+			}
+			long land()
+			{
+				long v = eq();
+				while (eat("&&"))
+				{
+					long r = eq();
+					v = v && r;
+				}
+				return v;
+			}
+			long lor()
+			{
+				long v = land();
+				while (eat("||"))
+				{
+					long r = land();
+					v = v || r;
+				}
+				return v;
+			}
+			long ternary()
+			{
+				long c = lor();
+				if (!eat("?"))
+					return c;
+				long a = ternary();
+				if (!eat(":"))
+					ok = false;
+				long b = ternary();
+				return c ? a : b;
+			}
+		};
+
+		// The "plural=" expression of a PO header's Plural-Forms line, "" if none
+		std::string headerRule(const std::string& header)
+		{
+			size_t at = header.find("Plural-Forms:");
+			at = at == std::string::npos ? at : header.find("plural=", at);
+			if (at == std::string::npos)
+				return "";
+			at += 7;
+			size_t end = header.find_first_of(";\n", at);
+			return header.substr(at, end == std::string::npos ? std::string::npos : end - at);
 		}
+
+		Catalog g_current;
 	}
 
-	bool parsePo(const std::string & text, Texts & out, bool * allGlyphs)
+	int pluralIndex(const std::string& rule, long n)
 	{
-		std::string field[3]; // msgctxt (the key), msgid (English), msgstr
-		bool seen[3] = {false, false, false};
-		int cur = -1;
+		Rule r = {rule.c_str(), n, true};
+		long v = r.ternary();
+		r.space();
+		return r.ok && !*r.p && v >= 0 ? (int)v : -1;
+	}
+
+	std::string placeholders(const std::string& text)
+	{
+		std::set<std::string> names;
+		for (size_t i = text.find('{'); i != std::string::npos; i = text.find('{', i + 1))
+		{
+			size_t end = text.find('}', i);
+			if (end == std::string::npos)
+				break;
+			std::string name = text.substr(i + 1, end - i - 1);
+			if (!name.empty() && name.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_") == std::string::npos && !tagByte(name))
+				names.insert(name);
+		}
+		std::string out;
+		for (const std::string& name : names)
+			out += name + '\n';
+		return out;
+	}
+
+	std::string format(const std::string& text, const Args& args)
+	{
+		std::string out;
+		for (size_t i = 0; i < text.size(); ++i)
+		{
+			bool done = false;
+			if (text[i] == '{')
+				for (const auto& a : args)
+					if (text.compare(i + 1, a.first.size(), a.first) == 0 && text.compare(i + 1 + a.first.size(), 1, "}") == 0)
+					{
+						out += a.second;
+						i += a.first.size() + 1;
+						done = true;
+						break;
+					}
+			if (!done)
+				out += text[i];
+		}
+		return out;
+	}
+
+	bool parsePo(const std::string& text, Catalog& out, bool* allGlyphs, bool source)
+	{
+		// msgctxt (the key), msgid (English), msgid_plural, msgstr or msgstr[n]
+		std::string ctxt, id, idPlural;
+		std::vector<std::string> strs;
+		bool seenCtxt = false, seenId = false, seenPlural = false, seenStr = false;
+		std::string* cur = 0;
 		bool ok = true;
 		auto flush = [&]()
 		{
-			// Only keys out already has (English), and only with the same printf conversions: the game formats the
-			// text with the English arguments
-			Texts::iterator en = out.find(field[0]);
-			if (en != out.end() && !field[2].empty() && formatSpecs(en->second) == formatSpecs(field[2]))
-				en->second = utf8ToFont(field[2], ok);
-			for (int k = 0; k < 3; ++k)
+			if (!seenCtxt && id.empty() && !strs.empty() && !source)
 			{
-				field[k].clear();
-				seen[k] = false;
+				std::string rule = headerRule(strs[0]);
+				if (!rule.empty())
+					out.rule = rule;
 			}
-			cur = -1;
+			if (seenCtxt && source)
+			{
+				if (seenPlural)
+					out.plurals[ctxt].english = {utf8ToFont(id, ok), utf8ToFont(idPlural, ok)};
+				else
+					out.texts[ctxt] = utf8ToFont(id, ok);
+			}
+			else if (seenCtxt && seenPlural)
+			{
+				// Each form may use only placeholders the English forms have (not its own msgid's); a bad form stays
+				// untranslated
+				std::map<std::string, Plural>::iterator en = out.plurals.find(ctxt);
+				if (en != out.plurals.end())
+				{
+					std::string allowed = placeholders(en->second.english[0] + en->second.english[1]);
+					en->second.forms.assign(strs.size(), "");
+					for (size_t i = 0; i < strs.size(); ++i)
+					{
+						std::string names = placeholders(strs[i]);
+						bool subset = true;
+						for (size_t at = 0, end; (end = names.find('\n', at)) != std::string::npos; at = end + 1)
+							subset = subset && allowed.find(names.substr(at, end - at + 1)) != std::string::npos;
+						if (subset && !strs[i].empty())
+							en->second.forms[i] = utf8ToFont(strs[i], ok);
+					}
+				}
+			}
+			else if (seenCtxt && !strs.empty())
+			{
+				// Only keys out already has (English), and only with the English text's placeholders (not its own
+				// msgid's): the game fills in the English ones
+				Texts::iterator en = out.texts.find(ctxt);
+				if (en != out.texts.end() && !strs[0].empty() && placeholders(en->second) == placeholders(strs[0]))
+					en->second = utf8ToFont(strs[0], ok);
+			}
+			ctxt.clear(), id.clear(), idPlural.clear(), strs.clear();
+			seenCtxt = seenId = seenPlural = seenStr = false;
+			cur = 0;
 		};
 		std::istringstream in(text);
 		std::string line;
@@ -180,21 +352,40 @@ namespace lang
 			line = line.substr(start);
 			if (line[0] == '"')
 			{
-				if (cur < 0 || !unquote(line, field[cur])) return false;
+				if (!cur || !unquote(line, *cur))
+					return false;
 				continue;
 			}
 			size_t space = line.find(' ');
-			std::string keyword = line.substr(0, space);
-			int k = keyword == "msgctxt" ? 0 : keyword == "msgid" ? 1 : keyword == "msgstr" ? 2 : -1;
-			if (k < 0 || space == std::string::npos)
+			if (space == std::string::npos)
 				return false;
-			if (k < 2 && seen[2])
-				flush(); // msgctxt or msgid after a msgstr starts the next entry
-			if (seen[k])
-				return false; // a keyword twice in one entry
-			seen[k] = true;
-			cur = k;
-			if (!unquote(line.substr(space + 1), field[k]))
+			std::string keyword = line.substr(0, space);
+			bool* seen = keyword == "msgctxt" ? &seenCtxt : keyword == "msgid"		? &seenId
+														: keyword == "msgid_plural" ? &seenPlural
+																					: 0;
+			if (!seen && keyword.compare(0, 6, "msgstr") == 0)
+			{
+				// msgstr, or msgstr[n] in order from 0
+				std::string want = seenPlural ? "msgstr[" + std::to_string(strs.size()) + "]" : "msgstr";
+				if (keyword != want || (!seenPlural && seenStr))
+					return false;
+				seenStr = true;
+				strs.push_back("");
+				cur = &strs.back();
+			}
+			else if (!seen)
+				return false;
+			else
+			{
+				if (seenStr && keyword != "msgid_plural")
+					flush(); // msgctxt or msgid after a msgstr starts the next entry
+				if (*seen || (seen == &seenPlural && (!seenId || seenStr)))
+					return false; // a keyword twice in one entry, or msgid_plural out of place
+				*seen = true;
+				cur = keyword == "msgctxt" ? &ctxt : keyword == "msgid" ? &id
+																		: &idPlural;
+			}
+			if (!unquote(line.substr(space + 1), *cur))
 				return false;
 		}
 		flush();
@@ -202,19 +393,19 @@ namespace lang
 		return true;
 	}
 
-	bool readPo(const std::string & path, Texts & out, bool * allGlyphs)
+	bool readPo(const std::string& path, Catalog& out, bool* allGlyphs, bool source)
 	{
 		std::ifstream f(path.c_str(), std::ios::binary);
 		if (!f) return false;
 		std::stringstream text;
 		text << f.rdbuf();
-		return parsePo(text.str(), out, allGlyphs);
+		return parsePo(text.str(), out, allGlyphs, source);
 	}
 
 	std::string pickFile(const std::vector<std::string> & dirs, const std::vector<std::string> & locales)
 	{
-		Texts english;
-		readLang(dirs[0] + "en.lang", english);
+		Catalog english;
+		readPo(dirs[0] + "en.pot", english, 0, true);
 		for (size_t i = 0; i < locales.size(); ++i)
 		{
 			std::vector<std::string> names(1, locales[i]);
@@ -224,12 +415,10 @@ namespace lang
 			for (size_t n = 0; n < names.size(); ++n)
 				for (size_t d = 0; d < dirs.size(); ++d)
 				{
-					Texts texts = english;
+					Catalog texts = english;
 					bool glyphs = false;
-					if (readPo(dirs[d] + names[n] + ".po", texts, &glyphs) && glyphs)
+					if (exists(dirs[d] + names[n] + ".po") && readPo(dirs[d] + names[n] + ".po", texts, &glyphs) && glyphs)
 						return dirs[d] + names[n] + ".po";
-					if (exists(dirs[d] + names[n] + ".lang"))
-						return dirs[d] + names[n] + ".lang";
 				}
 		}
 		return "";
@@ -237,15 +426,38 @@ namespace lang
 
 	std::string savedFile(const std::string & languageFile)
 	{
-		return languageFile == "main/languages/en.lang" ? "" : languageFile;
+		size_t n = languageFile.size();
+		return n >= 5 && languageFile.compare(n - 5, 5, ".lang") == 0 ? "" : languageFile;
 	}
 
-	bool load(const std::string & dir, const std::string & file, Texts & out)
+	bool load(const std::string& dir, const std::string& file, Catalog& out)
 	{
-		if (!readLang(dir + "en.lang", out))
+		if (!readPo(dir + "en.pot", out, 0, true))
 			return false;
-		if (file.empty())
-			return true;
-		return endsWith(file, ".po") ? readPo(file, out, 0) : readLang(file, out);
+		return file.empty() || readPo(file, out, 0);
+	}
+
+	void use(const Catalog& catalog)
+	{
+		g_current = catalog;
+	}
+
+	const char* tr(const char* key)
+	{
+		Texts::const_iterator it = g_current.texts.find(key);
+		return it == g_current.texts.end() ? key : it->second.c_str();
+	}
+
+	std::string trn(const char* key, long n, const Args& args)
+	{
+		std::map<std::string, Plural>::const_iterator it = g_current.plurals.find(key);
+		if (it == g_current.plurals.end())
+			return key;
+		const Plural& p = it->second;
+		int i = pluralIndex(g_current.rule, n);
+		std::string text = i >= 0 && i < (int)p.forms.size() && !p.forms[i].empty() ? p.forms[i] : p.english[n == 1 ? 0 : 1];
+		Args all(1, std::make_pair(std::string("n"), std::to_string(n)));
+		all.insert(all.end(), args.begin(), args.end());
+		return format(text, all);
 	}
 }
