@@ -26,6 +26,7 @@ QUOTED = re.compile(r'"((?:[^"\\]|\\.)*)"$')
 KEYWORDS = re.compile(r"msgctxt|msgid|msgid_plural|msgstr|msgstr\[(\d+)\]$")
 # The font's colour bytes 1-9 as tags (game/src/Lang.cpp TAGS)
 TAGS = ("blue", "green", "cyan", "red", "pink", "orange", "grey", "reset", "yellow")
+LANGUAGE_CODE = re.compile(r"[a-z]{2,3}(_[A-Z]{2})?")  # a packaging/l10n folder name
 BRACED = re.compile(r"\{([A-Za-z0-9_]+)\}")
 
 
@@ -143,11 +144,11 @@ def max_length(entry):
 
 def packaging_problem(source, key, text, limit):
     """Why a packaging text (packaging/l10n, ADR ROBO-320) can't ship, or None: over its max-length (enforced here,
-    unlike the game's, which only guide), or braces, % or line breaks in an installer text"""
+    unlike the game's, which only guide), or braces, %, backslashes or line breaks in an installer text"""
     if limit is not None and len(unescape(text)) > limit:
         return f"{key} has {len(unescape(text))} characters, max-length {limit}"
-    if source == "installer.pot" and re.search(r"[{}%]|\\n", text):
-        return f"{key} has {{, }}, % or a line break, which Inno Setup and .desktop files read as codes"
+    if source == "installer.pot" and re.search(r"[{}%\\]", text):
+        return f"{key} has {{, }}, %, a backslash or a line break, which Inno Setup and .desktop files read as codes"
     return None
 
 
@@ -230,7 +231,7 @@ def check_packaging(l10n_dir):
             continue
         for path in sorted(glob.glob(os.path.join(l10n_dir, "*", source[:-4] + ".po"))):
             name = os.path.relpath(path, l10n_dir).replace(os.sep, "/")
-            if not re.fullmatch(r"[a-z]{2,3}(_[A-Z]{2})?", os.path.basename(os.path.dirname(path))):
+            if not LANGUAGE_CODE.fullmatch(os.path.basename(os.path.dirname(path))):
                 print(f"{name}: the folder must be a language code, ll or ll_CC")
                 bad += 1
                 continue

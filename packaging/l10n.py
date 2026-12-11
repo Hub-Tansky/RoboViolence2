@@ -27,32 +27,43 @@ INNO_LANGUAGES = {
 
 
 @functools.lru_cache(maxsize=None)  # load tools/lang-check.py once
-def _read_po():
+def _lang_check():
     spec = importlib.util.spec_from_file_location("lang_check", PACKAGING.parent / "tools" / "lang-check.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module.read_po, module.unescape
+    return module
 
 
-def _texts(path, field):
-    """{key: text} of a PO file's msgid or msgstr, untranslated keys left out"""
-    read_po, unescape = _read_po()
+def _texts(path, field, catalog, l10n):
+    """{key: text} of a PO file's msgid or msgstr, untranslated keys left out. Stops on a text lang-check rejects
+    (over max-length, Inno Setup codes): packaging must not rely on CI having run lang-check."""
+    check = _lang_check()
+    limits = {e["msgctxt"]: check.max_length(e) for e in check.read_po(Path(l10n) / f"{catalog}.pot") if e.get("msgctxt")}
     texts = {}
-    for e in read_po(path):
-        text = e["msgid"] if field == "msgid" else e["msgstr"][0]
-        if e.get("msgctxt") and text:
-            texts[e["msgctxt"]] = unescape(text)
+    for e in check.read_po(path):
+        key, text = e.get("msgctxt"), e["msgid"] if field == "msgid" else e["msgstr"][0]
+        if key and text:
+            problem = check.packaging_problem(f"{catalog}.pot", key, text, limits.get(key))
+            if problem:
+                sys.exit(f"{path}: {problem}")
+            texts[key] = check.unescape(text)
     return texts
 
 
 def english(catalog, l10n=L10N):
     """{key: English text} of <catalog>.pot"""
-    return _texts(Path(l10n) / f"{catalog}.pot", "msgid")
+    return _texts(Path(l10n) / f"{catalog}.pot", "msgid", catalog, l10n)
 
 
 def translations(catalog, l10n=L10N):
-    """{language code: {key: text}} of every <ll>/<catalog>.po, sorted by code"""
-    return {po.parent.name: _texts(po, "msgstr") for po in sorted(Path(l10n).glob(f"*/{catalog}.po"))}
+    """{language code: {key: text}} of every <ll>/<catalog>.po, sorted by code; stops on a folder name that is not a
+    language code"""
+    found = {}
+    for po in sorted(Path(l10n).glob(f"*/{catalog}.po")):
+        if not _lang_check().LANGUAGE_CODE.fullmatch(po.parent.name):
+            sys.exit(f"{po}: the folder must be a language code, ll or ll_CC")
+        found[po.parent.name] = _texts(po, "msgstr", catalog, l10n)
+    return found
 
 
 def deb_summary():

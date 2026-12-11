@@ -104,12 +104,22 @@ def main():
     except SystemExit as e:
         expect("no bundled translation", "eo" in str(e), str(e))
 
+    # Packaging stops on a text lang-check rejects, even if CI didn't run (Inno Setup would expand {app})
+    d = fixture(scratch, "installer.po", 'msgctxt "inno_privacyPolicy"\nmsgid "x"\nmsgstr "{app}"\n')
+    try:
+        l10n.write_inno(out, d)
+        expect("package checks texts", False, "{app} passed")
+    except SystemExit as e:
+        expect("package checks texts", "Inno Setup" in str(e), str(e))
+
     # lang-check on the packaging catalogs
     cases = [
         ("installer good", "installer.po", PL_INSTALLER, False, "ok: translations"),
         ("installer brace", "installer.po", 'msgctxt "inno_privacyPolicy"\nmsgid "x"\nmsgstr "Polityka {a}"\n', True,
          "Inno Setup"),
         ("installer percent", "installer.po", 'msgctxt "inno_privacyPolicy"\nmsgid "x"\nmsgstr "100%"\n', True,
+         "Inno Setup"),
+        ("installer backslash", "installer.po", 'msgctxt "inno_privacyPolicy"\nmsgid "x"\nmsgstr "a\\\\tb"\n', True,
          "Inno Setup"),
         ("installer unknown key", "installer.po", 'msgctxt "inno_nope"\nmsgid "x"\nmsgstr "a"\n', True,
          "unknown key inno_nope"),
