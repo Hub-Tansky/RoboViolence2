@@ -262,7 +262,11 @@ def ctf_flag_animation(run):
         slot = re.search(rf"^\[(\d+)\] {name} ", run.command("playerlist"), re.M)
         check(slot, f"playerlist names {name}")
         run.command(f"move 0 {name}")
-        run.command(f"forceplayerspawn {slot.group(1)} 4.5 2.5")
+        # A spawn that reaches a client still joining is dropped (ClientRecv.cpp NET_SVCL_PLAYER_SPAWN skips a player it lacks),
+        # and its camera stays on the map centre, far from Rig's pod. Spawn again until well before the screenshots
+        for _ in range(3):
+            run.command(f"forceplayerspawn {slot.group(1)} 4.5 2.5")
+            time.sleep(2)
         check(run.finished(client) == 0, f"{name}: client script passed")
         shots = [os.path.join(run.dir, name, "screenshots", f"flag-{s}.bmp") for s in "ab"]
         changed[name] = compare(*(read_bmp(s) for s in shots))[0]
