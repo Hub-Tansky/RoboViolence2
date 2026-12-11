@@ -23,6 +23,8 @@
 #include "Zeven.h"
 #include "Weapon.h"
 
+#include <string>
+#include <vector>
 
 #define WEAPON_SMG 0
 #define WEAPON_SHOTGUN 1
