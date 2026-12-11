@@ -112,6 +112,14 @@ def main():
     except SystemExit as e:
         expect("package checks texts", "Inno Setup" in str(e), str(e))
 
+    # ROBO-321: a fuzzy text (machine translation that failed a check or awaits review) ships as English, unchecked
+    d = fixture(scratch, "installer.po", '#, fuzzy\nmsgctxt "inno_privacyPolicy"\nmsgid "x"\nmsgstr "{app}"\n')
+    l10n.write_inno(out, d)
+    with open(os.path.join(out, "pl.isl"), encoding="utf-8-sig") as f:
+        isl = f.read().replace("\r\n", "\n")
+    policy = l10n.english("installer")["inno_privacyPolicy"]
+    expect("fuzzy ships English", "{app}" not in isl and f"inno_privacyPolicy={policy}\n" in isl, isl)
+
     # lang-check on the packaging catalogs
     cases = [
         ("installer good", "installer.po", PL_INSTALLER, False, "ok: translations"),

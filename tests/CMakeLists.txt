@@ -448,6 +448,9 @@ add_test(NAME lang_check COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DI
 add_test(NAME lang_literals COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_lang_literals.py "${BV2_TEST_SCRATCH}")
 add_test(NAME lang_kit COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_lang_kit.py "${BV2_TEST_SCRATCH}")
 add_test(NAME lang_pseudo COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_lang_pseudo.py "${BV2_TEST_SCRATCH}")
+# ROBO-321: the LLM translation pipeline with a fake model; skipped where gettext's msgmerge is missing
+add_test(NAME lang_translate COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_lang_translate.py "${BV2_TEST_SCRATCH}")
+set_tests_properties(lang_translate PROPERTIES SKIP_RETURN_CODE 77)
 add_test(NAME installer_l10n COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_installer_l10n.py "${BV2_TEST_SCRATCH}")
 add_test(NAME osv_vcpkg COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_osv_vcpkg.py "${BV2_TEST_SCRATCH}")
 

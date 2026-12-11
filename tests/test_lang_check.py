@@ -12,6 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHECK = os.path.join(ROOT, "tools", "lang-check.py")
 ENTRY = 'msgctxt "{key}"\nmsgid "x"\nmsgstr "{text}"\n'
 PL_HEADER = 'msgid ""\nmsgstr "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\\n"\n\n'
+MT_HEADER = 'msgid ""\nmsgstr ""\n"X-Machine-Translation: claude-opus-5-5, 2026-12-11\\n"\n\n'
 PLURAL = 'msgctxt "lang_autobalanceIn"\nmsgid "x"\nmsgid_plural "y"\n'
 
 # (case, .po content, should fail, text the output must contain)
@@ -37,6 +38,18 @@ CASES = [
     ("plural placeholder", PL_HEADER + PLURAL + 'msgstr[0] "{x}"\nmsgstr[1] "b"\nmsgstr[2] "c"\n', True,
      "uses placeholders ['x']"),
     ("plural missing", ENTRY.format(key="lang_autobalanceIn", text="x"), True, "must have plural forms"),
+    # ROBO-321: a fuzzy entry is not checked (the game shows English), also with the flag after the previous msgstr
+    ("fuzzy", "#, max-length:9, fuzzy\n" + ENTRY.format(key="lang_joinedTheGame", text="{gracz}"), False,
+     "ok: translations"),
+    ("fuzzy after msgstr", ENTRY.format(key="lang_quit", text="Wyjdz") + "#, fuzzy\n"
+     + ENTRY.format(key="lang_joinedTheGame", text="{gracz}"), False, "ok: translations"),
+    ("flag of the next entry", ENTRY.format(key="lang_quit", text="Wyjdz") + "#, max-length:3\n"
+     + ENTRY.format(key="lang_joinedTheGame", text="{gracz}"), True, "uses placeholders ['gracz']"),
+    # ROBO-321: machine translation (tools/lang-translate.py) ships only after a native speaker's spot check
+    ("machine translation", MT_HEADER + ENTRY.format(key="lang_quit", text="Wyjdz"), True,
+     "machine translation without an X-Spot-Check header"),
+    ("spot-checked", MT_HEADER.replace("\\n\"\n\n", "\\n\"\n\"X-Spot-Check: Ann, 2026-12-11\\n\"\n\n")
+     + ENTRY.format(key="lang_quit", text="Wyjdz"), False, "ok: translations"),
 ]
 
 

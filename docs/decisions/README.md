@@ -140,6 +140,7 @@ What we do, in one or two sentences.
 | [ROBO-318](ROBO-318-translation-kit.md) | Translation kit: context comments, box limits from a client text trace, screens, glossary, style prompt | Accepted |
 | [ROBO-319](ROBO-319-pseudo-locale-and-label-fit.md) | Pseudo-locale, label fit rule (80 % then ellipsis) and per-box text-fit test | Accepted |
 | [ROBO-320](ROBO-320-installer-and-store-texts.md) | Installer and store texts as PO catalogs (`packaging/l10n`), Inno languages and `.desktop` comments from them | Accepted |
+| [ROBO-321](ROBO-321-machine-translation-first.md) | Machine translation first: `tools/lang-translate.py` with Claude, checks, back-translation, fuzzy until checked, spot check before shipping | Accepted |
 | [ROBO-322](ROBO-322-server-texts-as-keys.md) | Server texts players see travel as language keys with an English fallback (`NET_SVCL_TEXT`) | Accepted |
 | [ROBO-330](ROBO-330-no-generated-maps.md) | The game ships and tests only its own maps | Accepted |
 | [ROBO-021](ROBO-021-language-picker-and-hard-coded-text-check.md) | Language picker, every visible string in en.pot, hard-coded text check | Accepted |
