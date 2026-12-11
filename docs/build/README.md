@@ -7,6 +7,12 @@ Pick your OS: [macOS](macos.md), [Linux](linux.md), [Windows](windows.md). Each 
 - **Download:** every CI run of the `build` workflow on GitHub (Actions → build → a green run → Artifacts; you need to be signed in to GitHub, and artifacts expire after 90 days) publishes one package per OS: `roboviolence2-win-x64-msvc.zip`, `roboviolence2-macos-arm64.zip` and `roboviolence2-linux-x64.tar.gz`. Each holds one folder with the client, `bv2dedicated`, `bv2master`, `main/`, `master.db`, `web.db`, run scripts and licences; Windows also gets `-setup.exe`, macOS a `.dmg`, Linux a `.deb` (client and `bv2dedicated` only, [ADR 0031](../decisions/0031-linux-deb-package.md)). Tagged releases (`v*`) publish the installer, the `.dmg` (only the app, [ADR 0030](../decisions/0030-app-icon-and-dmg-layout.md)), the macOS and Linux packages, the `.deb` and the source on the [releases page](https://github.com/Hub-Tansky/RoboViolence2/releases) ([ADR 0020](../decisions/0020-package-and-release-format.md)). Packages are Release builds and start fullscreen; the presets are Debug and start windowed; `<preset>-release` (e.g. `macos-arm64-release`) builds what the packages ship. The builds are unsigned; each guide says how to get past the OS warning.
 - **Build:** CMake 3.25+, Ninja, Python 3 and vcpkg. The first build is slow because vcpkg compiles SDL3, miniaudio and SQLite; later builds reuse them.
 
+## Local checks
+
+Run `tools/setup-dev.sh` (or `tools/setup-dev.ps1` on Windows) once to activate the repository hooks. The clang-tidy hook uses the compile database from `cmake --preset macos-arm64`. On other platforms, use `SKIP=clang-tidy` for commits that touch C++. See [ADR 0045](../decisions/0045-cpp-lint-pre-commit-on-changed-lines.md).
+
+Warnings are errors on targets that call `bv2_target_strict` (`CMakeLists.txt:99`); add a target once it builds without warnings.
+
 ## Game data
 
 - The game plays on the base pack (generated placeholders and the game's own maps, built from this repository) with the game's art pack on top. The original BaboViolent 2 data is unsupported ([ADR ROBO-278](../decisions/ROBO-278-drop-bv2-asset-compatibility.md)).
@@ -58,7 +64,7 @@ Workflows are in `.github/workflows/`. Run them locally with `tools/review.sh` (
 
 A PR that changes only docs-tier paths (the review gate's docs tier, REVIEW.md section 5, except `docs/build/linux.md`, which `package-check` reads) skips the build steps of `build`, `smoke`, `tidy` and `images`; the jobs still report success. Push to `main`, `release/*` and tags always runs everything ([ADR 0068](../decisions/0068-docs-only-prs-skip-the-build.md)). A new step in those jobs needs `if: env.DOCS_ONLY != 'true'` (ctest `docs_only` checks).
 
-Required (the repository ruleset "main protection", see [AGENTS.md](../../AGENTS.md#build)):
+The repository's **main protection** ruleset requires these checks.
 
 - `build`: Windows and Linux on PRs; also macOS on pushes to `main`, `release/*`, tags and a nightly run on `main` (01:23 UTC), since hosted macOS runners often never start ([ADR ROBO-268](../decisions/ROBO-268-macos-builds-on-main-and-nightly.md)). Debug and `-release` presets. Uploads the Release `roboviolence2-<preset>` packages, the Windows installer and the macOS `.dmg`. The separate `release` job (not required) checks on every run that the release files are there and publishes them on a `v*` tag (ADR 0020).
 - `smoke`: Linux ASan, ctest and a 10 s client run under xvfb.
@@ -67,6 +73,12 @@ Required (the repository ruleset "main protection", see [AGENTS.md](../../AGENTS
 - `hygiene`: paths, ignored files, size, encoding, content case.
 - `review`: `tools/review.sh` on PRs: scope, anti-gaming, protocol, review record.
 - `format`: clang-format on the changed C/C++ lines of a PR or push (ADR 0045). Run locally with `tools/check-format.sh`, fix with the `git clang-format <merge-base>` command it prints.
+
+Only the owner edits the required checks in **Settings → Rules → Rulesets → main protection**. Under **Require status checks to pass**, add the GitHub Actions job after it has run once on a PR. Branches may be behind `main`. To check the required job names, read the ruleset with the repository's [Git identity](../../AGENTS.md#agent-rules).
+
+```sh
+gh api repos/Hub-Tansky/RoboViolence2/rulesets/24412532 --jq '.rules[] | select(.type=="required_status_checks") | .parameters.required_status_checks[].context'
+```
 
 Not required:
 
