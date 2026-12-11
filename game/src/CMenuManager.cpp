@@ -23,6 +23,7 @@
 #include "Helper.h"
 #include "Scene.h"
 #	include "UiGrid.h"
+#	include "UiFit.h"
 #	include "UiKit.h"
 
 CMenuManager menuManager;
@@ -203,7 +204,7 @@ void CMenuManager::renderTooltip(CControl * control, const CVector2i& res)
 			glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 			// a hovered label the kit cut to fit shows its full text (ROBO-319) unless the control has its own tooltip
 			const std::string cut = ui::kit::takeCutHover();
-			CString tip = control && !control->toolTips.isNull() ? control->toolTips : CString("%s", cut.c_str());
+			CString tip("%s", ui::fit::tooltip(control ? control->toolTips.s : "", cut).c_str());
 			if (control)
 			{
 				if (!tip.isNull())

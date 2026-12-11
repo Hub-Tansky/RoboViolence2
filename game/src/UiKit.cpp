@@ -3,6 +3,7 @@
 #include "FontCodes.h"
 #include "AssetRegistry.h"
 #include "HudText.h"
+#include "UiFit.h"
 #include "UiGrid.h"
 #include "Zeven.h"
 
@@ -157,34 +158,24 @@ namespace ui
 			float traceWidth = 0; // its width and size before fitting
 			float traceSize = 0;
 			std::string cutHover; // the full text of a hovered label fitText cut, for the tooltip
-			const float MIN_FIT = .8f; // a label shrinks to 80 % of its size at most (owner, ROBO-319)
 		}
 
-		// A label in a box of width w: as is when it fits, else smaller down to MIN_FIT of its size (kept vertically
-		// centred), else at MIN_FIT and cut with "..."; a cut label under the mouse puts its full text in cutHover
+		// A label in a box of width w by the fit rule (UiFit.h), kept vertically centred when smaller; a cut label under
+		// the mouse puts its full text in cutHover
 		static float fitText(float w, const char* s, float x, float y, float size, Face face, const Colour& c, Align a, State state)
 		{
-			const float full = s ? textWidth(s, size, face) : 0;
-			if (full <= w || w <= 0)
+			if (!s || !*s)
+				return 0;
+			const fit::Result r = fit::fit(s, w, size, [face](const std::string& t, float z)
+										   { return textWidth(t.c_str(), z, face); });
+			if (r.size == size && !r.cut)
 				return boxedText(w, s, x, y, size, face, c, a);
-			const float fitted = std::max(size * MIN_FIT, size * w / full);
-			y += (size - fitted) / 2;
 			traceSource = s;
-			traceWidth = full;
+			traceWidth = textWidth(s, size, face);
 			traceSize = size;
-			float drawn;
-			if (textWidth(s, fitted, face) <= w)
-				drawn = boxedText(w, s, x, y, fitted, face, c, a);
-			else
-			{
-				std::string cut = s;
-				while (!cut.empty() && textWidth((cut + "...").c_str(), fitted, face) > w)
-					cut.pop_back();
-				cut += "...";
-				drawn = boxedText(w, cut.c_str(), x, y, fitted, face, c, a);
-				if (state == HOVER)
-					cutHover = s;
-			}
+			const float drawn = boxedText(w, r.text.c_str(), x, y + (size - r.size) / 2, r.size, face, c, a);
+			if (r.cut && state == HOVER)
+				cutHover = s;
 			traceSource = nullptr;
 			traceWidth = 0;
 			return drawn;

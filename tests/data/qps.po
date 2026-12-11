@@ -524,7 +524,7 @@ msgctxt "lang_createServer"
 msgid "Create server"
 msgstr "[Çřéáťé šéřvéř ~~]"
 
-#. Main menu tab label: the settings screen. Shown upper-case in a fixed tab
+#. Main menu tab label: the settings screen, in a fixed tab
 #. box: 117 px, font 34 px title
 #, max-length:8, max-size:117
 msgctxt "lang_options"
@@ -536,7 +536,7 @@ msgctxt "lang_credits"
 msgid "Credits"
 msgstr "[Çřéďíťš~]"
 
-#. Main menu tab label and the quit dialog's title: close the game. Shown upper-case
+#. Main menu tab label and the quit dialog's title: close the game
 #. box: 74 px, font 34 px title
 #, max-length:5, max-size:74
 msgctxt "lang_quit"
