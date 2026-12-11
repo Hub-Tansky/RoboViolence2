@@ -58,11 +58,14 @@ namespace bots
 		float goalStaleTime = 2.2f;
 		float navNoProgressTime = 0.45f;
 		float navProgressEpsilon = 0.025f;
+		float resolvedGoalSlack = 0.5f; // a goal on a wall keeps its open tile unless another is this much closer
+		float tileCentreSlack = 0.1f; // farther than this from its tile centre, a bot about to clip a corner centres first
 		float navWaypointCommit = 0.75f;
 		float separationRadius = 0.9f;
 		float separationWeight = 1.35f;
 		float defendPressureRange = 6.8f;
 		float carrierDirectCapture = 3.5f;
+		float carrierRouteHysteresis = 1.5f; // a carrier changes its route only for one this much shorter or safer
 		float escapeStep = 1.8f;
 		int carrierEscorts = 2;
 		int missingFlagRecoverers = 2;
@@ -113,6 +116,7 @@ namespace bots
 		float burstPause = 0, spawnPressure = 0, goalStaleFor = 0;
 		V2 goal, navGoal, navWaypoint;
 		bool hasNavGoal = false;
+		int carrierRoute = -1; // the carrier's chosen approach to its pod (saferCarrierGoal)
 		int navFromTile[2] = {-1000000, -1000000};
 		float navWaypointTime = 0, navBestDistance = 1e9f, navNoProgressTime = 0;
 		float goalRefresh = 0, wanderAngle = 0, stuckTime = 0;
@@ -145,7 +149,8 @@ namespace bots
 	bool passable(const Map& map, int x, int y);
 	bool canSee(Map& map, const CVector3f& from, const CVector3f& target, float range);
 	V2 resolveGoal(Map& map, V2 goal);
-	V2 navigateToward(Map& map, V2 from, V2 goal);
+	// `prefer`: the last waypoint, kept when it is still a first step of a shortest route
+	V2 navigateToward(Map& map, V2 from, V2 goal, const V2* prefer = 0);
 }
 
 // The virtual client of one bot slot
