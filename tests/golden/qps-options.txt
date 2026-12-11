@@ -1,0 +1,9 @@
+# ROBO-319, pseudo-locale (tests/data/qps.po, tools/lang-pseudo.py): Options > Video & audio with every text ~40 %
+# longer in [brackets]; labels shrink to 80 % then cut with "..." (UI kit fit rule); text without brackets is hard-coded
+expect-scene menu
+menutab video
+wait 1
+set languageFile "{tests}/data/qps.po"
+wait 2
+screenshot qps-options
+wait 1

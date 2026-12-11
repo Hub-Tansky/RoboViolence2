@@ -1,0 +1,6 @@
+# Translation kit screen (ROBO-318, tools/lang-kit.py): the controls tab of the main menu
+expect-scene menu
+menutab controls
+wait 2
+screenshot kit-controls
+wait 1

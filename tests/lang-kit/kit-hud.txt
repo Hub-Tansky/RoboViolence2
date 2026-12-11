@@ -1,0 +1,6 @@
+# Translation kit screen (ROBO-318, tools/lang-kit.py): the hud tab of the main menu
+expect-scene menu
+menutab hud
+wait 2
+screenshot kit-hud
+wait 1

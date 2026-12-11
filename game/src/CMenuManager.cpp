@@ -23,6 +23,8 @@
 #include "Helper.h"
 #include "Scene.h"
 #	include "UiGrid.h"
+#	include "UiFit.h"
+#	include "UiKit.h"
 
 CMenuManager menuManager;
 extern Scene *scene;
@@ -200,12 +202,15 @@ void CMenuManager::renderTooltip(CControl * control, const CVector2i& res)
 			glDisable(GL_DEPTH_TEST);
 			glEnable(GL_BLEND);
 			glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+			// a hovered label the kit cut to fit shows its full text (ROBO-319) unless the control has its own tooltip
+			const std::string cut = ui::kit::takeCutHover();
+			CString tip("%s", ui::fit::tooltip(control ? control->toolTips.s : "", cut).c_str());
 			if (control)
 			{
-				if (!control->toolTips.isNull())
+				if (!tip.isNull())
 				{
-					int w = (int)dkfGetStringWidth(25, control->toolTips.s) + 10;
-					int h = (int)dkfGetStringHeight(25, control->toolTips.s) + 10;
+					int w = (int)dkfGetStringWidth(25, tip.s) + 10;
+					int h = (int)dkfGetStringHeight(25, tip.s) + 10;
 
 					CVector2i realMousePos = dkwGetCursorPos_main();
 
@@ -222,8 +227,8 @@ void CMenuManager::renderTooltip(CControl * control, const CVector2i& res)
 
 				//	enableShadow = false;
 					glColor3f(1,1,1);
-					printLeftText((float)x+5,(float)y+5,25,control->toolTips);
-				//	enableShadow = true;
+					printLeftText((float)x + 5, (float)y + 5, 25, tip);
+					//	enableShadow = true;
 				}
 			}
 		glPopAttrib();

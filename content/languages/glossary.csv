@@ -1,0 +1,63 @@
+term,part_of_speech,do_not_translate,notes,pl
+Robo Violence 2,proper noun,yes,The game's name. Never translate or inflect it in a way that changes the spelling,Robo Violence 2
+Robo Violence,proper noun,yes,Short name of the game,Robo Violence
+robo,noun,no,"A player's character: a small round robot. Friendly, a bit silly; not a menacing machine",robot
+Babo,proper noun,yes,"The old name of the player's ball robot (BV2). Appears only in legacy texts such as ""Unnamed Babo""",Babo
+CTF,abbreviation,yes,Capture the Flag; players know the English abbreviation,CTF
+Capture the Flag,noun phrase,no,Game mode: steal the enemy flag and bring it to your base,Przejmij flagę
+TDM,abbreviation,yes,Team Deathmatch,TDM
+Team Deathmatch,noun phrase,no,"Game mode: two teams, most kills wins. Many languages keep the English term",Team Deathmatch
+FFA,abbreviation,yes,Free for All,FFA
+Free for All,noun phrase,no,"Game mode: everyone against everyone, highest score wins",Każdy na każdego
+Deathmatch,noun,no,Legacy name of Free for All; often kept in English,Deathmatch
+flag,noun,no,The object stolen in Capture the Flag,flaga
+blue team,noun phrase,no,One of the two teams; the colour is the name,niebiescy
+red team,noun phrase,no,One of the two teams; the colour is the name,czerwoni
+spectator,noun,no,A player who watches and does not play,widz
+spawn / respawn,verb,no,Come back into the match after dying,odrodzić się
+kill,noun,no,Scoreboard column and kill feed: a robot destroyed by a player,zabójstwo
+death,noun,no,Scoreboard column: times the player was destroyed,śmierć
+score,noun,no,Points in a match,wynik
+ping,noun,yes,"Network delay in milliseconds, column heading; most languages keep ""ping""",ping
+lagger,noun,no,Slang for a player with a bad connection; short and teasing,lagger
+friendly fire,noun phrase,no,Hitting a teammate; also a server setting,ogień sojuszniczy
+server,noun,no,A computer that hosts matches,serwer
+host,verb,no,Start your own server and play on it,hostuj
+join,verb,no,Enter a match on a server,dołącz
+map,noun,no,A level / arena,mapa
+map editor,noun phrase,no,The tool that builds maps,edytor map
+mod,noun,yes,A player-made content pack; keep the gamer word,mod
+skin,noun,no,"The look of a player's robot (face, colours). Gamers often say ""skin""",skórka
+theme,noun,no,"A map's look (Wasteland, Foundry, ...)",motyw
+bot,noun,no,A computer-controlled player,bot
+weapon,noun,no,,broń
+Dual Machine Gun,noun phrase,no,Weapon: two machine guns fired together,Podwójny karabin maszynowy
+Sub Machine Gun,noun phrase,no,Weapon,Pistolet maszynowy
+Chain Gun,noun phrase,no,"Weapon: rotary, very fast fire",Działko obrotowe
+Shotgun,noun,no,Weapon,Strzelba
+Sniper Rifle,noun phrase,no,Weapon,Karabin snajperski
+Bazooka,noun,no,Weapon: rocket launcher,Bazooka
+Grenade,noun,no,Thrown weapon with its own key,Granat
+Molotov cocktail,noun phrase,no,Thrown fire bomb with its own key,Koktajl Mołotowa
+Flame Thrower,noun phrase,no,Weapon,Miotacz ognia
+Photon Rifle,noun phrase,no,Weapon: an energy beam rifle,Karabin fotonowy
+Popup Knives,noun phrase,no,Close-range weapon: knives spring out of the robot,Wysuwane noże
+Nuke Bot,noun phrase,no,"Secondary weapon: a small robot that walks off and explodes big",Nukebot
+Mini Bot,noun phrase,no,Secondary weapon: a small helper robot,Minibot
+Instant Shield,noun phrase,no,Secondary weapon: a short shield around the robot,Tarcza natychmiastowa
+Wasteland,proper noun,no,Map theme: desert junkyard,Pustkowie
+Foundry,proper noun,no,Map theme: hot industrial plant,Odlewnia
+Winter Coming,proper noun,no,Map theme: frozen base; a nod to a TV series line,Nadchodzi zima
+Scrap Deck,proper noun,no,Map theme: scrap-metal ship deck,Złomowy pokład
+Options,noun,no,Main menu tab: settings,Opcje
+Quit,verb,no,Close the game,Wyjdź
+Cancel,verb,no,Dialog button: close without doing it,Anuluj
+Apply,verb,no,Save the changed settings,Zastosuj
+Back,verb,no,Return to the previous screen,Wstecz
+Resume,verb,no,Close the in-match menu and keep playing,Wróć do gry
+Disconnect,verb,no,Leave the server,Rozłącz
+Refresh,verb,no,Reload the server list,Odśwież
+Save,verb,no,,Zapisz
+Load,verb,no,,Wczytaj
+Delete,verb,no,Destructive; the button is black,Usuń
+Esc,key name,yes,"Keyboard key names (Esc, Tab, F10, Space, Mouse1) stay as written",Esc

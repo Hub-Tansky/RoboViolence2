@@ -3,6 +3,8 @@
 // mock-up's numbers port as R * n. Draw inside ui::pushOrtho(ui::ANCHOR_LEFT): x counts from the grid's left edge.
 #pragma once
 
+#include <string>
+
 namespace ui
 {
 	namespace kit
@@ -79,6 +81,17 @@ namespace ui
 		float text(const char* s, float x, float y, float size, Face face = BODY, const Colour& c = INK, Align a = LEFT,
 				   bool outline = false);
 		float textWidth(const char* s, float size, Face face = BODY);
+		// Text trace for the translation kit (ROBO-318): while on, every text() call is kept with its box width (0 when it
+		// has none) for takeTextTrace, as TSV lines "text, box, width, size, face" (1080p pixels; a fitted label's
+		// width and size before fitting; face as its font id)
+		void startTextTrace();
+		std::string takeTextTrace();
+		// Labels of buttons, tabs, chips and cycle fields fit their box (ROBO-319): shrink to 80 %, then cut with "...".
+		// The full text of a cut label under the mouse this frame, for the menu tooltip; clears it
+		std::string takeCutHover();
+		// Whether the mouse is over the control drawn next: CControl sets it before its kit calls and its Paint and
+		// clears it after; a fitted label also clears it
+		void setPointerOver(bool over);
 		// Binds the face for dkfPrint at that size: returns its line height and sets top, the y to print at
 		float bind(Face face, float size, float y, float& top);
 
