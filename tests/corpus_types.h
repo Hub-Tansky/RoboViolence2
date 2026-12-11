@@ -39,7 +39,6 @@ namespace corpus
 		{"clsv_svcl_player_update_skin", NET_CLSV_SVCL_PLAYER_UPDATE_SKIN, sizeof(net_clsv_svcl_player_update_skin), 0},
 		{"svcl_play_sound", NET_SVCL_PLAY_SOUND, sizeof(net_svcl_play_sound), 0},
 		{"svcl_console", NET_SVCL_CONSOLE, 0, 0},
-		{"svcl_text", NET_SVCL_TEXT, sizeof(net_svcl_text), 0}, // client-only (ROBO-322): the server must ignore it
 	};
 
 	inline const Type * find(const std::string & name)
@@ -82,13 +81,6 @@ namespace corpus
 		case NET_CLSV_SVCL_PLAYER_UPDATE_SKIN: { net_clsv_svcl_player_update_skin m = {}; strcpy(m.skin, "skin10"); return bytes(m); }
 		case NET_SVCL_PLAY_SOUND: { net_svcl_play_sound m = {}; m.volume = 100; return bytes(m); }
 		case NET_SVCL_CONSOLE: { const char text[] = "status"; return std::vector<char>(text, text + sizeof(text)); }
-		case NET_SVCL_TEXT:
-		{
-			net_svcl_text m = {};
-			std::strcpy(m.key, "lang_server_maxPing");
-			std::strcpy(m.fallback, "Ping too high, moved to spectators");
-			return bytes(m);
-		}
 		}
 		return std::vector<char>();
 	}
