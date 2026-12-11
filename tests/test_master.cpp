@@ -104,7 +104,7 @@ static void registerGame(UINT4 c, const char * advertised = "")
 {
 	stBV2row row = {};
 	strcpy(row.ip, advertised);
-	strcpy(row.map, "Rig");
+	strcpy(row.map, "CTF-Placeholder");
 	strcpy(row.serverName, "Test Server");
 	strcpy(row.Version, "2.11");
 	row.port = 3333;

@@ -181,7 +181,7 @@ namespace
 		hosts.push_back(h);
 		pump(15);
 		stBV2row row = {};
-		strcpy(row.map, "Rig");
+		strcpy(row.map, "CTF-Placeholder");
 		strcpy(row.serverName, name);
 		strcpy(row.Version, "2.11");
 		row.port = port;
@@ -240,7 +240,7 @@ int main(int argc, char** argv)
 	std::printf("phase: Refresh while a heartbeat waits for the connection\n");
 	master->disconnectMaster();
 	stBV2row row = {}; // a server heartbeat from this game, as sendGameInfo queues it
-	strcpy(row.map, "Rig");
+	strcpy(row.map, "CTF-Placeholder");
 	strcpy(row.serverName, "Third Server");
 	strcpy(row.Version, "2.11");
 	row.port = 3335;

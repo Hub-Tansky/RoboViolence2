@@ -74,10 +74,8 @@ namespace corpus
 		case NET_CLSV_SVCL_PLAYER_CHANGE_NAME: { net_clsv_svcl_player_change_name m = {}; strcpy(m.playerName, "Tester2"); return bytes(m); }
 		case NET_CLSV_SVCL_PLAYER_PROJECTILE: { net_clsv_svcl_player_projectile m = {}; m.weaponID = 5; /* bazooka */ m.position[0] = 500; m.position[1] = 500; m.vel[0] = 10; return bytes(m); }
 		case NET_CLSV_SVCL_PLAYER_SHOOT_MELEE: { net_clsv_svcl_player_shoot_melee m = {}; return bytes(m); }
-			// clang-format off
-		case NET_CLSV_SVCL_VOTE_REQUEST: { net_clsv_svcl_vote_request m = {}; strcpy(m.vote, "changemap Rig"); return bytes(m); }
-		case NET_CLSV_MAP_REQUEST: { net_clsv_map_request m = {}; strcpy(m.mapName, "Rig"); return bytes(m); }
-		// clang-format on
+		case NET_CLSV_SVCL_VOTE_REQUEST: { net_clsv_svcl_vote_request m = {}; strcpy(m.vote, "changemap CTF-Placeholder"); return bytes(m); }
+		case NET_CLSV_MAP_REQUEST: { net_clsv_map_request m = {}; strcpy(m.mapName, "CTF-Placeholder"); return bytes(m); }
 		case NET_CLSV_SVCL_PLAYER_UPDATE_SKIN: { net_clsv_svcl_player_update_skin m = {}; strcpy(m.skin, "skin10"); return bytes(m); }
 		case NET_SVCL_PLAY_SOUND: { net_svcl_play_sound m = {}; m.volume = 100; return bytes(m); }
 		case NET_SVCL_CONSOLE: { const char text[] = "status"; return std::vector<char>(text, text + sizeof(text)); }
