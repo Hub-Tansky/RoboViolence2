@@ -83,10 +83,6 @@ namespace bv2
 	// isMapName, names without extension, sorted
 	std::vector<std::string> listMapNames();
 
-	// The Host tab's maps (ROBO-313): names without the four maps tools/gen-placeholder-content.py writes for tests,
-	// unless they are all there is
-	std::vector<std::string> hostMapNames(const std::vector<std::string>& names);
-
 	// Path of a map to read: prefDir()/maps/<name>.bvm when it exists, else main/maps/<name>.bvm in the data root, else
 	// packageRoot()/main/maps/<name>.bvm when it exists there, else main/maps/<name>.bvm
 	std::string mapFileForRead(const std::string & name);

@@ -6,9 +6,8 @@ Reads the base pack manifest content/base-pack.tsv (the files the game loads at 
   - a font atlas for main/fonts/babo.tga (5×7 bitmap glyphs, ASCII 33–159),
   - a short silent WAV (same format) for every required sound,
   - an empty but valid .DKO model for every required model,
-  - four tiny maps (DM, TDM, CTF, SND) in .bvm v20202,
   - the manifest itself as <out>/pack.tsv, so the placeholder data root is the base pack.
-Music (.ogg) is not generated: only the client plays it, and no encoder is available here.
+No maps: the game's own maps (content/maps) serve tests and CI too (ROBO-330). Music (.ogg) is not generated: only the client plays it, and no encoder is available here.
 Usage: gen-placeholder-content.py <out-dir> [--manifest FILE]
 Python 3, stdlib only.
 """
@@ -106,36 +105,6 @@ def dko():
     return struct.pack("<hh", 0x0000, 2) + struct.pack("<hhhh", 0x0001, 0, 0, 1) + struct.pack("<h", 0x0900)
 
 
-def vec(x, y, z):
-    return struct.pack("<fff", x, y, z)
-
-
-def bvm(name, size=16):
-    """Walled arena with spawns for every mode (format: https://github.com/Hub-Tansky/RoboViolence2/blob/fc0aff7c5aa946406c7c110e8e7c2d972a7daeb8/docs/analysis/02_DATA_STRUCTURES.md 4.3)."""
-    out = struct.pack("<I", 20202)
-    out += name.encode()[:24].ljust(25, b"\0")  # author field
-    out += struct.pack("<hh", 0, 0)  # theme, weather (int16)
-    out += struct.pack("<hh", size, size)
-    for y in range(size):
-        for x in range(size):
-            wall = x in (0, size - 1) or y in (0, size - 1)
-            out += bytes([(0 if wall else 128) | (3 if wall else 0), 0])
-    c = size / 2.0
-    dm = [vec(3, 3, 0), vec(size - 3, 3, 0), vec(3, size - 3, 0), vec(size - 3, size - 3, 0)]
-    out += struct.pack("<h", len(dm)) + b"".join(dm)
-    for gt in range(4):  # GAME_TYPE_COUNT = 4: DM, TDM, CTF, SND
-        out += struct.pack("<h", gt)
-        if gt == 2:
-            out += vec(3, c, 0) + vec(size - 3, c, 0)
-        elif gt == 3:
-            out += vec(c, 3, 0) + vec(c, size - 3, 0)
-            blue = [vec(3, c, 0), vec(3, c + 1, 0)]
-            red = [vec(size - 3, c, 0), vec(size - 3, c + 1, 0)]
-            out += struct.pack("<h", len(blue)) + b"".join(blue)
-            out += struct.pack("<h", len(red)) + b"".join(red)
-    return out
-
-
 def required_rows(manifest):
     """(file, format) per manifest row; file is relative to the pack root (ADR 0065)."""
     header = None
@@ -188,10 +157,11 @@ def main():
             continue
         write(dest, data)
         counts[ext] = counts.get(ext, 0) + 1
-    # game/src/Paths.cpp bv2::hostMapNames hides these names in the Host tab (ROBO-313): rename both together
+    # ROBO-330: older versions of this script wrote four test maps; a build tree they ran in drops them
     for name in ("DM-Placeholder", "TDM-Placeholder", "CTF-Placeholder", "SND-Placeholder"):
-        write(os.path.join(out, "maps", name + ".bvm"), bvm(name))
-        counts[".bvm"] = counts.get(".bvm", 0) + 1
+        old = os.path.join(out, "maps", name + ".bvm")
+        if os.path.isfile(old):
+            os.remove(old)
     with open(manifest, "rb") as f:
         write(os.path.join(out, "pack.tsv"), f.read())
     print("placeholder content:", counts, "skipped:", skipped)

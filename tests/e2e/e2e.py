@@ -212,19 +212,19 @@ def ban(run):
 
 
 def ctf_capture(run, **client_env):
-    """The server moves the bot: blue team, spawned on the red flag pod, then on its own (CTF-Placeholder pods: blue
-    at 3,8, red at 13,8; tools/gen-placeholder-content.py). Bots can't steer, and the server only checks positions.
-    The CTF script plays content/maps, so the placeholder map is set here."""
-    run.server(launch=b"set sv_gameType 2\nset sv_port 3333\ndedicate CTF-Placeholder\n")
+    """The server moves the bot: blue team, spawned on the red flag pod, then on its own (Rig's pods: blue at
+    2.5,3.5, red at 29.5,12.5; content/maps/Rig.bvm). Bots can't steer, and the server only checks positions.
+    The CTF script rotates maps, so Rig is set here."""
+    run.server(launch=b"set sv_gameType 2\nset sv_port 3333\ndedicate Rig\n")
     client = run.client("e2e-a", JOIN + ["wait 40"], **client_env)  # stays well past both 10 s waits below
     run.joined("e2e-a")
     slot = re.search(r"^\[(\d+)\] e2e-a ", run.command("playerlist"), re.M)
     check(slot, "playerlist names e2e-a")
     slot = slot.group(1)
     run.command("move 0 e2e-a")
-    run.command(f"forceplayerspawn {slot} 13 8")
+    run.command(f"forceplayerspawn {slot} 29.5 12.5")
     wait(lambda: "took the red flag" in run.server_text(), 10, "e2e-a took the red flag")
-    run.command(f"forceplayerspawn {slot} 3 8")
+    run.command(f"forceplayerspawn {slot} 2.5 3.5")
     wait(lambda: run.score() == (1, 0), 10, "/status score blue 1 red 0", API_INTERVAL)
     check(run.finished(client) == 0, "client script passed")
 
@@ -245,11 +245,11 @@ def ctf_capture_art_pack(run):
 
 def ctf_flag_animation(run):
     """ROBO-247: a flag converted from an animated glTF plays in game like the BV2 flag. Two clients in turn, spawned
-    over the flag at the blue pod (3,8), each take two frames 0.3 s apart: one on the flag converted as 10 frames (as BV2's
+    beside the flag at Rig's blue pod (2.5,3.5), each take two frames 0.3 s apart: one on the flag converted as 10 frames (as BV2's
     flags), one on the same flag without its animation (one frame). The animated flag changes many more pixels between its frames than
     the still one (the clock and other moving parts change both alike)."""
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
-    run.server(launch=b"set sv_gameType 2\nset sv_port 3333\ndedicate CTF-Placeholder\n")
+    run.server(launch=b"set sv_gameType 2\nset sv_port 3333\ndedicate Rig\n")
     changed = {}
     for name in ("animated", "still"):
         glb, pack = os.path.join(run.dir, name + ".glb"), os.path.join(run.dir, name + "-pack")
@@ -262,7 +262,7 @@ def ctf_flag_animation(run):
         slot = re.search(rf"^\[(\d+)\] {name} ", run.command("playerlist"), re.M)
         check(slot, f"playerlist names {name}")
         run.command(f"move 0 {name}")
-        run.command(f"forceplayerspawn {slot.group(1)} 6 6")
+        run.command(f"forceplayerspawn {slot.group(1)} 4.5 2.5")
         check(run.finished(client) == 0, f"{name}: client script passed")
         shots = [os.path.join(run.dir, name, "screenshots", f"flag-{s}.bmp") for s in "ab"]
         changed[name] = compare(*(read_bmp(s) for s in shots))[0]
@@ -284,7 +284,7 @@ def user_map(run):
     The name has a space and mixed case, like the editor maps that first showed the bug"""
     maps = os.path.join(run.dir, "server", "maps")
     os.makedirs(maps)
-    shutil.copy(os.path.join(run.runtime, "main", "maps", "CTF-Placeholder.bvm"), os.path.join(maps, "My Map 1.bvm"))
+    shutil.copy(os.path.join(run.runtime, "main", "maps", "Rig.bvm"), os.path.join(maps, "My Map 1.bvm"))
     run.server(launch=b"dedicate My Map 1\n")
     client = run.client("e2e-a", JOIN + ["wait 6"])
     wait(lambda: run.players() == 1, 40, "/status players 1 on the user map", API_INTERVAL)
@@ -339,11 +339,11 @@ def weapon_choice(run):
 # one is logged once ("Dropped server message <type>", ClientRecv.cpp), as ROBO-198's grenade explosion was
 GRENADE, BAZOOKA, PHOTON_RIFLE, FLAME_THROWER, NUCLEAR = 8, 5, 6, 7, 11  # game/src/GameVar.h
 FIGHT_LAUNCH = (b"set sv_gameType 1\nset sv_port 3333\nset sv_showKills true\nset sv_forceRespawn true\nset sv_spawnImmunityTime 0\n"
-                b"dedicate TDM-Placeholder\n")  # team deathmatch: the bot fights instead of running for a flag
+                b"dedicate Rig\n")  # team deathmatch: the bot fights instead of running for a flag
 
 
 def fight(run, death, setup=b""):
-    """e2e-a on blue, facing one red bot on TDM-Placeholder (an open 16 x 16 arena); returns (e2e-a's slot, the bot's slot, client).
+    """e2e-a on blue, facing one red bot on Rig (its open west end, x 1 to 10, y 11 to 14); returns (e2e-a's slot, the bot's slot, client).
     sv_bots 2 with one human on blue leaves one bot, on red (BotRoster.cpp). The client passes once its console shows
     e2e-a killed by the weapon named `death` (`<killer> -----<weapon>-----> e2e-a`, Player.cpp)"""
     run.server(launch=setup + FIGHT_LAUNCH, BV2_SV_BOTS="2")
@@ -383,8 +383,8 @@ def bot_kills_with(run, weapon, death, setup=b""):
     human, bot, client = fight(run, death, setup)
     tries = 5
     for n in range(1, tries + 1):
-        run.command(f"forceplayerspawn {human} 6 8")
-        run.command(f"forceplayerspawn {bot} 10 8 {weapon}")
+        run.command(f"forceplayerspawn {human} 4 12.5")
+        run.command(f"forceplayerspawn {bot} 8 12.5 {weapon}")
         try:
             wait(lambda: killed(run, human, weapon), 12, f"e2e-a killed with weapon {weapon}, try {n} of {tries}")
             break
@@ -432,8 +432,8 @@ def nuke(run):
     cf6a98e. The blast counts as the nuked player's (Server::nukePlayer), so it kills e2e-a beside it. Pro rules with
     zero SMG damage and the bot on the SMG: only the nuke can kill e2e-a (friendly fire on: no bot grenades)"""
     human, bot, client = fight(run, "Nuke Bot", b"set sv_serverType 1\nset sv_smgDamage 0\nset sv_friendlyFire true\n")
-    run.command(f"forceplayerspawn {bot} 8 8 0")
-    run.command(f"forceplayerspawn {human} 6 8")
+    run.command(f"forceplayerspawn {bot} 8 12.5 0")
+    run.command(f"forceplayerspawn {human} 6 12.5")
     run.command(f"nukeid {bot}")
     wait(lambda: killed(run, human, NUCLEAR), 20, "e2e-a killed by the nuke")
     no_dropped_messages(run, client)

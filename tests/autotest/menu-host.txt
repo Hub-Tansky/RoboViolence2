@@ -1,7 +1,7 @@
-# The client reaches the menu, runs a console command, then hosts and joins the placeholder map.
+# The client reaches the menu, runs a console command, then hosts and joins one of the game's maps.
 expect-scene menu
 help
 expect-console playerlist maplist addmap
-host CTF-Placeholder
+host Rig
 expect-console Server Created on port
 expect-scene game

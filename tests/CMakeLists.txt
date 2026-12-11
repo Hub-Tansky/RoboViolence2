@@ -149,7 +149,7 @@ if(TARGET bv2server_lib)
   target_link_libraries(bot_sim PRIVATE bv2_server_harness)
   bv2_target_defaults(bot_sim)
   foreach(mode CTF TDM)
-    add_test(NAME bot_sim_${mode} COMMAND bot_sim --mode ${mode} --map ${mode}-Placeholder --seed 1)  # the scripts play content/maps
+    add_test(NAME bot_sim_${mode} COMMAND bot_sim --mode ${mode} --map DirtyTroll --seed 1)  # a game map (content/maps) where bots capture; on Rig and Relay they never do (seed 1)
     set_tests_properties(bot_sim_${mode} PROPERTIES ENVIRONMENT "BV2_PREF_DIR=${BV2_TEST_SCRATCH}/bot-sim-${mode}-pref")
   endforeach()
 

@@ -73,13 +73,13 @@ chmod 600 "$RV2_PLAYTEST_ENV"
 expect "env file mode 600 is loaded" test-only-value "$(load_env >/dev/null && echo "$BV2_ADMIN_PASS")"
 expect "loaded secrets are not exported" "" "$(load_env >/dev/null && sh -c 'printf %s "${BV2_ADMIN_PASS:-}"')"
 
-printf '//--- comment\n\nset sv_port 3333\ndedicate CTF-Placeholder\naddmap CTF-Placeholder\nset sv_enableVote true\nendscript\nafter end\n' >"$scratch/CTF.cfg"
+printf '//--- comment\n\nset sv_port 3333\ndedicate Rig\naddmap Rig\nset sv_enableVote true\nendscript\nafter end\n' >"$scratch/CTF.cfg"
 expect "launch script with the map swapped, no comments, blanks or endscript" \
 	"set sv_port 3333|dedicate CTF-Alert|addmap CTF-Alert|set sv_enableVote true|" \
 	"$(launch_script "$scratch/CTF.cfg" CTF-Alert | tr '\n' '|')"
-expect "packaged CTF script gets the map once, no placeholder left" "1 0" \
-	"$(launch_script "$here/../content/LaunchScript/CTF.cfg" CTF-Alert | grep -c '^dedicate CTF-Alert$') $(launch_script "$here/../content/LaunchScript/CTF.cfg" CTF-Alert | grep -c Placeholder)"
-expect "placeholder map by default" CTF-Placeholder "$(unset RV2_PLAYTEST_MAP; playtest_map)"
+expect "packaged CTF script gets the map once, none of its own maps left" "1 0" \
+	"$(launch_script "$here/../content/LaunchScript/CTF.cfg" CTF-Alert | grep -c '^dedicate CTF-Alert$') $(launch_script "$here/../content/LaunchScript/CTF.cfg" CTF-Alert | grep -c DirtyTroll)"
+expect "DirtyTroll by default" DirtyTroll "$(unset RV2_PLAYTEST_MAP; playtest_map)"
 expect "RV2_PLAYTEST_MAP picks the map" CTF-Bunker "$(RV2_PLAYTEST_MAP=CTF-Bunker playtest_map)"
 expect "map name with other characters refused" no "$(launch_script "$scratch/CTF.cfg" 'x/;e' >/dev/null && echo yes || echo no)"
 

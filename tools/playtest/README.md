@@ -22,9 +22,9 @@ cp tools/playtest/agent.sh ~/Dev/RoboViolence2/tools/automatic_tests/
 printf 'BV2_ADMIN_PASS=%s\n' "$(openssl rand -hex 16)" > ~/.config/rv2-playtest.env && chmod 600 ~/.config/rv2-playtest.env
 ```
 
-Optional keys in the env file: `NTFY_TOPIC` (phone notifications via ntfy.sh), `RV2_STAGING_HOST`, `RV2_STAGING_ADMIN_PASS` and `RV2_STAGING_ADMIN_PORT` (staging tests; port default 8443, 443 for a host with a public certificate), `RV2_PLAYTEST_MAP` (server map, default `CTF-Placeholder`). Keep real values out of the repo; private notes go in the owner's Obsidian vault (`RoboViolence2/prv_wiki/docs_restricted/testing-environment/`).
+Optional keys in the env file: `NTFY_TOPIC` (phone notifications via ntfy.sh), `RV2_STAGING_HOST`, `RV2_STAGING_ADMIN_PASS` and `RV2_STAGING_ADMIN_PORT` (staging tests; port default 8443, 443 for a host with a public certificate), `RV2_PLAYTEST_MAP` (server map, default `DirtyTroll`). Keep real values out of the repo; private notes go in the owner's Obsidian vault (`RoboViolence2/prv_wiki/docs_restricted/testing-environment/`).
 
-The server starts on `CTF-Placeholder`, or on `RV2_PLAYTEST_MAP` when set.
+The server starts on `DirtyTroll`, or on `RV2_PLAYTEST_MAP` when set.
 
 ```bash
 ~/Dev/RoboViolence2/tools/automatic_tests/agent.sh --preflight

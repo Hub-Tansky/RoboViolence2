@@ -139,14 +139,6 @@ int main(int argc, char ** argv)
 	check(fs::exists(base / "pref" / "data-dir.txt"), "the old data-dir.txt is left in place");
 	check(fs::exists(base / "pref" / "original" / "main" / "textures" / "x.tga"), "the old original/ folder is left in place");
 
-	// ROBO-313: the Host tab hides the generated test maps unless they are all there is
-	const std::vector<std::string> generated = {"CTF-Placeholder", "DM-Placeholder", "SND-Placeholder", "TDM-Placeholder"};
-	std::vector<std::string> withReal = generated;
-	withReal.push_back("Relay");
-	check(bv2::hostMapNames(withReal) == std::vector<std::string>{"Relay"}, "the Host tab hides the placeholder maps");
-	check(bv2::hostMapNames(generated) == generated, "only placeholder maps: they show");
-	check(bv2::hostMapNames({"My-Placeholder"}) == std::vector<std::string>{"My-Placeholder"}, "a player's map named Placeholder shows");
-
 	// Map names: one rule for the editor, the Host list and the server's map request (Q-S6)
 	for (const char * ok : {"TEst", "TEst 1", "CTF-Daivuk", "a_b", "123456789012345", "CONSOLE", "COM0", "LPT10"})
 		check(bv2::isMapName(ok), ok);
