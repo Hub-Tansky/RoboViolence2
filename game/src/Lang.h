@@ -57,8 +57,8 @@ namespace lang
 	std::string format(const std::string& text, const Args& args);
 
 	// The catalog tr() and trn() read (GameVar::reloadLanguage sets it)
+	void use(const Catalog& catalog);
 	// The current text of key; the key itself if no file has it. Valid until the next use() (a language change): copy it
-	// The current text of key; the key itself if no file has it
 	const char* tr(const char* key);
 	// The current text of key; null if en.pot lacks it
 	const char* find(const char* key);
