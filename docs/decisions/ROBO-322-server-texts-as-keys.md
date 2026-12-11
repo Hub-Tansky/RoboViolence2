@@ -11,7 +11,7 @@
 ## Decision
 - New message `NET_SVCL_TEXT` (135, `game/src/netPacket.h`): an `en.pot` key (`lang_server_*`), two named arguments and the server's English text with the arguments filled in. `Server::sendText` sends it, to one player or everyone, and logs the English in the server console.
 - `game/src/ServerText.h`: `make` fills the fallback from the server's own `main/languages/en.pot` (the dedicated server now builds `Lang.cpp`); `render` gives the client's text for a `lang_server_*` key it knows, else the carried English. Argument values are substituted once, so a `{x}` in a player name stays text.
-- `servertext::write`/`read` move it field by field (ADR 0062 R5). No `tests/corpus/` sample: the corpus replays messages the server receives; `test_server_text` covers the wire check and the read of malformed bytes instead.
+- `servertext::write`/`read` move it field by field (ADR 0062 R5). `tests/corpus/svcl_text` holds a sample, so replay and the fuzzer check the server ignores it; `test_server_text` covers the client's wire check and the read of malformed bytes.
 - The client shows it as a chat line, `lang_server_says` ("Server: {text}").
 - No `GAME_VERSION` bump: no existing struct changed. A new client on an old server still gets the old English chat lines; an old client on a new server drops the new message and misses those three lines (rare: ping limit and kicks). A key a client lacks (a newer server adding one) shows the English fallback.
 - Stays English: console and admin output, the `Anti-cheat warning` console line, the operator's `sv_joinMessage` text and the anti-cheat rule ids inside `lang_server_kickedAntiCheat` (`{reason}`, e.g. `speed`).
