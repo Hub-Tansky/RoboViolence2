@@ -19,7 +19,6 @@
 #ifndef CONSOLE
 #include "Game.h"
 #	include "Lang.h"
-#	include "Lang.h"
 #	include "Helper.h"
 #	include "UiGrid.h"
 
