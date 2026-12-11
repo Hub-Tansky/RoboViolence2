@@ -2,10 +2,10 @@
 # sv_ vars need a server, so the first host makes one and the second starts CTF. The player joins blue but stays
 # unspawned (forceplayerspawn is a dedicated-server command); e2e_ctf_capture_art_pack covers the flag carry.
 expect-scene menu
-host CTF-Placeholder
+host Rig
 expect-scene game
 set sv_gameType 2
-host CTF-Placeholder
+host Rig
 expect-console Server Created
 wait 2
 move 0 Unnamed Robo

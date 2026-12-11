@@ -26,7 +26,7 @@ Warnings are errors on targets that call `bv2_target_strict` (`CMakeLists.txt:99
   - Combine with a list, e.g. `-DRV2_ASSETS="robo_art;url"`. A failed or offline download warns and keeps the placeholders; downloads are cached in `RV2_ASSETS_CACHE` (outside the build tree), so a clean build doesn't download again. `--placeholders` (every test) leaves these packs out. They are never installed or packaged: `cmake --install` (and so the `.deb`) fails when a file it writes matches an original asset, and `packaging/make-package.py` checks its stage the same way for the `.zip`, `.tar.gz`, `.dmg` and installer.
 - The game server loads its maps from `BV2_DATA_DIR` when set and from the package's `main/maps` (the game's own maps, `content/maps`, [ADR 0054](../decisions/0054-game-ships-its-own-maps.md)), and sends missing maps to clients.
 - Launch scripts, language files, `bv2.example.cfg` and the game's own maps always come from the package's own `main/`.
-- `--placeholders` (every test) plays on the base pack alone: generated placeholder maps, textures and sounds.
+- `--placeholders` (every test) plays on the base pack alone: generated placeholder textures and sounds, and the game's own maps (`content/maps`).
 - Saved settings (`roboviolence.cfg`), `roboviolence.db`, logs and downloaded maps go to the per-user folder ([ADR 0007](../decisions/0007-data-root-pref-dir-config-layers.md), [ADR ROBO-281](../decisions/ROBO-281-user-folder-roboviolence.md)); `BV2_PREF_DIR` overrides it. The art pack goes to its `assets/` (Windows: `%LOCALAPPDATA%\RoboViolence\assets`). The first start copies an old `BaboViolent2/bv2` folder once and leaves it as it was:
 
   | OS | User folder |

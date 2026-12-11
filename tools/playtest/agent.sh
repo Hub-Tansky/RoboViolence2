@@ -75,8 +75,8 @@ load_env() { # sourced, not exported: each secret is passed only to the process 
 	[ -n "${BV2_ADMIN_PASS:-}" ] || { echo "BV2_ADMIN_PASS is not set in $ENV_FILE"; return 1; }
 }
 
-# playtest_map: the server map, RV2_PLAYTEST_MAP or the placeholder map (BV2 data is unsupported, ADR ROBO-278)
-playtest_map() { echo "${RV2_PLAYTEST_MAP:-CTF-Placeholder}"; }
+# playtest_map: the server map, RV2_PLAYTEST_MAP or DirtyTroll, one of the game's maps (content/maps, ROBO-330)
+playtest_map() { echo "${RV2_PLAYTEST_MAP:-DirtyTroll}"; }
 
 map_ok() { [[ $1 =~ ^[A-Za-z0-9_-]+$ ]]; } # map_ok <map>: safe in a sed expression and a console line
 

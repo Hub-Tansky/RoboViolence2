@@ -225,7 +225,7 @@ int main(int, char** argv)
 
 	// Bots stay through a map change, and play deathmatch (the server rebalances them into one team)
 	console->sendCommand("set sv_gameType 0");
-	console->sendCommand("changemap CTF-Placeholder");
+	console->sendCommand("changemap DirtyTroll");
 	harness::tick(30 * 20);
 	CHECK(game().gameType == GAME_TYPE_DM);
 	CHECK(game().countPlayers().bots == 8);
