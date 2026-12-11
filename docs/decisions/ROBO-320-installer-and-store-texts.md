@@ -19,5 +19,6 @@
 
 ## Consequences
 - No translation ships yet: the installer has one language until ROBO-321 adds `<ll>/installer.po` files.
+- The licence and notice page (`InfoBeforeFile`) stays English in every language: GPL and art licence texts are legal texts, and an unofficial translation would not bind.
 - The uninstall shortcut uses Inno's `{cm:UninstallProgram,...}`, so it is translated with the wizard.
 - Rejected: generating the `.desktop` file at install time (a plain `cmake --install` would miss it); one `.po` per language for game and installer together (the game would load installer keys, and the kit's screens don't apply).

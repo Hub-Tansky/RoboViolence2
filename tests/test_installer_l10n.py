@@ -6,6 +6,7 @@ Usage: test_installer_l10n.py <scratch dir>
 """
 import importlib.util
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -63,6 +64,13 @@ def main():
     with open(os.path.join(ROOT, "packaging", "linux", "roboviolence2.desktop"), encoding="utf-8") as f:
         desktop = f.read()
     expect("desktop up to date", l10n.desktop_text(desktop) == desktop, "run python3 packaging/l10n.py")
+    # Every {cm:...} / CustomMessage(...) in the .iss is an installer.pot key or one of Inno's own messages
+    with open(os.path.join(ROOT, "packaging", "windows", "roboviolence2.iss"), encoding="utf-8") as f:
+        iss = f.read()
+    used = set(re.findall(r"\{cm:(\w+)", iss)) | set(re.findall(r"CustomMessage\('(\w+)'\)", iss))
+    unknown = used - set(l10n.english("installer")) - {"CreateDesktopIcon", "AdditionalIcons", "UninstallProgram",
+                                                        "LaunchProgram"}
+    expect("iss messages", used and not unknown, sorted(unknown))
     # The .deb summary: test_make_deb reads it back from the package
     expect(".deb summary", l10n.deb_summary() == "free top-down multiplayer arena shooter", l10n.deb_summary())
 
