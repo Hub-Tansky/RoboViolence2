@@ -16,6 +16,7 @@
 	BaboViolent 2 source code. If not, see http://www.gnu.org/licenses/.
 */
 
+#include "HudText.h"
 #include "Paths.h"
 #include "AssetRegistry.h"
 #include "Console.h"
@@ -272,7 +273,9 @@ void Console::render()
 						if ((int)(displayMessages.size()) - 1 - i < 0) break;
 						float height = dkfGetStringHeight(24, displayMessages[displayMessages.size()-i-1].s);
 						glTranslatef(0,-height,0);
-						dkfPrint(24, 20, 0, 0, displayMessages[displayMessages.size()-i-1].s);
+						// The TTF console font draws the old bitmap font's team marks as braces (ROBO-327)
+						std::string line = ui::consoleLine(displayMessages[displayMessages.size() - i - 1].s, displayEvents);
+						dkfPrint(24, 20, 0, 0, line.data());
 					}
 				glPopMatrix();
 				if (showRecognitionVar)

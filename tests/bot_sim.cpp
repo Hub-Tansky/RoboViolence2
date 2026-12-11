@@ -1,7 +1,7 @@
 // Headless bot match (ROBO-123, ADR 0049): bots only, on the in-process server, with a fixed seed. Prints a JSON
 // summary and exits 1 when the baseline verdict fails, so CI catches a brain that stops playing.
 // Usage: bot_sim [--mode CTF|TDM] [--map NAME] [--bots N] [--seconds S] [--seed N]; BOT_SIM_DEBUG=1 logs bots standing still.
-// The launch script's map by default; CI pins the placeholder map (tests/CMakeLists.txt), whose layout the baseline knows.
+// The launch script's map by default; CI pins DirtyTroll (tests/CMakeLists.txt), one of the game's maps, so the baseline sees one layout.
 #include "server_harness.h"
 
 #include "Console.h"

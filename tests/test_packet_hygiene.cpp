@@ -86,7 +86,7 @@ int main(int, char ** argv)
 	deliver(a, NET_CLSV_MAP_REQUEST, map);
 	harness::tick(5);
 	CHECK(sentOfType(NET_SVCL_MAP_CHUNK) == 0);
-	strcpy(map.mapName, "CTF-Placeholder");
+	strcpy(map.mapName, "Rig");
 	deliver(a, NET_CLSV_MAP_REQUEST, map);
 	harness::tick(5);
 	CHECK(sentOfType(NET_SVCL_MAP_CHUNK) > 0);

@@ -14,8 +14,8 @@ expect-console editorclick: dialog closed, map RegressionMap
 wait 0.5
 editorclick open
 expect-console editorclick: dialog open, map RegressionMap
-editorclick pick CTF-Placeholder
+editorclick pick Rig
 editorclick ok
-expect-console editorclick: dialog closed, map CTF-Placeholder
+expect-console editorclick: dialog closed, map Rig
 editorclick nope
 expect-console usage: editorclick

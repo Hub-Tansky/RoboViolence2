@@ -2,7 +2,7 @@
 expect-scene menu
 getvar cl_matchMenuHint
 expect-console cl_matchMenuHint true
-host CTF-Placeholder
+host Rig
 expect-scene game
 disconnect
 expect-scene menu

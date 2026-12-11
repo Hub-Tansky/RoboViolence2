@@ -4,8 +4,8 @@ The game: client, listen server, dedicated server and map editor from one codeba
 
 - **Entry:** `src/main.cpp`; top-level loop in `src/Scene.cpp`, hosting in `src/SceneNet.cpp`.
 - **Simulation:** `Game.cpp` (shared state), `Server*.cpp` (authoritative), `Client*.cpp`, `Player*.cpp`, `Map*.cpp`, `Weapon.cpp`.
-- **Wire format:** `src/netPacket.h` (raw structs). Changing a layout needs a `GAME_VERSION_SV/CL` bump (`Server.h`, `Client.h`).
-- **Variables:** `GameVar.cpp` registers every `sv_*`/`cl_*` variable.
+- **Wire format:** See [Protocol](#protocol).
+- **Variables:** `GameVar.cpp` registers `sv_*` and `cl_*` variables via `dksvarRegister`. Server variables are sent to clients.
 - **Depends on:** `babonet`, `dko`, `zeven_core` (`zeven_client` for `bv2`), SQLite, libcurl (`BV2_WITH_HTTP`).
 - **Autotest:** `bv2 --autotest <script> [--timeout <s>]` runs console commands, `wait <s>`, `expect-console <text>` and `expect-scene intro|menu|loading|game|editor`, one per line; exits 0 only on a pass, 1 on a failed expect, bad script or early quit or init failure, 2 on timeout ([ADR 0025](../docs/decisions/0025-client-autotest-mode.md)). Examples: `tests/autotest/`. `tests/e2e/e2e.py` drives several clients against a dedicated server and master; `refreshgames` requests the master list. `screenshot <name>`, `menutab <tab>` and `scoreboard 0|1` feed the screenshot goldens in `tests/golden/` ([ADR 0026](../docs/decisions/0026-screenshot-goldens.md)); `editorclick open|ok|cancel|pick <map>` drives the editor's Open dialog (`tests/autotest/editor-open.txt`, ROBO-213).
 - **Crash report:** the client writes `crash-<start time>.txt` (version, on macOS the load address, signal or exception, stack as module + offset) to the pref dir when it crashes (`src/CrashReport.cpp`); the Debug build's `crash` console command triggers one. Release packages carry no symbols: resolve a report with that tag's symbols, [runbook "Crash reports"](../docs/ops/runbook.md#crash-reports) ([ADR 0048](../docs/decisions/0048-client-crash-report-in-pref-dir.md), [ADR 0051](../docs/decisions/0051-release-symbols-kept-privately-per-tag.md)).
@@ -23,3 +23,10 @@ The game: client, listen server, dedicated server and map editor from one codeba
 - Assets are loaded by id: `bv2::assetPath("models/Rocket")` gives `main/models/Rocket.DKO` from `content/base-pack.tsv`, compiled in; an unknown id is reported and loads nothing ([ADR 0066](../docs/decisions/0066-game-loads-assets-by-id.md)). Packs stack over the package's base pack: an id resolves to the topmost pack holding its file (`bv2::setAssetPacks`, called in `main.cpp`; [ADR 0069](../docs/decisions/0069-asset-packs-stack-over-the-base-pack.md)). New code asks for an id, never a `"main/` path.
 - UBSan on the dedicated server reports member calls on a null `Server` (`Console.cpp:833`, `Server.cpp:1476`); Step 4 fixes them.
 - Analysis: [../docs/analysis/README.md](https://github.com/Hub-Tansky/RoboViolence2/blob/fc0aff7c5aa946406c7c110e8e7c2d972a7daeb8/docs/analysis/README.md), defects: backlog items with `kind: bug` ([AGENTS.md](../AGENTS.md#work-tracking)).
+
+## Protocol
+
+- Legacy messages use raw structs from `src/netPacket.h`. Positions use `short` scaled by 100 and velocities use `char` scaled by 10. Bump `GAME_VERSION_SV/CL` in `Server.h` and `Client.h` when a struct layout changes. Keep retired message IDs reserved.
+- Validate new message types in `Server::checkPacket` (`ServerRecv.cpp`) and `checkServerPacket` (`ClientRecv.cpp`) before dispatch; each new message type needs an entry in `clientRules` or `serverRules` (`src/PacketCheck.cpp`). Check exact message size (text: at least one byte), sender slot, index ranges and string termination. Pass wire text as data to `CString`, for example `CString("%s", text)`. [ADR 0021](../docs/decisions/0021-cstring-one-argument-is-text.md)
+- For each new or changed message, add field-by-field reading and writing, a sample in `tests/corpus/` and a line in the Network row of [ARCHITECTURE.md](../ARCHITECTURE.md). Send IDs in place of file names or paths. [ADR 0062](../docs/decisions/0062-asset-packs-mode-modules-client-independent-server.md)
+- `playerID` is a slot (0–31). Pass the connection's `babonetID` to `bb_serverSend`. A destination of 0 broadcasts.

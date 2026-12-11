@@ -1,6 +1,6 @@
-# Scoreboard on the placeholder map, hosted by this client (Phase T7)
+# Scoreboard on Rig, hosted by this client (Phase T7)
 expect-scene menu
-host CTF-Placeholder
+host Rig
 expect-scene game
 wait 2
 scoreboard 1

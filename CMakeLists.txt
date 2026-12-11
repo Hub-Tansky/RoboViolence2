@@ -145,7 +145,7 @@ set(BV2_CONTENT_LINKS bots languages LaunchScript)  # content/ entries runtime/m
 foreach(entry ${BV2_CONTENT_LINKS})
   bv2_link_dir("${CMAKE_SOURCE_DIR}/content/${entry}" "${BV2_DATA_DIR}/${entry}")
 endforeach()
-# The game's own maps (content/maps, owner-made, GPL like the code) go into main/maps beside the placeholders; the game
+# The game's own maps (content/maps, owner-made, GPL like the code) go into main/maps, the only maps it ships; the game
 # also finds them in the package's main/maps when BV2_DATA_DIR is the data root (Paths.h).
 file(GLOB bv2_own_maps CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/content/maps/*.bvm")
 foreach(map ${bv2_own_maps})
@@ -162,15 +162,15 @@ endforeach()
 # Defaults only: the game keeps the user's settings in its pref directory (ADR 0007).
 configure_file("${CMAKE_SOURCE_DIR}/config/bv2.example.cfg" "${BV2_DATA_DIR}/bv2.example.cfg" COPYONLY)
 
-option(BV2_PLACEHOLDER_CONTENT "Generate placeholder maps, textures, sounds and models (the originals are not in the repo)" ON)
+option(BV2_PLACEHOLDER_CONTENT "Generate placeholder textures, sounds and models (the originals are not in the repo)" ON)
 if(BV2_PLACEHOLDER_CONTENT)
   find_package(Python3 REQUIRED COMPONENTS Interpreter)
   add_custom_command(
-    OUTPUT "${BV2_DATA_DIR}/maps/CTF-Placeholder.bvm" "${BV2_DATA_DIR}/pack.tsv"
+    OUTPUT "${BV2_DATA_DIR}/pack.tsv"
     COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/gen-placeholder-content.py" "${BV2_DATA_DIR}"
     DEPENDS "${CMAKE_SOURCE_DIR}/tools/gen-placeholder-content.py" "${CMAKE_SOURCE_DIR}/content/base-pack.tsv"
     COMMENT "Generating placeholder game data")
-  add_custom_target(bv2_placeholder_content DEPENDS "${BV2_DATA_DIR}/maps/CTF-Placeholder.bvm")
+  add_custom_target(bv2_placeholder_content DEPENDS "${BV2_DATA_DIR}/pack.tsv")
 endif()
 
 # Game assets fetched at configure time (ROBO-261, ADR ROBO-261) into runtime/packs/<kind>, which the game stacks over the

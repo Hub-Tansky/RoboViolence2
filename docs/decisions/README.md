@@ -87,7 +87,7 @@ What we do, in one or two sentences.
 | [0051](0051-release-symbols-kept-privately-per-tag.md) | Keep release debug symbols privately, per tag in the rv2-docs vault | Accepted |
 | [0052](0052-public-servers-play-pro-ruleset.md) | The shipped launch scripts play the Pro ruleset | Accepted |
 | [0053](0053-three-public-servers-and-owner-defaults.md) | Three public servers, the owner's defaults, disabled secondaries hidden | Accepted (amended by 0054) |
-| [0054](0054-game-ships-its-own-maps.md) | The game ships its own maps in content/maps | Accepted |
+| [0054](0054-game-ships-its-own-maps.md) | The game ships its own maps in content/maps | Accepted (amended by ROBO-330) |
 | [0055](0055-browser-refresh-uses-a-fresh-master-session.md) | The server browser's Refresh uses a fresh master session | Accepted |
 | [0056](0056-main-ci-runs-finish-notify-nightly-fuzz.md) | Main CI runs finish, a red main notifies the owner, fuzz runs nightly | Accepted |
 | [0057](0057-review-record-keyed-to-patch-id-post-deploy-criteria.md) | The review record is keyed to the diff's patch-id; post-deploy criteria don't block | Accepted |
@@ -117,7 +117,7 @@ What we do, in one or two sentences.
 | [ROBO-259](ROBO-259-four-map-looks-alias-theme-ids.md) | Four map looks; the 23 theme ids map files store are aliases, unknown ids get Wasteland | Accepted |
 | [ROBO-260](ROBO-260-art-pack-downloads-beside-the-gpl-game.md) | The proprietary art pack downloads in the background into robo_art/ and stacks over the base pack, with no restart | Accepted (folder amended by ROBO-281) |
 | [ROBO-261](ROBO-261-build-option-fetches-game-assets.md) | `-DRV2_ASSETS` fetches the art pack, the original data or a pack URL at configure time into runtime/packs/, never packaged | Accepted (amended by ROBO-278, ROBO-279) |
-| [ROBO-264](ROBO-264-art-pack-checks-and-fixture.md) | An art pack is checked against the base pack, and CI plays a generated fixture art pack | Accepted (amended by ROBO-315) |
+| [ROBO-264](ROBO-264-art-pack-checks-and-fixture.md) | An art pack is checked against the base pack, and CI plays a generated fixture art pack | Accepted (amended by ROBO-315, ROBO-330) |
 | [ROBO-268](ROBO-268-macos-builds-on-main-and-nightly.md) | macOS builds run on main, release branches, tags and nightly, not on PRs | Accepted |
 | [ROBO-247](ROBO-247-animated-gltf-samples-into-dko-frames.md) | An animated glTF is sampled into DKO frames at 10 per second; morph targets and skins are baked per frame | Accepted |
 | [ROBO-265](ROBO-265-ttf-missing-letter-draws-plain-letter.md) | A TTF font without a letter draws its plain letter; Teko may make text up to 20 % wider | Accepted |
@@ -137,4 +137,5 @@ What we do, in one or two sentences.
 | [ROBO-263](ROBO-263-noir-ui-kit.md) | One drawing kit styles every menu control; legacy pages keep their layout | Accepted |
 | [ROBO-315](ROBO-315-ci-checks-the-pinned-art-pack.md) | CI checks the pinned art pack, without goldens | Accepted |
 | [ROBO-317](ROBO-317-en-pot-source-plurals-placeholders-tags.md) | en.pot is the English source; plurals, named placeholders and colour tags | Accepted |
+| [ROBO-330](ROBO-330-no-generated-maps.md) | The game ships and tests only its own maps | Accepted |
 | [ROBO-021](ROBO-021-language-picker-and-hard-coded-text-check.md) | Language picker, every visible string in en.pot, hard-coded text check | Accepted |

@@ -626,16 +626,12 @@ game/src/Paths.cpp	BV2_DATA_DIR %s is refused: it needs a Robo Violence 2 pack (
 game/src/Paths.cpp	BaboViolent2
 game/src/Paths.cpp	CREATE TABLE IF NOT EXISTS LauncherSettings (Name TEXT, Value TEXT);
 game/src/Paths.cpp	CREATE TABLE IF NOT EXISTS MasterServers (Score NUMERIC, ID INTEGER PRIMARY KEY, IP TEXT, Location TEXT, Port NUMERIC);
-game/src/Paths.cpp	CTF-Placeholder
-game/src/Paths.cpp	DM-Placeholder
 game/src/Paths.cpp	INSERT INTO LauncherSettings (Name, Value) SELECT 'AccountURL', '' WHERE NOT EXISTS (SELECT 1 FROM LauncherSettings WHERE Name = 'AccountURL');
 game/src/Paths.cpp	INSERT INTO LauncherSettings (Name, Value) SELECT 'DBVersion', '8' WHERE NOT EXISTS (SELECT 1 FROM LauncherSettings WHERE Name = 'DBVersion');
 game/src/Paths.cpp	INSERT INTO LauncherSettings (Name, Value) SELECT 'Version', '2.11' WHERE NOT EXISTS (SELECT 1 FROM LauncherSettings WHERE Name = 'Version');
 game/src/Paths.cpp	Library
 game/src/Paths.cpp	Resources
 game/src/Paths.cpp	RoboViolence
-game/src/Paths.cpp	SND-Placeholder
-game/src/Paths.cpp	TDM-Placeholder
 game/src/Paths.cpp	user folder: copied 
 game/src/Paths.cpp	user folder: could not copy 
 game/src/Player.cpp	Player id:%d killed player id:%d with weapon id:%d
