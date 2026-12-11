@@ -17,7 +17,7 @@ The game's strings. Format and fallback: [ADR 0011](../../docs/decisions/0011-ge
 
 ## Adding a string (ROBO-021)
 
-- Every text a player sees in menus, HUD, editor, dialogs, weapon, skin and theme names is a key in `en.pot`. `tools/lang-literals.py` (CI `hygiene`) fails on a text-like literal in `game/src` that is not in `tools/lang-literals-allow.txt`, the list of literals players never see (console, logs, config and protocol strings, key names, default player names, hidden BV2 account pages).
+- Every text a player sees in menus, HUD, editor, dialogs, weapon, skin and theme names is a key in `en.pot`. `tools/lang-literals.py` (CI `hygiene`) fails on a text-like literal in `game/src` that is not in `tools/lang-literals-allow.txt`, the list of literals players never see (console, logs, config and protocol strings, key names, default player names, hidden BV2 account pages). It skips single lower-case words (placeholder names, icon ids), so a one-word lower-case label still needs care.
 - New keys: `lang_<area>_<name>` (`lang_options_resolution`), with a `#.` comment above `msgctxt`: screen, widget and what each placeholder holds. Keys without an area are BV2's.
 - `lang_hud_` and `lang_scoreboard_` texts use the legacy font: `test_text_fit` holds them to 120 % of their `babo.tga` width.
 - Pass translated text to `CString` as `CString("%s", text)`, never as the format (ADR 0021).
@@ -33,7 +33,7 @@ The game's strings. Format and fallback: [ADR 0011](../../docs/decisions/0011-ge
 ## How the game picks a language
 
 - `languageFile ""` (the default): the OS languages in preference order; for each, `<ll>_<CC>.po` then `<ll>.po`; English if none matches. An English locale (`en`, `en_*`) earlier in the list picks English (`en.pot`) and ends the search; a regional English PO needs `languageFile`.
-- Options > Video & audio > Language: "System default" (`languageFile ""`), then each `.po` under its own `lang_options_languageName`; a click applies it at once (the menus are rebuilt).
+- Options > Video & audio > Language: "System default" (`languageFile ""`), then English (`main/languages/en.pot`) and each `.po` under its own `lang_options_languageName`; a click applies it at once (the menus are rebuilt).
 - `languageFile "main/languages/<file>.po"` in the config always wins. A saved `.lang` path (the old format) counts as `""` and is saved back empty (PNS-47).
 - Every key or plural form missing from the chosen file shows in English.
 - The files are read from the package's `main/languages/`, then from the data root's; for the same name the package wins ([ADR 0016](../../docs/decisions/0016-player-data-lookup-and-package-content.md)).

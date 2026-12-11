@@ -38,8 +38,9 @@ namespace lang
 	// The saved languageFile to use: "" (the OS language) for a .lang path, the format before ROBO-317, so old
 	// configs follow the OS (PNS-47)
 	std::string savedFile(const std::string & languageFile);
-	// The languages a player can pick (ROBO-021): each <ll>[_<CC>].po in dirs (the first folder wins for a name), as
-	// (path, its own name from lang_options_languageName, or the file name when untranslated), sorted by name
+	// The languages a player can pick (ROBO-021): en.pot (English; as a languageFile it reads as an empty translation)
+	// and each <ll>[_<CC>].po in dirs (the first folder wins for a name), as (path, its own name from
+	// lang_options_languageName, or the file name when untranslated), sorted by name
 	std::vector<std::pair<std::string, std::string>> languages(const std::vector<std::string>& dirs);
 	// The Language field's next languageFile (ROBO-021): files are the choices after "" (System default), as saved;
 	// step +1 or -1 wraps around; an unknown current counts as ""

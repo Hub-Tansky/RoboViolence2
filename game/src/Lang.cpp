@@ -439,13 +439,14 @@ namespace lang
 			for (const auto& entry : std::filesystem::directory_iterator(dir, error))
 			{
 				const std::string file = entry.path().filename().string();
-				if (entry.path().extension() != ".po" || byFile.count(file))
+				const bool source = file == "en.pot"; // English, chosen over the OS language
+				if ((entry.path().extension() != ".po" && !source) || byFile.count(file))
 					continue;
 				Catalog texts = english;
 				if (!readPo(dir + file, texts, 0))
 					continue;
 				const std::string own = texts.texts["lang_options_languageName"];
-				const bool named = !own.empty() && own != english.texts["lang_options_languageName"];
+				const bool named = source || (!own.empty() && own != english.texts["lang_options_languageName"]);
 				byFile[file] = std::make_pair(dir + file, named ? own : file.substr(0, file.size() - 3));
 			}
 		}

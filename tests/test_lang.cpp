@@ -162,7 +162,7 @@ int main(int argc, char ** argv)
 	check(lang::pickFile({dir, data}, {"de"}) == dir + "de.po", "package wins over the player's data");
 	check(lang::pickFile({dir, data}, {"nl", "de"}) == data + "nl.po", "locale order beats folder order");
 
-	// ROBO-021: the picker's list: every .po by its own name (lang_options_languageName), an untranslated name by file name,
+	// ROBO-021: the picker's list: en.pot and every .po by its own name (lang_options_languageName), an untranslated name by file name,
 	// a name in an earlier folder once, sorted by name
 	const std::string pick = dir + "pick/", pickData = pick + "data/";
 	std::filesystem::create_directories(pickData);
@@ -186,7 +186,11 @@ int main(int argc, char ** argv)
 		check(text == "\x04OD" + fb(0x15A) + "WIE" + fb(0x17B) + " " + fb(0x141) + fb(0x179) + fb(0x158) + fb(0xDF) + "1", "upperFontText");
 	}
 	const std::string czech = std::string(1, (char)bv2::fontByteFor(0x10C)) + "e" + (char)bv2::fontByteFor(0x161) + "tina";
-	check(list == "Deutsch=de.po;Polski=pl.po;nl=nl.po;" + czech + "=data/cs.po;", "language list by own name, package first, bad PO left out");
+	check(list == "Deutsch=de.po;English=en.pot;Polski=pl.po;nl=nl.po;" + czech + "=data/cs.po;",
+		  "language list by own name, English included, package first, bad PO left out");
+	lang::Catalog forcedEnglish;
+	check(lang::load(pick, pick + "en.pot", forcedEnglish) && forcedEnglish.texts["lang_options_languageName"] == "English",
+		  "en.pot as the chosen file loads as English");
 	// The Language field cycles System default ("") and each file, both ways; an unknown file counts as System default
 	const std::vector<std::string> files = {"main/languages/de.po", "main/languages/pl.po"};
 	check(lang::nextLanguageFile("", files, 1) == files[0] && lang::nextLanguageFile(files[0], files, 1) == files[1] &&

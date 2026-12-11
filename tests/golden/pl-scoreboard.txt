@@ -1,4 +1,5 @@
 # ROBO-021, test Polish (tests/data/pl.po): Scoreboard on the placeholder map, hosted by this client (Phase T7)
+# Known overflow (Polish longer than the box) stays until ROBO-319 shrinks or ellipsizes it: expect an update then
 expect-scene menu
 host CTF-Placeholder
 expect-scene game
