@@ -6,6 +6,7 @@ calls write_inno for the Windows installer, make_deb.py takes deb_summary. The .
 Comment[ll]= lines; after a change to installer.pot or an installer.po, run `python3 packaging/l10n.py` to rewrite it
 (test installer_l10n fails until then).
 """
+import functools
 import importlib.util
 import re
 import sys
@@ -25,6 +26,7 @@ INNO_LANGUAGES = {
 }
 
 
+@functools.lru_cache(maxsize=None)  # load tools/lang-check.py once
 def _read_po():
     spec = importlib.util.spec_from_file_location("lang_check", PACKAGING.parent / "tools" / "lang-check.py")
     module = importlib.util.module_from_spec(spec)

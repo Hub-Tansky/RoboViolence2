@@ -63,7 +63,8 @@ def main():
     with open(os.path.join(ROOT, "packaging", "linux", "roboviolence2.desktop"), encoding="utf-8") as f:
         desktop = f.read()
     expect("desktop up to date", l10n.desktop_text(desktop) == desktop, "run python3 packaging/l10n.py")
-    expect(".deb summary from installer.pot", l10n.english("installer")["deb_summary"] in l10n.deb_summary())
+    # The .deb summary: test_make_deb reads it back from the package
+    expect(".deb summary", l10n.deb_summary() == "free top-down multiplayer arena shooter", l10n.deb_summary())
 
     # A translation: Inno [Languages] with the bundled Polish.isl, an override .isl, a Comment[pl]= line
     d = fixture(scratch, "installer.po", PL_INSTALLER)

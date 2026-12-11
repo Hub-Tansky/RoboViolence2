@@ -76,6 +76,8 @@ check(installed == expected, f"share/bv2/main differs from runtime/main: missing
 
 check(dpkg_deb("-f", deb, "Package").strip() == "roboviolence2", "Package is not roboviolence2")
 check(dpkg_deb("-f", deb, "Version").strip() == "0.1.0~rc1", "Version is not 0.1.0~rc1")
+# ROBO-320: the summary comes from packaging/l10n/installer.pot
+check(dpkg_deb("-f", deb, "Description").splitlines()[0].strip() == make_deb.deb_summary(), "Description is not installer.pot's deb_summary")
 depends = dpkg_deb("-f", deb, "Depends")
 check(all(p in depends for p in ("libc6", "libgl1", "curl")) and "unzip" not in depends, f"Depends lacks libc6, libgl1 or curl, or still has unzip: {depends}")
 
