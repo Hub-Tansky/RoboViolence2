@@ -7,7 +7,10 @@ flag within 0.25 of the pod measured with the player at z 0, so a pod at z 0.25 
 FFA launch scripts name only maps that exist here. Each map shows the look the owner chose for it (ROBO-329): the theme id in
 its header maps to a look through THEME_LOOKS in game/src/MapThemes.h.
 
-Usage: test_content_maps.py <repo root>
+With a data root (the build's runtime/main), its maps/ must hold exactly the maps of content/maps: no generated test
+maps (ROBO-330).
+
+Usage: test_content_maps.py <repo root> [<data root>]
 """
 import os
 import re
@@ -130,6 +133,10 @@ for script in ("CTF", "TDM", "FFA"):
     for m in re.findall(r"^(?:dedicate|addmap) (.+?)\s*$", text, re.M):
         if m not in names:
             fail(f"{script}.cfg: {m} is not in content/maps")
+if len(sys.argv) > 2:
+    built = {f[:-4] for f in os.listdir(os.path.join(sys.argv[2], "maps")) if f.endswith(".bvm")}
+    if built != names:
+        fail(f"{sys.argv[2]}/maps: extra {sorted(built - names)}, missing {sorted(names - built)}")
 if failures:
     sys.exit(1)
 print(f"ok: {len(names)} maps")

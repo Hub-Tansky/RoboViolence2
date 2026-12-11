@@ -78,7 +78,7 @@ expect "launch script with the map swapped, no comments, blanks or endscript" \
 	"set sv_port 3333|dedicate CTF-Alert|addmap CTF-Alert|set sv_enableVote true|" \
 	"$(launch_script "$scratch/CTF.cfg" CTF-Alert | tr '\n' '|')"
 expect "packaged CTF script gets the map once, none of its own maps left" "1 0" \
-	"$(launch_script "$here/../content/LaunchScript/CTF.cfg" CTF-Alert | grep -c '^dedicate CTF-Alert$') $(launch_script "$here/../content/LaunchScript/CTF.cfg" CTF-Alert | grep -c DirtyTroll)"
+	"$(launch_script "$here/../content/LaunchScript/CTF.cfg" CTF-Alert | grep -c '^dedicate CTF-Alert$') $(launch_script "$here/../content/LaunchScript/CTF.cfg" CTF-Alert | grep -cE 'DirtyTroll|Rig|GrimSiege|Relay|RuinDome|ThunderWorld')"
 expect "DirtyTroll by default" DirtyTroll "$(unset RV2_PLAYTEST_MAP; playtest_map)"
 expect "RV2_PLAYTEST_MAP picks the map" CTF-Bunker "$(RV2_PLAYTEST_MAP=CTF-Bunker playtest_map)"
 expect "map name with other characters refused" no "$(launch_script "$scratch/CTF.cfg" 'x/;e' >/dev/null && echo yes || echo no)"
