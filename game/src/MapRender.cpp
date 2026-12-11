@@ -1052,14 +1052,12 @@ void Map::renderPropSmoke()
 
 namespace
 {
-	// The spray font, baked once (0: the pack has none, so no lines)
+	// The spray font, baked once it is there (0: no pack with it yet, so no lines; the art pack can arrive later, ADR ROBO-260)
 	unsigned int sprayFont()
 	{
-		static bool tried = false;
 		static unsigned int font = 0;
-		if (!tried)
+		if (!font && bv2::assetKnown(bv2::sprays::SPRAY_FONT))
 		{
-			tried = true;
 			char* path = bv2::assetPath(bv2::sprays::SPRAY_FONT);
 			if (readable(path))
 				font = dkfCreateFontNatural(path);

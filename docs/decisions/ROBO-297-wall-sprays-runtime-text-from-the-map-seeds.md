@@ -14,7 +14,7 @@
 - **Placement from the map seeds** (salts 60-69): straight runs of wall faces of one height and one height in front. At most one spray per 40 faces. Lines first, in an order drawn from the whole map so none repeats, on runs in hash order where one fits (as written, else broken at its middle space, at most 0.8 of the face high); then marks fill the budget, at most half as many as the lines. Every spray keeps 4 cells from the others: back-to-back sprays looked placed by a machine (owner review of the 10 maps).
 - **Tints per look:** off-white and dull mustard everywhere, black on Wasteland only (it vanished on darker and shaded faces). All under the map art chroma limit.
 - **Read from above:** the camera looks straight down, so text on north and west faces is turned 180 degrees to read upright on screen.
-- **Hand placement:** an `OV_SPRAY` override per wall cell (`.bvm` 20203 decoration section, ROBO-298) clears the cell's sprays (`OV_NONE`), sprays a line index or a mark (`SPRAY_MARK_VALUE + n`) on the cell's first face. Overrides go first and the auto sprays keep their gap from them. Editor: Ctrl + left on a wall cycles auto, none, each line, each mark.
+- **Hand placement:** an `OV_SPRAY` override per wall cell (`.bvm` 20203 decoration section, ROBO-298) takes every face run through the cell away from the auto sprays; `OV_NONE` leaves them bare, a line index or a mark (`SPRAY_MARK_VALUE + n`) is sprayed on the cell's first face. Overrides go first, the auto sprays keep their gap from them and skip the lines they show; two overrides may show the same line (the map maker's choice). Editor: Ctrl + left on a wall cycles auto, none, each line, each mark.
 - `r_mapSprays` (default on) hides them without a rebuild.
 
 ## Consequences

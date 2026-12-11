@@ -86,6 +86,8 @@ int main()
 		const auto br = sprayRows("ROBOTS HAVE NO KINGS", 11);
 		check(br.size() == 2 && br[0] == "ROBOTS HAVE" && br[1] == "NO KINGS", "broken at the space");
 		check(sprayRows("FREE THE CORE", 2).size() == 1, "a break off a space is ignored");
+		const auto dbl = sprayRows("SPARE PARTS  DEMAND A VOTE", middleSpace("SPARE PARTS  DEMAND A VOTE"));
+		check(dbl.size() == 2 && dbl[0] == "SPARE PARTS" && dbl[1] == "DEMAND A VOTE", "a break at a double space leaves no space on row 2");
 		check(plainQuotes("DON\xE2\x80\x99T") == "DON'T", "typographic apostrophe drawn as the plain one (the font table has none)");
 		check(fontBytes("DON\xE2\x80\x99T ZA\xC5\x81") == std::string("DON'T ZA") + (char)bv2::fontByteFor(0x141), "font bytes from UTF-8");
 		check(fontBytes("A\xE2\x86\x92"

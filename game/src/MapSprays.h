@@ -205,7 +205,7 @@ namespace bv2
 		inline std::vector<std::string> sprayRows(const std::string& line, int split)
 		{
 			if (split > 0 && split < (int)line.size() && line[(size_t)split] == ' ' && line.find(" / ") == std::string::npos)
-				return {line.substr(0, (size_t)split), line.substr((size_t)split + 1)};
+				return {line.substr(0, (size_t)split), line.substr(line.find_first_not_of(' ', (size_t)split))}; // no space left over at the start of row 2
 			return rows(line);
 		}
 
