@@ -87,7 +87,7 @@ def main():
     with open(os.path.join(out, "pl.isl"), "rb") as f:
         isl = f.read()
     expect("isl BOM", isl.startswith(b"\xef\xbb\xbf"))
-    isl = isl.decode("utf-8-sig")
+    isl = isl.decode("utf-8-sig").replace("\r\n", "\n")  # write_text writes CRLF on Windows; Inno reads both
     expect("isl translated", "[CustomMessages]\n" in isl and "inno_privacyPolicy=Polityka prywatności\n" in isl, isl)
     english_no_master = l10n.english("installer")["inno_noMaster"]
     expect("isl falls back to English", f"inno_noMaster={english_no_master}\n" in isl, isl)
