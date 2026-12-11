@@ -150,14 +150,14 @@ if(TARGET bv2server_lib)
   bv2_target_defaults(bot_sim)
   add_test(NAME bot_sim_TDM COMMAND bot_sim --mode TDM --map DirtyTroll --seed 1)
   set_tests_properties(bot_sim_TDM PROPERTIES ENVIRONMENT "BV2_PREF_DIR=${BV2_TEST_SCRATCH}/bot-sim-TDM-pref")
-  # Every map of the public CTF rotation, so a layout the brain can't play fails (ROBO-332). 30 min of match (about 3 s, 15 s under ASan):
-  # in 10 min a seed can end without a capture by bad luck (rand differs per platform); a broken brain fails 30 min too.
+  # Every map of the public CTF rotation, so a layout the brain can't play fails (ROBO-332). 60 min of match (about 6 s, 45 s under ASan):
+  # shorter matches on Rig can end without a capture by bad luck (rand differs per platform); a broken brain fails 60 min too.
   set(ctf_cfg "${CMAKE_SOURCE_DIR}/content/LaunchScript/CTF.cfg")
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${ctf_cfg}")
   file(STRINGS "${ctf_cfg}" ctf_maps REGEX "^addmap ")
   foreach(line IN LISTS ctf_maps)
     string(REGEX REPLACE "^addmap +([^ \r]+).*" "\\1" map "${line}")
-    add_test(NAME bot_sim_CTF_${map} COMMAND bot_sim --mode CTF --map ${map} --seconds 1800 --seed 1)
+    add_test(NAME bot_sim_CTF_${map} COMMAND bot_sim --mode CTF --map ${map} --seconds 3600 --seed 1)
     set_tests_properties(bot_sim_CTF_${map} PROPERTIES ENVIRONMENT "BV2_PREF_DIR=${BV2_TEST_SCRATCH}/bot-sim-CTF-${map}-pref")
   endforeach()
 

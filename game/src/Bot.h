@@ -58,6 +58,7 @@ namespace bots
 		float goalStaleTime = 2.2f;
 		float navNoProgressTime = 0.45f;
 		float navProgressEpsilon = 0.025f;
+		float resolvedGoalSlack = 0.5f; // a goal on a wall keeps its open tile unless another is this much closer
 		float tileCentreSlack = 0.1f; // farther than this from its tile centre, a bot about to clip a corner centres first
 		float navWaypointCommit = 0.75f;
 		float separationRadius = 0.9f;
@@ -148,7 +149,8 @@ namespace bots
 	bool passable(const Map& map, int x, int y);
 	bool canSee(Map& map, const CVector3f& from, const CVector3f& target, float range);
 	V2 resolveGoal(Map& map, V2 goal);
-	V2 navigateToward(Map& map, V2 from, V2 goal);
+	// `prefer`: the last waypoint, kept when it is still a first step of a shortest route
+	V2 navigateToward(Map& map, V2 from, V2 goal, const V2* prefer = 0);
 }
 
 // The virtual client of one bot slot

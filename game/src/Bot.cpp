@@ -136,9 +136,12 @@ namespace bots
 			return true;
 		}
 
-		bool bfsNextTile(const Map& map, int sx, int sy, int ex, int ey, int& nx, int& ny)
+		// The first tile of a shortest 4-way route from (sx, sy) to (ex, ey). Of equally short first steps, the tile
+		// (px, py) wins when it is one: without that, a goal that moves a little swaps two routes around a wall every
+		// frame and the bot steps back and forth (ROBO-332, RuinDome)
+		bool bfsNextTile(const Map& map, int sx, int sy, int ex, int ey, int& nx, int& ny, int px, int py)
 		{
-			if (!passable(map, sx, sy))
+			if (!passable(map, sx, sy) || !passable(map, ex, ey))
 				return false;
 			if (sx == ex && sy == ey)
 			{
@@ -147,35 +150,42 @@ namespace bots
 				return true;
 			}
 			const int w = map.size[0], h = map.size[1];
-			std::vector<int> parent((size_t)w * h, -1);
+			std::vector<int> steps((size_t)w * h, -1); // from the goal
 			std::deque<int> queue;
 			const int start = sy * w + sx, end = ey * w + ex;
-			parent[start] = start;
-			queue.push_back(start);
+			steps[end] = 0;
+			queue.push_back(end);
 			const int dirs[4][2] = {{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
-			while (!queue.empty())
+			// Breadth first, every tile one step nearer than the start has its count by the time the start gets one
+			while (!queue.empty() && steps[start] < 0)
 			{
 				const int cur = queue.front();
 				queue.pop_front();
-				if (cur == end)
-				{
-					int node = end;
-					while (parent[node] != start)
-						node = parent[node];
-					nx = node % w;
-					ny = node / w;
-					return true;
-				}
 				for (const auto& d : dirs)
 				{
 					const int x = cur % w + d[0], y = cur / w + d[1];
-					if (!passable(map, x, y) || parent[y * w + x] >= 0)
+					if (!passable(map, x, y) || steps[y * w + x] >= 0)
 						continue;
-					parent[y * w + x] = cur;
+					steps[y * w + x] = steps[cur] + 1;
 					queue.push_back(y * w + x);
 				}
 			}
-			return false;
+			if (steps[start] < 0)
+				return false;
+			bool found = false;
+			for (const auto& d : dirs)
+			{
+				const int x = sx + d[0], y = sy + d[1];
+				if (!passable(map, x, y) || steps[y * w + x] != steps[start] - 1)
+					continue;
+				if (!found || (x == px && y == py))
+				{
+					nx = x;
+					ny = y;
+					found = true;
+				}
+			}
+			return found;
 		}
 
 		V2 unstuckHeading(Map& map, V2 from, V2 preferred)
@@ -720,14 +730,15 @@ namespace bots
 	}
 
 	// Straight to the goal when the way is clear, else to the next tile of a breadth-first route
-	V2 navigateToward(Map& map, V2 from, V2 goal)
+	V2 navigateToward(Map& map, V2 from, V2 goal, const V2* prefer)
 	{
 		goal = resolveGoal(map, goal);
 		if (segmentHasClearance(map, from, goal, 0.30f))
 			return goal;
 		int nx, ny;
 		const int fx = (int)std::floor(from.x), fy = (int)std::floor(from.y);
-		if (bfsNextTile(map, fx, fy, (int)std::floor(goal.x), (int)std::floor(goal.y), nx, ny))
+		const int px = prefer ? (int)std::floor(prefer->x) : -1, py = prefer ? (int)std::floor(prefer->y) : -1;
+		if (bfsNextTile(map, fx, fy, (int)std::floor(goal.x), (int)std::floor(goal.y), nx, ny, px, py))
 		{
 			// Off the tile centre, the line to the next tile can clip a wall corner: the bot bumps it, slides back into
 			// the previous tile and dithers between the two (ROBO-332, GrimSiege). Centre on this tile first.
@@ -1005,7 +1016,12 @@ namespace bots
 			b.goalStaleFor += dt;
 
 		// Navigation: keep a waypoint until it is reached, the goal moves, or progress stops
-		const V2 navGoal = resolveGoal(map, b.goal);
+		V2 navGoal = resolveGoal(map, b.goal);
+		// A goal on a wall resolves to the nearest open tile; two tiles on opposite sides of the wall can tie, and a goal
+		// that moves a little swaps them every frame (ROBO-332, DirtyTroll). Keep the last one while it is nearly as close.
+		if (b.hasNavGoal && dist(navGoal, b.goal) > 0.001f && dist(b.navGoal, b.goal) <= dist(navGoal, b.goal) + tuning.resolvedGoalSlack &&
+			hasClearance(map, b.navGoal, 0.30f))
+			navGoal = b.navGoal;
 		const V2 me = xy(myPos);
 		b.navWaypointTime = std::max(0.0f, b.navWaypointTime - dt);
 		const bool goalChanged = !b.hasNavGoal || dist(navGoal, b.navGoal) > (b.role == DEFENDER ? 0.02f : 0.75f);
@@ -1020,7 +1036,8 @@ namespace bots
 			b.hasNavGoal = true;
 			b.navFromTile[0] = tile[0];
 			b.navFromTile[1] = tile[1];
-			b.navWaypoint = navigateToward(map, me, navGoal);
+			const V2 last = b.navWaypoint;
+			b.navWaypoint = navigateToward(map, me, navGoal, &last);
 			b.navWaypointTime = tuning.navWaypointCommit;
 			b.navBestDistance = dist(b.navWaypoint, me);
 			b.navNoProgressTime = 0;
@@ -1088,13 +1105,15 @@ namespace bots
 		}
 
 		// Steering, with recovery when stuck
-		V2 steer = atGoal ? me : waypointD < 0.15f ? navigateToward(map, me, navGoal)
+		V2 steer = atGoal ? me : waypointD < 0.15f ? navigateToward(map, me, navGoal, &b.navWaypoint)
 												   : b.navWaypoint;
-		const V2 forward{navGoal.x - me.x, navGoal.y - me.y};
+		// Recovery steps relative to the route, not the goal: the straight line to the goal can run into a wall, and
+		// sidesteps off it alternate there for good (ROBO-332, RuinDome carriers stood 500+ s)
+		const V2 forward{b.navWaypoint.x - me.x, b.navWaypoint.y - me.y};
 		if (b.recoveryTimer > 0)
 		{
 			b.recoveryTimer -= dt;
-			steer = recoveryHeading(map, myPos, navGoal, forward, b.recoveryDir);
+			steer = recoveryHeading(map, myPos, b.navWaypoint, forward, b.recoveryDir);
 		}
 		if (navStuck && b.recoveryTimer <= 0)
 		{
@@ -1105,13 +1124,13 @@ namespace bots
 			b.navNoProgressTime = 0;
 			b.navBestDistance = 1e9f;
 			++b.stuckEvents;
-			steer = recoveryHeading(map, myPos, navGoal, forward, b.recoveryDir);
+			steer = recoveryHeading(map, myPos, b.navWaypoint, forward, b.recoveryDir);
 		}
 		if (b.stuckTime > tuning.stuckTime && !atGoal)
 		{
 			resolveStuck(b, carrying);
 			b.goalRefresh = 0;
-			steer = recoveryHeading(map, myPos, navGoal, forward, b.recoveryDir);
+			steer = recoveryHeading(map, myPos, b.navWaypoint, forward, b.recoveryDir);
 			b.stuckTime = 0;
 			++b.stuckEvents;
 		}
