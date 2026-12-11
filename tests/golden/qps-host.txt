@@ -1,0 +1,9 @@
+# ROBO-319, pseudo-locale (tests/data/qps.po): the Host game tab, the densest form of labels and cycle fields
+# (the language is set first: a language change rebuilds the menus on the tab it was made from)
+expect-scene menu
+set languageFile "{tests}/data/qps.po"
+wait 2
+menutab host
+wait 2
+screenshot qps-host
+wait 1

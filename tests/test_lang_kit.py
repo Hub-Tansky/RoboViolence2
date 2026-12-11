@@ -60,12 +60,12 @@ def main():
     with open(trace, "w", encoding="latin-1", newline="\n") as f:
         # upper-cased label in a 140 px box, 70 px wide; the same key in a wider box elsewhere; a colour byte;
         # a wrapped line; a text no key has; a text two keys have
-        f.write("OPTIONS\t140\t70\t32\nQuit\t0\t40\t32\n\x01Bob\x08 joined the game\t0\t200\t23\n"
-                "Hold for automatic weapons.\t0\t250\t23\n12:30\t0\t40\t23\nMAIN MENU\t180\t90\t32\n")
-    traces = {"a": kit.read_trace(trace), "b": [("Options", 300, 70, 32)]}
+        f.write("OPTIONS\t140\t70\t32\ttitle\nQuit\t0\t40\t32\ttitle\n\x01Bob\x08 joined the game\t0\t200\t23\tbody\n"
+                "Hold for automatic weapons.\t0\t250\t23\tbody\n12:30\t0\t40\t23\tbody\nMAIN MENU\t180\t90\t32\ttitle\n")
+    traces = {"a": kit.read_trace(trace), "b": [("Options", 300, 70, 32, "title")]}
     found = kit.collect(traces, kit.pot_texts(pot))
     failures = []
-    expect = {"lang_options": ({"a", "b"}, (14, 140, 32)), "lang_quit": ({"a"}, None),
+    expect = {"lang_options": ({"a", "b"}, (14, 140, 32, "title upper")), "lang_quit": ({"a"}, None),
               "lang_joined": ({"a"}, None), "lang_hint": ({"a"}, None),
               # two keys with the drawn text: both on the screen, neither gets the box
               "lang_match_mainMenu": ({"a"}, None), "lang_mainMenu": ({"a"}, None)}
@@ -73,7 +73,7 @@ def main():
     if got != expect:
         failures.append(f"collect: {got}")
     out = kit.apply(POT, found)
-    if "#. box: 140 px, font 32 px\n#, max-length:14, max-size:140\nmsgctxt \"lang_options\"" not in out:
+    if "#. box: 140 px, font 32 px title upper\n#, max-length:14, max-size:140\nmsgctxt \"lang_options\"" not in out:
         failures.append("apply: no limit lines above lang_options")
     if "box: 1 px" in out or "max-length:1," in out or "#. Old comment\nmsgctxt \"lang_quit\"" not in out:
         failures.append("apply: kept the stale limit of lang_quit")

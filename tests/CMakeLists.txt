@@ -253,6 +253,21 @@ if(TARGET zeven_client)
   bv2_target_defaults(test_text_fit)
   add_test(NAME text_fit COMMAND test_text_fit "${CMAKE_SOURCE_DIR}/content/languages/en.pot"
     "${CMAKE_CURRENT_SOURCE_DIR}/data/Teko-SemiBold-subset.ttf" "${CMAKE_CURRENT_SOURCE_DIR}/data/Teko-Bold-subset.ttf")
+  # ROBO-319: boxed labels (en.pot `#. box:`, ROBO-318) fit their box in English and every shipped translation; the
+  # pseudo-locale must overflow some, which shows the check measures
+  add_executable(test_box_fit test_box_fit.cpp ${CMAKE_SOURCE_DIR}/game/src/Lang.cpp)
+  target_include_directories(test_box_fit PRIVATE ${CMAKE_SOURCE_DIR}/game/src)
+  target_link_libraries(test_box_fit PRIVATE zeven_client)
+  bv2_target_defaults(test_box_fit)
+  set(BV2_BOX_FIT_FONTS "title=${CMAKE_CURRENT_SOURCE_DIR}/data/Teko-SemiBold-subset.ttf"
+    "title-bold=${CMAKE_CURRENT_SOURCE_DIR}/data/Teko-Bold-subset.ttf"
+    "body=${CMAKE_CURRENT_SOURCE_DIR}/data/BarlowSemiCondensed-Medium-subset.ttf"
+    "body-strong=${CMAKE_CURRENT_SOURCE_DIR}/data/BarlowSemiCondensed-SemiBold-subset.ttf")
+  file(GLOB BV2_SHIPPED_PO CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/content/languages/*.po")
+  add_test(NAME box_fit COMMAND test_box_fit "${CMAKE_SOURCE_DIR}/content/languages/en.pot" ${BV2_BOX_FIT_FONTS} -- ${BV2_SHIPPED_PO})
+  add_test(NAME box_fit_qps COMMAND test_box_fit "${CMAKE_SOURCE_DIR}/content/languages/en.pot" ${BV2_BOX_FIT_FONTS} --
+    "${CMAKE_CURRENT_SOURCE_DIR}/data/qps.po")
+  set_tests_properties(box_fit_qps PROPERTIES PASS_REGULAR_EXPRESSION "FAIL: qps.po: ")
 endif()
 
 if(TARGET bv2_app_icon)
@@ -423,6 +438,7 @@ endif()
 add_test(NAME lang_check COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_lang_check.py "${BV2_TEST_SCRATCH}")
 add_test(NAME lang_literals COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_lang_literals.py "${BV2_TEST_SCRATCH}")
 add_test(NAME lang_kit COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_lang_kit.py "${BV2_TEST_SCRATCH}")
+add_test(NAME lang_pseudo COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_lang_pseudo.py "${BV2_TEST_SCRATCH}")
 add_test(NAME osv_vcpkg COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_osv_vcpkg.py "${BV2_TEST_SCRATCH}")
 
 # Phase T3: the autotest runner, then the client on autotest scripts (Linux under Xvfb, so only where it is installed;
@@ -480,7 +496,7 @@ endif()
 
 # Phase T7: screenshots against tests/golden/*.png (screenshots.py; Xvfb, so Linux only: goldens are Mesa llvmpipe frames)
 if(TARGET bv2 AND ROBOVIOLENCE2_XVFB AND NOT APPLE)
-  foreach(shot main-menu welcome options scoreboard appearance desktop options-custom art-pack-menu art-pack-game art-pack-appearance pl-main-menu pl-options pl-scoreboard pl-editor)
+  foreach(shot main-menu welcome options scoreboard appearance desktop options-custom art-pack-menu art-pack-game art-pack-appearance pl-main-menu pl-options pl-scoreboard pl-editor qps-options qps-host)
     add_test(NAME screenshot_${shot} COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/screenshots.py $<TARGET_FILE:bv2> "${BV2_TEST_SCRATCH}/screenshots" ${shot})
     set_tests_properties(screenshot_${shot} PROPERTIES TIMEOUT 180 RESOURCE_LOCK bv2_server_port)
   endforeach()
