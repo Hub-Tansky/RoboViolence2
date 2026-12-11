@@ -34,7 +34,7 @@ full=0123456789abcdef0123456789abcdef01234567
 expect "a full sha queries every branch" "event=push&status=success&per_page=30&head_sha=$full" "$(runs_query $full)"
 expect "no sha or a prefix queries main only" "branch=main&event=push&status=success&per_page=30" "$(runs_query 0123abc)"
 
-status='map CTF-Placeholder
+status='map Rig
 game type 2
 score blue 0 red 0
 players 2
