@@ -3,6 +3,8 @@
 // mock-up's numbers port as R * n. Draw inside ui::pushOrtho(ui::ANCHOR_LEFT): x counts from the grid's left edge.
 #pragma once
 
+#include <string>
+
 namespace ui
 {
 	namespace kit
@@ -79,6 +81,10 @@ namespace ui
 		float text(const char* s, float x, float y, float size, Face face = BODY, const Colour& c = INK, Align a = LEFT,
 				   bool outline = false);
 		float textWidth(const char* s, float size, Face face = BODY);
+		// Text trace for the translation kit (ROBO-318): while on, every text() call is kept with its box width (0 when it
+		// has none) for takeTextTrace, as TSV lines "text, box, width, size" in 1080p pixels
+		void startTextTrace();
+		std::string takeTextTrace();
 		// Binds the face for dkfPrint at that size: returns its line height and sets top, the y to print at
 		float bind(Face face, float size, float y, float& top);
 

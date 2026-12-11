@@ -137,5 +137,6 @@ What we do, in one or two sentences.
 | [ROBO-263](ROBO-263-noir-ui-kit.md) | One drawing kit styles every menu control; legacy pages keep their layout | Accepted |
 | [ROBO-315](ROBO-315-ci-checks-the-pinned-art-pack.md) | CI checks the pinned art pack, without goldens | Accepted |
 | [ROBO-317](ROBO-317-en-pot-source-plurals-placeholders-tags.md) | en.pot is the English source; plurals, named placeholders and colour tags | Accepted |
+| [ROBO-318](ROBO-318-translation-kit.md) | Translation kit: context comments, box limits from a client text trace, screens, glossary, style prompt | Accepted |
 | [ROBO-330](ROBO-330-no-generated-maps.md) | The game ships and tests only its own maps | Accepted |
 | [ROBO-021](ROBO-021-language-picker-and-hard-coded-text-check.md) | Language picker, every visible string in en.pot, hard-coded text check | Accepted |

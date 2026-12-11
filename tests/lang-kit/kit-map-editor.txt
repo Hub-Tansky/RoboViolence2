@@ -1,0 +1,7 @@
+# Translation kit screen (ROBO-318, tools/lang-kit.py): the map editor on a new 32 x 32 map
+expect-scene menu
+edit KitMap 32 32
+expect-scene editor
+wait 2
+screenshot kit-map-editor
+wait 1

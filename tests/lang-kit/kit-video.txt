@@ -1,0 +1,6 @@
+# Translation kit screen (ROBO-318, tools/lang-kit.py): the video tab of the main menu
+expect-scene menu
+menutab video
+wait 2
+screenshot kit-video
+wait 1

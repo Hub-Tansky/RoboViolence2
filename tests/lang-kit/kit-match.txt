@@ -1,0 +1,7 @@
+# Translation kit screen (ROBO-318, tools/lang-kit.py): a match on Rig before spawning (team and weapon menu, HUD)
+expect-scene menu
+host Rig
+expect-scene game
+wait 3
+screenshot kit-match
+wait 1

@@ -5,626 +5,788 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#. The game's name, window title. Never translate it (glossary: do-not-translate)
 msgctxt "lang_gameName"
 msgid "Robo Violence 2"
 msgstr ""
 
+#. Weapon name (kill feed, weapon pick-up, HUD). Keep it short; see glossary
 msgctxt "lang_dualMachineGun"
 msgid "Dual Machine Gun"
 msgstr ""
 
+#. Weapon name (kill feed, weapon pick-up, HUD). See glossary
 msgctxt "lang_subMachineGun"
 msgid "Sub Machine Gun"
 msgstr ""
 
+#. Weapon name: a rotary chain gun (kill feed, HUD). See glossary
 msgctxt "lang_changGun"
 msgid "Chain Gun"
 msgstr ""
 
+#. Weapon name (kill feed, HUD). See glossary
 msgctxt "lang_shotgun"
 msgid "Shotgun"
 msgstr ""
 
+#. Weapon name (kill feed, HUD). See glossary
 msgctxt "lang_sniper"
 msgid "Sniper Rifle"
 msgstr ""
 
+#. Weapon name: rocket launcher (kill feed, HUD). See glossary
 msgctxt "lang_bazooka"
 msgid "Bazooka"
 msgstr ""
 
+#. Weapon name: hand grenade, thrown with its own key (kill feed, HUD). See glossary
 msgctxt "lang_grenade"
 msgid "Grenade"
 msgstr ""
 
+#. Weapon name: flamethrower / fire from a molotov cocktail (kill feed). See glossary
 msgctxt "lang_flame"
 msgid "Flame"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Team choice button: the game picks the team for you
 msgctxt "lang_autoAssignTeam"
 msgid "Auto-assign Team"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Team choice button
 msgctxt "lang_joinBlueTeam"
 msgid "Join Blue Team"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Team choice button
 msgctxt "lang_joinRedTeam"
 msgid "Join Red Team"
 msgstr ""
 
+#. Chat line prefix for a spectator, shown in brackets: (Spectator) Name: text
 msgctxt "lang_spectator"
 msgid "Spectator"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Button that returns to the main menu
 msgctxt "lang_mainMenu"
 msgid "Main Menu"
 msgstr ""
 
+#. In-match menu (Esc) button: leave the server and return to the main menu
+#. box: 195 px, font 32 px
+#, max-length:14, max-size:195
 msgctxt "lang_disconnect"
 msgid "Disconnect"
 msgstr ""
 
+#. Console line when the server drops the connection
 msgctxt "lang_serverDisconnected"
 msgid "Server disconnected"
 msgstr ""
 
+#. Chat line prefix for a dead player's message, in brackets as written
 msgctxt "lang_dead"
 msgid "(Dead)"
 msgstr ""
 
+#. Team chat prefix in brackets, (Team) Name: text, and the heading of the team picker in the in-match menu
 msgctxt "lang_team"
 msgid "Team"
 msgstr ""
 
+#. Event feed: a player joined the server. {player} is a name
 msgctxt "lang_joinedTheGame"
 msgid "{player}{reset} joined the game"
 msgstr ""
 
+#. Event feed: a player left the server. {player} is a name
 msgctxt "lang_playerDisconnected"
 msgid "{player}{reset} disconnected"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Generic word for a player
 msgctxt "lang_player"
 msgid "Player"
 msgstr ""
 
+#. Event feed: a player renamed. {oldName} and {newName} are player names; no gendered pronoun
 msgctxt "lang_playerChangedHisNameFor"
 msgid "{oldName}{reset} is now {newName}"
 msgstr ""
 
+#. Event feed in Capture the Flag: a blue player brought the blue flag back to base. {player} is a name
 msgctxt "lang_returnBlueFlag"
 msgid "{blue}{player}{reset} returned the blue flag"
 msgstr ""
 
+#. Event feed in Capture the Flag: a red player brought the red flag back to base. {player} is a name
 msgctxt "lang_returnRedFlag"
 msgid "{red}{player}{reset} returned the red flag"
 msgstr ""
 
+#. Event feed in Capture the Flag: a red player picked up the enemy (blue) flag. {player} is a name
 msgctxt "lang_tookBlueFlag"
 msgid "{red}{player}{reset} took the blue flag"
 msgstr ""
 
+#. Event feed in Capture the Flag: a blue player picked up the enemy (red) flag. {player} is a name
 msgctxt "lang_tookRedFlag"
 msgid "{blue}{player}{reset} took the red flag"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Announcement when red captures a flag
 msgctxt "lang_redScore"
 msgid "Red team scores!"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Announcement when blue captures a flag
 msgctxt "lang_blueScore"
 msgid "Blue team scores!"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. HUD state while the weapon reloads
 msgctxt "lang_reloading"
 msgid "Reloading"
 msgstr ""
 
+#. HUD while dead: countdown to respawn. {minutes}:{seconds} is a clock, keep the colon
 msgctxt "lang_spawnIn"
 msgid "Spawn in {minutes}:{seconds}"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. HUD while dead. {key} is a key name such as Space
 msgctxt "lang_pressToRespawn"
 msgid "Press use key [{key}] to respawn"
 msgstr ""
 
+#. Large centre banner at the end of a round, shown in capitals
 msgctxt "lang_blueTeamWin"
 msgid "BLUE TEAM WINS"
 msgstr ""
 
+#. Large centre banner at the end of a round, shown in capitals
 msgctxt "lang_redTeamWin"
 msgid "RED TEAM WINS"
 msgstr ""
 
+#. Large centre banner when a round ends tied, shown in capitals
 msgctxt "lang_roundDraw"
 msgid "ROUND DRAW"
 msgstr ""
 
+#. Large centre banner while the server loads the next map, shown in capitals
 msgctxt "lang_changingMap"
 msgid "CHANGING MAP"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Mode name in capitals (Free for All). See glossary
 msgctxt "lang_deathmatchC"
 msgid "DEATHMATCH"
 msgstr ""
 
+#. Mode rules line in the in-match menu for Free for All: highest score wins
 msgctxt "lang_deathmatchD"
 msgid "The player with the highest scores wins!"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Mode name in capitals. See glossary
 msgctxt "lang_teamDeathmatchC"
 msgid "TEAM DEATHMATCH"
 msgstr ""
 
+#. Mode rules line in the in-match menu for Team Deathmatch: the team with the most points wins
 msgctxt "lang_teamDeathmatchD"
 msgid "The team with the highest scores wins!"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Mode name in capitals. See glossary
 msgctxt "lang_captureTheFlagC"
 msgid "CAPTURE THE FLAG"
 msgstr ""
 
+#. Mode rules line in the in-match menu for Capture the Flag
 msgctxt "lang_captureTheFlagD"
 msgid "Capture the enemy's flag and return it to yours!"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Name of a removed bomb mode; a pun on a famous shooter. Translate loosely or keep
 msgctxt "lang_counterBaboristC"
 msgid "COUNTER BABORIST"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Rules of the removed bomb mode: red plants the bomb, blue defends the site
 msgctxt "lang_counterBaboristD"
 msgid "Red : plank the explosive on the bomb site. Blue : defend the bomb site"
 msgstr ""
 
+#. Large centre text while joining a server, shown in capitals
 msgctxt "lang_connectingC"
 msgid "CONNECTING"
 msgstr ""
 
+#. Under CONNECTING: the key that aborts joining. Keep F10
 msgctxt "lang_pressF10ToCancel"
 msgid "Press F10 to cancel"
 msgstr ""
 
+#. Event feed: a player left their team to watch. {player} is a name
 msgctxt "lang_goesSpectator"
 msgid "{player}{reset} goes spectator"
 msgstr ""
 
+#. Event feed: a player joined the blue team. {player} is a name
 msgctxt "lang_joinBlueTeamP"
 msgid "{player}{blue} joins blue team"
 msgstr ""
 
+#. Event feed: a player joined the red team. {player} is a name
 msgctxt "lang_joinRedTeamP"
 msgid "{player}{red} joins red team"
 msgstr ""
 
+#. Scoreboard (Tab) heading of the blue team block, capitals
 msgctxt "lang_blueTeamC"
 msgid "BLUE TEAM"
 msgstr ""
 
+#. Scoreboard (Tab) heading of the red team block, capitals
 msgctxt "lang_redTeamC"
 msgid "RED TEAM"
 msgstr ""
 
+#. Scoreboard (Tab) heading in Free for All, capitals. {score} is the score limit
 msgctxt "lang_freeForAllC"
 msgid "FREE FOR ALL {score}"
 msgstr ""
 
+#. Scoreboard (Tab) heading of the spectator block, capitals
 msgctxt "lang_spectatorC"
 msgid "SPECTATORS"
 msgstr ""
 
+#. Scoreboard (Tab) column heading, capitals, narrow column
 msgctxt "lang_playerNameC"
 msgid "PLAYER NAME"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Scoreboard column heading, capitals
 msgctxt "lang_scoreC"
 msgid "SCORE"
 msgstr ""
 
+#. Scoreboard (Tab) column heading: network delay in ms, capitals, very narrow column. Usually kept as PING
 msgctxt "lang_pingC"
 msgid "PING"
 msgstr ""
 
+#. Blinks beside the name of a player with a bad connection, over their robot. Short
 msgctxt "lang_laggerC"
 msgid "*LAGGER*"
 msgstr ""
 
+#. Kill feed tag when a player hits a teammate; also a server setting name. See glossary
 msgctxt "lang_friendlyFire"
 msgid "Friendly Fire"
 msgstr ""
 
+#. Main menu, bottom corner: the game version. {version} is a number like 0.1.0
 msgctxt "lang_version"
 msgid "version: {version}"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Error after a failed direct join
 msgctxt "lang_connectionFailed"
 msgid "{red} Connection Failed! {reset} Check IP Address"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Back button; the arrow is part of the label
 msgctxt "lang_back"
 msgid "<- Back"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Button that starts a hosted server
 msgctxt "lang_launch"
 msgid "Launch !"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Button that starts a dedicated (headless) server
 msgctxt "lang_dedicate"
 msgid "Dedicate"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Section heading of the host settings
 msgctxt "lang_generalGameOption"
 msgid "General Game Options"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: the server's name in the browser
 msgctxt "lang_gameNameS"
 msgid "Game Name"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: the game mode
 msgctxt "lang_gameType"
 msgid "Game Type"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Mode name. See glossary (FFA)
 msgctxt "lang_freeForAll"
 msgid "Free for All"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Mode name. See glossary (TDM)
 msgctxt "lang_teamDeathmatch"
 msgid "Team Deathmatch"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Mode name. See glossary (CTF)
 msgctxt "lang_captureTheFlag"
 msgid "Capture the Flag"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: network port number
 msgctxt "lang_TCPnUDPport"
 msgid "TCP & UDP Port"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Section heading of the host settings
 msgctxt "lang_gameLimits"
 msgid "Game Limits"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label
 msgctxt "lang_scoreLimit"
 msgid "Score Limit (0 = Unlimited)"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: rounds a team must win
 msgctxt "lang_teamWinLimit"
 msgid "Team Win Limit (0 = Unlimited)"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: match length in seconds
 msgctxt "lang_timeLimit"
 msgid "Time Limit in Second (0 = Unlimited)"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label
 msgctxt "lang_maxPlayer"
 msgid "Max player (1 to 32)"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Section heading of the host settings
 msgctxt "lang_spawning"
 msgid "Spawning"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: seconds a dead player waits
 msgctxt "lang_timeToSpawn"
 msgid "Time To Spawn in Second"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: dead players come back without pressing a key
 msgctxt "lang_forceRespawn"
 msgid "Force Respawn"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Off value of a yes/no setting, shown red
 msgctxt "lang_no"
 msgid "{red}No"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. On value of a yes/no setting, shown green
 msgctxt "lang_yes"
 msgid "{green}Yes"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Server setting: damage to a teammate hurts the shooter instead
 msgctxt "lang_reflectDamage"
 msgid "Reflect Damage"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Section heading: the map list
 msgctxt "lang_maps"
 msgid "Maps"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. List heading: maps in the server's rotation
 msgctxt "lang_includedMaps"
 msgid "Included Maps"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits role
 msgctxt "lang_gameDesigner"
 msgid "Game Designer"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits role
 msgctxt "lang_programmers"
 msgid "Programmers"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits role
 msgctxt "lang_soundDesigners"
 msgid "Sound Designers"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits role: the music authors
 msgctxt "lang_musics"
 msgid "Musics"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits heading
 msgctxt "lang_thanksTo"
 msgid "Thanks to"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits role
 msgctxt "lang_betaTesters"
 msgid "Beta Testers"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits line about a band's album; keep the album name Sacrament
 msgctxt "lang_buyAlbum"
 msgid "Check out their new album \"Sacrament\""
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser tab: servers on the internet
 msgctxt "lang_internet"
 msgid "Internet"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser tab: servers on the LAN
 msgctxt "lang_localNetwork"
 msgid "Local Network"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser button
 msgctxt "lang_refreshList"
 msgid "Refresh List"
 msgstr ""
 
+#. Server browser column heading: player count such as 3/16
 msgctxt "lang_players"
 msgid "Players"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser column heading
 msgctxt "lang_mapName"
 msgid "Map Name"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser button that joins the selected server
 msgctxt "lang_join"
 msgid "Join !"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label for a direct join by address
 msgctxt "lang_IPAdress"
 msgid "IP Adress"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser: wait before refreshing again. {seconds} is a number
 msgctxt "lang_canRefreshIn"
 msgid "Can refresh in {seconds} sec"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser progress: servers queried. {done} and {total} are numbers
 msgctxt "lang_nbGamesRefreshed"
 msgid "{done} of {total}"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser: the list is empty
 msgctxt "lang_noGameFound"
 msgid "No games found. Try to refresh again."
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser error: the server list service did not answer
 msgctxt "lang_problemConnectingToMaster"
 msgid "Problem connecting to master."
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Main menu button: back to the running match
 msgctxt "lang_resumeCurrentGame"
 msgid "Resume current game"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Main menu button: open the server browser
 msgctxt "lang_joinGame"
 msgid "Join game"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Main menu button: host a match
 msgctxt "lang_createServer"
 msgid "Create server"
 msgstr ""
 
+#. Main menu tab label: the settings screen. Shown upper-case in a fixed tab
+#. box: 117 px, font 34 px
+#, max-length:8, max-size:117
 msgctxt "lang_options"
 msgid "Options"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Main menu button: the credits screen
 msgctxt "lang_credits"
 msgid "Credits"
 msgstr ""
 
+#. Main menu tab label and the quit dialog's title: close the game. Shown upper-case
+#. box: 74 px, font 34 px
+#, max-length:5, max-size:74
 msgctxt "lang_quit"
 msgid "Quit"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Message when Resume is pressed with no match
 msgctxt "lang_noGameRunning"
 msgid "There is no game currently running"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Host error: the map list is empty
 msgctxt "lang_selectAtLeastOneMap"
 msgid "You have to select at least one map"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Button that saves settings; the arrow is part of the label
 msgctxt "lang_apply"
 msgid "<- Apply"
 msgstr ""
 
+#. Dialog button: close without doing anything. Shown upper-case in a fixed button
 msgctxt "lang_cancel"
 msgid "Cancel"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings note
 msgctxt "lang_someOptionRequireRestart"
 msgid "Some options require the game to be restarted"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings section heading
 msgctxt "lang_clientOptions"
 msgid "Client Options"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
 msgctxt "lang_playerName"
 msgid "Player Name"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label: music during a match
 msgctxt "lang_inGameMusic"
 msgid "In Game Music"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings section heading: graphics
 msgctxt "lang_renderingOptions"
 msgid "Rendering Options"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: an overlay with frame rate and particle count
 msgctxt "lang_showStats"
 msgid "Show FPS/Particle Count"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
 msgctxt "lang_fullscreen"
 msgid "Fullscreen"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
 msgctxt "lang_screenResolution"
 msgid "Screen Resolution"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
 msgctxt "lang_colorDepth"
 msgid "Color Depth"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Unit after a colour depth such as 32 bits
 msgctxt "lang_bits"
 msgid "bits"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
 msgctxt "lang_wallShadowQuality"
 msgid "Wall Shadow Quality"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Shadow quality value
 msgctxt "lang_noShadows"
 msgid "No Shadows"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Shadow quality value: sharp shadows
 msgctxt "lang_hardEdges"
 msgid "Hard Edges"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Shadow quality value: blurred shadows
 msgctxt "lang_softEdges"
 msgid "Soft Edges"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: shadows under the players (robots); Babo is the old name of the robot
 msgctxt "lang_baboShadow"
 msgid "Babo Shadow"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
 msgctxt "lang_projectileShadow"
 msgid "Projectile Shadow"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
 msgctxt "lang_particleLighting"
 msgid "Particle Lighting"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
 msgctxt "lang_particleSorting"
 msgid "Particle Sorting"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: blended ground textures
 msgctxt "lang_terrainSplatter"
 msgid "Terrain Splatering"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: spent bullet casings on the ground
 msgctxt "lang_showCasing"
 msgid "Show Casing"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: scorch marks and blood decals
 msgctxt "lang_groundMarkNBlood"
 msgid "Ground Mark & Blood"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings section heading
 msgctxt "lang_soundOptions"
 msgid "Sound Options"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: audio sample rate
 msgctxt "lang_mixRate"
 msgid "Mix Rate"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Unit symbol, usually kept as Hz
 msgctxt "lang_hertz"
 msgid "Hz"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: number of sounds played at once
 msgctxt "lang_maxSoftwareChannels"
 msgid "Max Software Channels"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
 msgctxt "lang_masterVolume"
 msgid "Master Volume"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings section heading: controls
 msgctxt "lang_keyOptions"
 msgid "Key Options"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
 msgctxt "lang_moveUp"
 msgid "Move Up"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
 msgctxt "lang_moveDown"
 msgid "Move Down"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
 msgctxt "lang_moveRight"
 msgid "Move Right"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
 msgctxt "lang_moveLeft"
 msgid "Move Left"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
 msgctxt "lang_shoot"
 msgid "Shoot"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
 msgctxt "lang_throwGrenade"
 msgid "Throw Grenade"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name: throw a molotov cocktail (fire bomb)
 msgctxt "lang_throwCocktailMolotov"
 msgid "Throw Cocktail Molotov"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name: pick up, respawn, interact
 msgctxt "lang_use"
 msgid "Use"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
 msgctxt "lang_chatToAll"
 msgid "Chat to All"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
 msgctxt "lang_chatToTeam"
 msgid "Chat to Team"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
 msgctxt "lang_showScoreBoard"
 msgid "Show Score Board"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
 msgctxt "lang_toggleMenu"
 msgid "Toggle Menu"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Quit confirmation
 msgctxt "lang_areYouSureYouWantToQuit"
 msgid "Are you sure you want to quit?"
 msgstr ""
 
+#. Confirmation dialog button: yes, do it. Shown upper-case in a fixed button
 msgctxt "lang_yesQ"
 msgid "Yes"
 msgstr ""
 
+#. Confirmation dialog button: no, go back. Shown upper-case in a fixed button
 msgctxt "lang_noQ"
 msgid "No"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Error when the server ends the connection
 msgctxt "lang_serverHasClosedTheConnection"
 msgid "The server has closed the connection"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label: the game's language
 msgctxt "lang_language"
 msgid "Language"
 msgstr ""
 
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Error for a name that is too short or the default name. Keep the line breaks; Unnamed Babo is the default name
 msgctxt "lang_incorrectName"
 msgid "Your player name must contain at least 2 characters\nand should not be \"Unnamed Babo\".\nPlease change it now."
 msgstr ""
 
+#. HUD banner in team modes: the server will move a player to even the teams in {n} seconds. Plural forms
 msgctxt "lang_autobalanceIn"
 msgid "Autobalance in {n} second"
 msgid_plural "Autobalance in {n} seconds"
@@ -642,6 +804,8 @@ msgid "Language"
 msgstr ""
 
 #. Options > Video & audio > Language field: the first choice, follow the operating system's language
+#. box: 489 px, font 23 px
+#, max-length:51, max-size:489
 msgctxt "lang_options_systemLanguage"
 msgid "System default"
 msgstr ""
@@ -747,6 +911,8 @@ msgid "Export match stats"
 msgstr ""
 
 #. Options: text
+#. box: 489 px, font 23 px
+#, max-length:49, max-size:489
 msgctxt "lang_options_small"
 msgid "Small"
 msgstr ""
@@ -762,16 +928,22 @@ msgid "Large"
 msgstr ""
 
 #. Options: text
+#. box: 146 px, font 32 px
+#, max-length:10, max-size:146
 msgctxt "lang_options_controls"
 msgid "Controls"
 msgstr ""
 
 #. Options: text
+#. box: 175 px, font 32 px
+#, max-length:13, max-size:175
 msgctxt "lang_options_videoAudio"
 msgid "Video & audio"
 msgstr ""
 
 #. Options: text
+#. box: 223 px, font 32 px
+#, max-length:17, max-size:223
 msgctxt "lang_options_headsUpDisplay"
 msgid "Heads-up display"
 msgstr ""
@@ -792,6 +964,8 @@ msgid "Choose how chat, match events and diagnostics appear in play."
 msgstr ""
 
 #. Options: button
+#. box: 254 px, font 32 px
+#, max-length:19, max-size:254
 msgctxt "lang_options_resetToDefaults"
 msgid "Reset to defaults"
 msgstr ""
@@ -942,6 +1116,8 @@ msgid "Fullscreen (borderless)"
 msgstr ""
 
 #. Options: text
+#. box: 489 px, font 23 px
+#, max-length:50, max-size:489
 msgctxt "lang_options_windowed"
 msgid "Windowed"
 msgstr ""
@@ -952,21 +1128,29 @@ msgid "Resume game"
 msgstr ""
 
 #. Main menu: text
+#. box: 184 px, font 34 px
+#, max-length:13, max-size:184
 msgctxt "lang_menu_gameBrowser"
 msgid "Game browser"
 msgstr ""
 
 #. Main menu: text
+#. box: 160 px, font 34 px
+#, max-length:11, max-size:160
 msgctxt "lang_menu_appearance"
 msgid "Appearance"
 msgstr ""
 
 #. Main menu: text
+#. box: 140 px, font 34 px
+#, max-length:10, max-size:140
 msgctxt "lang_menu_hostGame"
 msgid "Host game"
 msgstr ""
 
 #. Main menu: text
+#. box: 155 px, font 34 px
+#, max-length:11, max-size:155
 msgctxt "lang_menu_mapEditor"
 msgid "Map editor"
 msgstr ""
@@ -977,6 +1161,8 @@ msgid "ROBO VIOLENCE 2"
 msgstr ""
 
 #. Welcome page: button
+#. box: 182 px, font 32 px
+#, max-length:13, max-size:182
 msgctxt "lang_welcome_startPlaying"
 msgid "Start playing"
 msgstr ""
@@ -1077,6 +1263,8 @@ msgid "Every other player is an enemy. The first player to the score limit wins.
 msgstr ""
 
 #. Game browser: button
+#. box: 118 px, font 32 px
+#, max-length:8, max-size:118
 msgctxt "lang_browser_refresh"
 msgid "Refresh"
 msgstr ""
@@ -1107,6 +1295,8 @@ msgid "Optional"
 msgstr ""
 
 #. Game browser: button
+#. box: 182 px, font 32 px
+#, max-length:13, max-size:182
 msgctxt "lang_browser_join"
 msgid "Join"
 msgstr ""
@@ -1207,6 +1397,8 @@ msgid "Pro"
 msgstr ""
 
 #. Host game: button
+#. box: 243 px, font 32 px
+#, max-length:18, max-size:243
 msgctxt "lang_host_advancedSettings"
 msgid "Advanced settings"
 msgstr ""
@@ -1237,6 +1429,8 @@ msgid "Assign players to teams and rebalance teams that become uneven."
 msgstr ""
 
 #. Host game: button
+#. box: 207 px, font 32 px
+#, max-length:16, max-size:207
 msgctxt "lang_host_startAndJoin"
 msgid "Start and join"
 msgstr ""
@@ -1317,11 +1511,15 @@ msgid "Filter by name"
 msgstr ""
 
 #. Map editor page: button
+#. box: 182 px, font 32 px
+#, max-length:14, max-size:182
 msgctxt "lang_editor_openMap"
 msgid "Open map"
 msgstr ""
 
 #. Map editor page: button
+#. box: 142 px, font 32 px
+#, max-length:11, max-size:142
 msgctxt "lang_editor_newMap"
 msgid "New map"
 msgstr ""
@@ -1362,26 +1560,36 @@ msgid "{width} x {height} tiles"
 msgstr ""
 
 #. Map editor: button
+#. box: 63 px, font 32 px
+#, max-length:4, max-size:63
 msgctxt "lang_editor_file"
 msgid "File"
 msgstr ""
 
 #. Map editor: button
+#. box: 139 px, font 32 px
+#, max-length:10, max-size:139
 msgctxt "lang_editor_exitEditor"
 msgid "Exit editor"
 msgstr ""
 
 #. Map editor: button
+#. box: 119 px, font 29 px
+#, max-length:9, max-size:119
 msgctxt "lang_editor_terrain"
 msgid "Terrain"
 msgstr ""
 
 #. Map editor: button
+#. box: 140 px, font 29 px
+#, max-length:11, max-size:140
 msgctxt "lang_editor_gameplay"
 msgid "Gameplay"
 msgstr ""
 
 #. Map editor: button
+#. box: 166 px, font 29 px
+#, max-length:13, max-size:166
 msgctxt "lang_editor_mapSettings"
 msgid "Map settings"
 msgstr ""
@@ -2061,7 +2269,7 @@ msgctxt "lang_hud_voteCast"
 msgid "{yellow}{player} casted a vote:\n{reset}\"{vote}\"\n{green}Yes: {yes}\n{red}No: {no}"
 msgstr ""
 
-#. In match, top right, before you voted; same as lang_hud_voteCast, keep [F1] and [F2] as they are (keyboard keys)
+#. In match, top right, before you voted; {player} started it, {vote} is the console command voted on (do not translate it), {yes}/{no} are counts; keep [F1] and [F2] as they are (keyboard keys)
 msgctxt "lang_hud_voteCastKeys"
 msgid "{yellow}{player} casted a vote:\n{reset}\"{vote}\"\n{green}[F1] Yes: {yes}\n{red}[F2] No: {no}"
 msgstr ""
