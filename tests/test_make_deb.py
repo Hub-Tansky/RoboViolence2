@@ -12,6 +12,7 @@ import subprocess
 import sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(root / "packaging"))  # make_deb imports l10n from its folder
 spec = importlib.util.spec_from_file_location("make_deb", root / "packaging" / "make_deb.py")
 make_deb = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(make_deb)

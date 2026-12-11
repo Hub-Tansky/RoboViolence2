@@ -1,5 +1,6 @@
 ; Windows installer (Inno Setup 6), built by packaging/make-package.py (ADR 0020). Unsigned (PNS-49).
-; ISCC /DSourceDir=<package folder> /DInfoFile=<licence text> /DOutputDir=<dir> /DOutputName=<file name> /DAppVersion=<version> roboviolence2.iss
+; ISCC /DSourceDir=<package folder> /DInfoFile=<licence text> /DLanguagesFile=<languages.iss> /DOutputDir=<dir> /DOutputName=<file name> /DAppVersion=<version> roboviolence2.iss
+; Texts: {cm:...} names are keys of packaging/l10n/installer.pot; LanguagesFile is packaging/l10n.py write_inno (ADR ROBO-320).
 
 [Setup]
 ; AppId identifies the installed app for upgrades and uninstall: never change it
@@ -26,11 +27,15 @@ SetupIconFile=..\icons\roboviolence2.ico
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+; The OS language when it is one of the [Languages], else a choice
+ShowLanguageDialog=auto
+
+#include LanguagesFile
 
 [Tasks]
 Name: desktopicon; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 ; The client asks master.roboviolence.com for the server list (ADR 0028); this turns that off (SignPath Foundation terms)
-Name: nomaster; Description: "Don't contact the public server list at master.roboviolence.com (join servers by address only)"; GroupDescription: "Privacy:"; Flags: unchecked
+Name: nomaster; Description: "{cm:inno_noMaster}"; GroupDescription: "{cm:inno_privacyGroup}"; Flags: unchecked
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "master.db,web.db"; Flags: recursesubdirs ignoreversion
@@ -40,7 +45,7 @@ Source: "{#SourceDir}\web.db"; DestDir: "{app}"; Flags: onlyifdoesntexist uninsn
 
 [Icons]
 Name: "{group}\Robo Violence 2"; Filename: "{app}\bv2.exe"; WorkingDir: "{app}"
-Name: "{group}\Uninstall Robo Violence 2"; Filename: "{uninstallexe}"
+Name: "{group}\{cm:UninstallProgram,Robo Violence 2}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\Robo Violence 2"; Filename: "{app}\bv2.exe"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [UninstallDelete]
@@ -69,7 +74,7 @@ var
 begin
   Link := TNewStaticText.Create(WizardForm);
   Link.Parent := WizardForm;
-  Link.Caption := 'Privacy policy';
+  Link.Caption := CustomMessage('inno_privacyPolicy');
   Link.Cursor := crHand;
   Link.OnClick := @PrivacyLinkClick;
   Link.Font.Style := Link.Font.Style + [fsUnderline];
