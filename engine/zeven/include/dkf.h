@@ -84,6 +84,9 @@ unsigned int dkfCreateFontNatural(char* filename);
 // The bound font's baseline below the line top and its em size, in line heights (a .tga font gives 0.8 and 1)
 void dkfGetFontMetrics(float* ascent, float* em);
 
+// The font dkfBindFont made current, or 0: to put it back after drawing with another
+unsigned int dkfGetBoundFont();
+
 /// \brief destruction d'une police de caractères
 ///
 /// Cette fonction libère la mémoire allouée dans la création d'une police de caractères

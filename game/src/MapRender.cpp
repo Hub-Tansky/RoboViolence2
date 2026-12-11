@@ -1065,11 +1065,22 @@ namespace
 		return font;
 	}
 
+	// Binds the spray font and puts the font bound before back when it goes: player names and other text draw with
+	// whatever font is bound (owner saw names in Rubik Iso)
+	struct SprayFontBinding
+	{
+		const unsigned int before = dkfGetBoundFont();
+		SprayFontBinding() { dkfBindFont(sprayFont()); }
+		~SprayFontBinding() { dkfBindFont(before); }
+		SprayFontBinding(const SprayFontBinding&) = delete;
+		SprayFontBinding& operator=(const SprayFontBinding&) = delete;
+	};
+
 	// Size to pass dkfPrint so the font's em is TEXT_H on the wall
 	float sprayFontSize()
 	{
 		float ascent = 0.8f, em = 1;
-		dkfBindFont(sprayFont());
+		const SprayFontBinding bind;
 		dkfGetFontMetrics(&ascent, &em);
 		return bv2::sprays::TEXT_H / (em > 0 ? em : 1);
 	}
@@ -1078,8 +1089,9 @@ namespace
 	float sprayRowWidth(const std::string& row)
 	{
 		std::string bytes = bv2::sprays::fontBytes(row);
-		dkfBindFont(sprayFont());
-		return dkfGetStringWidth(sprayFontSize(), &bytes[0]);
+		const float size = sprayFontSize();
+		const SprayFontBinding bind;
+		return dkfGetStringWidth(size, &bytes[0]);
 	}
 
 	// A point on face f of a run starting at cell (x, y): u cells along the run, at height z, lifted off the face
@@ -1223,30 +1235,22 @@ void Map::renderSprays()
 		// the letters: wear multiplied in on unit 1 (texture coordinates from wall position, eye-linear so the pattern
 		// runs across the glyphs), drawn a few times a hair apart so the thin Rubik Iso strokes read
 		float ascent = 0.8f, em = 1;
-		dkfBindFont(sprayFont());
+		const SprayFontBinding bind;
 		dkfGetFontMetrics(&ascent, &em);
 		glColor4f(rgb[0], rgb[1], rgb[2], 0.92f);
 		for (size_t i = 0; i < rs.size(); ++i)
 		{
 			std::string bytes = fontBytes(rs[i]);
 			const float w = dkfGetStringWidth(size, &bytes[0]);
-			// From straight above, a face's top shows on the side away from its normal: north and west faces would show
-			// their lines upside down or reading downward, so those are painted turned half round (upright on screen)
-			const bool flip = S.face == 2 || S.face == 3;
-			float baseline = zTop - (float)i * (rowH + gap) - rowH * 0.85f;
+			// upright on the wall, letter feet toward the floor, like the drips: the perspective camera shows faces above and
+			// below the screen centre from opposite sides, and a lettering turned for the screen read as upside down (owner)
+			const float baseline = zTop - (float)i * (rowH + gap) - rowH * 0.85f;
 			const float left = textU0 + (textU1 - textU0 - w) / 2;
 			float o[3];
-			if (flip)
-			{
-				baseline = 2 * zc - baseline; // row 0 lowest on the wall: first on screen
-				sprayPoint(S, left + w, baseline - ascent * size, LIFT, o);
-			}
-			else
-				sprayPoint(S, left, baseline + ascent * size, LIFT, o);
+			sprayPoint(S, left, baseline + ascent * size, LIFT, o);
 			const int d = (S.face + 1) % 4;
-			const float sx = flip ? -1.0f : 1.0f;
-			// glyph space: x along the run (backward when turned), y down the face (up when turned), z out of it
-			const GLfloat m[16] = {sx * (GLfloat)DIR_X[d], sx * (GLfloat)DIR_Y[d], 0, 0, 0, 0, -sx, 0, (GLfloat)DIR_X[S.face], (GLfloat)DIR_Y[S.face], 0, 0, o[0], o[1], o[2], 1};
+			// glyph space: x along the run, y down the face, z out of it
+			const GLfloat m[16] = {(GLfloat)DIR_X[d], (GLfloat)DIR_Y[d], 0, 0, 0, 0, -1, 0, (GLfloat)DIR_X[S.face], (GLfloat)DIR_Y[S.face], 0, 0, o[0], o[1], o[2], 1};
 			glPushMatrix();
 			glMultMatrixf(m);
 			if (tex_sprayWear)
