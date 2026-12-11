@@ -76,7 +76,7 @@ msgid "Main Menu"
 msgstr ""
 
 #. In-match menu (Esc) button: leave the server and return to the main menu
-#. box: 195 px, font 32 px
+#. box: 195 px, font 32 px title upper
 #, max-length:14, max-size:195
 msgctxt "lang_disconnect"
 msgid "Disconnect"
@@ -522,8 +522,8 @@ msgctxt "lang_createServer"
 msgid "Create server"
 msgstr ""
 
-#. Main menu tab label: the settings screen. Shown upper-case in a fixed tab
-#. box: 117 px, font 34 px
+#. Main menu tab label: the settings screen, in a fixed tab
+#. box: 117 px, font 34 px title
 #, max-length:8, max-size:117
 msgctxt "lang_options"
 msgid "Options"
@@ -534,8 +534,8 @@ msgctxt "lang_credits"
 msgid "Credits"
 msgstr ""
 
-#. Main menu tab label and the quit dialog's title: close the game. Shown upper-case
-#. box: 74 px, font 34 px
+#. Main menu tab label and the quit dialog's title: close the game
+#. box: 74 px, font 34 px title
 #, max-length:5, max-size:74
 msgctxt "lang_quit"
 msgid "Quit"
@@ -804,7 +804,7 @@ msgid "Language"
 msgstr ""
 
 #. Options > Video & audio > Language field: the first choice, follow the operating system's language
-#. box: 489 px, font 23 px
+#. box: 489 px, font 23 px body
 #, max-length:51, max-size:489
 msgctxt "lang_options_systemLanguage"
 msgid "System default"
@@ -911,7 +911,7 @@ msgid "Export match stats"
 msgstr ""
 
 #. Options: text
-#. box: 489 px, font 23 px
+#. box: 489 px, font 23 px body
 #, max-length:49, max-size:489
 msgctxt "lang_options_small"
 msgid "Small"
@@ -928,21 +928,21 @@ msgid "Large"
 msgstr ""
 
 #. Options: text
-#. box: 146 px, font 32 px
+#. box: 146 px, font 32 px title
 #, max-length:10, max-size:146
 msgctxt "lang_options_controls"
 msgid "Controls"
 msgstr ""
 
 #. Options: text
-#. box: 175 px, font 32 px
+#. box: 175 px, font 32 px title
 #, max-length:13, max-size:175
 msgctxt "lang_options_videoAudio"
 msgid "Video & audio"
 msgstr ""
 
 #. Options: text
-#. box: 223 px, font 32 px
+#. box: 223 px, font 32 px title
 #, max-length:17, max-size:223
 msgctxt "lang_options_headsUpDisplay"
 msgid "Heads-up display"
@@ -964,7 +964,7 @@ msgid "Choose how chat, match events and diagnostics appear in play."
 msgstr ""
 
 #. Options: button
-#. box: 254 px, font 32 px
+#. box: 254 px, font 32 px title upper
 #, max-length:19, max-size:254
 msgctxt "lang_options_resetToDefaults"
 msgid "Reset to defaults"
@@ -1116,7 +1116,7 @@ msgid "Fullscreen (borderless)"
 msgstr ""
 
 #. Options: text
-#. box: 489 px, font 23 px
+#. box: 489 px, font 23 px body
 #, max-length:50, max-size:489
 msgctxt "lang_options_windowed"
 msgid "Windowed"
@@ -1128,28 +1128,28 @@ msgid "Resume game"
 msgstr ""
 
 #. Main menu: text
-#. box: 184 px, font 34 px
+#. box: 184 px, font 34 px title
 #, max-length:13, max-size:184
 msgctxt "lang_menu_gameBrowser"
 msgid "Game browser"
 msgstr ""
 
 #. Main menu: text
-#. box: 160 px, font 34 px
+#. box: 160 px, font 34 px title
 #, max-length:11, max-size:160
 msgctxt "lang_menu_appearance"
 msgid "Appearance"
 msgstr ""
 
 #. Main menu: text
-#. box: 140 px, font 34 px
+#. box: 140 px, font 34 px title
 #, max-length:10, max-size:140
 msgctxt "lang_menu_hostGame"
 msgid "Host game"
 msgstr ""
 
 #. Main menu: text
-#. box: 155 px, font 34 px
+#. box: 155 px, font 34 px title
 #, max-length:11, max-size:155
 msgctxt "lang_menu_mapEditor"
 msgid "Map editor"
@@ -1161,7 +1161,7 @@ msgid "ROBO VIOLENCE 2"
 msgstr ""
 
 #. Welcome page: button
-#. box: 182 px, font 32 px
+#. box: 182 px, font 32 px title upper
 #, max-length:13, max-size:182
 msgctxt "lang_welcome_startPlaying"
 msgid "Start playing"
@@ -1263,7 +1263,7 @@ msgid "Every other player is an enemy. The first player to the score limit wins.
 msgstr ""
 
 #. Game browser: button
-#. box: 118 px, font 32 px
+#. box: 118 px, font 32 px title upper
 #, max-length:8, max-size:118
 msgctxt "lang_browser_refresh"
 msgid "Refresh"
@@ -1295,7 +1295,7 @@ msgid "Optional"
 msgstr ""
 
 #. Game browser: button
-#. box: 182 px, font 32 px
+#. box: 182 px, font 32 px title upper
 #, max-length:13, max-size:182
 msgctxt "lang_browser_join"
 msgid "Join"
@@ -1397,7 +1397,7 @@ msgid "Pro"
 msgstr ""
 
 #. Host game: button
-#. box: 243 px, font 32 px
+#. box: 243 px, font 32 px title upper
 #, max-length:18, max-size:243
 msgctxt "lang_host_advancedSettings"
 msgid "Advanced settings"
@@ -1429,7 +1429,7 @@ msgid "Assign players to teams and rebalance teams that become uneven."
 msgstr ""
 
 #. Host game: button
-#. box: 207 px, font 32 px
+#. box: 207 px, font 32 px title upper
 #, max-length:16, max-size:207
 msgctxt "lang_host_startAndJoin"
 msgid "Start and join"
@@ -1511,14 +1511,14 @@ msgid "Filter by name"
 msgstr ""
 
 #. Map editor page: button
-#. box: 182 px, font 32 px
+#. box: 182 px, font 32 px title upper
 #, max-length:14, max-size:182
 msgctxt "lang_editor_openMap"
 msgid "Open map"
 msgstr ""
 
 #. Map editor page: button
-#. box: 142 px, font 32 px
+#. box: 142 px, font 32 px title upper
 #, max-length:11, max-size:142
 msgctxt "lang_editor_newMap"
 msgid "New map"
@@ -1560,35 +1560,35 @@ msgid "{width} x {height} tiles"
 msgstr ""
 
 #. Map editor: button
-#. box: 63 px, font 32 px
+#. box: 63 px, font 32 px title upper
 #, max-length:4, max-size:63
 msgctxt "lang_editor_file"
 msgid "File"
 msgstr ""
 
 #. Map editor: button
-#. box: 139 px, font 32 px
+#. box: 139 px, font 32 px title upper
 #, max-length:10, max-size:139
 msgctxt "lang_editor_exitEditor"
 msgid "Exit editor"
 msgstr ""
 
 #. Map editor: button
-#. box: 119 px, font 29 px
+#. box: 119 px, font 29 px title
 #, max-length:9, max-size:119
 msgctxt "lang_editor_terrain"
 msgid "Terrain"
 msgstr ""
 
 #. Map editor: button
-#. box: 140 px, font 29 px
+#. box: 140 px, font 29 px title
 #, max-length:11, max-size:140
 msgctxt "lang_editor_gameplay"
 msgid "Gameplay"
 msgstr ""
 
 #. Map editor: button
-#. box: 166 px, font 29 px
+#. box: 166 px, font 29 px title
 #, max-length:13, max-size:166
 msgctxt "lang_editor_mapSettings"
 msgid "Map settings"

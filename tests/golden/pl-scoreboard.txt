@@ -1,5 +1,5 @@
 # ROBO-021, test Polish (tests/data/pl.po): Scoreboard on Rig, hosted by this client (Phase T7)
-# Known overflow (Polish longer than the box) stays until ROBO-319 shrinks or ellipsizes it: expect an update then
+# Scoreboard text is not in a kit box, so the ROBO-319 fit rule does not apply; its overflow is ROBO-335
 expect-scene menu
 host Rig
 expect-scene game

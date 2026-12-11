@@ -32,7 +32,7 @@ The game's strings. Format and fallback: [ADR 0011](../../docs/decisions/0011-ge
 What a translator, human or model, gets with `en.pot` ([ADR ROBO-318](../../docs/decisions/ROBO-318-translation-kit.md)):
 
 - A `#.` comment on every key: screen, widget, what each placeholder holds. `tools/lang-check.py` fails on a key without one.
-- For each key drawn in a fixed box (button, tab, field, chip): `#. box: B px, font S px` and `#, max-length:N, max-size:B`. N is the drawn English length scaled by box width / drawn width, from the narrowest box the key shows in (1080p pixels).
+- For each key drawn in a fixed box (button, tab, field, chip): `#. box: B px, font S px F` (F the font id, `title`, `body`, ..., then `upper` when drawn upper-cased) and `#, max-length:N, max-size:B`. N is the drawn English length scaled by box width / drawn width, from the narrowest box the key shows in (1080p pixels).
 - Screenshots: one per menu screen and HUD state, from the English screenshot goldens and `tests/lang-kit/*.txt`; `screens.tsv` maps each key to them.
 - `glossary.csv` and `STYLE.md`. Pass STYLE.md as the system prompt, the glossary row set and the screenshots as context.
 
@@ -44,11 +44,17 @@ python3 -B tools/lang-kit.py $PWD/build/<preset>/runtime/bv2 /tmp/kit --write
 
 It rewrites the `box`/`max-length` lines in `en.pot` and `screens.tsv`, and leaves the screenshots in `/tmp/kit/screens/<name>.png`. Commit the first two. A new screen or HUD state: add a script to `tests/lang-kit/` that ends with `screenshot kit-<name>`. The client's `screenshot` command writes `<name>.texts.tsv` next to the picture: each drawn text with its box (`game/src/UiKit.h` `startTextTrace`).
 
+## Pseudo-locale and text fit (ROBO-319)
+
+- `tests/data/qps.po` is the pseudo-locale: every text in `[brackets]`, about 40 % longer, with accented letters the font has. Regenerate it with `python3 tools/lang-pseudo.py` after any `en.pot` change (test `lang_pseudo` fails otherwise). Try it with `languageFile "<repo>/tests/data/qps.po"`: text without brackets is hard-coded, a missing `]` is cut. Goldens `qps-options`, `qps-host`.
+- Labels of buttons, tabs, chips and cycle fields fit their box (owner, 2026-12-10): smaller down to 80 % of the size, then cut with `...`; a cut label under the mouse shows its full text as the tooltip (`game/src/UiKit.cpp` `fitText`). Other text has no box yet (ROBO-335).
+- Test `box_fit` (`tests/test_box_fit.cpp`) measures every boxed key (`#. box:`) in English and in each `content/languages/*.po` with the interface fonts (Teko, Barlow Semi Condensed) and fails on any text wider than its box, even though the game would shrink or cut it.
+
 ## Add a language
 
 1. Copy `en.pot` to `<ll>.po` (ISO 639-1, e.g. `pl.po`), or `<ll>_<CC>.po` for a regional variant (`pt_BR.po`).
 2. Translate in [Poedit](https://poedit.net/) or Weblate: fill each `msgstr`. Leave `msgctxt` (the key) and `msgid` (the English) unchanged. An empty `msgstr` shows the English text.
-3. Run `python3 tools/lang-check.py`: it rejects invalid PO, unknown keys, changed placeholders, tags or plural forms, warns about characters the font lacks, and lists untranslated keys.
+3. Run `python3 tools/lang-check.py` and the `box_fit` test (`ctest -R box_fit`). lang-check rejects invalid PO, unknown keys, changed placeholders, tags or plural forms, warns about characters the font lacks, and lists untranslated keys.
 
 ## How the game picks a language
 

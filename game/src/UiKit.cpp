@@ -3,6 +3,7 @@
 #include "FontCodes.h"
 #include "AssetRegistry.h"
 #include "HudText.h"
+#include "UiFit.h"
 #include "UiGrid.h"
 #include "Zeven.h"
 
@@ -142,13 +143,57 @@ namespace ui
 			return out;
 		}
 
-		// text() in a box of width w (grid units)
+		// text() in a box of width w (grid units), for the trace only
 		static float boxedText(float w, const char* s, float x, float y, float size, Face face, const Colour& c, Align a)
 		{
 			traceBox = w;
 			const float drawn = text(s, x, y, size, face, c, a);
 			traceBox = 0;
 			return drawn;
+		}
+
+		namespace
+		{
+			const char* traceSource = nullptr; // the full label while fitText draws a shorter one
+			float traceWidth = 0; // its width and size before fitting
+			float traceSize = 0;
+			bool pointerOver = false; // setPointerOver
+			std::string cutHover; // the full text of a hovered label fitText cut, for the tooltip
+		}
+
+		// A label in a box of width w by the fit rule (UiFit.h), kept vertically centred when smaller; a cut label under
+		// the mouse puts its full text in cutHover
+		static float fitText(float w, const char* s, float x, float y, float size, Face face, const Colour& c, Align a)
+		{
+			if (!s || !*s)
+				return 0;
+			const bool over = pointerOver;
+			pointerOver = false; // one control's label
+			const fit::Result r = fit::fit(s, w, size, [face](const std::string& t, float z)
+										   { return textWidth(t.c_str(), z, face); });
+			if (r.size == size && !r.cut)
+				return boxedText(w, s, x, y, size, face, c, a);
+			traceSource = s;
+			traceWidth = textWidth(s, size, face);
+			traceSize = size;
+			const float drawn = boxedText(w, r.text.c_str(), x, y + (size - r.size) / 2, r.size, face, c, a);
+			if (r.cut && over)
+				cutHover = s;
+			traceSource = nullptr;
+			traceWidth = 0;
+			return drawn;
+		}
+
+		void setPointerOver(bool over)
+		{
+			pointerOver = over;
+		}
+
+		std::string takeCutHover()
+		{
+			std::string out;
+			out.swap(cutHover);
+			return out;
 		}
 
 		float textWidth(const char* s, float size, Face face)
@@ -183,12 +228,14 @@ namespace ui
 			dkfPrint(lineHeight, left, top, 0, t);
 			if (tracing)
 			{
-				std::string line = s;
+				std::string line = traceSource ? traceSource : s;
 				for (char& ch : line)
 					if (ch == '\t' || ch == '\n')
 						ch = ' ';
-				traceLines += line + "\t" + std::to_string((int)(traceBox / R + .5f)) + "\t" + std::to_string((int)(w / R + .5f)) + "\t" +
-							  std::to_string((int)(size / R + .5f)) + "\n";
+				static const char* const FACES[] = {"title-bold", "title", "body", "body-strong"}; // Face order, font ids
+				const float fullWidth = traceSource ? traceWidth : w, fullSize = traceSource ? traceSize : size;
+				traceLines += line + "\t" + std::to_string((int)(traceBox / R + .5f)) + "\t" + std::to_string((int)(fullWidth / R + .5f)) + "\t" +
+							  std::to_string((int)(fullSize / R + .5f)) + "\t" + FACES[face] + "\n";
 			}
 			return w;
 		}
@@ -313,7 +360,7 @@ namespace ui
 			if (icon)
 				glyph(icon, x + 13 * R, y + (h - 23 * R) / 2, 23 * R, ink);
 			// labels are upper case in the mock-ups; callers pass them so
-			boxedText(w - 2 * iconShift - 16 * R, label, x + w / 2 + iconShift, y + (h - 35 * R) / 2, 32 * R, HEADING, ink, CENTRE);
+			fitText(w - 2 * iconShift - 16 * R, label, x + w / 2 + iconShift, y + (h - 35 * R) / 2, 32 * R, HEADING, ink, CENTRE);
 		}
 
 		void tab(const char* label, float x, float y, float w, State state, float size)
@@ -321,7 +368,7 @@ namespace ui
 			// no plate behind a tab (owner, playtest): the ink and the amber underline show its state
 			const Colour& ink = state == ACTIVE ? AMBER : state == NORMAL || state == DISABLED ? DIM
 																							   : INK;
-			boxedText(w, label, x + w / 2, y + 7 * R, size, HEADING, ink, CENTRE);
+			fitText(w, label, x + w / 2, y + 7 * R, size, HEADING, ink, CENTRE);
 			if (state == ACTIVE)
 				flat(x, y + 47 * R, w, 3 * R, AMBER);
 			if (state == FOCUS)
@@ -346,7 +393,7 @@ namespace ui
 				flat(x + w - 40 * R, y, p, h, STEEL);
 				glyph("left", x + 8 * R, y + (h - 24 * R) / 2, 24 * R, ink);
 				glyph("right", x + w - 32 * R, y + (h - 24 * R) / 2, 24 * R, ink);
-				boxedText(w - 80 * R, value, x + w / 2, y + (h - 30 * R) / 2, 23 * R, BODY, ink, CENTRE);
+				fitText(w - 80 * R, value, x + w / 2, y + (h - 30 * R) / 2, 23 * R, BODY, ink, CENTRE);
 				return;
 			}
 			boxedText(w - (kind == FIELD_NUMBER ? 47 : 24) * R, value, x + 12 * R, y + (h - 30 * R) / 2, 24 * R, BODY, ink, LEFT);
@@ -377,7 +424,7 @@ namespace ui
 				flat(x + R, y + R, w - 2 * R, h - 2 * R, INK, .08f);
 			const Colour& ink = state == DISABLED ? DIM : state == ACTIVE ? AMBER
 																		  : INK;
-			boxedText(w - 8 * R, label, x + w / 2, y + (h - 26 * R) / 2, 22 * R, BODY_STRONG, ink, CENTRE);
+			fitText(w - 8 * R, label, x + w / 2, y + (h - 26 * R) / 2, 22 * R, BODY_STRONG, ink, CENTRE);
 		}
 
 		void optionRow(float x, float y, float w, float h, State state)

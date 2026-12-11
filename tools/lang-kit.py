@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Translation kit screens and limits (ROBO-318): runs the English screenshot goldens (tests/golden/*.txt, not
-art-pack-* or pl-*) and the extra kit screens (tests/lang-kit/*.txt) with the client's text trace on, then
+art-pack-*, pl-* or qps-*) and the extra kit screens (tests/lang-kit/*.txt) with the client's text trace on, then
 
 - saves each frame as <out>/screens/<name>.png, the picture of that screen for a translator or model;
 - writes content/languages/screens.tsv: key, then the screens that show it (the golden or kit script names);
 - sets, in content/languages/en.pot, for each key drawn in a fixed box (button, tab, field, chip):
-  `#. box: <B> px, font <S> px` and `#, max-length:<N>, max-size:<B>`, N = the drawn length scaled by box / text width
+  `#. box: <B> px, font <S> px <face>[ upper]` (font id; upper: the label is drawn upper-cased) and `#, max-length:<N>, max-size:<B>`, N = the drawn length scaled by box / text width
   (1080p pixels, the narrowest box the key appears in).
 
 Usage: tools/lang-kit.py <bv2 client> <out dir> [--write]   (without --write it only prints what it would change)
@@ -56,21 +56,21 @@ def matchers(texts):
 
 
 def read_trace(path):
-    """[(text, box, width, size)] of a .texts.tsv (1080p pixels; box 0 = no box)"""
+    """[(text, box, width, size, face)] of a .texts.tsv (1080p pixels; box 0 = no box; face a font id)"""
     rows = []
     with open(path, encoding="latin-1") as f:  # font bytes, one per letter
         for line in f:
             parts = line.rstrip("\n").split("\t")
-            if len(parts) == 4:
-                rows.append((COLOUR_BYTES.sub("", parts[0]), int(parts[1]), int(parts[2]), int(parts[3])))
+            if len(parts) == 5:
+                rows.append((COLOUR_BYTES.sub("", parts[0]), int(parts[1]), int(parts[2]), int(parts[3]), parts[4]))
     return rows
 
 
 def collect(traces, texts):
-    """{key: {"screens": set, "limit": (max-length, box, size) or None}} from {screen: trace rows}"""
+    """{key: {"screens": set, "limit": (max-length, box, size, face) or None}} from {screen: trace rows}"""
     found, pats = {}, matchers(texts)
     for screen, rows in traces.items():
-        for text, box, width, size in rows:
+        for text, box, width, size, face in rows:
             hits = [key for key, pat in pats if pat.fullmatch(text)]
             if not hits and len(text) >= 12:  # one line of a wrapped text: no box, the screen only
                 hits = [key for key, variants in texts.items() if any(text.lower() in v.lower() for v in variants)]
@@ -82,7 +82,8 @@ def collect(traces, texts):
                 if box and width and len(hits) == 1:  # two keys with this text: which one has the box is unknown
                     n = max(1, int(len(text) * box / width))  # the drawn text (placeholders filled) fills width
                     if entry["limit"] is None or box < entry["limit"][1]:
-                        entry["limit"] = (n, box, size)
+                        upper = text.isupper() and not any(v.isupper() for v in texts[key])  # drawn upper-cased
+                        entry["limit"] = (n, box, size, face + (" upper" if upper else ""))
     return found
 
 
@@ -95,8 +96,8 @@ def apply(pot_text, found):
         block.append(line)
         m = re.match(r'msgctxt "(.*)"$', line)
         if m and found.get(m[1], {}).get("limit"):
-            n, box, size = found[m[1]]["limit"]
-            block[-1:-1] = [f"#. box: {box} px, font {size} px", f"#, max-length:{n}, max-size:{box}"]
+            n, box, size, face = found[m[1]]["limit"]
+            block[-1:-1] = [f"#. box: {box} px, font {size} px {face}", f"#, max-length:{n}, max-size:{box}"]
         if not line:
             out += block
             block = []
@@ -112,7 +113,7 @@ def screens_tsv(found):
 
 def scripts():
     names = [p for p in sorted(glob.glob(os.path.join(ROOT, "tests", "golden", "*.txt")))
-             if not os.path.basename(p).startswith(("art-pack-", "pl-"))]
+             if not os.path.basename(p).startswith(("art-pack-", "pl-", "qps-"))]
     return names + sorted(glob.glob(os.path.join(ROOT, "tests", "lang-kit", "*.txt")))
 
 
