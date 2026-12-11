@@ -637,6 +637,7 @@ static_assert(sizeof(net_svcl_update_vote) == 2, "net_svcl_update_vote wire size
 static_assert(sizeof(net_svcl_vote_result) == 1, "net_svcl_vote_result wire size");
 static_assert(sizeof(net_svcl_msg) == 132, "net_svcl_msg wire size");
 static_assert(sizeof(net_svcl_text) == 248, "net_svcl_text wire size");
+static_assert(sizeof(net_svcl_text::arg0Value) >= sizeof(net_clsv_svcl_player_info::playerName), "a player name fits an argument");
 static_assert(sizeof(net_svcl_player_update_stats) == 15, "net_svcl_player_update_stats wire size");
 static_assert(sizeof(net_clsv_svcl_player_info) == 102, "net_clsv_svcl_player_info wire size");
 static_assert(sizeof(net_clsv_svcl_chat) == 131, "net_clsv_svcl_chat wire size");

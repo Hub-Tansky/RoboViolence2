@@ -43,6 +43,15 @@ int main()
 	std::memcpy(&terminated, out.data(), sizeof(terminated));
 	check(std::strlen(terminated.key) < sizeof(terminated.key) && std::strlen(terminated.fallback) < sizeof(terminated.fallback) && std::strlen(terminated.arg1Value) < sizeof(terminated.arg1Value), "and terminated");
 
+	// Field by field: write gives the netPacket.h layout's bytes, read gives the message back, terminated
+	std::vector<char> wire = servertext::write(msg);
+	check(wire.size() == sizeof(net_svcl_text) && std::memcmp(wire.data(), &msg, sizeof(msg)) == 0, "write: field order and size");
+	net_svcl_text back;
+	servertext::read(wire.data(), back);
+	check(std::memcmp(&back, &msg, sizeof(msg)) == 0, "read: round trip");
+	servertext::read((const char*)&open, back);
+	check(std::strlen(back.arg0Name) == sizeof(back.arg0Name) - 1 && std::strlen(back.fallback) == sizeof(back.fallback) - 1, "read terminates");
+
 	// The client side: its own language's text with the args; a placeholder in a value isn't filled in again
 	lang::Catalog polish = english;
 	check(lang::parsePo("msgctxt \"lang_server_kickedWeapon\"\nmsgid \"x\"\nmsgstr \"{player} wyrzucony za niedozwoloną broń\"\n",

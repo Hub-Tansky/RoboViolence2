@@ -18,11 +18,11 @@
 
 #include "AssetRegistry.h"
 #include "Lang.h"
+#include "ServerText.h"
 
 #ifndef CONSOLE
 #include "Client.h"
 #include "PacketCheck.h"
-#	include "ServerText.h"
 #	include <set>
 #	include <vector>
 #	include "netPacket.h"
@@ -212,7 +212,7 @@ void Client::recvPacket(char * wire, int size, int typeID)
 		case NET_SVCL_TEXT:
 		{
 			net_svcl_text text;
-			memcpy(&text, buffer, sizeof(net_svcl_text));
+			servertext::read(buffer, text);
 			// In this client's language (ROBO-322); a server line in the chat, as sayid and sayall show it
 			CString line("%s", lang::format(lang::tr("lang_server_says"), {{"text", servertext::render(text)}}).c_str());
 			console->add(line, false, false);

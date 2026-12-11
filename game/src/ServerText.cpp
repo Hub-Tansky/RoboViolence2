@@ -9,18 +9,21 @@ namespace servertext
 {
 	static const char PREFIX[] = "lang_server_";
 	static lang::Catalog g_english;
-	static bool g_haveEnglish = false;
+	static bool g_triedEnglish = false; // a failed load isn't retried: the fallbacks are then the keys
 
 	void setEnglish(const lang::Catalog& english)
 	{
 		g_english = english;
-		g_haveEnglish = true;
+		g_triedEnglish = true;
 	}
 
 	static const lang::Catalog& english()
 	{
-		if (!g_haveEnglish)
-			g_haveEnglish = lang::load(bv2::contentFile("main/languages/"), "", g_english);
+		if (!g_triedEnglish)
+		{
+			g_triedEnglish = true;
+			lang::load(bv2::contentFile("main/languages/"), "", g_english);
+		}
 		return g_english;
 	}
 
@@ -36,9 +39,15 @@ namespace servertext
 		std::memset(&msg, 0, sizeof(msg));
 		put(msg.key, key);
 		if (args.size() > 0)
-			put(msg.arg0Name, args[0].first), put(msg.arg0Value, args[0].second);
+		{
+			put(msg.arg0Name, args[0].first);
+			put(msg.arg0Value, args[0].second);
+		}
 		if (args.size() > 1)
-			put(msg.arg1Name, args[1].first), put(msg.arg1Value, args[1].second);
+		{
+			put(msg.arg1Name, args[1].first);
+			put(msg.arg1Value, args[1].second);
+		}
 		const auto it = english().texts.find(key);
 		put(msg.fallback, lang::format(it == english().texts.end() ? key : it->second, args));
 		return msg;
@@ -55,5 +64,41 @@ namespace servertext
 		if (msg.arg1Name[0])
 			args.push_back({msg.arg1Name, msg.arg1Value});
 		return lang::format(text, args);
+	}
+
+	template <size_t N>
+	static void append(std::vector<char>& out, const char (&field)[N])
+	{
+		out.insert(out.end(), field, field + N);
+	}
+
+	template <size_t N>
+	static const char* take(const char* wire, char (&field)[N])
+	{
+		std::memcpy(field, wire, N);
+		field[N - 1] = '\0';
+		return wire + N;
+	}
+
+	std::vector<char> write(const net_svcl_text& msg)
+	{
+		std::vector<char> out;
+		append(out, msg.key);
+		append(out, msg.arg0Name);
+		append(out, msg.arg0Value);
+		append(out, msg.arg1Name);
+		append(out, msg.arg1Value);
+		append(out, msg.fallback);
+		return out;
+	}
+
+	void read(const char* wire, net_svcl_text& msg)
+	{
+		wire = take(wire, msg.key);
+		wire = take(wire, msg.arg0Name);
+		wire = take(wire, msg.arg0Value);
+		wire = take(wire, msg.arg1Name);
+		wire = take(wire, msg.arg1Value);
+		take(wire, msg.fallback);
 	}
 }

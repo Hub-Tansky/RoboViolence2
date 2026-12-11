@@ -1576,7 +1576,8 @@ void Server::sendText(int babonetID, const char* key, const lang::Args& args)
 		return;
 	net_svcl_text msg = servertext::make(key, args);
 	console->add(CString("%s", msg.fallback), true); // data, not a format
-	bb_serverSend((char*)&msg, sizeof(net_svcl_text), NET_SVCL_TEXT, babonetID);
+	std::vector<char> wire = servertext::write(msg);
+	bb_serverSend(wire.data(), (int)wire.size(), NET_SVCL_TEXT, babonetID);
 }
 
 //
