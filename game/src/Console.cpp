@@ -1077,7 +1077,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			add("\x9> usage: screenshot <name> (letters, digits, - and _)");
 			return;
 		}
-		RequestScreenGrab(bv2::userFile("screenshots/" + name + ".bmp"));
+		RequestScreenGrab(bv2::userFile("screenshots/" + name + ".bmp"), true);
 		return;
 	}
 #endif

@@ -2,7 +2,7 @@
 """Translation checks (run by tools/check-hygiene.py, CI `hygiene` job; ADR 0011, ADR ROBO-317).
 
 en.pot is the English source. Fails when en.pot or a content/languages/*.po file is not valid PO as the game parses it
-(game/src/Lang.cpp), a .po has a key en.pot doesn't have, changes a text's set of {placeholders}, changes its colour
+(game/src/Lang.cpp), an en.pot key has no "#." context comment, a .po has a key en.pot doesn't have, changes a text's set of {placeholders}, changes its colour
 tags ({red}, {reset}, ...), or has plural forms that don't match its Plural-Forms header. Warns about
 characters the font lacks; reports untranslated keys per language.
 Usage: tools/lang-check.py [languages dir]   (default content/languages)
@@ -168,7 +168,8 @@ def check_po(name, entries, english):
 
 
 def read_english(lang_dir):
-    """{key: entry} of en.pot; raises ValueError for invalid PO or a repeated key."""
+    """{key: entry} of en.pot; raises ValueError for invalid PO, a repeated key or a key without a "#." context comment
+    (a "#. box:" line from tools/lang-kit.py doesn't count)."""
     english = {}
     for e in read_po(os.path.join(lang_dir, "en.pot")):
         key = e.get("msgctxt")
@@ -176,6 +177,8 @@ def read_english(lang_dir):
             continue
         if key in english:
             raise ValueError(f"en.pot: {key} twice")
+        if not [c for c in e.get("comments", []) if c and not c.startswith("box:")]:
+            raise ValueError(f"en.pot: {key} has no context comment (#. where and how it is shown, ROBO-318)")
         english[key] = e
     return english
 

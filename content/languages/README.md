@@ -6,6 +6,9 @@ The game's strings. Format and fallback: [ADR 0011](../../docs/decisions/0011-ge
 |---|---|
 | `en.pot` | English, the source and per-key fallback; edit it by hand ([ADR ROBO-317](../../docs/decisions/ROBO-317-en-pot-source-plurals-placeholders-tags.md)) |
 | `<ll>.po`, `<ll>_<CC>.po` | Translations (gettext PO, UTF-8) |
+| `glossary.csv` | Fixed terms: term, part of speech, do-not-translate, notes, then one column per language |
+| `STYLE.md` | The translation brief, written as the system prompt of the translating model |
+| `screens.tsv` | Key, then the screens that show it; written by `tools/lang-kit.py` |
 
 ## Text rules (en.pot and every translation)
 
@@ -23,6 +26,23 @@ The game's strings. Format and fallback: [ADR 0011](../../docs/decisions/0011-ge
 - Pass translated text to `CString` as `CString("%s", text)`, never as the format (ADR 0021).
 - Upper-case labels go through `bv2::upperFontText` so Polish and Czech letters are upper-cased too.
 - Screenshot goldens `tests/golden/pl-*` run on the test Polish `tests/data/pl.po`; add a string there when a pl-* screen shows it.
+
+## Translation kit (ROBO-318)
+
+What a translator, human or model, gets with `en.pot` ([ADR ROBO-318](../../docs/decisions/ROBO-318-translation-kit.md)):
+
+- A `#.` comment on every key: screen, widget, what each placeholder holds. `tools/lang-check.py` fails on a key without one.
+- For each key drawn in a fixed box (button, tab, field, chip): `#. box: B px, font S px` and `#, max-length:N, max-size:B`. N is the English length scaled by box width / English text width, from the narrowest box the key shows in (1080p pixels).
+- Screenshots: one per menu screen and HUD state, from the English screenshot goldens and `tests/lang-kit/*.txt`; `screens.tsv` maps each key to them.
+- `glossary.csv` and `STYLE.md`. Pass STYLE.md as the system prompt, the glossary row set and the screenshots as context.
+
+Refresh the limits, the map and the screenshots after a GUI change (Linux, needs Xvfb as the goldens do):
+
+```sh
+python3 -B tools/lang-kit.py $PWD/build/<preset>/runtime/bv2 /tmp/kit --write
+```
+
+It rewrites the `box`/`max-length` lines in `en.pot` and `screens.tsv`, and leaves the screenshots in `/tmp/kit/screens/<name>.png`. Commit the first two. A new screen or HUD state: add a script to `tests/lang-kit/` that ends with `screenshot kit-<name>`. The client's `screenshot` command writes `<name>.texts.tsv` next to the picture: each drawn text with its box (`game/src/UiKit.h` `startTextTrace`).
 
 ## Add a language
 

@@ -18,18 +18,18 @@
 
 #ifndef CONSOLE
 #include "screengrab.h"
-#include "Paths.h"
-#include <string>
-#include <vector>
-#include "Zeven.h"
-#include "GameVar.h"
-#include "Game.h"
-#include "Player.h"
-#include "Scene.h"
-#include "glheaders.h"
-#include <time.h>
-#include <stdio.h>
-
+#	include "UiKit.h"
+#	include "Paths.h"
+#	include <string>
+#	include <vector>
+#	include "Zeven.h"
+#	include "GameVar.h"
+#	include "Game.h"
+#	include "Player.h"
+#	include "Scene.h"
+#	include "glheaders.h"
+#	include <time.h>
+#	include <stdio.h>
 
 extern Scene* scene;
 
@@ -91,10 +91,14 @@ static void SaveScreenGrab(const char* filename)
 
 // The next frame's path for SaveRequestedScreenGrab (P and L keys, screenshot console command)
 static std::string requestedGrab;
+static bool requestedTexts = false;
 
-void RequestScreenGrab(const std::string& filename)
+void RequestScreenGrab(const std::string& filename, bool texts)
 {
 	requestedGrab = filename;
+	requestedTexts = texts;
+	if (texts)
+		ui::kit::startTextTrace();
 }
 
 void SaveRequestedScreenGrab()
@@ -102,6 +106,16 @@ void SaveRequestedScreenGrab()
 	if (requestedGrab.empty())
 		return;
 	SaveScreenGrab(requestedGrab.c_str());
+	if (requestedTexts)
+	{
+		const std::string lines = ui::kit::takeTextTrace();
+		const std::string path = requestedGrab.substr(0, requestedGrab.size() - 4) + ".texts.tsv";
+		if (FILE* f = fopen(path.c_str(), "w"))
+		{
+			fwrite(lines.data(), 1, lines.size(), f);
+			fclose(f);
+		}
+	}
 	requestedGrab.clear();
 }
 

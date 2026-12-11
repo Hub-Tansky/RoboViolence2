@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""ROBO-318: tools/lang-kit.py matches traced texts to en.pot keys and writes the box and max-length lines.
+
+Usage: test_lang_kit.py <scratch dir>   (the client run itself is tools/lang-kit.py's job, not this test's)
+"""
+import importlib.util
+import os
+import sys
+
+sys.dont_write_bytecode = True
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+spec = importlib.util.spec_from_file_location("lang_kit", os.path.join(ROOT, "tools", "lang-kit.py"))
+kit = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(kit)
+
+POT = '''msgid ""
+msgstr ""
+
+#. Main menu tab
+msgctxt "lang_options"
+msgid "Options"
+msgstr ""
+
+#. Old comment
+#. box: 1 px, font 1 px
+#, max-length:1, max-size:1
+msgctxt "lang_quit"
+msgid "Quit"
+msgstr ""
+
+#. Event feed
+msgctxt "lang_joined"
+msgid "{blue}{player}{reset} joined the game"
+msgstr ""
+
+#. Hint, wrapped on screen
+msgctxt "lang_hint"
+msgid "Fire your primary weapon. Hold for automatic weapons."
+msgstr ""
+'''
+
+
+def main():
+    scratch = os.path.join(sys.argv[1], "lang-kit")
+    os.makedirs(scratch, exist_ok=True)
+    pot = os.path.join(scratch, "en.pot")
+    with open(pot, "w", encoding="utf-8", newline="\n") as f:
+        f.write(POT)
+    trace = os.path.join(scratch, "a.texts.tsv")
+    with open(trace, "w", encoding="latin-1", newline="\n") as f:
+        # upper-cased label in a 140 px box, 70 px wide; the same key in a wider box elsewhere; a colour byte;
+        # a wrapped line; a text no key has
+        f.write("OPTIONS\t140\t70\t32\nQuit\t0\t40\t32\n\x01Bob\x08 joined the game\t0\t200\t23\n"
+                "Hold for automatic weapons.\t0\t250\t23\n12:30\t0\t40\t23\n")
+    traces = {"a": kit.read_trace(trace), "b": [("Options", 300, 70, 32)]}
+    found = kit.collect(traces, kit.pot_texts(pot))
+    failures = []
+    expect = {"lang_options": ({"a", "b"}, (14, 140, 32)), "lang_quit": ({"a"}, None),
+              "lang_joined": ({"a"}, None), "lang_hint": ({"a"}, None)}
+    got = {k: (v["screens"], v["limit"]) for k, v in found.items()}
+    if got != expect:
+        failures.append(f"collect: {got}")
+    out = kit.apply(POT, found)
+    if "#. box: 140 px, font 32 px\n#, max-length:14, max-size:140\nmsgctxt \"lang_options\"" not in out:
+        failures.append("apply: no limit lines above lang_options")
+    if "box: 1 px" in out or "max-length:1," in out or "#. Old comment\nmsgctxt \"lang_quit\"" not in out:
+        failures.append("apply: kept the stale limit of lang_quit")
+    if kit.apply(out, found) != out:
+        failures.append("apply: not idempotent")
+    tsv = kit.screens_tsv(found)
+    if "lang_options\ta,b\n" not in tsv:
+        failures.append(f"screens_tsv: {tsv}")
+    for f in failures:
+        print("FAIL " + f)
+    if not failures:
+        print("ok: lang_kit")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

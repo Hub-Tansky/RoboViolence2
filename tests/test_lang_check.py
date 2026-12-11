@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Phase B step 13, ROBO-317: tools/lang-check.py fails on bad translations and passes good ones.
+"""Phase B step 13, ROBO-317, ROBO-318: tools/lang-check.py fails on bad translations and passes good ones.
 
 Usage: test_lang_check.py <scratch dir>
 """
@@ -72,6 +72,14 @@ def main():
     r = subprocess.run([sys.executable, CHECK, lang_dir], capture_output=True, encoding="utf-8")
     if r.returncode == 0 or "lang_quit twice" not in r.stdout:
         print(f"FAIL repeated key in en.pot: exit {r.returncode}\n{r.stdout}")
+        failures += 1
+    # ROBO-318: every key needs a "#." context comment; a "#. box:" line from tools/lang-kit.py is not one
+    shutil.copy(os.path.join(ROOT, "content", "languages", "en.pot"), lang_dir)
+    with open(os.path.join(lang_dir, "en.pot"), "a", encoding="utf-8") as f:
+        f.write('\n#. box: 100 px, font 32 px\nmsgctxt "lang_kit_bare"\nmsgid "x"\nmsgstr ""\n')
+    r = subprocess.run([sys.executable, CHECK, lang_dir], capture_output=True, encoding="utf-8")
+    if r.returncode == 0 or "lang_kit_bare has no context comment" not in r.stdout:
+        print(f"FAIL key without a comment: exit {r.returncode}\n{r.stdout}")
         failures += 1
     if not failures:
         print("ok: lang_check")
