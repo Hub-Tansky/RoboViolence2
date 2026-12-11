@@ -46,6 +46,18 @@ int main(int argc, char ** argv)
 		  "PO parses");
 	check(t.texts["lang_a"] == "\x01\x82t\x82 {player}" && glyphs, "translated, tag and e-acute (font byte 130)");
 	check(t.texts["lang_e"] == "E" && t.texts.size() == 3, "untranslated keeps English; no msgctxt and unknown key skipped");
+	// ROBO-321: a "#, fuzzy" entry (machine translation that failed a check or awaits review) shows English, also with
+	// the flag right after the previous entry's msgstr and among other flags; the next entry is used again
+	lang::Catalog fz = en;
+	check(lang::parsePo("msgctxt \"lang_a\"\nmsgid \"A {player}\"\nmsgstr \"a {player}\"\n#, max-length:9, fuzzy\n"
+						"msgctxt \"lang_e\"\nmsgid \"E\"\nmsgstr \"e\"\n\n#, fuzzy\nmsgctxt \"lang_k\"\nmsgid \"{n} kill\"\n"
+						"msgid_plural \"{n} kills\"\nmsgstr[0] \"{n} z\"\nmsgstr[1] \"{n} zz\"\n\n#, max-length:3\n"
+						"msgctxt \"lang_b\"\nmsgid \"B\"\nmsgstr \"b {bogus}\"\n",
+						fz, 0),
+		  "fuzzy PO parses");
+	check(fz.texts["lang_a"] == "a {player}" && fz.texts["lang_e"] == "E" && fz.texts["lang_b"] == "b {bogus}",
+		  "fuzzy entry keeps English; entries before and after are translated");
+	check(fz.plurals["lang_k"].forms.empty(), "fuzzy plural entry keeps the English forms");
 	lang::Catalog pl = en;
 	check(lang::parsePo("msgctxt \"lang_e\"\nmsgid \"E\"\nmsgstr \"\xc5\x81\xc3\xb3"
 						"d\xc5\xba\"\n",

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""ROBO-318: tools/lang-kit.py matches traced texts to en.pot keys and writes the box and max-length lines.
+"""ROBO-318: tools/lang-kit.py matches traced texts to en.pot keys and writes the box and max-length lines; ROBO-321:
+its --language option.
 
 Usage: test_lang_kit.py <scratch dir>   (the client run itself is tools/lang-kit.py's job, not this test's)
 """
@@ -82,6 +83,12 @@ def main():
     tsv = kit.screens_tsv(found)
     if "lang_options\ta,b\n" not in tsv:
         failures.append(f"screens_tsv: {tsv}")
+    # ROBO-321: --language runs the screens in a translation for the spot check (languageFile in each config)
+    cfg = kit.screen_config('languageFile "x.po"\n', os.path.join(scratch, "pl.po"))
+    if not cfg.endswith(f'languageFile "{os.path.join(scratch, "pl.po")}"\n') or not cfg.startswith("r_showStats false\n"):
+        failures.append(f"screen_config: {cfg!r}")
+    if kit.main(["exe", scratch, "--language", "pl.po", "--write"]) != 2:
+        failures.append("--write with --language must refuse: the limits come from English")
     for f in failures:
         print("FAIL " + f)
     if not failures:

@@ -8,7 +8,8 @@ art-pack-*, pl-* or qps-*) and the extra kit screens (tests/lang-kit/*.txt) with
   `#. box: <B> px, font <S> px <face>[ upper]` (font id; upper: the label is drawn upper-cased) and `#, max-length:<N>, max-size:<B>`, N = the drawn length scaled by box / text width
   (1080p pixels, the narrowest box the key appears in).
 
-Usage: tools/lang-kit.py <bv2 client> <out dir> [--write]   (without --write it only prints what it would change)
+Usage: tools/lang-kit.py <bv2 client> <out dir> [--write | --language <ll.po>]   (without --write it only prints what it
+would change; --language <po> shoots the same screens in that translation, for the native speaker's spot check, ROBO-321)
 Needs Xvfb on Linux, as the goldens do. Python 3, stdlib only.
 """
 import glob
@@ -117,7 +118,12 @@ def scripts():
     return names + sorted(glob.glob(os.path.join(ROOT, "tests", "lang-kit", "*.txt")))
 
 
-def run_screens(exe, out):
+def screen_config(extra, language=None):
+    """The client config of one screen: no stats overlay, the script's own .cfg lines, then the translation, if any"""
+    return "r_showStats false\n" + extra + (f'languageFile "{os.path.abspath(language)}"\n' if language else "")
+
+
+def run_screens(exe, out, language=None):
     from autotest_client import run_client
     from screenshots import read_bmp, write_png
     traces = {}
@@ -127,7 +133,7 @@ def run_screens(exe, out):
         config = script[:-4] + ".cfg"
         extra = open(config).read() if os.path.exists(config) else ""
         pref = os.path.join(out, "pref", name)
-        code, log = run_client(exe, pref, script, "r_showStats false\n" + extra, own_xvfb=True)
+        code, log = run_client(exe, pref, script, screen_config(extra, language), own_xvfb=True)
         shot = os.path.join(pref, "screenshots", name + ".bmp")
         if code != 0 or not os.path.exists(shot):
             print(log[-2000:])
@@ -139,12 +145,16 @@ def run_screens(exe, out):
 
 
 def main(args):
-    if len(args) < 2:
+    language = args[args.index("--language") + 1] if "--language" in args[:-1] else None
+    if len(args) < 2 or (language and "--write" in args):
         print(__doc__)
         return 2
-    traces = run_screens(args[0], os.path.abspath(args[1]))
+    traces = run_screens(args[0], os.path.abspath(args[1]), language)
     if traces is None:
         return 1
+    if language:
+        print(f"{len(traces)} screens in {language}: {os.path.join(os.path.abspath(args[1]), 'screens')}")
+        return 0
     found = collect(traces, pot_texts(POT))
     pot = open(POT, encoding="utf-8").read()
     new_pot, tsv = apply(pot, found), screens_tsv(found)

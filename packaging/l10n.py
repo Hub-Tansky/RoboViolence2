@@ -35,14 +35,14 @@ def _lang_check():
 
 
 def _texts(path, field, catalog, l10n):
-    """{key: text} of a PO file's msgid or msgstr, untranslated keys left out. Stops on a text lang-check rejects
-    (over max-length, Inno Setup codes): packaging must not rely on CI having run lang-check."""
+    """{key: text} of a PO file's msgid or msgstr, untranslated and "#, fuzzy" keys left out (ROBO-321). Stops on a
+    text lang-check rejects (over max-length, Inno Setup codes): packaging must not rely on CI having run lang-check."""
     check = _lang_check()
     limits = {e["msgctxt"]: check.max_length(e) for e in check.read_po(Path(l10n) / f"{catalog}.pot") if e.get("msgctxt")}
     texts = {}
     for e in check.read_po(path):
         key, text = e.get("msgctxt"), e["msgid"] if field == "msgid" else e["msgstr"][0]
-        if key and text:
+        if key and text and (field == "msgid" or "fuzzy" not in e.get("flags", [])):
             problem = check.packaging_problem(f"{catalog}.pot", key, text, limits.get(key))
             if problem:
                 sys.exit(f"{path}: {problem}")
