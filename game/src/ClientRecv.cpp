@@ -22,12 +22,13 @@
 #ifndef CONSOLE
 #include "Client.h"
 #include "PacketCheck.h"
-#include <set>
-#include <vector>
-#include "netPacket.h"
-#include "Console.h"
-#include "Scene.h"
-#include "CStatus.h"
+#	include "ServerText.h"
+#	include <set>
+#	include <vector>
+#	include "netPacket.h"
+#	include "Console.h"
+#	include "Scene.h"
+#	include "CStatus.h"
 
 extern Scene * scene;
 
@@ -206,6 +207,17 @@ void Client::recvPacket(char * wire, int size, int typeID)
 					}
 				}
 			}
+			break;
+		}
+		case NET_SVCL_TEXT:
+		{
+			net_svcl_text text;
+			memcpy(&text, buffer, sizeof(net_svcl_text));
+			// In this client's language (ROBO-322); a server line in the chat, as sayid and sayall show it
+			CString line("%s", lang::format(lang::tr("lang_server_says"), {{"text", servertext::render(text)}}).c_str());
+			console->add(line, false, false);
+			chatMessages.push_back(TimedMessage(line));
+			dksPlaySound(m_sfxChat, -1, 200);
 			break;
 		}
 	case NET_SVCL_PLAYER_UPDATE_STATS:

@@ -687,7 +687,8 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 					if (const char * which = validator.badSpawnWeapon(spawnRequest))
 					{
 						//--- Kick him so HARD!
-						console->sendCommand(CString("sayall %s is trying to hack his %s weapon! Kicked him", game->players[spawnRequest.playerID]->name.s, which));
+						console->add(CString("\x9> anti-cheat: %s, invalid %s weapon", game->players[spawnRequest.playerID]->name.s, which), true);
+						sendText(0, "lang_server_kickedWeapon", {{"player", game->players[spawnRequest.playerID]->name.s}});
 						scene->kick(spawnRequest.playerID);
 						return;
 					}

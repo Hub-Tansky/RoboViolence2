@@ -23,6 +23,7 @@
 #include "netPacket.h"
 #include "CCurl.h"
 #include "ReportGen.h"
+#include "ServerText.h"
 #include "Skins.h"
 #include <time.h>
 #include <fstream>
@@ -989,7 +990,7 @@ void Server::update(float delay)
 					if (game->players[i]->pingOverMax > maxTimeOverMaxPing)
 					{
 						//console->add(CString("\x3> Client exceeded max ping for over %.0f seconds", maxTimeOverMaxPing), true);
-						console->sendCommand(CString("sayid %d Maximum ping exceeded, moving to spectator", game->players[i]->playerID));
+						sendText(game->players[i]->babonetID, "lang_server_maxPing");
 						console->sendCommand(CString("moveid %d %d", PLAYER_TEAM_SPECTATOR,
 							game->players[i]->playerID));
 
@@ -1566,6 +1567,16 @@ void Server::nukePlayer(int i)
 		bb_serverSend((char*)&explosion, sizeof(net_svcl_explosion), NET_SVCL_EXPLOSION, 0);
 		game->radiusHit(game->players[i]->currentCF.position, gameVar.sv_nukeRadius, game->players[i]->playerID, WEAPON_NUCLEAR);
 	}
+}
+
+// A text players see, in each client's language (ROBO-322); babonetID 0 sends it to everyone
+void Server::sendText(int babonetID, const char* key, const lang::Args& args)
+{
+	if (!game || !isRunning)
+		return;
+	net_svcl_text msg = servertext::make(key, args);
+	console->add(CString("%s", msg.fallback), true); // data, not a format
+	bb_serverSend((char*)&msg, sizeof(net_svcl_text), NET_SVCL_TEXT, babonetID);
 }
 
 //

@@ -31,10 +31,13 @@ static void weaponWhitelist()
 		harness::deliver(c, NET_CLSV_SPAWN_REQUEST, spawn);
 		harness::tick();
 		CHECK(scene->server->game->players[slot] == nullptr);
-		bool told = false; // the kick message names the weapon
+		bool told = false; // everyone is told, as a language key with the player's name (ROBO-322)
 		for (const harness::SentPacket & p : harness::sent())
-			if (p.typeID == NET_CLSV_SVCL_CHAT)
-				told |= strstr(((const net_clsv_svcl_chat *)p.data.data())->message, w[0] == WEAPON_SMG ? "his secondary weapon" : "his primary weapon") != nullptr;
+			if (p.typeID == NET_SVCL_TEXT)
+			{
+				const net_svcl_text& text = *(const net_svcl_text*)p.data.data();
+				told |= strcmp(text.key, "lang_server_kickedWeapon") == 0 && strcmp(text.arg0Name, "player") == 0;
+			}
 		CHECK(told);
 		harness::disconnect(c);
 		harness::tick();
@@ -229,6 +232,12 @@ static void antiCheatLevels()
 		warnings += p.typeID == NET_SVCL_CONSOLE && p.destination == (INT4)c && strstr(p.data.data(), "Anti-cheat warning");
 	CHECK(verdicts[0] == ServerValidator::DROP && verdicts[1] == ServerValidator::DROP && warnings >= 1);
 	CHECK(verdicts[2] == ServerValidator::KICKED && scene->server->game->players[slot] == nullptr);
+	int kickTexts = 0; // everyone is told, as a language key with the rule's id (ROBO-322)
+	for (const harness::SentPacket& p : harness::sent())
+		kickTexts += p.typeID == NET_SVCL_TEXT && p.destination == 0 &&
+					 !strcmp(((const net_svcl_text*)p.data.data())->key, "lang_server_kickedAntiCheat") &&
+					 !strcmp(((const net_svcl_text*)p.data.data())->arg1Value, "chat flood");
+	CHECK(kickTexts == 1);
 	leave(c);
 	console->sendCommand("set sv_antiCheatWarn 5");
 	console->sendCommand("set sv_antiCheatKick 10");
@@ -591,6 +600,27 @@ static void rateLimits()
 	CHECK(relayed[1] == 8 && relayed[2] == 5);
 }
 
+// ROBO-322: a ping over sv_maxPing for 5 s moves the player to the spectators and tells them as a language key
+static void maxPingText()
+{
+	UINT4 c = harness::spawned(WEAPON_SMG);
+	console->sendCommand("set sv_maxPing 500");
+	harness::sent().clear();
+	for (int frame = 1; frame <= 7 * 30; ++frame) // no pong: the server drops a client only after 300 frames without one
+	{
+		player(c)->babySitTime = 0; // past the 5 s after a spawn
+		player(c)->ping = 100; // 3300 ms in the server's units (ping * 33)
+		harness::tick();
+	}
+	console->sendCommand("set sv_maxPing 0");
+	int told = 0;
+	for (const harness::SentPacket& p : harness::sent())
+		told += p.typeID == NET_SVCL_TEXT && p.destination == (INT4)c &&
+				!strcmp(((const net_svcl_text*)p.data.data())->key, "lang_server_maxPing");
+	CHECK(told >= 1 && player(c)->teamID == PLAYER_TEAM_SPECTATOR);
+	leave(c);
+}
+
 int main(int, char ** argv)
 {
 	if (!harness::start(argv[0])) return 1;
@@ -605,6 +635,7 @@ int main(int, char ** argv)
 	weaponRules();
 	movementRules();
 	rateLimits();
+	maxPingText();
 	harness::stop();
 	if (harness::failures() == 0) std::printf("ok: validator\n");
 	return harness::failures() ? 1 : 0;

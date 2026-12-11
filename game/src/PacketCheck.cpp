@@ -86,6 +86,7 @@ namespace packet
 			{NET_SVCL_VOTE_RESULT, sizeof(net_svcl_vote_result), {}, {}},
 			{NET_SVCL_UPDATE_VOTE, sizeof(net_svcl_update_vote), {}, {}},
 			{NET_SVCL_MSG, sizeof(net_svcl_msg), {}, {END(net_svcl_msg, message)}},
+			{NET_SVCL_TEXT, sizeof(net_svcl_text), {}, {END(net_svcl_text, key), END(net_svcl_text, arg0Name), END(net_svcl_text, arg0Value), END(net_svcl_text, arg1Name), END(net_svcl_text, arg1Value), END(net_svcl_text, fallback)}},
 			{NET_SVCL_PLAYER_UPDATE_STATS, sizeof(net_svcl_player_update_stats), {F(net_svcl_player_update_stats, playerID, Slot)}, {}},
 			{NET_CLSV_SVCL_VOTE_REQUEST, sizeof(net_clsv_svcl_vote_request), {F(net_clsv_svcl_vote_request, playerID, Slot)}, {END(net_clsv_svcl_vote_request, vote)}},
 			{NET_CLSV_SVCL_PLAYER_SHOOT_MELEE, sizeof(net_clsv_svcl_player_shoot_melee), {F(net_clsv_svcl_player_shoot_melee, playerID, Slot)}, {}},

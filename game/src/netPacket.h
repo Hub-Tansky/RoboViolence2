@@ -411,6 +411,19 @@ struct net_svcl_msg
 	char message[49+80+1]; // Null terminated string. De 79 + \0 caract�res
 };
 
+// ROBO-322: a text players see, as an en.pot key (lang_server_*), named arguments and the server's English for a
+// client whose en.pot lacks the key (game/src/ServerText.h). Older clients drop the unknown type.
+#define NET_SVCL_TEXT 135
+struct net_svcl_text
+{
+	char key[32];
+	char arg0Name[12]; // placeholder name without braces; "" for none
+	char arg0Value[32];
+	char arg1Name[12];
+	char arg1Value[32];
+	char fallback[128];
+};
+
 #define NET_SVCL_PLAYER_UPDATE_STATS 133
 struct net_svcl_player_update_stats
 {
@@ -623,6 +636,7 @@ static_assert(sizeof(net_svcl_flame_stick_to_player) == 3, "net_svcl_flame_stick
 static_assert(sizeof(net_svcl_update_vote) == 2, "net_svcl_update_vote wire size");
 static_assert(sizeof(net_svcl_vote_result) == 1, "net_svcl_vote_result wire size");
 static_assert(sizeof(net_svcl_msg) == 132, "net_svcl_msg wire size");
+static_assert(sizeof(net_svcl_text) == 248, "net_svcl_text wire size");
 static_assert(sizeof(net_svcl_player_update_stats) == 15, "net_svcl_player_update_stats wire size");
 static_assert(sizeof(net_clsv_svcl_player_info) == 102, "net_clsv_svcl_player_info wire size");
 static_assert(sizeof(net_clsv_svcl_chat) == 131, "net_clsv_svcl_chat wire size");

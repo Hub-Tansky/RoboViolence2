@@ -88,6 +88,7 @@ set(BV2_GAME_SOURCES
   src/ServerCTF.cpp
   src/ServerRecv.cpp
   src/ServerSnD.cpp
+  src/ServerText.cpp
   src/ServerValidator.cpp
   src/UiGrid.cpp
   src/UiKit.cpp
@@ -121,6 +122,7 @@ set(BV2_SERVER_SOURCES
   src/GameSpawn.cpp
   src/GameVar.cpp
   src/Helper.cpp
+  src/Lang.cpp
   src/Map.cpp
   src/MapRender.cpp
   src/MemIO.cpp
@@ -137,6 +139,7 @@ set(BV2_SERVER_SOURCES
   src/ServerCTF.cpp
   src/ServerRecv.cpp
   src/ServerSnD.cpp
+  src/ServerText.cpp
   src/ServerValidator.cpp
   src/Weapon.cpp
   src/main.cpp
