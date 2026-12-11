@@ -814,6 +814,7 @@ game/src/netPacket.h	net_svcl_update_vote wire size
 game/src/netPacket.h	net_svcl_vote_result wire size
 game/src/netPacket.h	proof size
 game/src/netPacket.h	net_svcl_text wire size
+game/src/netPacket.h	a player name fits an argument
 game/src/screengrab.cpp	Damage:%f\n
 game/src/screengrab.cpp	Deaths:%d\n
 game/src/screengrab.cpp	FlagAttempts:%d\n
