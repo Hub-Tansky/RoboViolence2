@@ -1,8 +1,9 @@
-# Robo Violence 2 strings: copy to <ll>.po or <ll>_<CC>.po (content/languages/README.md).
-# Generated from en.lang by tools/lang-to-pot.py; don't edit.
+# Robo Violence 2 English strings: the source of every language (content/languages/README.md, ADR ROBO-317).
+# Translators: copy to <ll>.po or <ll>_<CC>.po and fill each msgstr.
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgctxt "lang_gameName"
 msgid "Robo Violence 2"
@@ -69,7 +70,7 @@ msgid "Server disconnected"
 msgstr ""
 
 msgctxt "lang_dead"
-msgid "Dead"
+msgid "(Dead)"
 msgstr ""
 
 msgctxt "lang_team"
@@ -77,11 +78,11 @@ msgid "Team"
 msgstr ""
 
 msgctxt "lang_joinedTheGame"
-msgid "%s\x8 joined the game"
+msgid "{player}{reset} joined the game"
 msgstr ""
 
 msgctxt "lang_playerDisconnected"
-msgid "%s\x8 disconnected"
+msgid "{player}{reset} disconnected"
 msgstr ""
 
 msgctxt "lang_player"
@@ -89,23 +90,23 @@ msgid "Player"
 msgstr ""
 
 msgctxt "lang_playerChangedHisNameFor"
-msgid "Player %s\x8 changed his name for %s"
+msgid "{oldName}{reset} is now {newName}"
 msgstr ""
 
 msgctxt "lang_returnBlueFlag"
-msgid "\x1%s\x8 returned the blue flag"
+msgid "{blue}{player}{reset} returned the blue flag"
 msgstr ""
 
 msgctxt "lang_returnRedFlag"
-msgid "\x4%s\x8 returned the red flag"
+msgid "{red}{player}{reset} returned the red flag"
 msgstr ""
 
 msgctxt "lang_tookBlueFlag"
-msgid "\x4%s\x8 took the blue flag"
+msgid "{red}{player}{reset} took the blue flag"
 msgstr ""
 
 msgctxt "lang_tookRedFlag"
-msgid "\x1%s\x8 took the red flag"
+msgid "{blue}{player}{reset} took the red flag"
 msgstr ""
 
 msgctxt "lang_redScore"
@@ -121,11 +122,11 @@ msgid "Reloading"
 msgstr ""
 
 msgctxt "lang_spawnIn"
-msgid "Spawn in %i:%02i"
+msgid "Spawn in {minutes}:{seconds}"
 msgstr ""
 
 msgctxt "lang_pressToRespawn"
-msgid "Press use key [%s] to respawn"
+msgid "Press use key [{key}] to respawn"
 msgstr ""
 
 msgctxt "lang_blueTeamWin"
@@ -185,15 +186,15 @@ msgid "Press F10 to cancel"
 msgstr ""
 
 msgctxt "lang_goesSpectator"
-msgid "%s\x8 goes spectator"
+msgid "{player}{reset} goes spectator"
 msgstr ""
 
 msgctxt "lang_joinBlueTeamP"
-msgid "%s\x1 joins blue team"
+msgid "{player}{blue} joins blue team"
 msgstr ""
 
 msgctxt "lang_joinRedTeamP"
-msgid "%s\x4 joins red team"
+msgid "{player}{red} joins red team"
 msgstr ""
 
 msgctxt "lang_blueTeamC"
@@ -205,7 +206,7 @@ msgid "RED TEAM"
 msgstr ""
 
 msgctxt "lang_freeForAllC"
-msgid "FREE FOR ALL %i"
+msgid "FREE FOR ALL {score}"
 msgstr ""
 
 msgctxt "lang_spectatorC"
@@ -233,11 +234,11 @@ msgid "Friendly Fire"
 msgstr ""
 
 msgctxt "lang_version"
-msgid "version: %s"
+msgid "version: {version}"
 msgstr ""
 
 msgctxt "lang_connectionFailed"
-msgid "\x4 Connection Failed! \x8 Check IP Address"
+msgid "{red} Connection Failed! {reset} Check IP Address"
 msgstr ""
 
 msgctxt "lang_back"
@@ -313,11 +314,11 @@ msgid "Force Respawn"
 msgstr ""
 
 msgctxt "lang_no"
-msgid "\x4No"
+msgid "{red}No"
 msgstr ""
 
 msgctxt "lang_yes"
-msgid "\x2Yes"
+msgid "{green}Yes"
 msgstr ""
 
 msgctxt "lang_reflectDamage"
@@ -389,11 +390,11 @@ msgid "IP Adress"
 msgstr ""
 
 msgctxt "lang_canRefreshIn"
-msgid "Can refresh in %i sec"
+msgid "Can refresh in {seconds} sec"
 msgstr ""
 
 msgctxt "lang_nbGamesRefreshed"
-msgid "%i of %i"
+msgid "{done} of {total}"
 msgstr ""
 
 msgctxt "lang_noGameFound"
@@ -623,3 +624,9 @@ msgstr ""
 msgctxt "lang_incorrectName"
 msgid "Your player name must contain at least 2 characters\nand should not be \"Unnamed Babo\".\nPlease change it now."
 msgstr ""
+
+msgctxt "lang_autobalanceIn"
+msgid "Autobalance in {n} second"
+msgid_plural "Autobalance in {n} seconds"
+msgstr[0] ""
+msgstr[1] ""

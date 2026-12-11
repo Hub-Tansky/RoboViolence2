@@ -14,7 +14,6 @@ The game: client, listen server, dedicated server and map editor from one codeba
 
 ## Gotchas
 
-- Keep the legacy `.lang` loader until the `en.po` workflow replaces `content/languages/en.lang` as the source for `en.pot` (ROBO-285). Record the removal in an ADR.
 - Sixteen old-menu `.cpp` files (`MainMenu.cpp`, `Menu.cpp`, `CreateGame.cpp`, ...) were not in the Visual Studio project and are not built. Treat them as dead.
 - The package (runtime dir) provides `main/` ([ADR 0005](../docs/decisions/0005-runtime-main-data-root.md)); the build creates `build/<preset>/runtime/`.
 - `BV2_DATA_DIR` may name a pack (holding `main/pack.tsv`) as the data root; anything else is refused, and nothing looks for BV2 data ([ADR ROBO-279](../docs/decisions/ROBO-279-remove-bv2-data-paths.md)). Launch scripts, languages and `bv2.example.cfg` come from the package via `bv2::contentFile` ([ADR 0016](../docs/decisions/0016-player-data-lookup-and-package-content.md)), and the game's own maps (`content/maps`) are read after the pref dir and data root by `bv2::mapFileForRead` ([ADR 0054](../docs/decisions/0054-game-ships-its-own-maps.md)). `--placeholders` plays on the base pack alone.

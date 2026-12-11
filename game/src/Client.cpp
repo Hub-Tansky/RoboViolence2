@@ -1044,7 +1044,7 @@ void Client::sayall(CString message)
 			// On insert son état (mort)
 			if (game->thisPlayer->status == PLAYER_STATUS_DEAD && game->thisPlayer->teamID != PLAYER_TEAM_SPECTATOR)
 			{
-				message.insert(CString("(%s)", gameVar.lang_dead.s).s, 0);
+				message.insert(gameVar.lang_dead.s, 0);
 			}
 
 			// On insert la couleur dépendament du team
@@ -1116,7 +1116,7 @@ void Client::sayteam(CString message)
 				// On insert son état (mort)
 				if (game->thisPlayer->status == PLAYER_STATUS_DEAD)
 				{
-					message.insert(CString("(%s)", gameVar.lang_dead.s).s, 0);
+					message.insert(gameVar.lang_dead.s, 0);
 				}
 			}
 

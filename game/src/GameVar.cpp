@@ -1147,15 +1147,15 @@ bool GameVar::reloadLanguage()
 		languageFile = ""; // saved back empty, so the old default goes for good (PNS-47)
 		file = lang::pickFile(dirs, osLocales());
 	}
-	else file = bv2::contentFile(file); // a saved "main/languages/en.lang" is the package's, as in pickFile
-	lang::Texts texts;
-	languageLoaded = lang::load(dir, file, texts);
+	else
+		file = bv2::contentFile(file); // a saved "main/languages/<ll>.po" is the package's, as in pickFile
+	lang::Catalog catalog;
+	languageLoaded = lang::load(dir, file, catalog);
 	if (!languageLoaded) return false;
-	for (int i=0;i<(int)langs.size();++i)
-	{
-		lang::Texts::const_iterator it = texts.find(langs[i].varName.s);
-		if (it != texts.end()) *(langs[i].varPtr) = CString("%s", it->second.c_str());
-	}
+	lang::use(catalog);
+	for (int i = 0; i < (int)langs.size(); ++i)
+		if (const char* text = lang::find(langs[i].varName.s)) // a member en.pot lacks stays empty
+			*(langs[i].varPtr) = CString("%s", text);
 	weapons[WEAPON_DUAL_MACHINE_GUN]->weaponName = lang_dualMachineGun;
 	weapons[WEAPON_SMG]->weaponName = lang_subMachineGun;
 	weapons[WEAPON_CHAIN_GUN]->weaponName = lang_changGun;

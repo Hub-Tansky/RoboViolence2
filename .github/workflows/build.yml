@@ -127,7 +127,7 @@ jobs:
           dir="$(cygpath -u "$RUNNER_TEMP")/rv2-install"
           setup() { ./out/roboviolence2-${{ matrix.preset }}-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART "/DIR=$(cygpath -m "$dir")"; }
           setup
-          ls "$dir/bv2.exe" "$dir/bv2dedicated.exe" "$dir/main/languages/en.lang" "$dir/licenses/sqlite3.txt" "$dir/master.db" > /dev/null
+          ls "$dir/bv2.exe" "$dir/bv2dedicated.exe" "$dir/main/languages/en.pot" "$dir/licenses/sqlite3.txt" "$dir/master.db" > /dev/null
           echo kept >> "$dir/master.db"
           setup
           tail -c 5 "$dir/master.db" | grep -q kept

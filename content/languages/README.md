@@ -4,22 +4,28 @@ The game's strings. Format and fallback: [ADR 0011](../../docs/decisions/0011-ge
 
 | File | Role |
 |---|---|
-| `en.lang` | English, the source and per-key fallback (`key<TAB>text`, ends with `END`) |
-| `en.pot` | Template for translators, generated: `python3 tools/lang-to-pot.py` after editing `en.lang` |
+| `en.pot` | English, the source and per-key fallback; edit it by hand ([ADR ROBO-317](../../docs/decisions/ROBO-317-en-pot-source-plurals-placeholders-tags.md)) |
 | `<ll>.po`, `<ll>_<CC>.po` | Translations (gettext PO, UTF-8) |
+
+## Text rules (en.pot and every translation)
+
+- Placeholders are named: `{player} joined the game`. A translation may move them but must keep every one and add none.
+- Colours are tags: `{blue} {green} {cyan} {red} {pink} {orange} {grey} {yellow}`, `{reset}` back to white. Keep the same tags; `\x` escapes (the old format) make the whole file fail to load: rewrite them as tags.
+- Plurals: `msgid_plural` in `en.pot`; a translation sets `Plural-Forms` in its header and fills `msgstr[0]` to `msgstr[n-1]` in that order. `{n}` is the count.
+- No sentences built from pieces and no gendered wording about players (`{oldName} is now {newName}`, not "changed his name").
+- In code: `lang::tr("lang_x")`, `lang::format(text, {{"player", name}})`, `lang::trn("lang_x", count)` (`game/src/Lang.h`).
 
 ## Add a language
 
 1. Copy `en.pot` to `<ll>.po` (ISO 639-1, e.g. `pl.po`), or `<ll>_<CC>.po` for a regional variant (`pt_BR.po`).
 2. Translate in [Poedit](https://poedit.net/) or Weblate: fill each `msgstr`. Leave `msgctxt` (the key) and `msgid` (the English) unchanged. An empty `msgstr` shows the English text.
-3. Keep the placeholders (`%s`, `%i`, `%02i`, …) in the same order: the game skips a translation that changes them, and the check fails. Keep `\n` line breaks and the colour codes `\x1`–`\x9` (one digit; `\x8` resets the colour).
-4. Run `python3 tools/lang-check.py`: it rejects invalid PO, unknown keys and changed placeholders, warns about characters the font lacks, and lists untranslated keys.
+3. Run `python3 tools/lang-check.py`: it rejects invalid PO, unknown keys, changed placeholders, tags or plural forms, warns about characters the font lacks, and lists untranslated keys.
 
 ## How the game picks a language
 
-- `languageFile ""` (the default): the OS languages in preference order; for each, `<ll>_<CC>` then `<ll>`, `.po` before `.lang`; English if none matches.
-- `languageFile "main/languages/<file>"` in the config always wins (`.po` or `.lang`). Builds before step 13 saved `languageFile "main/languages/en.lang"`; the game now treats that value as `""` and saves it back empty (PNS-47).
-- Every key missing from the chosen file shows in English.
+- `languageFile ""` (the default): the OS languages in preference order; for each, `<ll>_<CC>.po` then `<ll>.po`; English if none matches. An English locale (`en`, `en_*`) earlier in the list picks English (`en.pot`) and ends the search; a regional English PO needs `languageFile`.
+- `languageFile "main/languages/<file>.po"` in the config always wins. A saved `.lang` path (the old format) counts as `""` and is saved back empty (PNS-47).
+- Every key or plural form missing from the chosen file shows in English.
 - The files are read from the package's `main/languages/`, then from the data root's; for the same name the package wins ([ADR 0016](../../docs/decisions/0016-player-data-lookup-and-package-content.md)).
 
 ## Glyph limit

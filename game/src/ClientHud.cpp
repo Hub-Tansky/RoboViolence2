@@ -3,6 +3,7 @@
 // beside the minimap (Game::renderMiniMap). Lengths are 1080p mock-up pixels times R, on the whole grid.
 
 #include "Client.h"
+#include "Lang.h"
 #include "HudText.h"
 #include "KeyManager.h"
 #include "UiGrid.h"
@@ -50,7 +51,7 @@ CString Client::respawnLine()
 	if (!p || p->status != PLAYER_STATUS_DEAD || p->spawnRequested || (p->teamID != PLAYER_TEAM_BLUE && p->teamID != PLAYER_TEAM_RED))
 		return "";
 	if (p->timeToSpawn > 0)
-		return CString(gameVar.lang_spawnIn.s, ((int)p->timeToSpawn + 1) / 60, ((int)(p->timeToSpawn + 1) % 60));
+		return CString("%s", lang::format(gameVar.lang_spawnIn.s, {{"minutes", std::to_string(((int)p->timeToSpawn + 1) / 60)}, {"seconds", CString("%02i", (int)(p->timeToSpawn + 1) % 60).s}}).c_str());
 	if (!gameVar.sv_forceRespawn)
 		return CString("Press %s to spawn", keyManager.getKeyName(gameVar.k_shoot).s);
 	return "";
@@ -148,7 +149,7 @@ void Client::renderHud()
 	if (!showMenu && !respawn.isNull())
 		k::text(respawn.s, W / 2, 300 * R, 49 * R, k::HEADING, k::INK, k::CENTRE, true);
 	if (gameVar.sv_autoBalance && autoBalanceTimer > 0 && blink < .25f)
-		k::text(CString("Autobalance in %i seconds", (int)autoBalanceTimer).s, W / 2, 48 * R, 43 * R, k::HEADING, k::AMBER, k::CENTRE, true);
+		k::text(lang::trn("lang_autobalanceIn", (long)autoBalanceTimer).c_str(), W / 2, 48 * R, 43 * R, k::HEADING, k::AMBER, k::CENTRE, true);
 
 	//--- Chat, then the event feed above it, right of the minimap, newest at the bottom
 	const float fx = 331 * R, chatSize = (float)gameVar.r_chatTextSize * R, eventSize = (float)gameVar.r_eventTextSize * R;

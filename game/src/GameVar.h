@@ -539,7 +539,7 @@ public:
 	CString lang_language;
 	CString lang_incorrectName;
 
-	// List des variables lang_ pour loader rapidement d'un fichier .lang
+	// The lang_ members, filled from the catalog by reloadLanguage
 	std::vector<SLangText> langs;
 #endif
 	//--- Les visual components
@@ -565,7 +565,7 @@ public:
 	void sendOne(char * varName, UINT4 babonetID);
 #ifndef CONSOLE
 	bool languageLoaded;
-	// Load languageFile (relative to the data root; empty: the OS language) over en.lang and refresh the weapon names;
+	// Load languageFile (relative to the data root; empty: the OS language) over en.pot and refresh the weapon names;
 	// call after pathsInit()
 	bool reloadLanguage();
 	bool isLanguageLoaded();
