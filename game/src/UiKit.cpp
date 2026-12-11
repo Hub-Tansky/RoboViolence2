@@ -1,5 +1,6 @@
 // The noir interface kit (ROBO-263, UiKit.h). Shapes follow round 7's mockups.js, sizes in 1080p pixels times R.
 #include "UiKit.h"
+#include "FontCodes.h"
 #include "AssetRegistry.h"
 #include "HudText.h"
 #include "UiGrid.h"
@@ -375,9 +376,7 @@ namespace ui
 		void pageTitle(const char* title, const char* description, float x, float y)
 		{
 			CString upper(title);
-			for (int i = 0; i < upper.len(); ++i)
-				if (upper.s[i] >= 'a' && upper.s[i] <= 'z')
-					upper.s[i] = (char)(upper.s[i] - 'a' + 'A');
+			bv2::upperFontText(upper.s);
 			text(upper.s, x, y + 25 * R, 72 * R, TITLE);
 			text(description, x, y + 102 * R, 27 * R, BODY, DIM);
 		}

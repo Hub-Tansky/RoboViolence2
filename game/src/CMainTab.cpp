@@ -59,12 +59,12 @@ CMainTab::CMainTab(CControl * in_parent)
 		page->noFill = true;
 
 	// Resume sits in the footer while a game runs (Client.cpp enables it)
-	btn_resume = new CControl(parent, CVector2i(0, 0), CVector2i((int)(198 * ui::kit::R), (int)(55 * ui::kit::R)), "Resume game", this, "BUTTON");
+	btn_resume = new CControl(parent, CVector2i(0, 0), CVector2i((int)(198 * ui::kit::R), (int)(55 * ui::kit::R)), lang::tr("lang_menu_resumeGame"), this, "BUTTON");
 	btn_resume->look = CControl::LOOK_PRIMARY;
 	btn_resume->enable = false;
 
 	//--- The tabs, centred under the title as in round 7: widths follow the labels, one gap between them
-	const char* labels[6] = {"Game browser", "Appearance", "Options", "Host game", "Map editor", "Quit"};
+	const char* labels[6] = {lang::tr("lang_menu_gameBrowser"), lang::tr("lang_menu_appearance"), lang::tr("lang_options"), lang::tr("lang_menu_hostGame"), lang::tr("lang_menu_mapEditor"), lang::tr("lang_quit")};
 	CControl** tabs[6] = {&btn_browser, &btn_profile, &btn_option, &btn_create, &btn_editor, &btn_quit};
 	const float size = 34 * ui::kit::R, padding = 9 * ui::kit::R, gap = 22 * ui::kit::R;
 	float widths[6], total = 5 * gap;
@@ -143,7 +143,7 @@ void CMainTab::renderShell()
 	}
 	k::flat(0, 0, W, 179 * R, k::PANEL, .91f);
 	k::line(0, 178 * R, W);
-	k::text("ROBO VIOLENCE 2", W / 2, 28 * R, 66 * R, k::TITLE, k::INK, k::CENTRE);
+	k::text(lang::tr("lang_menu_roboViolence2"), W / 2, 28 * R, 66 * R, k::TITLE, k::INK, k::CENTRE);
 
 	// footer: the version on the right of the content column, Resume on its left while a game runs
 	const float width = std::min(W - 180 * R, 1540 * R), left = (W - width) / 2;

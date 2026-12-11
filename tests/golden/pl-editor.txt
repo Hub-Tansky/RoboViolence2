@@ -1,0 +1,8 @@
+# ROBO-021, test Polish (tests/data/pl.po): the map editor on a new 32 x 32 map (tool and file rows, status line)
+# Known overflow (Polish longer than the box) stays until ROBO-319 shrinks or ellipsizes it: expect an update then
+expect-scene menu
+edit PlTest 32 32
+expect-scene editor
+wait 2
+screenshot pl-editor
+wait 1

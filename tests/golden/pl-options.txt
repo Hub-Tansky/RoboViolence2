@@ -1,0 +1,9 @@
+# ROBO-021, test Polish (tests/data/pl.po) applied at run time: start in English on Options > Video & audio, set
+# languageFile as the Language field does; the menus rebuild in Polish, with the Language field under Resolution
+expect-scene menu
+menutab video
+wait 1
+set languageFile "{tests}/data/pl.po"
+wait 2
+screenshot pl-options
+wait 1

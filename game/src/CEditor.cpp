@@ -17,6 +17,7 @@
 */
 
 #include "UiKit.h"
+#include "Lang.h"
 #include "AssetRegistry.h"
 
 #ifndef CONSOLE
@@ -47,7 +48,7 @@ CEditor::CEditor(CControl * in_parent, CControl * in_alignTo)
 
 	const int lx = u(24), lw = u(532);
 	txt_filter = new CControl(instance, CVector2i(lx, u(245)), CVector2i(lw, u(46)), "", this, "EDIT");
-	txt_filter->placeholder = "Filter by name";
+	txt_filter->placeholder = lang::tr("lang_editor_filterByName");
 	txt_filter->fontSize = 24 * ui::kit::R;
 	pnl_list = new CControl(instance, CVector2i(lx, u(245 + 61)), CVector2i(lw, u(407)), "", this, "FRAME");
 	pnl_list->noFill = true;
@@ -65,10 +66,10 @@ CEditor::CEditor(CControl * in_parent, CControl * in_alignTo)
 	selected = -1;
 	select(0);
 
-	btn_open = new CControl(parent, CVector2i(0, 0), CVector2i(u(198), u(55)), "Open map", this, "BUTTON");
+	btn_open = new CControl(parent, CVector2i(0, 0), CVector2i(u(198), u(55)), lang::tr("lang_editor_openMap"), this, "BUTTON");
 	btn_open->look = CControl::LOOK_PRIMARY;
 	action = btn_open;
-	btn_new = new CControl(parent, CVector2i(0, 0), CVector2i(u(159), u(55)), "New map", this, "BUTTON");
+	btn_new = new CControl(parent, CVector2i(0, 0), CVector2i(u(159), u(55)), lang::tr("lang_editor_newMap"), this, "BUTTON");
 	secondaryAction = btn_new;
 
 	animY = 0;
@@ -127,9 +128,9 @@ void CEditor::Paint(CControl* control)
 	const float R = k::R, x = (float)control->pos[0], y = (float)control->pos[1], w = (float)control->size[0], h = (float)control->size[1];
 	if (control == instance)
 	{
-		k::pageTitle("Map editor", "Create a blank map or open an installed map to edit.", x, y);
+		k::pageTitle(lang::tr("lang_menu_mapEditor"), lang::tr("lang_editor_createABlankMapOr"), x, y);
 		k::plate(x, y + 167 * R, 580 * R, 570 * R, k::PANEL, &k::STEEL, .93f);
-		k::text("Installed maps", x + 24 * R, y + 184 * R, 37 * R, k::HEADING);
+		k::text(lang::tr("lang_editor_installedMaps"), x + 24 * R, y + 184 * R, 37 * R, k::HEADING);
 		k::line(x + 24 * R, y + 229 * R, x + 556 * R);
 
 		// the filter hides the rows whose name lacks its text, and closes the gaps
@@ -147,7 +148,7 @@ void CEditor::Paint(CControl* control)
 
 		const float px = x + 605 * R, pw = w - 605 * R, ix = px + 24 * R, iw = pw - 48 * R, iy = y + 245 * R;
 		k::plate(px, y + 167 * R, pw, 570 * R, k::PANEL, &k::STEEL, .93f);
-		k::text("Map preview", ix, y + 184 * R, 37 * R, k::HEADING);
+		k::text(lang::tr("lang_editor_mapPreview"), ix, y + 184 * R, 37 * R, k::HEADING);
 		k::line(ix, y + 229 * R, ix + iw);
 		k::plate(ix, iy, iw, 273 * R, k::RAISED);
 		if (selected < 0)
@@ -157,10 +158,10 @@ void CEditor::Paint(CControl* control)
 		k::imagePart(preview, ix + 20 * R + (fw - mw * scale) / 2, iy + 18 * R + (fh - mh * scale) / 2, mw * scale, mh * scale, 0, 1 - previewCorner[1],
 					 previewCorner[0], 1);
 		k::text(mapNames[selected].s, ix, iy + 289 * R, 37 * R, k::HEADING);
-		k::text("Author", ix, iy + 335 * R, 22 * R, k::BODY, k::DIM);
-		k::text(previewAuthor.isNull() ? "Unknown" : previewAuthor.s, ix + 172 * R, iy + 333 * R, 25 * R);
-		k::text("Size", ix, iy + 376 * R, 22 * R, k::BODY, k::DIM);
-		k::text(CString("%i x %i tiles", previewSize[0], previewSize[1]).s, ix + 172 * R, iy + 374 * R, 25 * R);
+		k::text(lang::tr("lang_editor_author"), ix, iy + 335 * R, 22 * R, k::BODY, k::DIM);
+		k::text(previewAuthor.isNull() ? lang::tr("lang_editor_unknown") : previewAuthor.s, ix + 172 * R, iy + 333 * R, 25 * R);
+		k::text(lang::tr("lang_editor_size"), ix, iy + 376 * R, 22 * R, k::BODY, k::DIM);
+		k::text(lang::format(lang::tr("lang_editor_sizeTiles"), {{"width", std::to_string(previewSize[0])}, {"height", std::to_string(previewSize[1])}}).c_str(), ix + 172 * R, iy + 374 * R, 25 * R);
 		return;
 	}
 	for (int i = 0; i < (int)rows.size(); ++i)

@@ -67,6 +67,31 @@ namespace bv2
 		return -1;
 	}
 
+	// Upper case of a code point this table holds (ASCII, Latin-1, Latin Extended-A), or the code point itself
+	inline unsigned int upperCodepoint(unsigned int c)
+	{
+		if ((c >= 'a' && c <= 'z') || (c >= 0xE0 && c <= 0xFE && c != 0xF7))
+			return c - 32;
+		if (c == 0x131) // dotless i
+			return 'I';
+		const bool oddUpper = (c >= 0x139 && c <= 0x148) || (c >= 0x179 && c <= 0x17E); // pairs start on an odd code point
+		if (c >= 0x100 && c <= 0x17F && c % 2 == (oddUpper ? 0u : 1u))
+			return c - 1;
+		return c;
+	}
+
+	// Font-byte text in upper case, in place (ROBO-021: button labels and titles in any language); colour bytes stay
+	inline void upperFontText(char* text)
+	{
+		for (; *text; ++text)
+		{
+			const unsigned int c = fontByteCodepoint((unsigned char)*text);
+			const int b = c ? fontByteFor(upperCodepoint(c)) : -1;
+			if (b > 0)
+				*text = (char)b;
+		}
+	}
+
 	// Font byte for a typed code point, or 0 when it is a control character or has no glyph
 	inline unsigned int typedFontByte(unsigned int c)
 	{

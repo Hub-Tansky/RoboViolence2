@@ -17,6 +17,7 @@
 */
 
 #include "AssetRegistry.h"
+#include "Lang.h"
 #include "UiGrid.h"
 
 #ifndef CONSOLE
@@ -133,7 +134,7 @@ void Key::onClic()
 	{
 		dksPlaySound(m_sfxClic, -1, 200);
 		m_isWaitingForKey = true;
-		changeCaption("\x4HIT KEY");
+		changeCaption(lang::tr("lang_options_hitKey"));
 	}
 }
 #endif

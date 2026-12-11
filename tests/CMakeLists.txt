@@ -413,6 +413,7 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release" AND TARGET bv2 AND TARGET bv2dedicated AN
   add_test(NAME split_symbols COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_split_symbols.py "${BV2_RUNTIME_DIR}" "${BV2_TEST_SCRATCH}")
 endif()
 add_test(NAME lang_check COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_lang_check.py "${BV2_TEST_SCRATCH}")
+add_test(NAME lang_literals COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_lang_literals.py "${BV2_TEST_SCRATCH}")
 add_test(NAME osv_vcpkg COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_osv_vcpkg.py "${BV2_TEST_SCRATCH}")
 
 # Phase T3: the autotest runner, then the client on autotest scripts (Linux under Xvfb, so only where it is installed;
@@ -470,7 +471,7 @@ endif()
 
 # Phase T7: screenshots against tests/golden/*.png (screenshots.py; Xvfb, so Linux only: goldens are Mesa llvmpipe frames)
 if(TARGET bv2 AND ROBOVIOLENCE2_XVFB AND NOT APPLE)
-  foreach(shot main-menu welcome options scoreboard appearance desktop options-custom art-pack-menu art-pack-game art-pack-appearance)
+  foreach(shot main-menu welcome options scoreboard appearance desktop options-custom art-pack-menu art-pack-game art-pack-appearance pl-main-menu pl-options pl-scoreboard pl-editor)
     add_test(NAME screenshot_${shot} COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/screenshots.py $<TARGET_FILE:bv2> "${BV2_TEST_SCRATCH}/screenshots" ${shot})
     set_tests_properties(screenshot_${shot} PROPERTIES TIMEOUT 180 RESOURCE_LOCK bv2_server_port)
   endforeach()

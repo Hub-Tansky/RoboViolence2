@@ -25,11 +25,11 @@ namespace bv2
 									 "face14", "face15", "face16", "face18", "face20", "face21", "face22", "face23", "face25"};
 		const int FACE_COUNT = (int)(sizeof(FACES) / sizeof(FACES[0]));
 		// Their names on the Appearance page (GUI round 7), in the same order
-		const char* const FACE_NAMES[] = {"Fractured Porcelain", "Redline Brow", "Salvaged Jaw", "Amber Obsidian",
-										  "Tungsten Goggles", "Veteran Iron", "Ivory Serenity", "Neon Temple",
-										  "Triple Aperture", "Half-Lit", "Furnace Frown", "Pressure Mask",
-										  "Crosshair Eye", "Copper Smile", "Twin Shutters", "Porcelain Fault",
-										  "Brass Monocle"};
+		const char* const FACE_NAMES[] = {"lang_skin_fracturedPorcelain", "lang_skin_redlineBrow", "lang_skin_salvagedJaw", "lang_skin_amberObsidian",
+										  "lang_skin_tungstenGoggles", "lang_skin_veteranIron", "lang_skin_ivorySerenity", "lang_skin_neonTemple",
+										  "lang_skin_tripleAperture", "lang_skin_halfLit", "lang_skin_furnaceFrown", "lang_skin_pressureMask",
+										  "lang_skin_crosshairEye", "lang_skin_copperSmile", "lang_skin_twinShutters", "lang_skin_porcelainFault",
+										  "lang_skin_brassMonocle"};
 		inline std::string displayName(const std::string& name)
 		{
 			for (int i = 0; i < FACE_COUNT; ++i)

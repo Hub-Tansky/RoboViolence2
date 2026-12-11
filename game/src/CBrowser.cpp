@@ -17,6 +17,7 @@
 */
 
 #include "UiKit.h"
+#include "Lang.h"
 #include "AssetRegistry.h"
 
 #ifndef CONSOLE
@@ -71,26 +72,26 @@ CBrowser::CBrowser(CControl * in_parent, CControl * in_alignTo)
 	instance->noFill = true;
 	instance->scrolls = false;
 
-	btn_refresh = new CControl(instance, CVector2i(w - u(158), u(157)), CVector2i(u(158), u(46)), "Refresh", this, "BUTTON");
+	btn_refresh = new CControl(instance, CVector2i(w - u(158), u(157)), CVector2i(u(158), u(46)), lang::tr("lang_browser_refresh"), this, "BUTTON");
 	btn_refresh->icon = "refresh";
 
 	// the table body under its header row (Paint), four rows tall; its scroll bar sits right of the table
 	lst_browseList = new CControl(instance, CVector2i(0, u(268)), CVector2i(w + 20, u(4 * 59)), "", this, "LISTBOX");
 	lst_browseList->noFill = true;
 
-	instance->addText(CVector2i(0, u(574)), CVector2i(w, u(28)), "Join private server by entering a server address and port.", 22 * ui::kit::R);
-	instance->addText(CVector2i(0, u(616)), CVector2i(split, u(28)), "Server IP address", 22 * ui::kit::R);
+	instance->addText(CVector2i(0, u(574)), CVector2i(w, u(28)), lang::tr("lang_browser_joinPrivateServerByEntering"), 22 * ui::kit::R);
+	instance->addText(CVector2i(0, u(616)), CVector2i(split, u(28)), lang::tr("lang_browser_serverIpAddress"), 22 * ui::kit::R);
 	txt_ip = new CControl(instance, CVector2i(0, u(646)), CVector2i(split, u(46)), (gameVar.cl_lastUsedIP != "0.0.0.0") ? gameVar.cl_lastUsedIP : "", this, "EDIT");
-	txt_ip->placeholder = "ex. 203.0.113.42:3333";
-	instance->addText(CVector2i(split + u(23), u(616)), CVector2i(w - split - u(23), u(28)), "Server password", 22 * ui::kit::R);
+	txt_ip->placeholder = lang::tr("lang_browser_ex203011342");
+	instance->addText(CVector2i(split + u(23), u(616)), CVector2i(w - split - u(23), u(28)), lang::tr("lang_browser_serverPassword"), 22 * ui::kit::R);
 	txt_pw = new CControl(instance, CVector2i(split + u(23), u(646)), CVector2i(w - split - u(23), u(46)), "", this, "EDIT");
 	txt_pw->password = true;
-	txt_pw->placeholder = "Optional";
+	txt_pw->placeholder = lang::tr("lang_browser_optional");
 	txt_pw->SetMaxCarac(15); // Client::join keeps 15 bytes
 	for (CControl* field : {txt_ip, txt_pw})
 		field->fontSize = 25 * ui::kit::R;
 
-	btn_join = new CControl(parent, CVector2i(0, 0), CVector2i(u(198), u(55)), "Join", this, "BUTTON");
+	btn_join = new CControl(parent, CVector2i(0, 0), CVector2i(u(198), u(55)), lang::tr("lang_browser_join"), this, "BUTTON");
 	btn_join->look = CControl::LOOK_PRIMARY;
 	action = btn_join;
 
@@ -121,7 +122,7 @@ void CBrowser::updatePerso(float delay)
 		while ((bv2Row = (SBrowsableGame*)lobby->getNext()))
 		{
 			SBrowsableGame* holdRow = new SBrowsableGame(*bv2Row); // the next getNext() frees bv2Row
-			static const char* modes[4] = {"Free for all", "Team deathmatch", "Capture the flag", "Champion"};
+			const char* modes[4] = {lang::tr("lang_welcome_freeForAll"), lang::tr("lang_welcome_teamDeathmatch"), lang::tr("lang_welcome_captureTheFlag"), lang::tr("lang_browser_champion")};
 			const int mode = (unsigned char)bv2Row->bv2Row->gameType;
 			using ui::kit::u;
 			const int w = instance->size[0], h = u(59);
@@ -132,13 +133,10 @@ void CBrowser::updatePerso(float delay)
 			const float em = 25 * ui::kit::R;
 			gameRow->addText(CVector2i(u(625), 0), CVector2i(w - u(298 + 625), h), mode < 4 ? modes[mode] : "", em);
 			gameRow->addText(CVector2i(w - u(298), 0), CVector2i(u(150), h), CString("%i / %i", bv2Row->bv2Row->nbPlayer, bv2Row->bv2Row->maxPlayer), em);
-			gameRow->addText(CVector2i(w - u(23) - u(150) + 3, 0), CVector2i(u(150), h), bv2Row->ping >= 1000 ? CString("???") : CString("%i ms", bv2Row->ping), em)->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
+			gameRow->addText(CVector2i(w - u(23) - u(150) + 3, 0), CVector2i(u(150), h), bv2Row->ping >= 1000 ? CString("???") : CString("%s", lang::format(lang::tr("lang_browser_pingMs"), {{"ping", std::to_string(bv2Row->ping)}}).c_str()), em)->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
 
 			//--- Build the tooltip
-			name->toolTips = "";
-			name->toolTips += CString("\x6Map name:\x8 %s\n", bv2Row->bv2Row->map);
-			name->toolTips += CString("\x6IP:\x8 %s\n", bv2Row->bv2Row->ip);
-			name->toolTips += CString("\x6Port:\x8 %i", bv2Row->bv2Row->port);
+			name->toolTips = CString("%s", lang::format(lang::tr("lang_browser_serverTooltip"), {{"map", bv2Row->bv2Row->map}, {"ip", bv2Row->bv2Row->ip}, {"port", std::to_string(bv2Row->bv2Row->port)}}).c_str());
 
 			nbGames++;
 		}
@@ -162,22 +160,22 @@ void CBrowser::Paint(CControl* control)
 	const float R = k::R, x = (float)control->pos[0], y = (float)control->pos[1], w = (float)control->size[0];
 	if (control == instance)
 	{
-		k::pageTitle("Game browser", "Select a server and join a match.", x, y);
-		k::text("Servers", x, y + 165 * R, 37 * R, k::HEADING);
+		k::pageTitle(lang::tr("lang_menu_gameBrowser"), lang::tr("lang_browser_selectAServerAndJoin"), x, y);
+		k::text(lang::tr("lang_browser_servers"), x, y + 165 * R, 37 * R, k::HEADING);
 		k::flat(x, y + 220 * R, w, 48 * R, k::RAISED);
-		const char* heads[4] = {"Server", "Mode", "Players", "Ping"};
+		const char* heads[4] = {lang::tr("lang_browser_server"), lang::tr("lang_browser_mode"), lang::tr("lang_players"), lang::tr("lang_browser_ping")};
 		const float columns[4] = {x + 23 * R, x + 625 * R, x + w - 298 * R, x + w - 23 * R};
 		for (int i = 0; i < 4; ++i)
 			k::text(heads[i], columns[i], y + 231 * R, 22 * R, k::BODY_STRONG, k::DIM, i == 3 ? k::RIGHT : k::LEFT);
-		k::text("Direct connect", x, y + 529 * R, 37 * R, k::HEADING);
+		k::text(lang::tr("lang_browser_directConnect"), x, y + 529 * R, 37 * R, k::HEADING);
 		if (nbGames == 0)
 		{
 			// the list is empty: still looking for a while after a refresh, then nothing found
 			const bool loading = sinceRefresh < 3;
 			const float bw = (w - 22 * R) / 2, by = y + 282 * R; // in the list's first row
 			k::plate(x, by, bw, 62 * R, k::PANEL, &k::STEEL, .86f);
-			k::text(loading ? "Loading" : "Empty", x + 15 * R, by + 17 * R, 21 * R, k::BODY_STRONG, k::DIM);
-			k::text(loading ? "Looking for servers..." : "No servers found.", x + 121 * R, by + 14 * R, 24 * R);
+			k::text(loading ? lang::tr("lang_browser_loading") : lang::tr("lang_browser_empty"), x + 15 * R, by + 17 * R, 21 * R, k::BODY_STRONG, k::DIM);
+			k::text(loading ? lang::tr("lang_browser_lookingForServers") : lang::tr("lang_browser_noServersFound"), x + 121 * R, by + 14 * R, 24 * R);
 		}
 	}
 	else if (control->parent == lst_browseList && control->customData)
@@ -190,7 +188,7 @@ void CBrowser::Paint(CControl* control)
 			const float at = x + 23 * R + k::textWidth(game->bv2Row->serverName, 27 * R, k::BODY_STRONG) + 18 * R;
 			k::plate(at, y + 12 * R, 211 * R, 34 * R, k::PANEL);
 			k::glyph("lock", at + 8 * R, y + 18 * R, 20 * R);
-			k::text("Password required", at + 38 * R, y + 16 * R, 21 * R);
+			k::text(lang::tr("lang_browser_passwordRequired"), at + 38 * R, y + 16 * R, 21 * R);
 		}
 	}
 }

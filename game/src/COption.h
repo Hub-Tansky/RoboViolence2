@@ -23,6 +23,8 @@
 
 #include "CPanel.h"
 
+#		include <string>
+#		include <vector>
 
 class COption : public CPanel
 {
@@ -59,6 +61,8 @@ public:
 	// Video & audio
 	CControl* fld_displayMode;
 	CControl* fld_resolution;
+	CControl* fld_language; // ROBO-021: System default, then each .po by its own name
+	std::vector<std::string> languageFiles, languageNames; // its choices after System default, as saved, and their names
 	CControl* chk_mapEffects;
 	CControl * chk_groundMark;
 	CControl* chk_halo;
