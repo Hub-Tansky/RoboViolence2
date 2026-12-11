@@ -132,6 +132,7 @@ TIERS = [
     (["docs/a.md", "game/src/a.cpp"], "code"),
     (["REVIEW.md"], "code"),
     (["AGENTS.md"], "code"),
+    (["CLAUDE.md"], "code"),
     ([".claude/skills/x/SKILL.md"], "code"),
     ([".github/pull_request_template.md"], "code"),
     (["docs/agents/domain.md"], "code"),

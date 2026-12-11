@@ -4,7 +4,8 @@
 Usage: tools/merge-risk.py [--base <ref>] [--head <ref>] [--body <file>]
   --base  diff from merge-base(base, head) (default origin/main); --head default HEAD
   --body  the PR description (default $REVIEW_BODY); its Item row marked [GUI] makes the PR HIGH
-Rules, first match wins: HIGH, then MEDIUM, then LOW (table in AGENTS.md "Agent rules"). Any error prints HIGH.
+Rules, first match wins: HIGH, then MEDIUM, then LOW. Any error prints HIGH.
+See docs/decisions/0060-merge-by-risk-tier-with-owner-brief.md for merge policy.
 """
 import importlib.util
 import os

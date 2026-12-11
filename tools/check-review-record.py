@@ -13,7 +13,7 @@ import sys
 
 SKILL = ".claude/skills/rv2-code-review/SKILL.md"
 DOC_PATHS = re.compile(r"^docs/|\.md$")
-BEHAVIOUR_DOCS = re.compile(r"^(REVIEW\.md$|AGENTS\.md$|\.claude/|\.github/|docs/agents/)")
+BEHAVIOUR_DOCS = re.compile(r"^(REVIEW\.md$|AGENTS\.md$|CLAUDE\.md$|\.claude/|\.github/|docs/agents/)")
 RISK_PATHS = re.compile(r"^(game/src/(netPacket\.h|ServerRecv\.cpp|ClientRecv\.cpp)$|engine/(babonet|credentials)/)")
 
 SPEC_SOURCE = re.compile(r"^Spec source: (ROBO-\d{3}) rv2-docs@[0-9a-f]{7,40} blob:[0-9a-f]{12}( \(uncommitted\))?[ \t]*$", re.M)
