@@ -63,7 +63,7 @@ def full_colour_skin(out, name):
             (f"skins/{name}_mask", f"skins/{name}_mask.png", f"PNG {SKIN_W}×{SKIN_H}×8")]
 
 
-CLEAR_TEXTURES = {"textures/effects/exhaust_smoke_atlas"}
+CLEAR_TEXTURES = {"textures/effects/exhaust_smoke_atlas", "textures/effects/spray_paint", "textures/effects/spray_marks"}
 
 
 def colour(texture_id):

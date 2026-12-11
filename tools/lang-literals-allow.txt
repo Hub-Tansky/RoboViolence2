@@ -283,6 +283,10 @@ game/src/Editor.cpp	\x4> Error saving map
 game/src/EditorTools.cpp	\x3> Tile %i, %i %s: %i
 game/src/EditorTools.cpp	\x3> Tile %i, %i %s: auto
 game/src/EditorTools.cpp	\x3> Tile %i, %i %s: none
+game/src/EditorTools.cpp	\x3> Tile %i, %i spray: auto
+game/src/EditorTools.cpp	\x3> Tile %i, %i spray: line %i, 
+game/src/EditorTools.cpp	\x3> Tile %i, %i spray: mark %i
+game/src/EditorTools.cpp	\x3> Tile %i, %i spray: none
 game/src/EditorTools.cpp	\x3> Tile %i, %i: automatic decoration
 game/src/EditorTools.cpp	floor decal
 game/src/EditorTools.cpp	floor plate
@@ -388,6 +392,7 @@ game/src/GameVar.cpp	r_fullScreen [bool : true | false (default true)]
 game/src/GameVar.cpp	r_highDetailMenu [bool : true | false (default false)]
 game/src/GameVar.cpp	r_mapLighting [bool : true | false (default true)]
 game/src/GameVar.cpp	r_mapProps [bool : true | false (default true)]
+game/src/GameVar.cpp	r_mapSprays [bool : true | false (default true)]
 game/src/GameVar.cpp	r_maxNameLenOverBabo [int : (default 0=no limit)]
 game/src/GameVar.cpp	r_particleLighting [bool : true | false (default true)]
 game/src/GameVar.cpp	r_particleSort [bool : true | false (default false)]
@@ -612,6 +617,7 @@ game/src/Map.cpp	\x4> Unknown map version %lu
 game/src/MapProps.h	update overrideChoices in MapOverrides.h
 game/src/MapRender.cpp	Map look %s: %d of %d map pieces
 game/src/MapRender.cpp	Map props %s: %d on %d wall tops
+game/src/MapRender.cpp	Map sprays %s: %d on %d wall faces
 game/src/MapThemes.h	every theme id has a look
 game/src/MouseGlyph.h	Mouse1
 game/src/MouseGlyph.h	Mouse2
