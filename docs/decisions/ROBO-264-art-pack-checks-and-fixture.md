@@ -1,6 +1,6 @@
 # ROBO-264: An art pack is checked against the base pack, and CI plays a generated fixture art pack
 
-- Status: Accepted; amended by [ROBO-315](ROBO-315-ci-checks-the-pinned-art-pack.md) (the art-pack tests can run on the real pack, see there)
+- Status: Accepted; amended by [ROBO-315](ROBO-315-ci-checks-the-pinned-art-pack.md) (the art-pack tests can run on the real pack, see there) and [ROBO-330](ROBO-330-no-generated-maps.md) (art-pack-game hosts Rig)
 - Date: 2026-11-24
 - Affects: `tools/check-pack.py`, `tests/art_pack_fixture.py`, `tests/screenshots.py`, `tests/e2e/e2e.py`, `tests/golden/art-pack-*`; ROBO-264; builds on [0065](0065-asset-pack-manifest.md) and [0069](0069-asset-packs-stack-over-the-base-pack.md), ahead of the art pack (ROBO-260); `tests/run_autotest.py` (`--art-pack`), `tests/autotest/art-pack-looks.txt`, `game/src/MapRender.cpp` (ROBO-302)
 
