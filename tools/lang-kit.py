@@ -145,8 +145,11 @@ def run_screens(exe, out, language=None):
 
 
 def main(args):
+    flag = "--language" in args
     language = args[args.index("--language") + 1] if "--language" in args[:-1] else None
-    if len(args) < 2 or (language and "--write" in args):
+    if flag:
+        args = args[:args.index("--language")] + args[args.index("--language") + 2:]
+    if len(args) < 2 or args[0].startswith("--") or args[1].startswith("--") or (flag and (not language or "--write" in args)):
         print(__doc__)
         return 2
     traces = run_screens(args[0], os.path.abspath(args[1]), language)

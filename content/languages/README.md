@@ -58,12 +58,12 @@ It rewrites the `box`/`max-length` lines in `en.pot` and `screens.tsv`, and leav
 Translations are machine-made first ([ADR ROBO-321](../../docs/decisions/ROBO-321-machine-translation-first.md)). Needs gettext (`msgmerge`), `pip install anthropic`, and a key in `ANTHROPIC_API_KEY` (or `ant auth login`); never put the key in the repo.
 
 ```sh
-python3 -B tools/lang-kit.py $PWD/build/<preset>/runtime/bv2 /tmp/kit          # screenshots for the model
+python3 -B tools/lang-kit.py $PWD/build/<preset>/runtime/bv2 build/lang-kit       # screenshots for the model
 python3 -B tools/lang-translate.py pl --box-fit build/<preset>/runtime/test_box_fit   # --dry-run: batches only
 python3 -B tools/lang-translate.py pl --catalog installer                           # and store: packaging/l10n
 ```
 
-- Only new, changed and `#, fuzzy` keys are sent; the committed `<ll>.po` is the translation memory. Model, review model, effort and output limit: `CONFIG` in `tools/lang-translate.py`.
+- Only new, changed and `#, fuzzy` keys are sent (a fuzzy text is replaced, so delete `fuzzy` from a text you fixed); the committed `<ll>.po` is the translation memory. Model, review model, effort and output limit: `CONFIG` in `tools/lang-translate.py`.
 - A text that still fails the checks after two retries, or that the back-translation flags, is written `#, fuzzy`: the game and the installer show English for it. The report (`build/lang-translate/<ll>-<catalog>-report.md`) lists both. Fix or accept the text, then delete `fuzzy`.
 - The PO gets `X-Machine-Translation` and loses `X-Spot-Check`, so `tools/lang-check.py` fails it until the spot check below.
 
@@ -71,7 +71,7 @@ python3 -B tools/lang-translate.py pl --catalog installer                       
 
 A native speaker checks a machine translation before it ships (first: Polish):
 
-1. Screens in the language and in the pseudo-locale: `tools/lang-kit.py <bv2> /tmp/kit-pl --language content/languages/pl.po`, and the same with `tests/data/qps.po` (text without brackets is hard-coded).
+1. Screens in the language and in the pseudo-locale: `tools/lang-kit.py <bv2> build/lang-kit-pl --language content/languages/pl.po`, and the same with `tests/data/qps.po` (text without brackets is hard-coded).
 2. The speaker reads every screen and the report's drift list, fixes texts in the PO, and plays one match (kill feed, banners, server messages).
 3. Record it in the PO header: `"X-Spot-Check: <name>, <YYYY-MM-DD>, screens and qps pass\n"`, and list what changed in the PR.
 

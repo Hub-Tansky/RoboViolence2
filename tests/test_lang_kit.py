@@ -89,6 +89,8 @@ def main():
         failures.append(f"screen_config: {cfg!r}")
     if kit.main(["exe", scratch, "--language", "pl.po", "--write"]) != 2:
         failures.append("--write with --language must refuse: the limits come from English")
+    if kit.main(["exe", scratch, "--write", "--language"]) != 2:
+        failures.append("--language without a file must refuse, not shoot English with --write")
     for f in failures:
         print("FAIL " + f)
     if not failures:

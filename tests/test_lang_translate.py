@@ -49,14 +49,17 @@ class FakeModel:
         if "reviews" in request["output_config"]["format"]["schema"]["properties"]:
             return {"reviews": [{"key": e["key"], "back_translation": flip(e["translation"][0]),
                                  "drift": e["key"] == "lang_bazooka", "note": "means rocket, tone fine"}
-                                for e in entries]}
+                                for e in entries if e["key"] != getattr(self, "unreviewed", None)]}
         out = []
         for e in entries:
             forms = [flip(e["english"])] if "forms" not in e else [flip(e["english_plural"])] * e["forms"]
-            if e["key"] == "lang_quit" or (e["key"] == "lang_shotgun" and not e.get("rejected")):
+            if (e["key"] == "lang_quit" and not getattr(self, "quit_ok", False)) or (
+                    e["key"] == "lang_shotgun" and not e.get("rejected")):
                 forms = ["{bogus} " + forms[0]]
             if e["key"] == getattr(self, "bad", None):
                 forms = ["100 % " + forms[0]]
+            if e["key"] == "lang_shotgun" and e.get("rejected") and len(e["rejected"]) == 1 and getattr(self, "tab", False):
+                forms = ["a\tb"]  # a raw control character would make the whole file unreadable
             out.append({"key": e["key"], "forms": forms})
         return {"translations": out}
 
@@ -157,6 +160,33 @@ def main():
     expect(len(tries) == 3 and "Inno Setup" in tries[-1]["rejected"][-1]["error"], f"installer rule: {tries}")
     pack_out = {e["msgctxt"]: e for e in check.read_po(po) if "msgctxt" in e}
     expect(pack_out["inno_noMaster"].get("flags", [])[-1:] == ["fuzzy"], "an installer text with % is not fuzzy")
+    # --box-fit: a too-wide text goes back with test_box_fit's error, then stays fuzzy; a box_fit run that fails
+    # without naming keys stops the tool; a key the review skips is fuzzy; a raw control character never reaches the PO
+    os.remove(os.path.join(lang_dir, "pl.po"))
+    stub = os.path.join(work, "box_fit_stub.py")
+    with open(stub, "w", encoding="utf-8") as f:
+        f.write("import sys\npo = open(sys.argv[-1], encoding='utf-8').read()\n"
+                "if 'broken' in po: print('FAIL: font didn\\'t bake'); sys.exit(1)\n"
+                "if 'lang_quit\"' in po: print('FAIL: candidate.po: lang_quit is 300 px wide in its 100 px box'); sys.exit(1)\n")
+    exe = os.path.join(work, "box_fit_stub.sh" if os.name != "nt" else "box_fit_stub.bat")
+    with open(exe, "w", encoding="utf-8") as f:
+        f.write(f'#!/bin/sh\nexec "{sys.executable}" "{stub}" "$@"\n' if os.name != "nt" else f'@"{sys.executable}" "{stub}" %*\n')
+    os.chmod(exe, 0o755)
+    boxed = FakeModel()
+    boxed.quit_ok, boxed.tab, boxed.unreviewed = True, True, "lang_sniper"
+    tool.main(["pl", "--lang-dir", lang_dir, "--screens", screens, "--report", report, "--box-fit", exe], ask=boxed)
+    out = {e["msgctxt"]: e for e in check.read_po(os.path.join(lang_dir, "pl.po")) if "msgctxt" in e}
+    fuzzy = {k for k, e in out.items() if "fuzzy" in e.get("flags", [])}
+    quit_tries = [e for c in boxed.calls for e in sent(c) if e["key"] == "lang_quit" and e.get("rejected")]
+    expect(quit_tries and "300 px wide" in quit_tries[-1]["rejected"][-1]["error"], "box_fit error not sent back")
+    expect({"lang_quit", "lang_sniper", "lang_bazooka"} <= fuzzy, f"box_fit/unreviewed not fuzzy: {sorted(fuzzy)}")
+    tries = [e for c in boxed.calls for e in sent(c) if e["key"] == "lang_shotgun" and e.get("rejected")]
+    expect(len(tries) == 2 and "control character" in tries[-1]["rejected"][-1]["error"], f"tab not rejected: {tries}")
+    try:
+        tool.box_fit(exe, 'Language: pl\\nbroken', tool.check.read_english(lang_dir), {"lang_quit": ["x"]})
+        expect(False, "a broken box_fit run passes")
+    except SystemExit as e:
+        expect("bake" in str(e), f"box_fit error: {e}")
     for f in failures:
         print("FAIL", f)
     if not failures:

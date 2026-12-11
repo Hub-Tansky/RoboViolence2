@@ -3,7 +3,7 @@
 
 1. `msgmerge` updates <ll>.po from en.pot (a new language starts from its Plural-Forms). Committed translations whose
    English is unchanged stay; the PO's git history is the translation memory.
-2. Only new, changed and "#, fuzzy" strings go to the model, one batch per screen (content/languages/screens.tsv):
+2. Only new, changed and "#, fuzzy" strings go to the model (a fuzzy text is replaced: delete the flag after a fix), one batch per screen (content/languages/screens.tsv):
    STYLE.md as the system prompt, the glossary's rows for <ll>, the screen's screenshot (tools/lang-kit.py) and each
    key with its context, length limit and placeholders.
 3. Each answer is checked as tools/lang-check.py does (placeholders, colour tags, plural forms, font letters) and, with
@@ -197,6 +197,8 @@ def problems(en, forms, n, source="en.pot"):
         return [f"{len(forms)} forms, want {n if 'msgid_plural' in en else 1}"]
     if not all(f.strip() for f in forms):
         return ["an empty form"]
+    if any(re.search(r"[\x00-\x09\x0b-\x1f]", f) for f in forms):
+        return ["a control character (tab, colour byte, ...): write colours as tags, line breaks as real breaks"]
     out = []
     for text in forms:
         text = escape(text)
@@ -233,6 +235,8 @@ def box_fit(exe, header, english, accepted):
     out = {}
     for m in re.finditer(r"FAIL: candidate\.po: (\S+) is (.*)", r.stdout):
         out.setdefault(m[1], []).append(f"too wide: {m[2]}")
+    if r.returncode and not out:
+        raise SystemExit(f"lang-translate: {exe} failed without naming a key:\n{r.stdout}{r.stderr}")
     return out
 
 
@@ -281,7 +285,8 @@ def translate(ll, todo, english, merged, n, screens, screens_dir, lang_dir, sour
                 result[k] = (forms, False)
             for k, p in bad.items():
                 rejected.setdefault(k, []).append({"text": answer.get(k), "error": "; ".join(p)})
-                if answer.get(k) and len(answer[k]) == (n if "msgid_plural" in english[k] else 1):
+                if answer.get(k) and len(answer[k]) == (n if "msgid_plural" in english[k] else 1) and not any(
+                        re.search(r"[\x00-\x09\x0b-\x1f]", f) for f in answer[k]):
                     result[k] = (answer[k], True)
                 failed[k] = p
             left = list(bad)
@@ -312,16 +317,20 @@ def review(ll, result, english, ask, lang_dir):
             answer = ask(request(style, text, REVIEWS, CONFIG["review_model"]))["reviews"]
         except Declined as e:
             answer = [{"key": k["key"], "back_translation": "", "drift": True, "note": f"review stopped: {e}"} for k in entries]
+        answered = {r["key"] for r in answer}
         for r in answer:
             if r["drift"] and r["key"] in result:
                 flagged[r["key"]] = (r["back_translation"], r["note"])
+        for e in entries:
+            if e["key"] not in answered:
+                flagged[e["key"]] = ("", "no review: the review model skipped this key")
     return flagged
 
 
 def write_po(path, header, english, texts, all_keys=True):
     """<ll>.po in en.pot's order: en.pot's comments and flags, "#, fuzzy" where marked; texts {key: (forms, fuzzy)}
     with unescaped forms. all_keys: untranslated keys too, with empty texts"""
-    out = ["# Machine-translated by tools/lang-translate.py (ROBO-321); edit freely, the next run keeps your text.",
+    out = ["# Machine-translated by tools/lang-translate.py (ROBO-321); edit freely; the next run keeps every text without a fuzzy flag.",
            'msgid ""', 'msgstr ""'] + [f'"{line}\\n"' for line in header.split("\\n") if line]
     for key, en in english.items():
         if key not in texts and not all_keys:
@@ -375,9 +384,10 @@ def main(args, ask=ask_claude):
                    help="game: content/languages/<ll>.po; installer, store: packaging/l10n/<ll>/<catalog>.po")
     p.add_argument("--lang-dir", default=os.path.join(ROOT, "content", "languages"))
     p.add_argument("--l10n-dir", default=os.path.join(ROOT, "packaging", "l10n"))
-    p.add_argument("--screens", default="/tmp/kit/screens", help="tools/lang-kit.py's screenshots")
+    p.add_argument("--screens", default=os.path.join(ROOT, "build", "lang-kit", "screens"),
+                   help="tools/lang-kit.py's screenshots (its <out dir>/screens)")
     p.add_argument("--box-fit", help="test_box_fit executable (build/<preset>/runtime/test_box_fit)")
-    p.add_argument("--report", help="default build/lang-translate/<ll>-report.md")
+    p.add_argument("--report", help="default build/lang-translate/<ll>-<catalog>-report.md")
     p.add_argument("--dry-run", action="store_true", help="print the batches, call nothing")
     o = p.parse_args(args)
     if not re.fullmatch(r"[a-z]{2,3}(_[A-Z]{2})?", o.ll):
