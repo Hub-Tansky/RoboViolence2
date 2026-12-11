@@ -222,7 +222,8 @@ ServerValidator::Verdict ServerValidator::budget(Player & player, Rule flood)
 
 ServerValidator::Verdict ServerValidator::kick(Player & player, const char * why)
 {
-	if (why) console->sendCommand(CString("sayall %s kicked by the anti-cheat (%s)", player.name.s, why));
+	if (why && scene->server)
+		scene->server->sendText(0, "lang_server_kickedAntiCheat", {{"player", player.name.s}, {"reason", why}});
 	scene->kick(player.playerID);
 	return KICKED;
 }

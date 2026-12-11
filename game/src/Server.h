@@ -26,6 +26,7 @@
 #include "Retention.h"
 #include "ServerValidator.h"
 #include "Bot.h"
+#include "Lang.h"
 #include <algorithm>
 #include <iterator>
 #include <map>
@@ -202,6 +203,8 @@ public:
 	void dropStalledJoins(float delay);
 	// Pour chatter
 	void sayall(CString message);
+	// A text players see, sent as an en.pot key so each client shows its own language (ROBO-322); babonetID 0 = all
+	void sendText(int babonetID, const char* key, const lang::Args& args = lang::Args());
 	// Each frame: brings the bots to sv_bots (humans + bots), then runs them
 	void updateBots(float delay);
 	// A message from a bot, handled like the same message from a client

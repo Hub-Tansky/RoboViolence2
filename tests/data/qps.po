@@ -2285,3 +2285,26 @@ msgstr "[{red}HÍŤ ĶÉÝ~]"
 msgctxt "lang_hud_fps"
 msgid "FPS : {fps}"
 msgstr "[FPŠ : {fps}]"
+
+#. Chat line (console and chat box in match): a message from the server itself; {text} is one of the lang_server_*
+#. texts, already translated
+msgctxt "lang_server_says"
+msgid "Server: {text}"
+msgstr "[Šéřvéř: {text}~]"
+
+#. Chat line sent by the server to one player whose ping stayed above the server's limit; the player is moved to the
+#. spectators
+msgctxt "lang_server_maxPing"
+msgid "Ping too high, moved to spectators"
+msgstr "[Píñğ ťöö híğh, mövéď ťö špéçťáťöřš ~~~~~~~~~~~]"
+
+#. Chat line to everyone: the anti-cheat kicked {player} (a player name); {reason} is the rule's English id, e.g.
+#. "speed", "flood": keep it as is
+msgctxt "lang_server_kickedAntiCheat"
+msgid "{player} was kicked by the anti-cheat ({reason})"
+msgstr "[{player} wáš ķíçķéď bý ťhé áñťí-çhéáť ({reason}) ~~~~~~~~~~]"
+
+#. Chat line to everyone: {player} (a player name) was kicked for spawning with a weapon the server doesn't allow
+msgctxt "lang_server_kickedWeapon"
+msgid "{player} was kicked for an invalid weapon"
+msgstr "[{player} wáš ķíçķéď föř áñ íñváłíď wéápöñ ~~~~~~~~~~]"

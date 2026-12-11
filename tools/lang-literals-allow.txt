@@ -1,6 +1,6 @@
 # Literals in game/src that look like text but players never see in a menu or the HUD (tools/lang-literals.py, ROBO-021).
 # One per line: <path><TAB><literal as written in the source>. Kept out of en.pot on purpose (ROBO-021 scope):
-# - console, log, crash report and admin API output, and server-side text (server messages become ids in ROBO-322)
+# - console, log, crash report and admin API output; server text players see goes through Server::sendText (ROBO-322)
 # - config, command and protocol strings (cvar names and help, `connect`, `host`, HTTP headers)
 # - key and mouse button names (KeyManager.cpp, MouseGlyph.h): they name physical keys
 # - default player and bot names, quick-message defaults (GameVar.cpp): players edit them
@@ -675,7 +675,6 @@ game/src/Server.cpp	\x9> %s removed
 game/src/Server.cpp	\x9> Warning, map not found %s
 game/src/Server.cpp	moveid %d %d
 game/src/Server.cpp	sayid %d 
-game/src/Server.cpp	sayid %d Maximum ping exceeded, moving to spectator
 game/src/Server.cpp	server> %s\x8 joined the game id:%d
 game/src/Server.cpp	server> %s\x8 left the game id:%d
 game/src/Server.cpp	server> [net] TCP link lost for babonetID=%i, cleared slot %i
@@ -717,7 +716,6 @@ game/src/ServerRecv.cpp	admin user
 game/src/ServerRecv.cpp	before the handshake
 game/src/ServerRecv.cpp	map name
 game/src/ServerRecv.cpp	no player
-game/src/ServerRecv.cpp	sayall %s is trying to hack his %s weapon! Kicked him
 game/src/ServerRecv.cpp	server> %s joined the game id:%d
 game/src/ServerRecv.cpp	server> [net] MAP_REQUEST map=\"%s\" bbnetID=%lu
 game/src/ServerRecv.cpp	server> [net] handshake OK slot=%i -> SERVER_INFO map=\"%s\"
@@ -725,6 +723,7 @@ game/src/ServerRecv.cpp	server> [net] join password mismatch for slot %i, discon
 game/src/ServerRecv.cpp	unknown type
 game/src/ServerRecv.cpp	weapon or projectile type
 game/src/ServerRecv.cpp	wrong size
+game/src/ServerRecv.cpp	\x9> anti-cheat: %s, invalid %s weapon
 game/src/ServerValidator.cpp	Anti-cheat warning: %s
 game/src/ServerValidator.cpp	\x9> anti-cheat: %s (%s) %s, score %.0f
 game/src/ServerValidator.cpp	chat flood
@@ -736,7 +735,6 @@ game/src/ServerValidator.cpp	one setting per rule
 game/src/ServerValidator.cpp	path speed
 game/src/ServerValidator.cpp	pong flood
 game/src/ServerValidator.cpp	rocket without bazooka
-game/src/ServerValidator.cpp	sayall %s kicked by the anti-cheat (%s)
 game/src/ServerValidator.cpp	shot after death
 game/src/ServerValidator.cpp	shot with another weapon
 game/src/ServerValidator.cpp	skin flood
@@ -815,6 +813,8 @@ game/src/netPacket.h	net_svcl_synchronize_timer wire size
 game/src/netPacket.h	net_svcl_update_vote wire size
 game/src/netPacket.h	net_svcl_vote_result wire size
 game/src/netPacket.h	proof size
+game/src/netPacket.h	net_svcl_text wire size
+game/src/netPacket.h	a player name fits an argument
 game/src/screengrab.cpp	Damage:%f\n
 game/src/screengrab.cpp	Deaths:%d\n
 game/src/screengrab.cpp	FlagAttempts:%d\n

@@ -24,6 +24,7 @@ The game's strings. Format and fallback: [ADR 0011](../../docs/decisions/0011-ge
 - New keys: `lang_<area>_<name>` (`lang_options_resolution`), with a `#.` comment above `msgctxt`: screen, widget and what each placeholder holds. Keys without an area are BV2's.
 - `lang_hud_` and `lang_scoreboard_` texts use the legacy font: `test_text_fit` holds them to 120 % of their `babo.tga` width.
 - Pass translated text to `CString` as `CString("%s", text)`, never as the format (ADR 0021).
+- Text the server sends to players: a `lang_server_*` key sent with `Server::sendText` (`game/src/Server.h`); each client shows its own language, or the English the server carries for a key it lacks (ADR ROBO-322). Console and admin output stay English.
 - Upper-case labels go through `bv2::upperFontText` so Polish and Czech letters are upper-cased too.
 - Screenshot goldens `tests/golden/pl-*` run on the test Polish `tests/data/pl.po`; add a string there when a pl-* screen shows it.
 
