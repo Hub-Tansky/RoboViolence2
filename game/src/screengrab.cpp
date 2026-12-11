@@ -99,6 +99,8 @@ void RequestScreenGrab(const std::string& filename, bool texts)
 	requestedTexts = texts;
 	if (texts)
 		ui::kit::startTextTrace();
+	else
+		ui::kit::takeTextTrace(); // a P/L grab after a screenshot command in the same frame ends that trace
 }
 
 void SaveRequestedScreenGrab()

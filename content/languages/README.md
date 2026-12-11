@@ -32,7 +32,7 @@ The game's strings. Format and fallback: [ADR 0011](../../docs/decisions/0011-ge
 What a translator, human or model, gets with `en.pot` ([ADR ROBO-318](../../docs/decisions/ROBO-318-translation-kit.md)):
 
 - A `#.` comment on every key: screen, widget, what each placeholder holds. `tools/lang-check.py` fails on a key without one.
-- For each key drawn in a fixed box (button, tab, field, chip): `#. box: B px, font S px` and `#, max-length:N, max-size:B`. N is the English length scaled by box width / English text width, from the narrowest box the key shows in (1080p pixels).
+- For each key drawn in a fixed box (button, tab, field, chip): `#. box: B px, font S px` and `#, max-length:N, max-size:B`. N is the drawn English length scaled by box width / drawn width, from the narrowest box the key shows in (1080p pixels).
 - Screenshots: one per menu screen and HUD state, from the English screenshot goldens and `tests/lang-kit/*.txt`; `screens.tsv` maps each key to them.
 - `glossary.csv` and `STYLE.md`. Pass STYLE.md as the system prompt, the glossary row set and the screenshots as context.
 

@@ -103,6 +103,13 @@ def main():
         print(out[-4000:])
         print(f"FAIL: exit code {returncode}, screenshot {'saved' if os.path.exists(shot) else 'missing'}")
         return 1
+    # ROBO-318: the screenshot command also writes the drawn texts with their boxes (tools/lang-kit.py reads them)
+    texts = shot[:-4] + ".texts.tsv"
+    rows = [line.split("\t") for line in open(texts, encoding="latin-1").read().splitlines()] if os.path.exists(texts) else []
+    if not rows or any(len(r) != 4 for r in rows) or (name == "main-menu" and not any(
+            r[0] == "Quit" and int(r[1]) > 0 for r in rows)):
+        print(f"FAIL: {texts} missing, malformed, or (main-menu) without the boxed Quit tab")
+        return 1
     actual = read_bmp(shot)
     if os.environ.get("RV2_TEST_ART_PACK") and name.startswith("art-pack-"):  # the real pack (ROBO-315): no golden
         write_png(os.path.join(scratch, name + "-real.png"), *actual)

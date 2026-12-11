@@ -498,7 +498,7 @@ msgstr ""
 
 #. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser progress: servers queried. {done} and {total} are numbers
 #. box: 143 px, font 23 px
-#, max-length:25, max-size:143
+#, max-length:16, max-size:143
 msgctxt "lang_nbGamesRefreshed"
 msgid "{done} of {total}"
 msgstr ""
@@ -2271,7 +2271,7 @@ msgstr ""
 
 #. Appearance page: field under the face cards that cycles pages; {page} and {pages} are numbers
 #. box: 143 px, font 23 px
-#, max-length:33, max-size:143
+#, max-length:16, max-size:143
 msgctxt "lang_appearance_page"
 msgid "Page {page} of {pages}"
 msgstr ""

@@ -5,7 +5,7 @@ art-pack-* or pl-*) and the extra kit screens (tests/lang-kit/*.txt) with the cl
 - saves each frame as <out>/screens/<name>.png, the picture of that screen for a translator or model;
 - writes content/languages/screens.tsv: key, then the screens that show it (the golden or kit script names);
 - sets, in content/languages/en.pot, for each key drawn in a fixed box (button, tab, field, chip):
-  `#. box: <B> px, font <S> px` and `#, max-length:<N>, max-size:<B>`, N = the English length scaled by box / text width
+  `#. box: <B> px, font <S> px` and `#, max-length:<N>, max-size:<B>`, N = the drawn length scaled by box / text width
   (1080p pixels, the narrowest box the key appears in).
 
 Usage: tools/lang-kit.py <bv2 client> <out dir> [--write]   (without --write it only prints what it would change)
@@ -79,8 +79,7 @@ def collect(traces, texts):
                 entry = found.setdefault(key, {"screens": set(), "limit": None})
                 entry["screens"].add(screen)
                 if box and width:
-                    english = max(len(t) for t in texts[key])
-                    n = max(1, int(english * box / width))
+                    n = max(1, int(len(text) * box / width))  # the drawn text (placeholders filled) fills width
                     if entry["limit"] is None or box < entry["limit"][1]:
                         entry["limit"] = (n, box, size)
     return found
