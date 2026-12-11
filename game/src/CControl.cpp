@@ -857,6 +857,7 @@ void CControl::renderLook()
 	if (hint)
 		shown = placeholder;
 	bool drawText = !shown.isNull() || haveFocus();
+	k::setPointerOver(hot); // a cut label under the mouse gives the tooltip its full text, whatever its state (ROBO-319)
 	if (!noFill)
 	{
 		if (style == "BUTTON" && look == LOOK_TAB)

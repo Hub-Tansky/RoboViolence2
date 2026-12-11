@@ -34,7 +34,14 @@ namespace
 		{
 			int width = 0, size = 0;
 			char font[32] = {}, upper[8] = {};
-			if (std::sscanf(line.c_str(), "#. box: %d px, font %d px %31s %7s", &width, &size, font, upper) >= 3)
+			const int fields = std::sscanf(line.c_str(), "#. box: %d px, font %d px %31s %7s", &width, &size, font, upper);
+			if (line.rfind("#. box:", 0) == 0 && fields < 3)
+			{
+				std::printf("FAIL: %s: old or bad box line, rerun tools/lang-kit.py --write\n", line.c_str());
+				out.clear();
+				return out;
+			}
+			if (fields >= 3)
 			{
 				pending = {(float)width, (float)size, font, std::strcmp(upper, "upper") == 0};
 				have = true;

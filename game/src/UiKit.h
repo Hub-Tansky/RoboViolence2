@@ -89,6 +89,9 @@ namespace ui
 		// Labels of buttons, tabs, chips and cycle fields fit their box (ROBO-319): shrink to 80 %, then cut with "...".
 		// The full text of a cut label under the mouse this frame, for the menu tooltip; clears it
 		std::string takeCutHover();
+		// Whether the mouse is over the control drawn next (CControl sets it before its kit calls; the next fitted label
+		// takes it)
+		void setPointerOver(bool over);
 		// Binds the face for dkfPrint at that size: returns its line height and sets top, the y to print at
 		float bind(Face face, float size, float y, float& top);
 

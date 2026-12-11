@@ -157,15 +157,18 @@ namespace ui
 			const char* traceSource = nullptr; // the full label while fitText draws a shorter one
 			float traceWidth = 0; // its width and size before fitting
 			float traceSize = 0;
+			bool pointerOver = false; // setPointerOver
 			std::string cutHover; // the full text of a hovered label fitText cut, for the tooltip
 		}
 
 		// A label in a box of width w by the fit rule (UiFit.h), kept vertically centred when smaller; a cut label under
 		// the mouse puts its full text in cutHover
-		static float fitText(float w, const char* s, float x, float y, float size, Face face, const Colour& c, Align a, State state)
+		static float fitText(float w, const char* s, float x, float y, float size, Face face, const Colour& c, Align a)
 		{
 			if (!s || !*s)
 				return 0;
+			const bool over = pointerOver;
+			pointerOver = false; // one control's label; kit calls outside CControl never see a stale flag
 			const fit::Result r = fit::fit(s, w, size, [face](const std::string& t, float z)
 										   { return textWidth(t.c_str(), z, face); });
 			if (r.size == size && !r.cut)
@@ -174,11 +177,16 @@ namespace ui
 			traceWidth = textWidth(s, size, face);
 			traceSize = size;
 			const float drawn = boxedText(w, r.text.c_str(), x, y + (size - r.size) / 2, r.size, face, c, a);
-			if (r.cut && state == HOVER)
+			if (r.cut && over)
 				cutHover = s;
 			traceSource = nullptr;
 			traceWidth = 0;
 			return drawn;
+		}
+
+		void setPointerOver(bool over)
+		{
+			pointerOver = over;
 		}
 
 		std::string takeCutHover()
@@ -352,7 +360,7 @@ namespace ui
 			if (icon)
 				glyph(icon, x + 13 * R, y + (h - 23 * R) / 2, 23 * R, ink);
 			// labels are upper case in the mock-ups; callers pass them so
-			fitText(w - 2 * iconShift - 16 * R, label, x + w / 2 + iconShift, y + (h - 35 * R) / 2, 32 * R, HEADING, ink, CENTRE, state);
+			fitText(w - 2 * iconShift - 16 * R, label, x + w / 2 + iconShift, y + (h - 35 * R) / 2, 32 * R, HEADING, ink, CENTRE);
 		}
 
 		void tab(const char* label, float x, float y, float w, State state, float size)
@@ -360,7 +368,7 @@ namespace ui
 			// no plate behind a tab (owner, playtest): the ink and the amber underline show its state
 			const Colour& ink = state == ACTIVE ? AMBER : state == NORMAL || state == DISABLED ? DIM
 																							   : INK;
-			fitText(w, label, x + w / 2, y + 7 * R, size, HEADING, ink, CENTRE, state);
+			fitText(w, label, x + w / 2, y + 7 * R, size, HEADING, ink, CENTRE);
 			if (state == ACTIVE)
 				flat(x, y + 47 * R, w, 3 * R, AMBER);
 			if (state == FOCUS)
@@ -385,7 +393,7 @@ namespace ui
 				flat(x + w - 40 * R, y, p, h, STEEL);
 				glyph("left", x + 8 * R, y + (h - 24 * R) / 2, 24 * R, ink);
 				glyph("right", x + w - 32 * R, y + (h - 24 * R) / 2, 24 * R, ink);
-				fitText(w - 80 * R, value, x + w / 2, y + (h - 30 * R) / 2, 23 * R, BODY, ink, CENTRE, state);
+				fitText(w - 80 * R, value, x + w / 2, y + (h - 30 * R) / 2, 23 * R, BODY, ink, CENTRE);
 				return;
 			}
 			boxedText(w - (kind == FIELD_NUMBER ? 47 : 24) * R, value, x + 12 * R, y + (h - 30 * R) / 2, 24 * R, BODY, ink, LEFT);
@@ -416,7 +424,7 @@ namespace ui
 				flat(x + R, y + R, w - 2 * R, h - 2 * R, INK, .08f);
 			const Colour& ink = state == DISABLED ? DIM : state == ACTIVE ? AMBER
 																		  : INK;
-			fitText(w - 8 * R, label, x + w / 2, y + (h - 26 * R) / 2, 22 * R, BODY_STRONG, ink, CENTRE, state);
+			fitText(w - 8 * R, label, x + w / 2, y + (h - 26 * R) / 2, 22 * R, BODY_STRONG, ink, CENTRE);
 		}
 
 		void optionRow(float x, float y, float w, float h, State state)
