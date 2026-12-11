@@ -732,7 +732,7 @@ namespace bots
 			// Off the tile centre, the line to the next tile can clip a wall corner: the bot bumps it, slides back into
 			// the previous tile and dithers between the two (ROBO-332, GrimSiege). Centre on this tile first.
 			const V2 next{(float)nx + 0.5f, (float)ny + 0.5f}, centre{(float)fx + 0.5f, (float)fy + 0.5f};
-			if (!segmentHasClearance(map, from, next, 0.30f) && dist(from, centre) > 0.1f && hasClearance(map, centre, 0.30f))
+			if (!segmentHasClearance(map, from, next, 0.30f) && dist(from, centre) > tuning.tileCentreSlack && hasClearance(map, centre, 0.30f))
 				return centre;
 			return next;
 		}
@@ -831,6 +831,8 @@ namespace bots
 		const bool coordinated = assigned == CARRIER || assigned == ESCORTER || assigned == RECOVERER || assigned == INTERCEPTOR ||
 								 b.role == CARRIER || b.role == ESCORTER || b.role == RECOVERER || b.role == INTERCEPTOR;
 		updateRole(b, assigned, coordinated, dt);
+		if (!w.ctf || w.flagState[enemyFlag] != slot)
+			b.carrierRoute = -1; // the next carry picks its route afresh
 		b.spawnPressure = w.enemyRecentlyDead[own] ? 1.0f : std::max(0.0f, b.spawnPressure - dt * 0.35f);
 		const bool carrying = w.ctf && w.flagState[enemyFlag] == slot;
 		const bool escorting = b.role == ESCORTER && w.ctf && w.flagState[own] == -2 && w.flagState[enemyFlag] >= 0 && w.flagState[enemyFlag] != slot;

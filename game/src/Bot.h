@@ -58,6 +58,7 @@ namespace bots
 		float goalStaleTime = 2.2f;
 		float navNoProgressTime = 0.45f;
 		float navProgressEpsilon = 0.025f;
+		float tileCentreSlack = 0.1f; // farther than this from its tile centre, a bot about to clip a corner centres first
 		float navWaypointCommit = 0.75f;
 		float separationRadius = 0.9f;
 		float separationWeight = 1.35f;
