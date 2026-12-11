@@ -70,7 +70,7 @@ The repository's **main protection** ruleset requires these checks.
 - `smoke`: Linux ASan, ctest and a 10 s client run under xvfb.
 - `scan`: `secret-scan.yml`.
 - `architecture`.
-- `hygiene`: paths, ignored files, size, encoding, content case.
+- `hygiene`: paths, ignored files, size, encoding, content case, translations (`lang-check.py`) and hard-coded player text (`lang-literals.py`).
 - `review`: `tools/review.sh` on PRs: scope, anti-gaming, protocol, review record.
 - `format`: clang-format on the changed C/C++ lines of a PR or push (ADR 0045). Run locally with `tools/check-format.sh`, fix with the `git clang-format <merge-base>` command it prints.
 

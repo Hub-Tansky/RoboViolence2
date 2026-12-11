@@ -38,6 +38,13 @@ namespace lang
 	// The saved languageFile to use: "" (the OS language) for a .lang path, the format before ROBO-317, so old
 	// configs follow the OS (PNS-47)
 	std::string savedFile(const std::string & languageFile);
+	// The languages a player can pick (ROBO-021): en.pot (English; as a languageFile it reads as an empty translation)
+	// and each <ll>[_<CC>].po in dirs (the first folder wins for a name), as (path, its own name from
+	// lang_options_languageName, or the file name when untranslated), sorted by name
+	std::vector<std::pair<std::string, std::string>> languages(const std::vector<std::string>& dirs);
+	// The Language field's next languageFile (ROBO-021): files are the choices after "" (System default), as saved;
+	// step +1 or -1 wraps around; an unknown current counts as ""
+	std::string nextLanguageFile(const std::string& current, const std::vector<std::string>& files, int step);
 	// <dir>en.pot, then file ("" for none) on top of it, so a key the file lacks stays English
 	bool load(const std::string& dir, const std::string& file, Catalog& out);
 
@@ -51,7 +58,7 @@ namespace lang
 
 	// The catalog tr() and trn() read (GameVar::reloadLanguage sets it)
 	void use(const Catalog& catalog);
-	// The current text of key; the key itself if no file has it
+	// The current text of key; the key itself if no file has it. Valid until the next use() (a language change): copy it
 	const char* tr(const char* key);
 	// The current text of key; null if en.pot lacks it
 	const char* find(const char* key);

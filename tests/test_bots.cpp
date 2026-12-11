@@ -229,6 +229,12 @@ int main(int, char** argv)
 	harness::tick(30 * 20);
 	CHECK(game().gameType == GAME_TYPE_DM);
 	CHECK(game().countPlayers().bots == 8);
+	// Two equally short routes around DirtyTroll's west block (x 2-4, y 9-11): the last waypoint's side wins, so a
+	// goal that moves a little doesn't swap them every frame (ROBO-332)
+	CHECK(game().map && game().map->mapName == "DirtyTroll");
+	const bots::V2 from{3.5f, 12.5f}, to{3.5f, 8.5f}, west{2.5f, 12.5f}, east{4.5f, 12.5f};
+	CHECK(bots::navigateToward(*game().map, from, to, &west).x == west.x);
+	CHECK(bots::navigateToward(*game().map, from, to, &east).x == east.x);
 	unsigned before = 0, after = 0;
 	int mostAlive = 0; // deathmatch on a small arena kills fast: respawning keeps most of them up at some point
 	for (int i = 0; i < MAX_PLAYER; ++i)

@@ -1,0 +1,831 @@
+# Literals in game/src that look like text but players never see in a menu or the HUD (tools/lang-literals.py, ROBO-021).
+# One per line: <path><TAB><literal as written in the source>. Kept out of en.pot on purpose (ROBO-021 scope):
+# - console, log, crash report and admin API output, and server-side text (server messages become ids in ROBO-322)
+# - config, command and protocol strings (cvar names and help, `connect`, `host`, HTTP headers)
+# - key and mouse button names (KeyManager.cpp, MouseGlyph.h): they name physical keys
+# - default player and bot names, quick-message defaults (GameVar.cpp): players edit them
+# - the hidden BV2 account, clan and friends pages (CAccount, CFriends, CRegisterClan, CClans, CPlayers, CStats,
+#   CProfile, ConfirmPass, CStatus) and startup error boxes in main.cpp
+# - internal assert and check messages
+# A new player-visible string goes to content/languages/en.pot instead.
+game/src/AdminApi.cpp	 is not allowed over the admin API\n
+game/src/AdminApi.cpp	 ping 
+game/src/AdminApi.cpp	 red 
+game/src/AdminApi.cpp	 team 
+game/src/AdminApi.cpp	> Admin API on %s:%i
+game/src/AdminApi.cpp	Authorization
+game/src/AdminApi.cpp	Bearer 
+game/src/AdminApi.cpp	Content-Length
+game/src/AdminApi.cpp	Forbidden
+game/src/AdminApi.cpp	GET /status
+game/src/AdminApi.cpp	HTTP/1.1 %d %s\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: %zu\r\nConnection: close\r\n\r\n
+game/src/AdminApi.cpp	Length Required
+game/src/AdminApi.cpp	Not Found
+game/src/AdminApi.cpp	POST /command
+game/src/AdminApi.cpp	Payload Too Large
+game/src/AdminApi.cpp	Too Many Requests
+game/src/AdminApi.cpp	Transfer-Encoding
+game/src/AdminApi.cpp	Unauthorized
+game/src/AdminApi.cpp	X-Forwarded-For
+game/src/AdminApi.cpp	\ngame type 
+game/src/AdminApi.cpp	\nhumans 
+game/src/AdminApi.cpp	\nscore blue 
+game/src/AdminApi.cpp	\x4> Admin API: cannot listen on %s:%i
+game/src/AdminApi.cpp	admin api
+game/src/AdminApi.cpp	map 
+game/src/AdminApi.cpp	not found
+game/src/AdminApi.cpp	not found\n
+game/src/AdminApi.cpp	players 
+game/src/AdminApi.cpp	send Content-Length\n
+game/src/AdminApi.cpp	set 
+game/src/AdminApi.cpp	too large
+game/src/AdminApi.cpp	too large\n
+game/src/AdminApi.cpp	too many requests\n
+game/src/ArtDownloader.cpp	art pack %s: %s; playing without it, retrying on the next start\n
+game/src/ArtPack.cpp	C:\\Windows
+game/src/ArtPack.cpp	SystemRoot
+game/src/ArtPack.cpp	the archive has no main/pack.tsv
+game/src/ArtPack.cpp	the archive lacks 
+game/src/ArtPack.cpp	the art pack download is off (--no-art-download)\n
+game/src/ArtPack.cpp	the download failed or its SHA-256 is not the pinned one
+game/src/ArtPack.cpp	unpacking failed
+game/src/AssetRegistry.cpp	asset: unknown id \"%s\" (not in content/base-pack.tsv or a pack's pack.tsv)\n
+game/src/Autotest.cpp	 line 
+game/src/Autotest.cpp	 needs an argument
+game/src/Autotest.cpp	: wait needs seconds
+game/src/Autotest.cpp	autotest: 
+game/src/Autotest.cpp	autotest: FAIL 
+game/src/Autotest.cpp	autotest: FAIL the client quit at
+game/src/Autotest.cpp	autotest: FAIL the client quit before the script ran
+game/src/Autotest.cpp	autotest: PASS
+game/src/Autotest.cpp	can't read 
+game/src/Autotest.cpp	line 
+game/src/BotRoster.cpp	Bot 
+game/src/BotRoster.h	 \x03[bot]
+game/src/CAccount.cpp	Change password
+game/src/CAccount.cpp	Clan
+game/src/CAccount.cpp	Clan name:
+game/src/CAccount.cpp	Clan tag:
+game/src/CAccount.cpp	Confirm password.
+game/src/CAccount.cpp	Confirm password:
+game/src/CAccount.cpp	Contact email:
+game/src/CAccount.cpp	Create Account
+game/src/CAccount.cpp	Delete Account
+game/src/CAccount.cpp	Email:
+game/src/CAccount.cpp	Friends eXclusive 123456789123456789123456789
+game/src/CAccount.cpp	Login
+game/src/CAccount.cpp	Login has to be unique.
+game/src/CAccount.cpp	Login:
+game/src/CAccount.cpp	New Password:
+game/src/CAccount.cpp	Nick:
+game/src/CAccount.cpp	Old password:
+game/src/CAccount.cpp	Password to your account.
+game/src/CAccount.cpp	Password:
+game/src/CAccount.cpp	Statistics
+game/src/CAccount.cpp	Website:
+game/src/CAccount.cpp	Your e-mail address. Only way to recover password to your account.
+game/src/CAccount.cpp	Your in-game nick.
+game/src/CBrowser.cpp	connect 
+game/src/CBrowser.cpp	connect %s %i %s
+game/src/CClans.cpp	Filter: 
+game/src/CClans.cpp	Refresh
+game/src/CClans.cpp	Refresh the list of clans!
+game/src/CFriends.cpp	%i days ago
+game/src/CFriends.cpp	%i hours ago
+game/src/CFriends.cpp	%i mins ago
+game/src/CFriends.cpp	%i weeks ago
+game/src/CFriends.cpp	Click to join the selected game/ip !
+game/src/CFriends.cpp	Enter the password and join here or click a game below.
+game/src/CFriends.cpp	Join
+game/src/CFriends.cpp	Password : 
+game/src/CFriends.cpp	Refresh
+game/src/CFriends.cpp	Refresh the friends
+game/src/CFriends.cpp	\x8> Friends Parse successful
+game/src/CFriends.cpp	\x8> Friends request recieved (%i bytes)
+game/src/CFriends.cpp	\x9> Starting friends request
+game/src/CFriends.cpp	connect 
+game/src/CHost.cpp	addmap 
+game/src/CHost.cpp	host 
+game/src/CMaster.cpp	 >              yes
+game/src/CMaster.cpp	 > one player ?
+game/src/CMaster.cpp	 master needed to connect 
+game/src/CMaster.cpp	 remote req end
+game/src/CMaster.cpp	 sending req list to master 
+game/src/CMaster.cpp	Could not open the user database
+game/src/CMaster.cpp	Select Value From LauncherSettings Where Name = 'Version';
+game/src/CMaster.cpp	Unhandled message by CMaster
+game/src/CMaster.cpp	Update LauncherSettings Set Value = ? Where Name = 'AccountURL';
+game/src/CMaster.cpp	Update LauncherSettings Set Value = ? Where Name = 'DBVersion';
+game/src/CMaster.cpp	[%02i] %s - IP:%s  Date:%s  Duration:%i
+game/src/CMaster.cpp	\x3> Games found : %i
+game/src/CMaster.cpp	\x3> Invalid IP address
+game/src/CMaster.cpp	\x3> Invalid port
+game/src/CMaster.cpp	\x3> No games found
+game/src/CMaster.cpp	\x4> Error connection to master : %s
+game/src/CMaster.cpp	\x4> Error in peerUpdate : %s
+game/src/CMaster.cpp	\x4> Outdated version
+game/src/CMaster.cpp	\x9> Received game %i/%i
+game/src/CMaster.cpp	hash seed: %d %d %d %d
+game/src/CMaster.cpp	{ LAN } %s
+game/src/CPlayers.cpp	Filter: 
+game/src/CPlayers.cpp	Refresh
+game/src/CPlayers.cpp	Refresh the list of clans!
+game/src/CProfile.cpp	Babo Profile
+game/src/CProfile.cpp	Best of all!
+game/src/CProfile.cpp	Clans
+game/src/CProfile.cpp	Customize you Babo!
+game/src/CProfile.cpp	Find out where your friends are playing.
+game/src/CProfile.cpp	Friends
+game/src/CProfile.cpp	My Account
+game/src/CProfile.cpp	Players
+game/src/CProfile.cpp	Register Clan
+game/src/CProfile.cpp	Register clan and invite players.
+game/src/CProfile.cpp	Search for a player.
+game/src/CProfile.cpp	Statistics
+game/src/CProfile.cpp	User login information and stats.
+game/src/CProfile.cpp	View list of registered clans.
+game/src/CRegisterClan.cpp	(* - required fields)
+game/src/CRegisterClan.cpp	Clan name has to be unique.
+game/src/CRegisterClan.cpp	Clan name:
+game/src/CRegisterClan.cpp	Clan tag has to be unique.
+game/src/CRegisterClan.cpp	Clan tag:
+game/src/CRegisterClan.cpp	Contact email:
+game/src/CRegisterClan.cpp	Register
+game/src/CRegisterClan.cpp	Register clan!
+game/src/CRegisterClan.cpp	Website:
+game/src/CStats.cpp	Refresh
+game/src/CStats.cpp	Refresh the list of clans!
+game/src/CStatus.cpp	\x8> Sending Status Update: %s
+game/src/CStatus.cpp	\x9In Game
+game/src/CUrlData.cpp	\x2>Base64 Encoding Data
+game/src/CUrlData.cpp	\x2>Escaping Data
+game/src/CUserLogin.cpp	\x4> Account registration is not available
+game/src/Client.cpp	[net] bb_clientUpdate -> %i (0 connecting, 2 closed by server, 3 link up) target=%s msg=\"%s\"
+game/src/Client.cpp	[net] bb_clientUpdate -> 1 ERROR: %s
+game/src/Client.cpp	\x3> Error : %s
+game/src/Client.cpp	\x3> Error : the server did not answer in %i seconds
+game/src/ClientRecv.cpp	NOW ADMIN -\x2 ACCEPTED
+game/src/ClientRecv.cpp	[net] GAMEVERSION before NEWPLAYER: deferring handshake
+game/src/ClientRecv.cpp	[net] NEWPLAYER after GAMEVERSION: sending deferred handshake
+game/src/ClientRecv.cpp	[net] SERVER_INFO received: joined
+game/src/ClientRecv.cpp	[net] dropped typeId=%i before SERVER_INFO
+game/src/ClientRecv.cpp	\x3> %s joined the game
+game/src/ClientRecv.cpp	\x3> Adding player %s
+game/src/ClientRecv.cpp	\x3> Player %s changed his name for %s
+game/src/ClientRecv.cpp	\x3> Player disconnected : %s ID:%i
+game/src/ClientRecv.cpp	\x3> Same game version. Server is : %01i.%02i.%02i
+game/src/ClientRecv.cpp	\x4 - Server: 
+game/src/ClientRecv.cpp	\x4> Dropped server message %i (size %i)
+game/src/ClientRecv.cpp	\x4> Wrong game version. Server is : %01i.%02i.%02i
+game/src/ClientRecv.cpp	\x9Vote failed
+game/src/ClientRecv.cpp	\x9Vote passed
+game/src/ConfirmPass.cpp	Confirm Password
+game/src/ConfirmPass.cpp	Error!
+game/src/ConfirmPass.cpp	Password:
+game/src/ConfirmPass.cpp	Passwords are different!
+game/src/Console.cpp	 Position:
+game/src/Console.cpp	 SecondaryID:
+game/src/Console.cpp	 TeamID:
+game/src/Console.cpp	 WeaponID:
+game/src/Console.cpp	 nbSpawn:
+game/src/Console.cpp	 size:
+game/src/Console.cpp	- set 
+game/src/Console.cpp	Blue Spawn #
+game/src/Console.cpp	Console created
+game/src/Console.cpp	Error: Bad player ID
+game/src/Console.cpp	Error: Bad player ID (use playerlist command to obtain the correct ID)
+game/src/Console.cpp	Error: No players were found with given name
+game/src/Console.cpp	Error: team ID must be one of the following:\n    -1 for spectator, 0 for blue or 1 for red.
+game/src/Console.cpp	F1 - events, F2 - chat
+game/src/Console.cpp	Map Infos, name:
+game/src/Console.cpp	Max password length is 15 characters, password truncated
+game/src/Console.cpp	Player 
+game/src/Console.cpp	Red Spawn #
+game/src/Console.cpp	Spawn 
+game/src/Console.cpp	[%02i] %s - IP:%s
+game/src/Console.cpp	\x08Server: %s
+game/src/Console.cpp	\x3 - All
+game/src/Console.cpp	\x3 Team %d
+game/src/Console.cpp	\x3> %d URLs on list
+game/src/Console.cpp	\x3> %s can now be voted on
+game/src/Console.cpp	\x3> All commands are no longer votable
+game/src/Console.cpp	\x3> All report URLs removed
+game/src/Console.cpp	\x3> Approved players:
+game/src/Console.cpp	\x3> Command failed
+game/src/Console.cpp	\x3> Could not delete old map '%s'
+game/src/Console.cpp	\x3> Could not save map
+game/src/Console.cpp	\x3> Error while saving map '%s'
+game/src/Console.cpp	\x3> Invalid ID of player
+game/src/Console.cpp	\x3> Invalid URL id
+game/src/Console.cpp	\x3> Invalid arguments
+game/src/Console.cpp	\x3> Invalid arguments, usage: approveplayer userid team
+game/src/Console.cpp	\x3> Invalid arguments, usage: rejectplayer userid [teamid]
+game/src/Console.cpp	\x3> Invalid map name
+game/src/Console.cpp	\x3> Map saved as '%s'
+game/src/Console.cpp	\x3> Map with same name exists already
+game/src/Console.cpp	\x3> No maps on list
+game/src/Console.cpp	\x3> No maps on server
+game/src/Console.cpp	\x3> Quitting application...
+game/src/Console.cpp	\x3> Type \"?\" for commands list
+game/src/Console.cpp	\x3> URL '%s' added to list
+game/src/Console.cpp	\x3> URL already on list
+game/src/Console.cpp	\x3> URL removed from list
+game/src/Console.cpp	\x3> Unkown command : \"%s\"
+game/src/Console.cpp	\x4> Invalid arguments
+game/src/Console.cpp	\x4> Server tried to change %s; ignored
+game/src/Console.cpp	\x4> Unknown command
+game/src/Console.cpp	\x4> Unknown variable
+game/src/Console.cpp	\x9> Invalid arguments
+game/src/Console.cpp	\x9> This command is reserved to the server
+game/src/Console.cpp	\x9> You are already server
+game/src/Console.cpp	\x9> You need to be admin for this command
+game/src/Console.cpp	\x9> usage: editorclick open|ok|cancel|pick <map>
+game/src/Console.cpp	\x9> usage: menutab profile|browser|host|editor|options|controls|video|hud|welcome
+game/src/Console.cpp	\x9> usage: scoreboard 0|1
+game/src/Console.cpp	\x9> usage: screenshot <name> (letters, digits, - and _)
+game/src/Console.cpp	\x9[Server Info] Game Type: %d - Port: %d - Name: %s
+game/src/Console.cpp	admin ***
+game/src/Console.cpp	admin password
+game/src/Console.cpp	admin user
+game/src/Console.cpp	banlist ban banid banip unban approveall approveplayer rejectplayer
+game/src/Console.cpp	blueTeamScore redTeamScore blueFlagReturn redFlagReturn
+game/src/Console.cpp	cacheunban cachelistremote cachebanremote
+game/src/Console.cpp	connect remoteAdmin host edit sayteam vote savemap savemapforce
+game/src/Console.cpp	editorclick: dialog %s, map %s
+game/src/Console.cpp	help ? execute admin info - set quit dedicate voteon novote
+game/src/Console.cpp	listbluespawns listredspawns
+game/src/Console.cpp	playerlist maplist addmap removemap changemap maplistall disconnect
+game/src/Console.cpp	rebuildmap refreshgames menutab scoreboard screenshot editorclick getvar
+game/src/Console.cpp	rejectallplayers listapprovedplayers addreporturl removereporturl
+game/src/Console.cpp	removeallreporturls listreporturls cachelist cacheban cachebanned
+game/src/Console.cpp	req from %lu 
+game/src/Console.cpp	savemap %s
+game/src/Console.cpp	sayall restart kick kickid move moveid allwatch nuke nukeid nukeall
+game/src/Console.cpp	sayid playerinfo playersinfo forceplayerspawn mapinfos
+game/src/Console.cpp	set 
+game/src/Console.cpp	set %s ***
+game/src/Console.cpp	set sv_password 
+game/src/Console.cpp	set sv_port
+game/src/Console.cpp	that player id is not valid
+game/src/CrashReport.cpp	Robo Violence 2 %s crash report, started %s\n
+game/src/CrashReport.cpp	exception 0x%08lx at 
+game/src/CrashReport.cpp	load address %p\n
+game/src/CrashReport.cpp	signal ?\n
+game/src/CrashReport.cpp	signal SIGABRT\n
+game/src/CrashReport.cpp	signal SIGBUS\n
+game/src/CrashReport.cpp	signal SIGFPE\n
+game/src/CrashReport.cpp	signal SIGILL\n
+game/src/CrashReport.cpp	signal SIGSEGV\n
+game/src/Dialog.cpp	connect %s %s
+game/src/Editor.cpp	\x3> Map theme: %s
+game/src/Editor.cpp	\x4> Error opening map - invalid file.
+game/src/Editor.cpp	\x4> Error saving map
+game/src/EditorTools.cpp	\x3> Tile %i, %i %s: %i
+game/src/EditorTools.cpp	\x3> Tile %i, %i %s: auto
+game/src/EditorTools.cpp	\x3> Tile %i, %i %s: none
+game/src/EditorTools.cpp	\x3> Tile %i, %i spray: auto
+game/src/EditorTools.cpp	\x3> Tile %i, %i spray: line %i, 
+game/src/EditorTools.cpp	\x3> Tile %i, %i spray: mark %i
+game/src/EditorTools.cpp	\x3> Tile %i, %i spray: none
+game/src/EditorTools.cpp	\x3> Tile %i, %i: automatic decoration
+game/src/EditorTools.cpp	floor decal
+game/src/EditorTools.cpp	floor plate
+game/src/EditorTools.cpp	wall side
+game/src/EditorTools.cpp	wall top
+game/src/EditorTools.cpp	wall-top prop
+game/src/Game.cpp	%s\x1 joins blue team ID:%i
+game/src/Game.cpp	%s\x4 joins red team ID:%i
+game/src/Game.cpp	%s\x8 goes spectator ID:%i
+game/src/Game.cpp	\x4> Error : invalid playerID : %i
+game/src/Game.cpp	\x4> Invalid map
+game/src/Game.cpp	\x9> Warning, map not found %s
+game/src/GameVar.cpp	Bazooka
+game/src/GameVar.cpp	ChainGun
+game/src/GameVar.cpp	Dual Machine Gun
+game/src/GameVar.cpp	Flame
+game/src/GameVar.cpp	Flame Thrower
+game/src/GameVar.cpp	Grenade
+game/src/GameVar.cpp	Instant Shield
+game/src/GameVar.cpp	Mini Bot
+game/src/GameVar.cpp	Nuke Bot
+game/src/GameVar.cpp	Photon Rifle
+game/src/GameVar.cpp	Popup Knives
+game/src/GameVar.cpp	Robo Violence 2 - Server
+game/src/GameVar.cpp	Select Value From LauncherSettings Where Name = 'AccountURL';
+game/src/GameVar.cpp	Select Value From LauncherSettings Where Name = 'DBVersion';
+game/src/GameVar.cpp	Shotgun
+game/src/GameVar.cpp	Sniper Rifle
+game/src/GameVar.cpp	Unnamed Robo
+game/src/GameVar.cpp	Welcome to the server!\0
+game/src/GameVar.cpp	aGl hf!
+game/src/GameVar.cpp	c_debug [bool : true | false (default false)]
+game/src/GameVar.cpp	c_huge [bool : true | false (default false)]
+game/src/GameVar.cpp	c_netlog [bool : true | false (default false)] - [net] join/handshake logs. Env BV2_NETLOG=1 forces it on.
+game/src/GameVar.cpp	cl_accountPassword [string : \"\" (default \"\")]
+game/src/GameVar.cpp	cl_accountURL [string : \"\" (default \"\")]
+game/src/GameVar.cpp	cl_accountUsername [string : \"\" (default \"\")]
+game/src/GameVar.cpp	cl_affinityMode [int : 0=Default, 1=PartialBias, 2=FullBias]
+game/src/GameVar.cpp	cl_blueDecal [vector3f : (default 0 0 .5)]
+game/src/GameVar.cpp	cl_cubicMotion [bool : true | false (default true)]
+game/src/GameVar.cpp	cl_enableVSync [bool : true | false (default true)]
+game/src/GameVar.cpp	cl_enableXBox360Controller [bool : true | false (default false)]
+game/src/GameVar.cpp	cl_glowSize [float : 0.25 to 0.5 (default 0.5)]
+game/src/GameVar.cpp	cl_grassTextureForAllMaps [bool : true | false (default false)]
+game/src/GameVar.cpp	cl_greenDecal [vector3f : (default 0 0 1)]
+game/src/GameVar.cpp	cl_lastUsedIP [string : \"\"]
+game/src/GameVar.cpp	cl_mapAuthorName [string : \"\" (default \"\", max 24 characters)]
+game/src/GameVar.cpp	cl_masterServers [string : \"host:port,host:port\" or \"none\" (default \"master.roboviolence.com:10207\")]
+game/src/GameVar.cpp	cl_matchMenuHint [bool : true | false (default true)]
+game/src/GameVar.cpp	cl_password [string : \"\"]
+game/src/GameVar.cpp	cl_playerName [string : \"\" (default \"Unnamed Robo\")]
+game/src/GameVar.cpp	cl_port [int : (default 3333)
+game/src/GameVar.cpp	cl_preciseCursor [bool : true | false (default true)]
+game/src/GameVar.cpp	cl_primaryWeapon [int : 0=SMG, 1=Shotgun, 2=Sniper, 3=DMG, 4=Chaingun, 5=Bazooka, 6=Photon, 7=Flamethrower]
+game/src/GameVar.cpp	cl_qMsg01 [string]
+game/src/GameVar.cpp	cl_qMsg02 [string]
+game/src/GameVar.cpp	cl_qMsg03 [string]
+game/src/GameVar.cpp	cl_qMsg04 [string]
+game/src/GameVar.cpp	cl_qMsg05 [string]
+game/src/GameVar.cpp	cl_qMsg06 [string]
+game/src/GameVar.cpp	cl_qMsg07 [string]
+game/src/GameVar.cpp	cl_qMsg08 [string]
+game/src/GameVar.cpp	cl_qMsg09 [string]
+game/src/GameVar.cpp	cl_qMsg10 [string]
+game/src/GameVar.cpp	cl_redDecal [vector3f : (default .5 .5 1)]
+game/src/GameVar.cpp	cl_secondaryWeapon [int : 0=Knives, 1=Nuclear, 2=Shield, 3=Minibot]
+game/src/GameVar.cpp	cl_skin [string : \"skin10\"]
+game/src/GameVar.cpp	cl_teamIndicatorType [int : 0=Colourize, 1=Halos 2=TeamHalosOnly(default 0)]
+game/src/GameVar.cpp	cl_welcomeRuns [int : runs that opened on the Welcome page, shown while under 3 (default 0)]
+game/src/GameVar.cpp	d_showNodes [bool : true | false (default false)]
+game/src/GameVar.cpp	d_showPath [bool : true | false (default false)]
+game/src/GameVar.cpp	k_chatAll [int]
+game/src/GameVar.cpp	k_chatTeam [int]
+game/src/GameVar.cpp	k_melee [int]
+game/src/GameVar.cpp	k_menuAccess [int]
+game/src/GameVar.cpp	k_moveDown [int]
+game/src/GameVar.cpp	k_moveLeft [int]
+game/src/GameVar.cpp	k_moveRight [int]
+game/src/GameVar.cpp	k_moveUp [int]
+game/src/GameVar.cpp	k_pickUp [int]
+game/src/GameVar.cpp	k_qMsg01 [int]
+game/src/GameVar.cpp	k_qMsg02 [int]
+game/src/GameVar.cpp	k_qMsg03 [int]
+game/src/GameVar.cpp	k_qMsg04 [int]
+game/src/GameVar.cpp	k_qMsg05 [int]
+game/src/GameVar.cpp	k_qMsg06 [int]
+game/src/GameVar.cpp	k_qMsg07 [int]
+game/src/GameVar.cpp	k_qMsg08 [int]
+game/src/GameVar.cpp	k_qMsg09 [int]
+game/src/GameVar.cpp	k_qMsg10 [int]
+game/src/GameVar.cpp	k_screenShot [int]
+game/src/GameVar.cpp	k_shoot [int]
+game/src/GameVar.cpp	k_showScore [int]
+game/src/GameVar.cpp	k_stats [int]
+game/src/GameVar.cpp	k_throwGrenade [int]
+game/src/GameVar.cpp	k_throwMolotov [int]
+game/src/GameVar.cpp	languageFile [string : \"\"]
+game/src/GameVar.cpp	r_animatedMenu [bool : true | false (default false)]
+game/src/GameVar.cpp	r_bitdepth [int : 16 | 32 (default 32)]
+game/src/GameVar.cpp	r_chatTextSize [int : (default 28)]
+game/src/GameVar.cpp	r_eventTextSize [int : (default 28)]
+game/src/GameVar.cpp	r_fullScreen [bool : true | false (default true)]
+game/src/GameVar.cpp	r_highDetailMenu [bool : true | false (default false)]
+game/src/GameVar.cpp	r_mapLighting [bool : true | false (default true)]
+game/src/GameVar.cpp	r_mapProps [bool : true | false (default true)]
+game/src/GameVar.cpp	r_mapSprays [bool : true | false (default true)]
+game/src/GameVar.cpp	r_maxNameLenOverBabo [int : (default 0=no limit)]
+game/src/GameVar.cpp	r_particleLighting [bool : true | false (default true)]
+game/src/GameVar.cpp	r_particleSort [bool : true | false (default false)]
+game/src/GameVar.cpp	r_playerShadow [bool : true | false (default true)]
+game/src/GameVar.cpp	r_projectileShadow [bool : true | false (default true)]
+game/src/GameVar.cpp	r_reducedParticles [bool : true | false (default false)]
+game/src/GameVar.cpp	r_reflection [bool : true | false (default false)]
+game/src/GameVar.cpp	r_refreshRate [int : -1 | 60 | 70 | 72 | 75 | 85 (default -1)]
+game/src/GameVar.cpp	r_resolution [vector2i : 0 0 = desktop (default 0 0)]
+game/src/GameVar.cpp	r_shadowQuality [int : 0=none, 1=hard, 2=soft (default 2)]
+game/src/GameVar.cpp	r_showCasing [bool : true | false (default true)]
+game/src/GameVar.cpp	r_showEventText [bool : true | false (default true)]
+game/src/GameVar.cpp	r_showGroundMark [bool : true | false (default true)]
+game/src/GameVar.cpp	r_showLatency [bool : true | false (default false)]
+game/src/GameVar.cpp	r_showStats [bool : true | false (default false)]
+game/src/GameVar.cpp	r_simpleText [bool : true | false (default false)]
+game/src/GameVar.cpp	r_terrainSplater [bool : true | false (default true)]
+game/src/GameVar.cpp	r_weatherEffects [bool : true | false (default false)]
+game/src/GameVar.cpp	r_widescreen [int : 0=disabled, 1=stretch, 2=bars (default 0)]
+game/src/GameVar.cpp	s_inGameMusic [bool : true | false (default true)]
+game/src/GameVar.cpp	s_masterVolume [float : 0-1 (default 1)]
+game/src/GameVar.cpp	s_maxSoftwareChannels [int : (default 16)]
+game/src/GameVar.cpp	s_mixRate [int : 22050 | 44100 (default 22050)]
+game/src/GameVar.cpp	set 
+game/src/GameVar.cpp	sv_antiCheat [int : 0 off, 1 log violations, 2 enforce: drop and warn/kick by score (default 1)]
+game/src/GameVar.cpp	sv_antiCheatKick [int : anti-cheat score that kicks at sv_antiCheat 2 (default 10)]
+game/src/GameVar.cpp	sv_antiCheatWarn [int : anti-cheat score that warns the player at sv_antiCheat 2 (default 5)]
+game/src/GameVar.cpp	sv_autoBalance [bool : true | false (default true)]
+game/src/GameVar.cpp	sv_autoBalanceTime [int : 1 to 15 (default 4)]
+game/src/GameVar.cpp	sv_autoSpectateIdleMaxTime [int : 60 to unlimited (default 180)]
+game/src/GameVar.cpp	sv_autoSpectateWhenIdle [bool : true | false (default true)]
+game/src/GameVar.cpp	sv_banDays [int : days a ban lasts, 0 forever (default 365)]
+game/src/GameVar.cpp	sv_beGoodServer [bool : true | false (default true)]
+game/src/GameVar.cpp	sv_bombTime [int : (default 60)]
+game/src/GameVar.cpp	sv_bots [int : 0 to 32, bots fill the server up to this many players; each human replaces one (default 0)]
+game/src/GameVar.cpp	sv_cgDamage [float : -100 to 100 (actual damage 100 times this, default 0.16)]
+game/src/GameVar.cpp	sv_dmgDamage [float : -100 to 100 (actual damage 100 times this, default 0.14)]
+game/src/GameVar.cpp	sv_enableBazooka [bool : true | false (default true)]
+game/src/GameVar.cpp	sv_enableChainGun [bool : true | false (default true)]
+game/src/GameVar.cpp	sv_enableDualMachineGun [bool : true | false (default true)]
+game/src/GameVar.cpp	sv_enableFlameThrower [bool : true | false (default true)]
+game/src/GameVar.cpp	sv_enableKnives [bool : true | false (default true)]
+game/src/GameVar.cpp	sv_enableMinibot [bool : true | false (default true)]
+game/src/GameVar.cpp	sv_enableMolotov [bool : true | false (default true)]
+game/src/GameVar.cpp	sv_enableNuclear [bool : true | false (default true)]
+game/src/GameVar.cpp	sv_enablePhotonRifle [bool : true | false (default true)]
+game/src/GameVar.cpp	sv_enableSMG [bool : true | false (default true)]
+game/src/GameVar.cpp	sv_enableSecondary [bool : true | false (default true)]
+game/src/GameVar.cpp	sv_enableShield [bool : true | false (default true)]
+game/src/GameVar.cpp	sv_enableShotgun [bool : true | false (default true)]
+game/src/GameVar.cpp	sv_enableShotgunReload [bool : true | false (default true)]
+game/src/GameVar.cpp	sv_enableSniper [bool : true | false (default true)]
+game/src/GameVar.cpp	sv_enableVote [bool : true | false (default true)]
+game/src/GameVar.cpp	sv_explodingFT [bool : true | false (default false)]
+game/src/GameVar.cpp	sv_forceRespawn [bool : (default false)]
+game/src/GameVar.cpp	sv_friendlyFire [bool : (default false)]
+game/src/GameVar.cpp	sv_ftDamage [float : -100 to 100 (actual damage 100 times this, default 0.12)]
+game/src/GameVar.cpp	sv_ftExpirationTimer [float : 0 to 30  (default 1.5)]
+game/src/GameVar.cpp	sv_ftMaxRange [float : 1 to 24  (default 8.0)]
+game/src/GameVar.cpp	sv_ftMinRange [float : 0 to 24  (default 1.0)]
+game/src/GameVar.cpp	sv_gameName [string : \"\"]
+game/src/GameVar.cpp	sv_gamePublic [bool : true | false (default true)]
+game/src/GameVar.cpp	sv_gameTimeLimit [float : 0 = unlimited (default 1800)]
+game/src/GameVar.cpp	sv_gameType [int : 0=Deathmatch, 1=Team Deathmatch, 2=Capture The Flag, 3=Champion]
+game/src/GameVar.cpp	sv_joinMessage [string : \"\" ]
+game/src/GameVar.cpp	sv_matchcode [string : \"\" (default \"\")]
+game/src/GameVar.cpp	sv_matchmode [int : 0 = unlimited (default 0)]
+game/src/GameVar.cpp	sv_maxPing [int : 0 to 1000 (default 1000)]
+game/src/GameVar.cpp	sv_maxPlayer [int : 1 to 32 (default 16)]
+game/src/GameVar.cpp	sv_maxPlayerInGame [int : 0 to 32 (default 0, no limit)]
+game/src/GameVar.cpp	sv_maxTilesPerBabo [float : 0.0 to 500.0 (default 80.0)]
+game/src/GameVar.cpp	sv_maxUploadRate [float : 0 = unlimited (default 8.0)]
+game/src/GameVar.cpp	sv_minSendInterval [int : (default 2)]
+game/src/GameVar.cpp	sv_minTilesPerBabo [float : 0.0 to 250.0 (default 55.0)]
+game/src/GameVar.cpp	sv_nukeRadius [float : 4 to 16 (default 6.0)]
+game/src/GameVar.cpp	sv_nukeReload [float : 0 to 48 (default 12.0)]
+game/src/GameVar.cpp	sv_nukeTimer [float : 0 to 12 (default 3.0)]
+game/src/GameVar.cpp	sv_password [string : \"\"
+game/src/GameVar.cpp	sv_photonDamageCoefficient [float : -100 to 100 (default 0.5)]
+game/src/GameVar.cpp	sv_photonDistMult [float : -100 to 100 (default 0.25)]
+game/src/GameVar.cpp	sv_photonHorizontalShift [float : -100 to 100 (default 5.00)]
+game/src/GameVar.cpp	sv_photonType [int : 0 to 3 (default 1)
+game/src/GameVar.cpp	sv_photonVerticalShift [float : -100 to 100 (default 0.325)]
+game/src/GameVar.cpp	sv_port [int : valid port (default 3333)]
+game/src/GameVar.cpp	sv_publicAddress [string : \"\" (dotted IPv4 for the master list; empty: the address the master sees)]
+game/src/GameVar.cpp	sv_reflectedDamage [bool : (default false)]
+game/src/GameVar.cpp	sv_report [bool : true | false (default false)]
+game/src/GameVar.cpp	sv_roundTimeLimit [float : 0 = unlimited (default 180)]
+game/src/GameVar.cpp	sv_scoreLimit [int : 0 = unlimited (default 50)]
+game/src/GameVar.cpp	sv_sendJoinMessage [bool : true | false (default true)]
+game/src/GameVar.cpp	sv_serverType [int : 0=Normal, 1=Pro]
+game/src/GameVar.cpp	sv_shottyDamage [float : -100 to 100 (actual damage 100 times this, default 0.21)]
+game/src/GameVar.cpp	sv_shottyDropRadius [float : 0 to 2 (default 0.40)]
+game/src/GameVar.cpp	sv_shottyRange [float : 1 to 24 (default 6.75)]
+game/src/GameVar.cpp	sv_showEnemyTag [bool : true | false (default false)]
+game/src/GameVar.cpp	sv_showKills [bool : true | false (default false)]
+game/src/GameVar.cpp	sv_slideOnIce [bool : true | false (default false)]
+game/src/GameVar.cpp	sv_smgDamage [float : -100 to 100 (actual damage 100 times this, default 0.10)]
+game/src/GameVar.cpp	sv_sniperDamage [float : -100 to 100 (actual damage 100 times this, default 0.20)]
+game/src/GameVar.cpp	sv_spawnImmunityTime [float : 0 to 3 (default 2.0)]
+game/src/GameVar.cpp	sv_spawnType [int : 0=Normal, 1=Ladder]
+game/src/GameVar.cpp	sv_speedHackKick [int : 3-second windows with a speed or frame-rate violation in a row that kick, 1 to unlimited (default 3)]
+game/src/GameVar.cpp	sv_subGameType [int : 0=Normal, 1=Instagib, 2=RandomWeapon]
+game/src/GameVar.cpp	sv_timeToSpawn [float : (default 5)]
+game/src/GameVar.cpp	sv_topView [bool : (default true)]
+game/src/GameVar.cpp	sv_validateWeapons [bool : true | false (default true)]
+game/src/GameVar.cpp	sv_winLimit [int : 0 = unlimited (default 7)]
+game/src/GameVar.cpp	sv_zookaDamage [float : -100 to 100 (actual damage 100 times this, default 0.85)]
+game/src/GameVar.cpp	sv_zookaRadius [float : 1 to 8 (default 2.0)]
+game/src/GameVar.cpp	sv_zookaRemoteDet [bool : true | false (default true)]
+game/src/GameVar.cpp	tGO! GO! GO!
+game/src/GameVar.cpp	tI\'m on defence
+game/src/GameVar.cpp	tI\'m on offence
+game/src/GameVar.cpp	tStay here!
+game/src/GameVar.cpp	tWait for me!
+game/src/GameVar.cpp	zsv_adminApiBind [string : admin API address (default 127.0.0.1)]
+game/src/GameVar.cpp	zsv_adminApiPort [int : admin HTTP API port behind a TLS proxy, 0 off (default 0)]
+game/src/GameVar.cpp	zsv_adminApiProxy [string : host of the TLS proxy whose X-Forwarded-For names the client (default none)]
+game/src/GameVar.cpp	zsv_adminPass [string : \"\"
+game/src/GameVar.cpp	zsv_adminUser [string : \"\"
+game/src/KeyManager.cpp	ABNT C1
+game/src/KeyManager.cpp	ABNT C2
+game/src/KeyManager.cpp	Apps
+game/src/KeyManager.cpp	At
+game/src/KeyManager.cpp	Ax
+game/src/KeyManager.cpp	Back
+game/src/KeyManager.cpp	Calc
+game/src/KeyManager.cpp	Caps
+game/src/KeyManager.cpp	Colon
+game/src/KeyManager.cpp	Conv
+game/src/KeyManager.cpp	Delete
+game/src/KeyManager.cpp	Down
+game/src/KeyManager.cpp	End
+game/src/KeyManager.cpp	Enter
+game/src/KeyManager.cpp	Escape
+game/src/KeyManager.cpp	Fav
+game/src/KeyManager.cpp	Forward
+game/src/KeyManager.cpp	Grave
+game/src/KeyManager.cpp	Home
+game/src/KeyManager.cpp	Insert
+game/src/KeyManager.cpp	Joy
+game/src/KeyManager.cpp	Joy%i
+game/src/KeyManager.cpp	Kana
+game/src/KeyManager.cpp	Kanji
+game/src/KeyManager.cpp	LAlt
+game/src/KeyManager.cpp	LCtrl
+game/src/KeyManager.cpp	LShift
+game/src/KeyManager.cpp	LWin
+game/src/KeyManager.cpp	Left
+game/src/KeyManager.cpp	MSelect
+game/src/KeyManager.cpp	MStop
+game/src/KeyManager.cpp	Mail
+game/src/KeyManager.cpp	Mouse
+game/src/KeyManager.cpp	Mouse%i
+game/src/KeyManager.cpp	Mouse1
+game/src/KeyManager.cpp	Mouse2
+game/src/KeyManager.cpp	Mouse3
+game/src/KeyManager.cpp	Mute
+game/src/KeyManager.cpp	MyComp
+game/src/KeyManager.cpp	NEnter
+game/src/KeyManager.cpp	NOT SET
+game/src/KeyManager.cpp	Next
+game/src/KeyManager.cpp	Noconv
+game/src/KeyManager.cpp	Num *
+game/src/KeyManager.cpp	Num +
+game/src/KeyManager.cpp	Num ,
+game/src/KeyManager.cpp	Num -
+game/src/KeyManager.cpp	Num .
+game/src/KeyManager.cpp	Num /
+game/src/KeyManager.cpp	Num 0
+game/src/KeyManager.cpp	Num 1
+game/src/KeyManager.cpp	Num 2
+game/src/KeyManager.cpp	Num 3
+game/src/KeyManager.cpp	Num 4
+game/src/KeyManager.cpp	Num 5
+game/src/KeyManager.cpp	Num 6
+game/src/KeyManager.cpp	Num 7
+game/src/KeyManager.cpp	Num 8
+game/src/KeyManager.cpp	Num 9
+game/src/KeyManager.cpp	Num =
+game/src/KeyManager.cpp	NumLock
+game/src/KeyManager.cpp	OEM 102
+game/src/KeyManager.cpp	Pause
+game/src/KeyManager.cpp	PgDn
+game/src/KeyManager.cpp	PgUp
+game/src/KeyManager.cpp	Play
+game/src/KeyManager.cpp	Power
+game/src/KeyManager.cpp	Prev
+game/src/KeyManager.cpp	RAlt
+game/src/KeyManager.cpp	RCtrl
+game/src/KeyManager.cpp	RShift
+game/src/KeyManager.cpp	RWin
+game/src/KeyManager.cpp	Refresh
+game/src/KeyManager.cpp	Right
+game/src/KeyManager.cpp	Scroll
+game/src/KeyManager.cpp	Search
+game/src/KeyManager.cpp	Semi
+game/src/KeyManager.cpp	Sleep
+game/src/KeyManager.cpp	Space
+game/src/KeyManager.cpp	Stop
+game/src/KeyManager.cpp	Sys RQ
+game/src/KeyManager.cpp	Tab
+game/src/KeyManager.cpp	UnderLn
+game/src/KeyManager.cpp	Unlbl
+game/src/KeyManager.cpp	Up
+game/src/KeyManager.cpp	Vol+
+game/src/KeyManager.cpp	Vol-
+game/src/KeyManager.cpp	Wake
+game/src/KeyManager.cpp	Web
+game/src/KeyManager.cpp	WebBack
+game/src/KeyManager.cpp	WebStop
+game/src/KeyManager.cpp	Yen
+game/src/Lang.cpp	Plural-Forms:
+game/src/Map.cpp	CAM.DKO
+game/src/Map.cpp	LM.DKO
+game/src/Map.cpp	MapThemes.h names every theme
+game/src/Map.cpp	MapThemes.h weather numbers match Map.h
+game/src/Map.cpp	\x3> Error: unknown game-type id found in map-file, the value is %d
+game/src/Map.cpp	\x3> Map file Exist :
+game/src/Map.cpp	\x4> Map doesnt exist
+game/src/Map.cpp	\x4> Unknown map version %lu
+game/src/MapProps.h	update overrideChoices in MapOverrides.h
+game/src/MapRender.cpp	Map look %s: %d of %d map pieces
+game/src/MapRender.cpp	Map props %s: %d on %d wall tops
+game/src/MapRender.cpp	Map sprays %s: %d on %d wall faces
+game/src/MapThemes.h	every theme id has a look
+game/src/MouseGlyph.h	Mouse1
+game/src/MouseGlyph.h	Mouse2
+game/src/MouseGlyph.h	Mouse3
+game/src/Paths.cpp	 and the art pack to 
+game/src/Paths.cpp	 to 
+game/src/Paths.cpp	), starting on defaults
+game/src/Paths.cpp	; the art pack could not be copied and downloads again
+game/src/Paths.cpp	ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_- 
+game/src/Paths.cpp	Application Support
+game/src/Paths.cpp	BV2_DATA_DIR %s is refused: it needs a Robo Violence 2 pack (main/pack.tsv)\n
+game/src/Paths.cpp	BaboViolent2
+game/src/Paths.cpp	CREATE TABLE IF NOT EXISTS LauncherSettings (Name TEXT, Value TEXT);
+game/src/Paths.cpp	CREATE TABLE IF NOT EXISTS MasterServers (Score NUMERIC, ID INTEGER PRIMARY KEY, IP TEXT, Location TEXT, Port NUMERIC);
+game/src/Paths.cpp	INSERT INTO LauncherSettings (Name, Value) SELECT 'AccountURL', '' WHERE NOT EXISTS (SELECT 1 FROM LauncherSettings WHERE Name = 'AccountURL');
+game/src/Paths.cpp	INSERT INTO LauncherSettings (Name, Value) SELECT 'DBVersion', '8' WHERE NOT EXISTS (SELECT 1 FROM LauncherSettings WHERE Name = 'DBVersion');
+game/src/Paths.cpp	INSERT INTO LauncherSettings (Name, Value) SELECT 'Version', '2.11' WHERE NOT EXISTS (SELECT 1 FROM LauncherSettings WHERE Name = 'Version');
+game/src/Paths.cpp	Library
+game/src/Paths.cpp	Resources
+game/src/Paths.cpp	RoboViolence
+game/src/Paths.cpp	user folder: copied 
+game/src/Paths.cpp	user folder: could not copy 
+game/src/Player.cpp	Player id:%d killed player id:%d with weapon id:%d
+game/src/Player.cpp	Unnamed Robo
+game/src/SceneNet.cpp	MANUAL-IP-BAN
+game/src/SceneNet.cpp	\x3> Creating Client
+game/src/SceneNet.cpp	\x3> Creating Editor
+game/src/SceneNet.cpp	\x3> Creating Server
+game/src/SceneNet.cpp	\x3> Disconnecting client %s (%s), banned by server
+game/src/SceneNet.cpp	\x3> Disconnecting client %s (%s), kicked by server
+game/src/SceneNet.cpp	\x3> Disconnecting from current server
+game/src/SceneNet.cpp	\x3> Server Created on port %i
+game/src/SceneNet.cpp	\x3> Shutdowning Client
+game/src/SceneNet.cpp	\x3> Shutdowning Editor
+game/src/SceneNet.cpp	\x3> Shutdowning Server
+game/src/SceneNet.cpp	\x4> Error connecting to server. Verify the IP address
+game/src/SceneNet.cpp	\x4> Error connecting to server. Verify the IP adress
+game/src/SceneNet.cpp	\x4> Error creating server
+game/src/Server.cpp	[Auth] %s authenticated with id %i
+game/src/Server.cpp	[Auth] %s failed authentication
+game/src/Server.cpp	[Auth] Response (%i bytes) recieved
+game/src/Server.cpp	\x2Generating Report
+game/src/Server.cpp	\x2Report Failure: Sent, but no response recieved.
+game/src/Server.cpp	\x2Report Sent: %s
+game/src/Server.cpp	\x2Sending Report to: %s
+game/src/Server.cpp	\x2Updating Stats Cache
+game/src/Server.cpp	\x3> A client has connected. Client ID : %i
+game/src/Server.cpp	\x3> Disconnecting %s, no join handshake after %.0f sec
+game/src/Server.cpp	\x3> Disconnecting banned client, %s. IP: %s
+game/src/Server.cpp	\x3> Disconnecting client, no respond since 3sec
+game/src/Server.cpp	\x3> Disconnecting client, server is full
+game/src/Server.cpp	\x3> Error : %s
+game/src/Server.cpp	\x3> Player disconnected : %s ID:%i
+game/src/Server.cpp	\x3> Too much idling, not enough playing
+game/src/Server.cpp	\x4> Error binding port on %i.
+game/src/Server.cpp	\x4> Map is missing some entities, removing it from the list
+game/src/Server.cpp	\x4> Map is missing some entities, server can not be started
+game/src/Server.cpp	\x4> Map not loaded
+game/src/Server.cpp	\x9> %s added
+game/src/Server.cpp	\x9> %s removed
+game/src/Server.cpp	\x9> Warning, map not found %s
+game/src/Server.cpp	moveid %d %d
+game/src/Server.cpp	sayid %d 
+game/src/Server.cpp	sayid %d Maximum ping exceeded, moving to spectator
+game/src/Server.cpp	server> %s\x8 joined the game id:%d
+game/src/Server.cpp	server> %s\x8 left the game id:%d
+game/src/Server.cpp	server> [net] TCP link lost for babonetID=%i, cleared slot %i
+game/src/Server.cpp	server> [net] drop slot=%i reason=%s status=%i
+game/src/Server.cpp	server> [net] new TCP client babonetID=%i IP=%s (expect GAMEVERSION_ACCEPTED then PLAYER_INFO)
+game/src/Server.cpp	server> [net] slot %i for babonetID=%i: sent NEWPLAYER (all) + GAMEVERSION %i
+game/src/Server.cpp	set %63s
+game/src/Server.cpp	set sv_
+game/src/ServerCTF.cpp	\x03> \x01%s \x08scores for the Blue team! ID:%i
+game/src/ServerCTF.cpp	\x03> \x01%s \x08scores for the Red team! ID:%i
+game/src/ServerCTF.cpp	\x3> %s returned the blue flag
+game/src/ServerCTF.cpp	\x3> %s returned the red flag
+game/src/ServerCTF.cpp	\x3> %s took the blue flag ID:%i
+game/src/ServerCTF.cpp	\x3> %s took the red flag ID:%i
+game/src/ServerRecv.cpp	 Position:
+game/src/ServerRecv.cpp	 SecondaryID:
+game/src/ServerRecv.cpp	 WeaponID:
+game/src/ServerRecv.cpp	 spawned; ID:
+game/src/ServerRecv.cpp	 teamID:
+game/src/ServerRecv.cpp	, IP: 
+game/src/ServerRecv.cpp	Admin IP: 
+game/src/ServerRecv.cpp	Admin log-in attempt IP: 
+game/src/ServerRecv.cpp	Admin log-in attempt by: 
+game/src/ServerRecv.cpp	Admin name: 
+game/src/ServerRecv.cpp	Executing command from 
+game/src/ServerRecv.cpp	Player 
+game/src/ServerRecv.cpp	[Auth] Sending request
+game/src/ServerRecv.cpp	\x3server> %s joined the game
+game/src/ServerRecv.cpp	\x3server> Player %s changed his name for %s
+game/src/ServerRecv.cpp	\x4> Admin login from %s refused: locked after failed logins
+game/src/ServerRecv.cpp	\x4> Admin login refused: zsv_adminPass is shorter than %zu characters
+game/src/ServerRecv.cpp	\x4> Admin logins from %s locked for %lld s
+game/src/ServerRecv.cpp	\x4> Too many admin login attempts, disconnecting %s
+game/src/ServerRecv.cpp	\x9> Dropped message %i from client %lu: %s
+game/src/ServerRecv.cpp	\x9> Warning, player %s trying to cast a vote, there is already a vote in progress
+game/src/ServerRecv.cpp	\x9> Warning, player %s trying to cast an invalid vote
+game/src/ServerRecv.cpp	admin password
+game/src/ServerRecv.cpp	admin user
+game/src/ServerRecv.cpp	before the handshake
+game/src/ServerRecv.cpp	map name
+game/src/ServerRecv.cpp	no player
+game/src/ServerRecv.cpp	sayall %s is trying to hack his %s weapon! Kicked him
+game/src/ServerRecv.cpp	server> %s joined the game id:%d
+game/src/ServerRecv.cpp	server> [net] MAP_REQUEST map=\"%s\" bbnetID=%lu
+game/src/ServerRecv.cpp	server> [net] handshake OK slot=%i -> SERVER_INFO map=\"%s\"
+game/src/ServerRecv.cpp	server> [net] join password mismatch for slot %i, disconnecting
+game/src/ServerRecv.cpp	unknown type
+game/src/ServerRecv.cpp	weapon or projectile type
+game/src/ServerRecv.cpp	wrong size
+game/src/ServerValidator.cpp	Anti-cheat warning: %s
+game/src/ServerValidator.cpp	\x9> anti-cheat: %s (%s) %s, score %.0f
+game/src/ServerValidator.cpp	chat flood
+game/src/ServerValidator.cpp	early spawn
+game/src/ServerValidator.cpp	fire rate
+game/src/ServerValidator.cpp	grenade without ammo
+game/src/ServerValidator.cpp	name flood
+game/src/ServerValidator.cpp	one setting per rule
+game/src/ServerValidator.cpp	path speed
+game/src/ServerValidator.cpp	pong flood
+game/src/ServerValidator.cpp	rocket without bazooka
+game/src/ServerValidator.cpp	sayall %s kicked by the anti-cheat (%s)
+game/src/ServerValidator.cpp	shot after death
+game/src/ServerValidator.cpp	shot with another weapon
+game/src/ServerValidator.cpp	skin flood
+game/src/ServerValidator.cpp	team flood
+game/src/ServerValidator.cpp	vote flood
+game/src/SqlStatement.h	SQL: %s (%s)\n
+game/src/main.cpp	*   Version 2.11d                     *\n
+game/src/main.cpp	*  Robo Violence 2 Dedicated Server   *\n
+game/src/main.cpp	* check the /main/LaunchScript files  *\n
+game/src/main.cpp	* to configure your server            *\n
+game/src/main.cpp	Built-in window icon doesn't decode: 
+game/src/main.cpp	Can not load language file\nTry deleting the config file.
+game/src/main.cpp	Error
+game/src/main.cpp	Error creating Input
+game/src/main.cpp	Error creating openGL context
+game/src/main.cpp	Error creating the audio engine
+game/src/main.cpp	Error initiating baboNet
+game/src/main.cpp	Error initiating baboNet\n
+game/src/main.cpp	Wrong version of BaboNet\n
+game/src/main.cpp	Wrong version of BaboNet\nReinstalling the game may resolve this prolem
+game/src/main.cpp	autotest: FAIL the client failed to start\n
+game/src/main.cpp	autotest: TIMEOUT the client stopped responding\n
+game/src/main.cpp	execute 
+game/src/netPacket.h	challenge size
+game/src/netPacket.h	net_clsv_admin_request wire size
+game/src/netPacket.h	net_clsv_broadcast_query wire size
+game/src/netPacket.h	net_clsv_gameversion_accepted wire size
+game/src/netPacket.h	net_clsv_map_list_request wire size
+game/src/netPacket.h	net_clsv_map_request wire size
+game/src/netPacket.h	net_clsv_pickup_request wire size
+game/src/netPacket.h	net_clsv_player_shoot wire size
+game/src/netPacket.h	net_clsv_pong wire size
+game/src/netPacket.h	net_clsv_spawn_request wire size
+game/src/netPacket.h	net_clsv_svcl_chat wire size
+game/src/netPacket.h	net_clsv_svcl_player_change_name wire size
+game/src/netPacket.h	net_clsv_svcl_player_coord_frame wire size
+game/src/netPacket.h	net_clsv_svcl_player_info wire size
+game/src/netPacket.h	net_clsv_svcl_player_projectile wire size
+game/src/netPacket.h	net_clsv_svcl_player_shoot_melee wire size
+game/src/netPacket.h	net_clsv_svcl_player_update_skin wire size
+game/src/netPacket.h	net_clsv_svcl_team_request wire size
+game/src/netPacket.h	net_clsv_svcl_vote_request wire size
+game/src/netPacket.h	net_clsv_vote wire size
+game/src/netPacket.h	net_svcl_broadcast_game_info wire size
+game/src/netPacket.h	net_svcl_change_flag_state wire size
+game/src/netPacket.h	net_svcl_change_game_type wire size
+game/src/netPacket.h	net_svcl_create_minibot wire size
+game/src/netPacket.h	net_svcl_delete_projectile wire size
+game/src/netPacket.h	net_svcl_drop_flag wire size
+game/src/netPacket.h	net_svcl_explosion wire size
+game/src/netPacket.h	net_svcl_flag_enum wire size
+game/src/netPacket.h	net_svcl_flame_stick_to_player wire size
+game/src/netPacket.h	net_svcl_gameversion wire size
+game/src/netPacket.h	net_svcl_join_challenge wire size
+game/src/netPacket.h	net_svcl_map_change wire size
+game/src/netPacket.h	net_svcl_map_chunk wire size
+game/src/netPacket.h	net_svcl_map_list wire size
+game/src/netPacket.h	net_svcl_minibot_coord_frame wire size
+game/src/netPacket.h	net_svcl_msg wire size
+game/src/netPacket.h	net_svcl_newplayer wire size
+game/src/netPacket.h	net_svcl_pickup_item wire size
+game/src/netPacket.h	net_svcl_ping wire size
+game/src/netPacket.h	net_svcl_play_sound wire size
+game/src/netPacket.h	net_svcl_player_disconnect wire size
+game/src/netPacket.h	net_svcl_player_enum_state wire size
+game/src/netPacket.h	net_svcl_player_hit wire size
+game/src/netPacket.h	net_svcl_player_ping wire size
+game/src/netPacket.h	net_svcl_player_shoot wire size
+game/src/netPacket.h	net_svcl_player_spawn wire size
+game/src/netPacket.h	net_svcl_player_update_stats wire size
+game/src/netPacket.h	net_svcl_projectile_coord_frame wire size
+game/src/netPacket.h	net_svcl_round_state wire size
+game/src/netPacket.h	net_svcl_server_info wire size
+game/src/netPacket.h	net_svcl_sv_change wire size
+game/src/netPacket.h	net_svcl_synchronize_timer wire size
+game/src/netPacket.h	net_svcl_update_vote wire size
+game/src/netPacket.h	net_svcl_vote_result wire size
+game/src/netPacket.h	proof size
+game/src/screengrab.cpp	Damage:%f\n
+game/src/screengrab.cpp	Deaths:%d\n
+game/src/screengrab.cpp	FlagAttempts:%d\n
+game/src/screengrab.cpp	Kills:%d\n
+game/src/screengrab.cpp	PlayerId:%d\nTeamId:%d\n
+game/src/screengrab.cpp	PlayerName:%s\n
+game/src/screengrab.cpp	Returns:%d\n
+game/src/screengrab.cpp	Score:%d\n

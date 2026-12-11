@@ -25,6 +25,7 @@
 #include "COption.h"
 #include "GameVar.h"
 #include "KeyManager.h"
+#	include "Lang.h"
 #	include "CMenuManager.h"
 #	include "Scene.h"
 #	include "MenuKey.h"
@@ -38,11 +39,9 @@ namespace
 	struct Resolution { const char * label; int w, h; };
 	const int RESOLUTION_ROWS = 6;
 	const Resolution RESOLUTIONS_4_3[RESOLUTION_ROWS] = {
-		{"Desktop", 0, 0}, {"640 x 480", 640, 480}, {"800 x 600", 800, 600},
-		{"1024 x 768", 1024, 768}, {"1280 x 960", 1280, 960}, {"1600 x 1200", 1600, 1200}};
+		{"lang_options_desktop", 0, 0}, {"640 x 480", 640, 480}, {"800 x 600", 800, 600}, {"1024 x 768", 1024, 768}, {"1280 x 960", 1280, 960}, {"1600 x 1200", 1600, 1200}};
 	const Resolution RESOLUTIONS_WIDE[RESOLUTION_ROWS] = {
-		{"Desktop", 0, 0}, {"960 x 600", 960, 600}, {"1280 x 800", 1280, 800},
-		{"1440 x 900", 1440, 900}, {"1680 x 1050", 1680, 1050}, {"1920 x 1200", 1920, 1200}};
+		{"lang_options_desktop", 0, 0}, {"960 x 600", 960, 600}, {"1280 x 800", 1280, 800}, {"1440 x 900", 1440, 900}, {"1680 x 1050", 1680, 1050}, {"1920 x 1200", 1920, 1200}};
 
 	const Resolution * resolutionsFor(int widescreen)
 	{
@@ -65,10 +64,10 @@ namespace
 		const char* label;
 		int GameVar::* key;
 	};
-	const char* const GROUPS[4] = {"Movement", "Combat", "Chat", "Match shortcuts"};
+	const char* const GROUPS[4] = {"lang_options_movement", "lang_options_combat", "lang_options_chat", "lang_options_matchShortcuts"};
 	const int GROUP_ROWS[4] = {4, 5, 2, 4};
 	const Binding BINDING_ROWS[COption::BINDINGS] = {
-		{"Move up", &GameVar::k_moveUp}, {"Move down", &GameVar::k_moveDown}, {"Move left", &GameVar::k_moveLeft}, {"Move right", &GameVar::k_moveRight}, {"Fire weapon", &GameVar::k_shoot}, {"Use secondary ability", &GameVar::k_melee}, {"Throw grenade", &GameVar::k_throwGrenade}, {"Throw Molotov", &GameVar::k_throwMolotov}, {"Pick up weapon", &GameVar::k_pickUp}, {"Chat to everyone", &GameVar::k_chatAll}, {"Chat to team", &GameVar::k_chatTeam}, {"Scoreboard", &GameVar::k_showScore}, {"Match menu", &GameVar::k_menuAccess}, {"Take screenshot", &GameVar::k_screenShot}, {"Export match stats", &GameVar::k_stats}};
+		{"lang_options_moveUp", &GameVar::k_moveUp}, {"lang_options_moveDown", &GameVar::k_moveDown}, {"lang_options_moveLeft", &GameVar::k_moveLeft}, {"lang_options_moveRight", &GameVar::k_moveRight}, {"lang_options_fireWeapon", &GameVar::k_shoot}, {"lang_options_useSecondaryAbility", &GameVar::k_melee}, {"lang_options_throwGrenade", &GameVar::k_throwGrenade}, {"lang_options_throwMolotov", &GameVar::k_throwMolotov}, {"lang_options_pickUpWeapon", &GameVar::k_pickUp}, {"lang_options_chatToEveryone", &GameVar::k_chatAll}, {"lang_options_chatToTeam", &GameVar::k_chatTeam}, {"lang_options_scoreboard", &GameVar::k_showScore}, {"lang_options_matchMenu", &GameVar::k_menuAccess}, {"lang_options_takeScreenshot", &GameVar::k_screenShot}, {"lang_options_exportMatchStats", &GameVar::k_stats}};
 
 	// Quick messages: the first letter is the audience ('a' everyone, 't' team)
 	CString* quickMessage(int i)
@@ -86,17 +85,17 @@ namespace
 
 	// Text sizes as cycle steps over r_chatTextSize and r_eventTextSize (8 to 28)
 	const int TEXT_SIZES[3] = {18, 23, 28};
-	const char* const TEXT_SIZE_NAMES[3] = {"Small", "Medium", "Large"};
+	const char* const TEXT_SIZE_NAMES[3] = {"lang_options_small", "lang_options_medium", "lang_options_large"};
 	int textSizeStep(int size)
 	{
 		return size <= 20 ? 0 : size <= 25 ? 1
 										   : 2;
 	}
 
-	const char* const SUB_NAMES[COption::SUBS] = {"Controls", "Video & audio", "Heads-up display"};
-	const char* const SUB_COPY[COption::SUBS] = {"Select a binding, then press a key or mouse button.",
-												 "Choose your display, graphics and sound settings.",
-												 "Choose how chat, match events and diagnostics appear in play."};
+	const char* const SUB_NAMES[COption::SUBS] = {"lang_options_controls", "lang_options_videoAudio", "lang_options_headsUpDisplay"};
+	const char* const SUB_COPY[COption::SUBS] = {"lang_options_selectABindingThenPress",
+												 "lang_options_chooseYourDisplayGraphicsAnd",
+												 "lang_options_chooseHowChatMatchEvents"};
 	const float SUB_WIDTHS[COption::SUBS] = {145, 174, 223};
 
 	// A round 7 block: a plate with a heading and a rule; returns the content's top
@@ -121,6 +120,12 @@ namespace
 	{
 		return menuManager.mousePos[0] < control->pos[0] + control->size[0] / 3 ? -1 : 1;
 	}
+
+	// "pl.po" of a path from lang::languages
+	std::string fileName(const std::string& path)
+	{
+		return path.substr(path.find_last_of('/') + 1);
+	}
 }
 
 
@@ -143,7 +148,7 @@ COption::COption(CControl * in_parent, CControl * in_alignTo)
 	int at = 0;
 	for (int i = 0; i < SUBS; ++i)
 	{
-		tabs[i] = new CControl(instance, CVector2i(at, u(144)), CVector2i(u(SUB_WIDTHS[i]), u(47)), SUB_NAMES[i], this, "BUTTON");
+		tabs[i] = new CControl(instance, CVector2i(at, u(144)), CVector2i(u(SUB_WIDTHS[i]), u(47)), lang::tr(SUB_NAMES[i]), this, "BUTTON");
 		tabs[i]->look = CControl::LOOK_TAB;
 		at += u(SUB_WIDTHS[i] + 12);
 	}
@@ -163,13 +168,13 @@ COption::COption(CControl * in_parent, CControl * in_alignTo)
 		for (int j = 0; j < GROUP_ROWS[g]; ++j, ++row)
 		{
 			const int y = top + u(54) + j * u(45);
-			page->addText(CVector2i(bx + u(7), y + u(6)), CVector2i(u(389 - 117), u(30)), BINDING_ROWS[row].label, 24 * R);
+			page->addText(CVector2i(bx + u(7), y + u(6)), CVector2i(u(389 - 117), u(30)), lang::tr(BINDING_ROWS[row].label), 24 * R);
 			const int key = gameVar.*BINDING_ROWS[row].key;
 			keys[row] = new CControl(page, CVector2i(bx + u(389 - 100), y + u(1)), CVector2i(u(95), u(36)), keyManager.getKeyName(key), this, "KEY");
 			keys[row]->selectedIndex = key;
 		}
 	}
-	btn_resetKeys = new CControl(page, CVector2i(0, u(700)), CVector2i(u(270), u(46)), "Reset to defaults", this, "BUTTON");
+	btn_resetKeys = new CControl(page, CVector2i(0, u(700)), CVector2i(u(270), u(46)), lang::tr("lang_options_resetToDefaults"), this, "BUTTON");
 	const int qx = u(835), qw = w - qx;
 	for (int i = 0; i < QUICK; ++i)
 	{
@@ -189,34 +194,40 @@ COption::COption(CControl * in_parent, CControl * in_alignTo)
 	const int top = u(220 + 78);
 	fld_displayMode = new CControl(page, CVector2i(lx, top + u(70)), CVector2i(inner, u(46)), "", this, "BUTTON");
 	fld_resolution = new CControl(page, CVector2i(lx, top + u(182)), CVector2i(inner, u(46)), "", this, "BUTTON");
-	chk_mapEffects = new CControl(page, CVector2i(rx, top), CVector2i(inner, u(27)), "Show map-specific effects such as snow, sandstorms and lava", this, "CHECK");
+	fld_language = new CControl(page, CVector2i(lx, top + u(294)), CVector2i(inner, u(46)), "", this, "BUTTON");
+	chk_mapEffects = new CControl(page, CVector2i(rx, top), CVector2i(inner, u(27)), lang::tr("lang_options_showMapSpecificEffectsSuch"), this, "CHECK");
 	chk_mapEffects->check = gameVar.r_mapLighting;
-	chk_groundMark = new CControl(page, CVector2i(rx, top + u(48)), CVector2i(inner, u(27)), "Show blood and explosion marks on the ground", this, "CHECK");
+	chk_groundMark = new CControl(page, CVector2i(rx, top + u(48)), CVector2i(inner, u(27)), lang::tr("lang_options_showBloodAndExplosionMarks"), this, "CHECK");
 	chk_groundMark->check = gameVar.r_showGroundMark;
-	chk_halo = new CControl(page, CVector2i(rx, top + u(96)), CVector2i(inner, u(27)), "Halo on teammates", this, "CHECK");
+	chk_halo = new CControl(page, CVector2i(rx, top + u(96)), CVector2i(inner, u(27)), lang::tr("lang_options_haloOnTeammates"), this, "CHECK");
 	chk_halo->check = gameVar.cl_teamIndicatorType == 2;
 	const int audio = u(501 + 78);
-	page->addText(CVector2i(rx, audio + u(6)), CVector2i(u(270), u(30)), "Sound effects volume", 24 * R);
+	page->addText(CVector2i(rx, audio + u(6)), CVector2i(u(270), u(30)), lang::tr("lang_options_soundEffectsVolume"), 24 * R);
 	slc_volume = new CControl(page, CVector2i(rx + u(275), audio), CVector2i(inner - u(275 + 66), u(42)), "", this, "SLIDER");
 	slc_volume->value = (int)(gameVar.s_masterVolume * 100);
 	slc_volume->valueMin = 0;
 	slc_volume->valueMax = 100;
-	chk_music = new CControl(page, CVector2i(rx, audio + u(66)), CVector2i(inner, u(27)), "Play music in menus and matches.", this, "CHECK");
+	chk_music = new CControl(page, CVector2i(rx, audio + u(66)), CVector2i(inner, u(27)), lang::tr("lang_options_playMusicInMenusAnd"), this, "CHECK");
 	chk_music->check = gameVar.s_inGameMusic;
 
 	//--- S07 Heads-up display: In-game text and Diagnostics on the left, a live sample on the right
 	page = subs[SUB_HUD];
 	fld_chatSize = new CControl(page, CVector2i(lx, top + u(30)), CVector2i(inner, u(46)), "", this, "BUTTON");
-	chk_eventFeed = new CControl(page, CVector2i(lx, top + u(100)), CVector2i(inner, u(27)), "Show eliminations and match events during play", this, "CHECK");
+	chk_eventFeed = new CControl(page, CVector2i(lx, top + u(100)), CVector2i(inner, u(27)), lang::tr("lang_options_showEliminationsAndMatchEvents"), this, "CHECK");
 	chk_eventFeed->check = gameVar.r_showEventText;
 	fld_eventSize = new CControl(page, CVector2i(lx, top + u(180)), CVector2i(inner, u(46)), "", this, "BUTTON");
 	const int diagnostics = u(579 + 78);
-	chk_showFps = new CControl(page, CVector2i(lx, diagnostics), CVector2i(inner, u(27)), "Show the frame rate", this, "CHECK");
+	chk_showFps = new CControl(page, CVector2i(lx, diagnostics), CVector2i(inner, u(27)), lang::tr("lang_options_showTheFrameRate"), this, "CHECK");
 	chk_showFps->check = gameVar.r_showStats;
-	chk_latency = new CControl(page, CVector2i(lx, diagnostics + u(48)), CVector2i(inner, u(27)), "Show your ping over time", this, "CHECK");
+	chk_latency = new CControl(page, CVector2i(lx, diagnostics + u(48)), CVector2i(inner, u(27)), lang::tr("lang_options_showYourPingOverTime"), this, "CHECK");
 	chk_latency->check = gameVar.r_showLatency;
 
-	for (CControl* field : {fld_displayMode, fld_resolution, fld_chatSize, fld_eventSize})
+	for (const auto& entry : lang::languages(gameVar.languageDirs())) // the page is built again on a language change
+	{
+		languageFiles.push_back("main/languages/" + fileName(entry.first));
+		languageNames.push_back(entry.second);
+	}
+	for (CControl* field : {fld_displayMode, fld_resolution, fld_language, fld_chatSize, fld_eventSize})
 		field->noFill = true;
 
 	showSub(SUB_CONTROLS);
@@ -283,6 +294,11 @@ void COption::Click(CControl * control)
 	// every change applies at once
 	if (control == fld_displayMode)
 		gameVar.r_fullScreen = !gameVar.r_fullScreen;
+	if (control == fld_language)
+	{
+		// "" (System default), then each language; applies at once (Scene::update rebuilds the menus)
+		gameVar.languageFile = CString("%s", lang::nextLanguageFile(gameVar.languageFile.s, languageFiles, cycleStep(control)).c_str());
+	}
 	if (control == fld_resolution)
 	{
 		const int row = (resolutionRow() + cycleStep(control) + RESOLUTION_ROWS) % RESOLUTION_ROWS;
@@ -348,48 +364,49 @@ void COption::Paint(CControl* control)
 	const k::State state = menuManager.hoveringControl == control ? k::HOVER : k::NORMAL;
 	if (control == instance)
 	{
-		k::pageTitle(SUB_NAMES[sub], SUB_COPY[sub], x, y);
+		k::pageTitle(lang::tr(SUB_NAMES[sub]), lang::tr(SUB_COPY[sub]), x, y);
 		const float half = (w - 24 * R) / 2, rx = x + half + 24 * R, inner = half - 48 * R;
 		if (sub == SUB_CONTROLS)
 		{
 			for (int g = 0, row = 0; g < 4; ++g)
 			{
 				const float bx = x + (float)(g % 2 * ui::kit::u(412)), top = y + (g < 2 ? 220.f : 526.f) * R, bw = 389 * R;
-				section(bx, top, bw, GROUPS[g]);
+				section(bx, top, bw, lang::tr(GROUPS[g]));
 				for (int j = 0; j < GROUP_ROWS[g]; ++j, ++row)
 					k::line(bx, top + (54 + 42) * R + (float)j * 45 * R, bx + bw);
 			}
 			const float qx = x + 835 * R;
-			section(qx, y + 220 * R, x + w - qx, "Quick chat");
-			k::text("Message", qx + 3 * R, y + 272 * R, 22 * R, k::BODY_STRONG, k::DIM);
-			k::text("Shortcut", qx + 350 * R, y + 272 * R, 22 * R, k::BODY_STRONG, k::DIM);
-			k::text("Audience", qx + 480 * R, y + 272 * R, 22 * R, k::BODY_STRONG, k::DIM);
+			section(qx, y + 220 * R, x + w - qx, lang::tr("lang_options_quickChat"));
+			k::text(lang::tr("lang_options_message"), qx + 3 * R, y + 272 * R, 22 * R, k::BODY_STRONG, k::DIM);
+			k::text(lang::tr("lang_options_shortcut"), qx + 350 * R, y + 272 * R, 22 * R, k::BODY_STRONG, k::DIM);
+			k::text(lang::tr("lang_options_audience"), qx + 480 * R, y + 272 * R, 22 * R, k::BODY_STRONG, k::DIM);
 		}
 		else if (sub == SUB_VIDEO)
 		{
-			const float top = block(x, y + 220 * R, half, 503 * R, "Display");
-			k::text("Display changes apply when you restart the game", x + 24 * R, top, 22 * R, k::BODY, k::DIM);
-			k::text("Display mode", x + 24 * R, top + 40 * R, 22 * R);
-			k::text("Resolution", x + 24 * R, top + 152 * R, 22 * R);
-			block(rx, y + 220 * R, half, 261 * R, "Graphics");
-			block(rx, y + 501 * R, half, 222 * R, "Audio");
+			const float top = block(x, y + 220 * R, half, 503 * R, lang::tr("lang_options_display"));
+			k::text(lang::tr("lang_options_displayChangesApplyWhenYou"), x + 24 * R, top, 22 * R, k::BODY, k::DIM);
+			k::text(lang::tr("lang_options_displayMode"), x + 24 * R, top + 40 * R, 22 * R);
+			k::text(lang::tr("lang_options_resolution"), x + 24 * R, top + 152 * R, 22 * R);
+			k::text(lang::tr("lang_options_language"), x + 24 * R, top + 264 * R, 22 * R);
+			block(rx, y + 220 * R, half, 261 * R, lang::tr("lang_options_graphics"));
+			block(rx, y + 501 * R, half, 222 * R, lang::tr("lang_options_audio"));
 		}
 		else
 		{
-			const float top = block(x, y + 220 * R, half, 339 * R, "In-game text");
-			k::text("Chat text size", x + 24 * R, top, 22 * R);
-			k::text("Event feed text size", x + 24 * R, top + 150 * R, 22 * R);
-			block(x, y + 579 * R, half, 177 * R, "Diagnostics");
-			const float p = block(rx, y + 220 * R, half, 536 * R, "Live sample"), px = rx + 24 * R;
+			const float top = block(x, y + 220 * R, half, 339 * R, lang::tr("lang_options_inGameText"));
+			k::text(lang::tr("lang_options_chatTextSize"), x + 24 * R, top, 22 * R);
+			k::text(lang::tr("lang_options_eventFeedTextSize"), x + 24 * R, top + 150 * R, 22 * R);
+			block(x, y + 579 * R, half, 177 * R, lang::tr("lang_options_diagnostics"));
+			const float p = block(rx, y + 220 * R, half, 536 * R, lang::tr("lang_options_liveSample")), px = rx + 24 * R;
 			k::plate(px, p, inner, 417 * R, k::RAISED);
 			const float chat = 27 * R * (float)gameVar.r_chatTextSize / 28, event = 27 * R * (float)gameVar.r_eventTextSize / 28;
 			if (gameVar.r_showEventText)
 			{
-				k::text("Match events", px + 20 * R, p + 27 * R, 22 * R, k::BODY, k::INK, k::LEFT, true);
-				k::text("Lordlou took the red flag", px + 20 * R, p + 58 * R, event, k::BODY, k::INK, k::LEFT, true);
+				k::text(lang::tr("lang_options_matchEvents"), px + 20 * R, p + 27 * R, 22 * R, k::BODY, k::INK, k::LEFT, true);
+				k::text(lang::tr("lang_options_lordlouTookTheRedFlag"), px + 20 * R, p + 58 * R, event, k::BODY, k::INK, k::LEFT, true);
 			}
-			k::text("Team chat", px + 20 * R, p + 326 * R, 22 * R, k::BODY, k::INK, k::LEFT, true);
-			k::text("[Team] Torque: Hold mid.", px + 20 * R, p + 358 * R, chat, k::BODY, k::INK, k::LEFT, true);
+			k::text(lang::tr("lang_options_teamChat"), px + 20 * R, p + 326 * R, 22 * R, k::BODY, k::INK, k::LEFT, true);
+			k::text(lang::tr("lang_options_teamTorqueHoldMid"), px + 20 * R, p + 358 * R, chat, k::BODY, k::INK, k::LEFT, true);
 		}
 		return;
 	}
@@ -401,20 +418,28 @@ void COption::Paint(CControl* control)
 	const char* value = nullptr;
 	for (int i = 0; i < QUICK; ++i)
 		if (control == fld_qMsgTo[i])
-			value = quickMessage(i)->s[0] == 'a' ? "Everyone" : "Team";
+			value = quickMessage(i)->s[0] == 'a' ? lang::tr("lang_options_everyone") : lang::tr("lang_team");
 	CString resolution;
 	if (control == fld_displayMode)
-		value = gameVar.r_fullScreen ? "Fullscreen (borderless)" : "Windowed";
+		value = gameVar.r_fullScreen ? lang::tr("lang_options_fullscreenBorderless") : lang::tr("lang_options_windowed");
 	if (control == fld_resolution)
 	{
 		const int row = resolutionRow();
-		resolution = row >= 0 ? CString(resolutionsFor(gameVar.r_widescreen)[row].label) : CString("%i x %i", gameVar.r_resolution[0], gameVar.r_resolution[1]);
+		resolution = row >= 0 ? CString(lang::tr(resolutionsFor(gameVar.r_widescreen)[row].label)) : CString("%i x %i", gameVar.r_resolution[0], gameVar.r_resolution[1]);
 		value = resolution.s;
 	}
+	std::string language = lang::tr("lang_options_systemLanguage");
+	if (control == fld_language)
+	{
+		for (size_t i = 0; i < languageFiles.size(); ++i)
+			if (languageFiles[i] == gameVar.languageFile.s)
+				language = languageNames[i];
+		value = language.c_str();
+	}
 	if (control == fld_chatSize)
-		value = TEXT_SIZE_NAMES[textSizeStep(gameVar.r_chatTextSize)];
+		value = lang::tr(TEXT_SIZE_NAMES[textSizeStep(gameVar.r_chatTextSize)]);
 	if (control == fld_eventSize)
-		value = TEXT_SIZE_NAMES[textSizeStep(gameVar.r_eventTextSize)];
+		value = lang::tr(TEXT_SIZE_NAMES[textSizeStep(gameVar.r_eventTextSize)]);
 	if (value)
 		k::field(value, x, y, w, h, state, k::FIELD_CYCLE);
 }

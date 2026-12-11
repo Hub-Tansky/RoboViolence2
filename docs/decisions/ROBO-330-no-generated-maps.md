@@ -10,7 +10,7 @@
 
 ## Decision
 - The generator writes no maps, and deletes the four old files from a build tree it wrote them to. `main/maps` holds only `content/maps` (`tests/test_content_maps.py` checks the build's copy).
-- Tests that need one layout pin a game map: e2e, autotests and goldens use Rig (small, open west end); `bot_sim` and `test_bots` use DirtyTroll, where bots capture with seed 1 (on Rig and Relay they never do); the playtest agent defaults to DirtyTroll.
+- Tests that need one layout pin a game map: e2e, autotests and goldens use Rig (small, open west end); `test_bots` uses DirtyTroll; `bot_sim` plays every map of the CTF rotation (ROBO-332); the playtest agent defaults to DirtyTroll.
 - The Host tab filter `bv2::hostMapNames` goes with the maps.
 - ADR 0054's "beside the placeholders" and "set the placeholder map themselves", and ROBO-264's "`art-pack-game` shows CTF-Placeholder", now read as above.
 

@@ -274,19 +274,19 @@ GameVar::GameVar()
 										 .75f, 0, 1, 3.0f, 0, WEAPON_BAZOOKA, PROJECTILE_ROCKET);
 	weapons[WEAPON_GRENADE] = new Weapon("models/Hand", "sounds/Grenade", 1.0f, gameVar.lang_grenade,
 										 1.5f, 0, 1, -1.0f, 0, WEAPON_GRENADE, PROJECTILE_GRENADE);
-	weapons[WEAPON_COCKTAIL_MOLOTOV] = new Weapon("models/Hand", "sounds/Grenade", 1.0f, "Flame",
+	weapons[WEAPON_COCKTAIL_MOLOTOV] = new Weapon("models/Hand", "sounds/Grenade", 1.0f, "",
 												  0.15f, 0, 1, -1.0f, 0, WEAPON_COCKTAIL_MOLOTOV, PROJECTILE_COCKTAIL_MOLOTOV);
-	weapons[WEAPON_KNIVES] = new Weapon("models/Knifes", "sounds/knifes", 1.0f, "Popup Knives",
+	weapons[WEAPON_KNIVES] = new Weapon("models/Knifes", "sounds/knifes", 1.0f, "",
 										0.60f, 0, 1, 0, 0, WEAPON_KNIVES, PROJECTILE_NONE);
-	weapons[WEAPON_NUCLEAR] = new Weapon("models/Nuclear", "sounds/Siren", 12.0f, "Nuke Bot",
+	weapons[WEAPON_NUCLEAR] = new Weapon("models/Nuclear", "sounds/Siren", 12.0f, "",
 										 8.0f, 0, 1, 0, 0, WEAPON_NUCLEAR, PROJECTILE_NONE);
-	weapons[WEAPON_PHOTON_RIFLE] = new Weapon("models/PhotonRifle", "sounds/PhotonRifle", 1.5f, "Photon Rifle",
+	weapons[WEAPON_PHOTON_RIFLE] = new Weapon("models/PhotonRifle", "sounds/PhotonRifle", 1.5f, "",
 											  0.24f, 0, 1, 5.0f, 0, WEAPON_PHOTON_RIFLE, PROJECTILE_DIRECT);
-	weapons[WEAPON_FLAME_THROWER] = new Weapon("models/FlameThrower", "sounds/FlameThrower", .1f, "Flame Thrower",
+	weapons[WEAPON_FLAME_THROWER] = new Weapon("models/FlameThrower", "sounds/FlameThrower", .1f, "",
 											   .08f, 10, 1, 0, 10, WEAPON_FLAME_THROWER, PROJECTILE_DIRECT);
-	weapons[WEAPON_SHIELD] = new Weapon("models/Shield", "sounds/shield", 3.0f, "Instant Shield",
+	weapons[WEAPON_SHIELD] = new Weapon("models/Shield", "sounds/shield", 3.0f, "",
 										0, 0, 1, 0, 0, WEAPON_SHIELD, PROJECTILE_NONE);
-	weapons[WEAPON_MINIBOT] = new Weapon("models/Antena", "sounds/equip", 1.0f, "Mini Bot",
+	weapons[WEAPON_MINIBOT] = new Weapon("models/Antena", "sounds/equip", 1.0f, "",
 										 .05f, 0, 1, 0, 0, WEAPON_MINIBOT, PROJECTILE_NONE);
 #else
 	weapons[WEAPON_DUAL_MACHINE_GUN] = new Weapon("", "", .1f, "Dual Machine Gun",
@@ -1136,13 +1136,19 @@ static std::vector<std::string> osLocales()
 	return out;
 }
 
+std::vector<std::string> GameVar::languageDirs()
+{
+	// The package's languages first, then a BV2_DATA_DIR pack's (ADR 0016)
+	std::vector<std::string> dirs(1, bv2::contentFile("main/languages/"));
+	if (bv2::dataRoot() != bv2::packageRoot()) dirs.push_back("main/languages/");
+	return dirs;
+}
+
 bool GameVar::reloadLanguage()
 {
 	// An empty languageFile follows the OS language (ADR 0011)
-	// The package's languages first, then a BV2_DATA_DIR pack's (ADR 0016)
-	const std::string dir = bv2::contentFile("main/languages/");
-	std::vector<std::string> dirs(1, dir);
-	if (bv2::dataRoot() != bv2::packageRoot()) dirs.push_back("main/languages/");
+	const std::vector<std::string> dirs = languageDirs();
+	const std::string dir = dirs[0];
 	std::string file = lang::savedFile(languageFile.s);
 	if (file.empty())
 	{
@@ -1165,6 +1171,13 @@ bool GameVar::reloadLanguage()
 	weapons[WEAPON_SNIPER]->weaponName = lang_sniper;
 	weapons[WEAPON_BAZOOKA]->weaponName = lang_bazooka;
 	weapons[WEAPON_GRENADE]->weaponName = lang_grenade;
+	weapons[WEAPON_COCKTAIL_MOLOTOV]->weaponName = lang_flame;
+	weapons[WEAPON_KNIVES]->weaponName = lang::tr("lang_weapon_popupKnives");
+	weapons[WEAPON_NUCLEAR]->weaponName = lang::tr("lang_weapon_nukeBot");
+	weapons[WEAPON_PHOTON_RIFLE]->weaponName = lang::tr("lang_weapon_photonRifle");
+	weapons[WEAPON_FLAME_THROWER]->weaponName = lang::tr("lang_weapon_flameThrower");
+	weapons[WEAPON_SHIELD]->weaponName = lang::tr("lang_weapon_instantShield");
+	weapons[WEAPON_MINIBOT]->weaponName = lang::tr("lang_weapon_miniBot");
 	return true;
 }
 

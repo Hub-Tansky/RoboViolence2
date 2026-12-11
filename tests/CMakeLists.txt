@@ -148,9 +148,17 @@ if(TARGET bv2server_lib)
   add_executable(bot_sim bot_sim.cpp)
   target_link_libraries(bot_sim PRIVATE bv2_server_harness)
   bv2_target_defaults(bot_sim)
-  foreach(mode CTF TDM)
-    add_test(NAME bot_sim_${mode} COMMAND bot_sim --mode ${mode} --map DirtyTroll --seed 1)  # a game map (content/maps) where bots capture; on Rig and Relay they never do (seed 1)
-    set_tests_properties(bot_sim_${mode} PROPERTIES ENVIRONMENT "BV2_PREF_DIR=${BV2_TEST_SCRATCH}/bot-sim-${mode}-pref")
+  add_test(NAME bot_sim_TDM COMMAND bot_sim --mode TDM --map DirtyTroll --seed 1)
+  set_tests_properties(bot_sim_TDM PROPERTIES ENVIRONMENT "BV2_PREF_DIR=${BV2_TEST_SCRATCH}/bot-sim-TDM-pref")
+  # Every map of the public CTF rotation, so a layout the brain can't play fails (ROBO-332). 60 min of match (about 6 s, 45 s under ASan):
+  # shorter matches on Rig can end without a capture by bad luck (rand differs per platform); a broken brain fails 60 min too.
+  set(ctf_cfg "${CMAKE_SOURCE_DIR}/content/LaunchScript/CTF.cfg")
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${ctf_cfg}")
+  file(STRINGS "${ctf_cfg}" ctf_maps REGEX "^addmap ")
+  foreach(line IN LISTS ctf_maps)
+    string(REGEX REPLACE "^addmap +([^ \r]+).*" "\\1" map "${line}")
+    add_test(NAME bot_sim_CTF_${map} COMMAND bot_sim --mode CTF --map ${map} --seconds 3600 --seed 1)
+    set_tests_properties(bot_sim_CTF_${map} PROPERTIES ENVIRONMENT "BV2_PREF_DIR=${BV2_TEST_SCRATCH}/bot-sim-CTF-${map}-pref")
   endforeach()
 
   add_executable(test_join_timeout test_join_timeout.cpp)
@@ -419,6 +427,7 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release" AND TARGET bv2 AND TARGET bv2dedicated AN
   add_test(NAME split_symbols COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_split_symbols.py "${BV2_RUNTIME_DIR}" "${BV2_TEST_SCRATCH}")
 endif()
 add_test(NAME lang_check COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_lang_check.py "${BV2_TEST_SCRATCH}")
+add_test(NAME lang_literals COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_lang_literals.py "${BV2_TEST_SCRATCH}")
 add_test(NAME osv_vcpkg COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_osv_vcpkg.py "${BV2_TEST_SCRATCH}")
 
 # Phase T3: the autotest runner, then the client on autotest scripts (Linux under Xvfb, so only where it is installed;
@@ -476,7 +485,7 @@ endif()
 
 # Phase T7: screenshots against tests/golden/*.png (screenshots.py; Xvfb, so Linux only: goldens are Mesa llvmpipe frames)
 if(TARGET bv2 AND ROBOVIOLENCE2_XVFB AND NOT APPLE)
-  foreach(shot main-menu welcome options scoreboard appearance desktop options-custom art-pack-menu art-pack-game art-pack-appearance)
+  foreach(shot main-menu welcome options scoreboard appearance desktop options-custom art-pack-menu art-pack-game art-pack-appearance pl-main-menu pl-options pl-scoreboard pl-editor)
     add_test(NAME screenshot_${shot} COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/screenshots.py $<TARGET_FILE:bv2> "${BV2_TEST_SCRATCH}/screenshots" ${shot})
     set_tests_properties(screenshot_${shot} PROPERTIES TIMEOUT 180 RESOURCE_LOCK bv2_server_port)
   endforeach()

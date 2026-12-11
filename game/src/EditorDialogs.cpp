@@ -18,13 +18,14 @@
 
 #ifndef CONSOLE
 #include "Paths.h"
-#include "EditorDialogs.h"
-#include "CMenuManager.h"
-#include "MessageDialog.h"
-#include "Editor.h"
-#include "FileIO.h"
-#include <dkt.h>
-#include <algorithm>
+#	include "Lang.h"
+#	include "EditorDialogs.h"
+#	include "CMenuManager.h"
+#	include "MessageDialog.h"
+#	include "Editor.h"
+#	include "FileIO.h"
+#	include <dkt.h>
+#	include <algorithm>
 
 IEditorDialog::IEditorDialog(Editor2 * in_editor, unsigned int font, CString dialogTitle, CVector2i size, DialogButtons buttons)
 	:	IDialog(font, dialogTitle, size, buttons)
@@ -39,20 +40,17 @@ IEditorDialog::~IEditorDialog()
 // Why bv2::isMapName refused a name, for New and Save As
 static MessageDialog * invalidMapNameDialog(unsigned int font)
 {
-	return new MessageDialog(font, ButtonsOK, "Invalid map name!",
-		"1-15 letters, digits, _ - or spaces inside.",
-		"Not CON, PRN, AUX, NUL, COM1-9, LPT1-9.",
-		"Other players can't download other names.");
+	return new MessageDialog(font, ButtonsOK, lang::tr("lang_editorDialog_invalidMapName"),
+							 lang::tr("lang_editorDialog_115LettersDigitsOr"),
+							 lang::tr("lang_editorDialog_notConPrnAuxNul"),
+							 lang::tr("lang_editorDialog_otherPlayersCanTDownload"));
 }
 
-SaveDirtyDialog::SaveDirtyDialog(Editor2 * editor, unsigned int font, bool closing)
-	:	IEditorDialog(editor, font, "Warning!", CVector2i(300, 100), ButtonsYesNo)
-	,	mustClose(closing)
-	,	lbl_questionLine1(0)
-	,	lbl_questionLine2(0)
+SaveDirtyDialog::SaveDirtyDialog(Editor2* editor, unsigned int font, bool closing)
+	: IEditorDialog(editor, font, lang::tr("lang_editorDialog_warning"), CVector2i(300, 100), ButtonsYesNo), mustClose(closing), lbl_questionLine1(0), lbl_questionLine2(0)
 {
-	lbl_questionLine1 = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(280,  40), "Your current map wasn't saved yet.", this, "LABEL");
-	lbl_questionLine2 = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(280,  40), "Would you like to save it first?", this, "LABEL", lbl_questionLine1, CONTROL_SNAP_BOTTOM);
+	lbl_questionLine1 = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(280, 40), lang::tr("lang_editorDialog_yourCurrentMapWasnT"), this, "LABEL");
+	lbl_questionLine2 = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(280, 40), lang::tr("lang_editorDialog_wouldYouLikeToSave"), this, "LABEL", lbl_questionLine1, CONTROL_SNAP_BOTTOM);
 	lbl_questionLine1->textAlign = CONTROL_TEXTALIGN_BOTTOMLEFT;
 	lbl_questionLine2->textAlign = CONTROL_TEXTALIGN_TOPLEFT;
 	dialogFrame->backColor.set(0.25f, 0.25f, 0.25f);
@@ -77,14 +75,11 @@ void SaveDirtyDialog::OnYes()
 	}
 }
 
-AlreadyExistDialog::AlreadyExistDialog(Editor2 * editor, unsigned int font, bool & in_flag)
-	:	IEditorDialog(editor, font, "Warning!", CVector2i(300, 100), ButtonsYesNo)
-	,	flag(&in_flag)
-	,	lbl_questionLine1(0)
-	,	lbl_questionLine2(0)
+AlreadyExistDialog::AlreadyExistDialog(Editor2* editor, unsigned int font, bool& in_flag)
+	: IEditorDialog(editor, font, lang::tr("lang_editorDialog_warning"), CVector2i(300, 100), ButtonsYesNo), flag(&in_flag), lbl_questionLine1(0), lbl_questionLine2(0)
 {
-	lbl_questionLine1 = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(280,  40), "Map with this name already exists.", this, "LABEL");
-	lbl_questionLine2 = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(280,  40), "Do you want to overwrite?", this, "LABEL", lbl_questionLine1, CONTROL_SNAP_BOTTOM);
+	lbl_questionLine1 = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(280, 40), lang::tr("lang_editorDialog_mapWithThisNameAlready"), this, "LABEL");
+	lbl_questionLine2 = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(280, 40), lang::tr("lang_editorDialog_doYouWantToOverwrite"), this, "LABEL", lbl_questionLine1, CONTROL_SNAP_BOTTOM);
 	lbl_questionLine1->textAlign = CONTROL_TEXTALIGN_BOTTOMLEFT;
 	lbl_questionLine2->textAlign = CONTROL_TEXTALIGN_TOPLEFT;
 	dialogFrame->backColor.set(0.25f, 0.25f, 0.25f);
@@ -100,9 +95,8 @@ void AlreadyExistDialog::OnOk()
 	*flag = true;
 }
 
-NewMapDialog::NewMapDialog(Editor2 * editor, unsigned int font, CString authorName, CString mapName, CVector2i size)
-	:	IEditorDialog(editor, font, "Create New Map", CVector2i(450, 160), ButtonsOKCancel)
-	,	subDialog(0)
+NewMapDialog::NewMapDialog(Editor2* editor, unsigned int font, CString authorName, CString mapName, CVector2i size)
+	: IEditorDialog(editor, font, lang::tr("lang_editorDialog_createNewMap"), CVector2i(450, 160), ButtonsOKCancel), subDialog(0)
 {
 	if(editor->isDirty)
 	{
@@ -116,17 +110,17 @@ NewMapDialog::NewMapDialog(Editor2 * editor, unsigned int font, CString authorNa
 	if(size[0] > 64) size[0] = 64;
 	if(size[1] > 64) size[1] = 64;
 
-	lbl_authorName   = new CControl(dialogFrame, CVector2i( 10,  10), CVector2i(100,  25), "Author name:", this, "LABEL");
+	lbl_authorName = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(100, 25), lang::tr("lang_editorDialog_authorName"), this, "LABEL");
 	lbl_authorName->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
-	lbl_authorName->toolTips = "Author name (maximum 24 characters)";
+	lbl_authorName->toolTips = lang::tr("lang_editorDialog_authorNameMaximum24Characters");
 	txt_authorName   = new CControl(dialogFrame, CVector2i( 10,  10), CVector2i(325,  25), authorName,             this, "EDIT",   lbl_authorName,   CONTROL_SNAP_RIGHT);
-	lbl_mapName      = new CControl(dialogFrame, CVector2i( 10,  10), CVector2i(100,  25), "Map name:",            this, "LABEL",  lbl_authorName,   CONTROL_SNAP_BOTTOM);
+	lbl_mapName = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(100, 25), lang::tr("lang_editorDialog_mapName"), this, "LABEL", lbl_authorName, CONTROL_SNAP_BOTTOM);
 	lbl_mapName->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
-	lbl_mapName->toolTips = "Map name (maximum 15 characters). You can leave it blank and use \"Save As\" later.";
+	lbl_mapName->toolTips = lang::tr("lang_editorDialog_mapNameMaximum15Characters");
 	txt_mapName      = new CControl(dialogFrame, CVector2i( 10,  10), CVector2i(325,  25), mapName,                this, "EDIT",   txt_authorName,   CONTROL_SNAP_BOTTOM);
-	lbl_mapWidth     = new CControl(dialogFrame, CVector2i( 10,  10), CVector2i(100,  35), "Map width:",           this, "LABEL",  lbl_mapName,      CONTROL_SNAP_BOTTOM);
+	lbl_mapWidth = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(100, 35), lang::tr("lang_editorDialog_mapWidth"), this, "LABEL", lbl_mapName, CONTROL_SNAP_BOTTOM);
 	lbl_mapWidth->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
-	lbl_mapWidth->toolTips = "Width of the map [16; 64]. You can change the maps size later.";
+	lbl_mapWidth->toolTips = lang::tr("lang_editorDialog_widthOfTheMap16");
 	sld_mapWidth     = new CControl(dialogFrame, CVector2i( 10,  10), CVector2i(100,  35), CString("%d", size[0]), this, "SLIDER", lbl_mapWidth,     CONTROL_SNAP_RIGHT);
 	sld_mapWidth->borderColor.set(1.0f, 0.5f, 0.25f);
 	sld_mapWidth->value = size[0];
@@ -137,9 +131,9 @@ NewMapDialog::NewMapDialog(Editor2 * editor, unsigned int font, CString authorNa
 	btn_mapWidth[2]  = new CControl(dialogFrame, CVector2i( 10,  10), CVector2i( 40,  35), "32",                   this, "BUTTON", btn_mapWidth[1],  CONTROL_SNAP_RIGHT);
 	btn_mapWidth[3]  = new CControl(dialogFrame, CVector2i( 10,  10), CVector2i( 40,  35), "48",                   this, "BUTTON", btn_mapWidth[2],  CONTROL_SNAP_RIGHT);
 	btn_mapWidth[4]  = new CControl(dialogFrame, CVector2i( 10,  10), CVector2i( 40,  35), "64",                   this, "BUTTON", btn_mapWidth[3],  CONTROL_SNAP_RIGHT);
-	lbl_mapHeight    = new CControl(dialogFrame, CVector2i( 10,  10), CVector2i(100,  35), "Map height:",          this, "LABEL",  lbl_mapWidth,     CONTROL_SNAP_BOTTOM);
+	lbl_mapHeight = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(100, 35), lang::tr("lang_editorDialog_mapHeight"), this, "LABEL", lbl_mapWidth, CONTROL_SNAP_BOTTOM);
 	lbl_mapHeight->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
-	lbl_mapHeight->toolTips = "Height of the map [16; 64]. You can change the maps size later.";
+	lbl_mapHeight->toolTips = lang::tr("lang_editorDialog_heightOfTheMap16");
 	sld_mapHeight    = new CControl(dialogFrame, CVector2i( 10,  10), CVector2i(100,  35), CString("%d", size[1]), this, "SLIDER", lbl_mapHeight,    CONTROL_SNAP_RIGHT);
 	sld_mapHeight->borderColor.set(1.0f, 0.5f, 0.25f);
 	sld_mapHeight->value = size[1];
@@ -152,7 +146,7 @@ NewMapDialog::NewMapDialog(Editor2 * editor, unsigned int font, CString authorNa
 	btn_mapHeight[4] = new CControl(dialogFrame, CVector2i( 10,  10), CVector2i( 40,  35), "64",                   this, "BUTTON", btn_mapHeight[3], CONTROL_SNAP_RIGHT);
 
 	dialogFrame->backColor.set(0.25f, 0.25f, 0.25f);
-	btn_ok->text.set("Create");
+	btn_ok->text.set("%s", lang::tr("lang_editorDialog_create"));
 
 	if(subDialog != 0)
 	{
@@ -298,17 +292,15 @@ void NewMapDialog::OnOk()
 	else
 	{
 		subDialog = new MessageDialog(dialogRoot->font, ButtonsOK,
-			"Map with this name already exists!",
-			"If you want to open the existing map,",
-			"choose File -> Open.");
+									  lang::tr("lang_editorDialog_mapWithThisNameAlready2"),
+									  lang::tr("lang_editorDialog_ifYouWantToOpen"),
+									  lang::tr("lang_editorDialog_chooseFileOpen"));
 		state = StateNothing;
 	}
 }
 
-OpenMapDialog::OpenMapDialog(Editor2 * editor, unsigned int font)
-	:	IEditorDialog(editor, font, "Open Existing Map", CVector2i(500, 300), ButtonsOKCancel)
-	,	mapInfo()
-	,	subDialog(0)
+OpenMapDialog::OpenMapDialog(Editor2* editor, unsigned int font)
+	: IEditorDialog(editor, font, lang::tr("lang_editorDialog_openExistingMap"), CVector2i(500, 300), ButtonsOKCancel), mapInfo(), subDialog(0)
 {
 	if(editor->isDirty)
 	{
@@ -316,11 +308,11 @@ OpenMapDialog::OpenMapDialog(Editor2 * editor, unsigned int font)
 		subDialog = new SaveDirtyDialog(editor, font);
 	}
 
-	lbl_mapName    = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(255,  25), "Map:",     this, "LABEL");
+	lbl_mapName = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(255, 25), lang::tr("lang_editorDialog_map"), this, "LABEL");
 	lst_mapName    = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(255, 250), "",         this, "LISTBOX", lbl_mapName,   CONTROL_SNAP_BOTTOM);
-	lbl_mapAuthor  = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(220,  25), "Author: ", this, "LABEL",   lbl_mapName,   CONTROL_SNAP_RIGHT);
-	lbl_mapSize    = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(220,  25), "Size: ",   this, "LABEL",   lbl_mapAuthor, CONTROL_SNAP_BOTTOM);
-	frm_mapPreview = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(220, 220), "Preview",  this, "FRAME",   lbl_mapSize,   CONTROL_SNAP_BOTTOM);
+	lbl_mapAuthor = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(220, 25), lang::tr("lang_editorDialog_author"), this, "LABEL", lbl_mapName, CONTROL_SNAP_RIGHT);
+	lbl_mapSize = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(220, 25), lang::tr("lang_editorDialog_size"), this, "LABEL", lbl_mapAuthor, CONTROL_SNAP_BOTTOM);
+	frm_mapPreview = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(220, 220), lang::tr("lang_editorDialog_preview"), this, "FRAME", lbl_mapSize, CONTROL_SNAP_BOTTOM);
 	//btn_mapName    = new CControl();
 
 	std::vector< CString > maps;
@@ -339,7 +331,7 @@ OpenMapDialog::OpenMapDialog(Editor2 * editor, unsigned int font)
 	lst_mapName->selectChild(-10);
 
 	dialogFrame->backColor.set(0.25f, 0.25f, 0.25f);
-	btn_ok->text.set("Open");
+	btn_ok->text.set("%s", lang::tr("lang_editor_open"));
 
 	if(subDialog != 0)
 	{
@@ -411,8 +403,8 @@ void OpenMapDialog::Click(CControl * control)
 		{
 			GetMapData((*map)->text, mapInfo[(*map)->text].texture, mapInfo[(*map)->text].textureSize, mapInfo[(*map)->text].size, mapInfo[(*map)->text].author);
 		}
-		lbl_mapAuthor->text.set("Author: %s", mapInfo[(*map)->text].author.s);
-		lbl_mapSize->text.set("Size: %dx%d", mapInfo[(*map)->text].size[0], mapInfo[(*map)->text].size[1]);
+		lbl_mapAuthor->text.set("%s", lang::format(lang::tr("lang_editorDialog_authorValue"), {{"author", mapInfo[(*map)->text].author.s}}).c_str());
+		lbl_mapSize->text.set("%s", lang::format(lang::tr("lang_editorDialog_sizeValue"), {{"width", std::to_string(mapInfo[(*map)->text].size[0])}, {"height", std::to_string(mapInfo[(*map)->text].size[1])}}).c_str());
 		frm_mapPreview->imgColor.set(1,1,1);
 		frm_mapPreview->texture = mapInfo[(*map)->text].texture;
 		frm_mapPreview->textureCorner.set(float(mapInfo[(*map)->text].size[0]) / float(mapInfo[(*map)->text].textureSize[0]), float(mapInfo[(*map)->text].size[1]) / float(mapInfo[(*map)->text].textureSize[1]));
@@ -433,7 +425,7 @@ void OpenMapDialog::OnOk()
 	if (!editor->Open(lst_mapName->selectedChild->text))
 	{
 		state = StateNothing;
-		subDialog = new MessageDialog(dialogRoot->font, ButtonsOK, "Error!", "This map file is invalid or corrupt.");
+		subDialog = new MessageDialog(dialogRoot->font, ButtonsOK, lang::tr("lang_editorDialog_error"), lang::tr("lang_editorDialog_thisMapFileIsInvalid"));
 	}
 }
 
@@ -446,8 +438,8 @@ void SaveAsMapDialog::LoadInfo(CString name)
 			GetMapData(name, mapInfo[name].texture, mapInfo[name].textureSize, mapInfo[name].size, mapInfo[name].author);
 		}
 		txt_mapName->text.set("%s", name.s);
-		lbl_mapAuthor->text.set("Author: %s", mapInfo[name].author.s);
-		lbl_mapSize->text.set("Size: %dx%d", mapInfo[name].size[0], mapInfo[name].size[1]);
+		lbl_mapAuthor->text.set("%s", lang::format(lang::tr("lang_editorDialog_authorValue"), {{"author", mapInfo[name].author.s}}).c_str());
+		lbl_mapSize->text.set("%s", lang::format(lang::tr("lang_editorDialog_sizeValue"), {{"width", std::to_string(mapInfo[name].size[0])}, {"height", std::to_string(mapInfo[name].size[1])}}).c_str());
 		frm_mapPreview->imgColor.set(1,1,1);
 		frm_mapPreview->texture = mapInfo[name].texture;
 		frm_mapPreview->textureCorner.set(float(mapInfo[name].size[0]) / float(mapInfo[name].textureSize[0]), float(mapInfo[name].size[1]) / float(mapInfo[name].textureSize[1]));
@@ -459,30 +451,26 @@ void SaveAsMapDialog::LoadInfo(CString name)
 	else
 	{
 		frm_mapPreview->texture = 0;
-		lbl_mapAuthor->text.set("Author: ");
-		lbl_mapSize->text.set("Size: ");
+		lbl_mapAuthor->text.set("%s", lang::tr("lang_editorDialog_author"));
+		lbl_mapSize->text.set("%s", lang::tr("lang_editorDialog_size"));
 	}
 }
 
-SaveAsMapDialog::SaveAsMapDialog(Editor2 * editor, unsigned int font, CString author, CString name)
-	:	IEditorDialog(editor, font, "Save Map As", CVector2i(500, 300), ButtonsOKCancel)
-	,	mapInfo()
-	,	overwrite(false)
-	,	closeAfterSub(false)
-	,	subDialog(0)
+SaveAsMapDialog::SaveAsMapDialog(Editor2* editor, unsigned int font, CString author, CString name)
+	: IEditorDialog(editor, font, lang::tr("lang_editorDialog_saveMapAs"), CVector2i(500, 300), ButtonsOKCancel), mapInfo(), overwrite(false), closeAfterSub(false), subDialog(0)
 {
 	if(author == "")
 	{
 		author = gameVar.cl_mapAuthorName;
 	}
-	lbl_authorName = new CControl(dialogFrame, CVector2i(10, 10), CVector2i( 75,  25), "Author:",  this, "LABEL");
+	lbl_authorName = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(75, 25), lang::tr("lang_editorDialog_author2"), this, "LABEL");
 	txt_authorName = new CControl(dialogFrame, CVector2i( 5, 10), CVector2i(175,  25), author,     this, "EDIT",    lbl_authorName, CONTROL_SNAP_RIGHT);
-	lbl_mapName    = new CControl(dialogFrame, CVector2i(10, 10), CVector2i( 75,  25), "Map:",     this, "LABEL",   lbl_authorName, CONTROL_SNAP_BOTTOM);
+	lbl_mapName = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(75, 25), lang::tr("lang_editorDialog_map"), this, "LABEL", lbl_authorName, CONTROL_SNAP_BOTTOM);
 	txt_mapName    = new CControl(dialogFrame, CVector2i( 5, 10), CVector2i(175,  25), name,       this, "EDIT",    lbl_mapName,    CONTROL_SNAP_RIGHT);
 	lst_mapName    = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(255, 220), "",         this, "LISTBOX", lbl_mapName,    CONTROL_SNAP_BOTTOM);
-	lbl_mapAuthor  = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(220,  25), "Author: ", this, "LABEL",   txt_authorName, CONTROL_SNAP_RIGHT);
-	lbl_mapSize    = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(220,  25), "Size: ",   this, "LABEL",   lbl_mapAuthor,  CONTROL_SNAP_BOTTOM);
-	frm_mapPreview = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(220, 220), "Preview",  this, "FRAME",   lbl_mapSize,    CONTROL_SNAP_BOTTOM);
+	lbl_mapAuthor = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(220, 25), lang::tr("lang_editorDialog_author"), this, "LABEL", txt_authorName, CONTROL_SNAP_RIGHT);
+	lbl_mapSize = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(220, 25), lang::tr("lang_editorDialog_size"), this, "LABEL", lbl_mapAuthor, CONTROL_SNAP_BOTTOM);
+	frm_mapPreview = new CControl(dialogFrame, CVector2i(10, 10), CVector2i(220, 220), lang::tr("lang_editorDialog_preview"), this, "FRAME", lbl_mapSize, CONTROL_SNAP_BOTTOM);
 	//btn_mapName    = new CControl();
 
 	std::vector< CString > maps;
@@ -505,7 +493,7 @@ SaveAsMapDialog::SaveAsMapDialog(Editor2 * editor, unsigned int font, CString au
 	}
 
 	dialogFrame->backColor.set(0.25f, 0.25f, 0.25f);
-	btn_ok->text.set("Save");
+	btn_ok->text.set("%s", lang::tr("lang_editor_save"));
 }
 
 SaveAsMapDialog::~SaveAsMapDialog()
@@ -611,7 +599,7 @@ void SaveAsMapDialog::OnOk()
 	{
 		state = StateNothing;
 		closeAfterSub = false;
-		subDialog = new MessageDialog(dialogRoot->font, ButtonsOK, "Error!", "You forgot to enter the file name.");
+		subDialog = new MessageDialog(dialogRoot->font, ButtonsOK, lang::tr("lang_editorDialog_error"), lang::tr("lang_editorDialog_youForgotToEnterThe"));
 		return;
 	}
 	if(!bv2::isMapName(txt_mapName->text.s))

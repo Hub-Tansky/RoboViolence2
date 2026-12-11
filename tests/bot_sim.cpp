@@ -1,7 +1,7 @@
 // Headless bot match (ROBO-123, ADR 0049): bots only, on the in-process server, with a fixed seed. Prints a JSON
 // summary and exits 1 when the baseline verdict fails, so CI catches a brain that stops playing.
-// Usage: bot_sim [--mode CTF|TDM] [--map NAME] [--bots N] [--seconds S] [--seed N]; BOT_SIM_DEBUG=1 logs bots standing still.
-// The launch script's map by default; CI pins DirtyTroll (tests/CMakeLists.txt), one of the game's maps, so the baseline sees one layout.
+// Usage: bot_sim [--mode CTF|TDM] [--map NAME] [--bots N] [--seconds S] [--seed N]; BOT_SIM_DEBUG=1 logs bots standing still
+// and flag events. The launch script's map by default; CI plays every CTF map of content/LaunchScript/CTF.cfg (tests/CMakeLists.txt).
 #include "server_harness.h"
 
 #include "Console.h"
@@ -88,6 +88,7 @@ int main(int argc, char** argv)
 	float stuckFor[MAX_PLAYER] = {}, maxStuck = 0;
 	CVector3f lastPos[MAX_PLAYER];
 	bool wasAlive[MAX_PLAYER] = {};
+	int flagWas[2] = {-2, -2};
 	Total kills, deaths, returns, captures;
 	for (int frame = 0; frame < seconds * 30; ++frame)
 	{
@@ -114,6 +115,15 @@ int main(int argc, char** argv)
 		returns.sample(r);
 		captures.sample(ctf ? game.blueScore + game.redScore : 0);
 
+		if (debug && ctf)
+			for (int f = 0; f < 2; ++f)
+				if (game.map->flagState[f] != flagWas[f])
+				{
+					// -2 on its pod, -1 dropped, else the carrier's slot: where carriers die shows where they can't get through
+					flagWas[f] = game.map->flagState[f];
+					std::fprintf(stderr, "t=%.1f flag %d state %d at %.2f,%.2f\n", frame / 30.0f, f, flagWas[f], game.map->flagPos[f][0],
+								 game.map->flagPos[f][1]);
+				}
 		if (frame % 30)
 			continue;
 		for (int i = 0; i < MAX_PLAYER; ++i)
@@ -125,7 +135,8 @@ int main(int argc, char** argv)
 			if (alive)
 			{
 				const CVector3f& at = p->currentCF.position;
-				const CVector3f goal(bot->brain.goal.x, bot->brain.goal.y, at[2]);
+				// The goal the bot steers to: a raw goal on a wall or off the map moves to the nearest open tile (resolveGoal)
+				const CVector3f goal(bot->brain.navGoal.x, bot->brain.navGoal.y, at[2]);
 				stuckFor[i] = wasAlive[i] && distance(lastPos[i], at) < STUCK_DISTANCE && distance(goal, at) > AT_GOAL ? stuckFor[i] + 1 : 0;
 				if (debug && stuckFor[i] >= 5)
 					std::fprintf(stderr, "t=%d slot %d still %.0f s: state %s role %s at %.2f,%.2f goal %.2f,%.2f waypoint %.2f,%.2f\n",

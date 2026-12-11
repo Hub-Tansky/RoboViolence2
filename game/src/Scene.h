@@ -94,6 +94,10 @@ public:
 
 	// Creating menu
 	void createMenu();
+	// languageFile when the menus were built: when it changes (the Language picker, `set languageFile`), update()
+	// reloads the language and rebuilds the menus (ROBO-021)
+	std::string menuLanguage;
+	void rebuildMenu();
 #endif
 	// Pour créer, join, disconnecter d'une game
 	void host(CString mapName);

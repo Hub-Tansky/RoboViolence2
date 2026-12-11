@@ -17,6 +17,8 @@
 */
 
 #include "AssetRegistry.h"
+#include "FontCodes.h"
+#include "Lang.h"
 #ifndef CONSOLE
 #include "Client.h"
 #include "netPacket.h"
@@ -98,9 +100,9 @@ Client::Client(Game * pGame)
 	btn_blueTeam = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), "", this, "BUTTON");
 	btn_redTeam = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), "", this, "BUTTON");
 	btn_spectator = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), "", this, "BUTTON");
-	btn_disconnect = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), "Disconnect", this, "BUTTON");
+	btn_disconnect = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), lang::tr("lang_disconnect"), this, "BUTTON");
 	btn_disconnect->look = CControl::LOOK_DESTRUCTIVE;
-	btn_mainMenu = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), "Main menu", this, "BUTTON");
+	btn_mainMenu = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), lang::tr("lang_match_mainMenu"), this, "BUTTON");
 	btn_close = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), "", this, "BUTTON");
 	btn_close->look = CControl::LOOK_PRIMARY;
 	for (int i = 0; i < 8; ++i)
@@ -130,7 +132,7 @@ Client::Client(Game * pGame)
 
 namespace
 {
-	const char* const MODE_TITLES[4] = {"Free for all", "Team deathmatch", "Capture the flag", "Champion"};
+	const char* const MODE_TITLES[4] = {"lang_welcome_freeForAll", "lang_welcome_teamDeathmatch", "lang_welcome_captureTheFlag", "lang_browser_champion"};
 	const char* const GUN_MARKS[8] = {"weapon-smg", "weapon-shotgun", "weapon-sniper", "weapon-dual", "weapon-chain", "weapon-bazooka",
 									  "weapon-photon", "weapon-flame"};
 	const int GUNS[8] = {WEAPON_SMG, WEAPON_SHOTGUN, WEAPON_SNIPER, WEAPON_DUAL_MACHINE_GUN, WEAPON_CHAIN_GUN, WEAPON_BAZOOKA,
@@ -141,9 +143,7 @@ namespace
 	CString upper(const CString& text)
 	{
 		CString result("%s", text.s);
-		for (int i = 0; i < result.len(); ++i)
-			if (result.s[i] >= 'a' && result.s[i] <= 'z')
-				result.s[i] = (char)(result.s[i] - 'a' + 'A');
+		bv2::upperFontText(result.s);
 		return result;
 	}
 
@@ -196,21 +196,21 @@ void Client::Paint(CControl* control)
 		k::flat(0, 0, W, ui::GRID_H, k::PANEL, .61f);
 		const int mode = std::max(0, std::min(3, game->gameType));
 		const CString* descriptions[4] = {&gameVar.lang_deathmatchD, &gameVar.lang_teamDeathmatchD, &gameVar.lang_captureTheFlagD, &gameVar.lang_championD};
-		k::text(upper(MODE_TITLES[mode]).s, c, 90 * R, 80 * R, k::TITLE, k::INK, k::CENTRE, true);
-		const CString map = game->map->author_name.isNull() ? CString("%s", game->map->mapName.s) : CString("%s by %s", game->map->mapName.s, game->map->author_name.s);
+		k::text(upper(lang::tr(MODE_TITLES[mode])).s, c, 90 * R, 80 * R, k::TITLE, k::INK, k::CENTRE, true);
+		const CString map = game->map->author_name.isNull() ? CString("%s", game->map->mapName.s) : CString("%s", lang::format(lang::tr("lang_match_mapBy"), {{"map", game->map->mapName.s}, {"author", game->map->author_name.s}}).c_str());
 		k::text(map.s, c, 178 * R, 27 * R, k::BODY_STRONG, k::INK, k::CENTRE, true);
 		k::text(descriptions[mode]->s, c, 216 * R, 26 * R, k::BODY, k::INK, k::CENTRE, true);
 		k::text(respawnLine().s, c, 254 * R, 26 * R, k::BODY_STRONG, k::INK, k::CENTRE, true);
 
-		k::text("Team", left, top, 37 * R, k::HEADING, k::INK, k::LEFT, true);
+		k::text(lang::tr("lang_team"), left, top, 37 * R, k::HEADING, k::INK, k::LEFT, true);
 		if (!btn_autoAssign->enable)
-			k::text("Joining is closed", left, top + 42 * R, 22 * R, k::BODY, k::DIM, k::LEFT, true);
+			k::text(lang::tr("lang_match_joiningIsClosed"), left, top + 42 * R, 22 * R, k::BODY, k::DIM, k::LEFT, true);
 		else if (gameVar.sv_autoBalance)
-			k::text("Server auto-balances teams", left, top + 42 * R, 22 * R, k::BODY, k::DIM, k::LEFT, true);
-		k::text("Primary weapon", mid, top, 37 * R, k::HEADING, k::INK, k::LEFT, true);
-		k::text("For your next spawn", mid, top + 42 * R, 22 * R, k::BODY, k::DIM, k::LEFT, true);
-		k::text("Secondary ability", right, top, 37 * R, k::HEADING, k::INK, k::LEFT, true);
-		k::text("For your next spawn", right, top + 42 * R, 22 * R, k::BODY, k::DIM, k::LEFT, true);
+			k::text(lang::tr("lang_match_serverAutoBalancesTeams"), left, top + 42 * R, 22 * R, k::BODY, k::DIM, k::LEFT, true);
+		k::text(lang::tr("lang_match_primaryWeapon"), mid, top, 37 * R, k::HEADING, k::INK, k::LEFT, true);
+		k::text(lang::tr("lang_match_forYourNextSpawn"), mid, top + 42 * R, 22 * R, k::BODY, k::DIM, k::LEFT, true);
+		k::text(lang::tr("lang_match_secondaryAbility"), right, top, 37 * R, k::HEADING, k::INK, k::LEFT, true);
+		k::text(lang::tr("lang_match_forYourNextSpawn"), right, top + 42 * R, 22 * R, k::BODY, k::DIM, k::LEFT, true);
 
 		k::flat(0, 956 * R, W, 124 * R, k::PANEL, .86f);
 		k::line(0, 956 * R, W);
@@ -234,7 +234,7 @@ void Client::Paint(CControl* control)
 		const char* label;
 		k::Colour colour;
 		bool active;
-	} teams[4] = {{btn_autoAssign, "auto", "Auto assign team", k::INK, false}, {btn_blueTeam, "dot", "Join blue team", k::BLUE, team == PLAYER_TEAM_BLUE}, {btn_redTeam, "diamond", "Join red team", k::RED, team == PLAYER_TEAM_RED}, {btn_spectator, "spectate", "Spectate", k::INK, team == PLAYER_TEAM_SPECTATOR}};
+	} teams[4] = {{btn_autoAssign, "auto", lang::tr("lang_match_autoAssignTeam"), k::INK, false}, {btn_blueTeam, "dot", lang::tr("lang_match_joinBlueTeam"), k::BLUE, team == PLAYER_TEAM_BLUE}, {btn_redTeam, "diamond", lang::tr("lang_match_joinRedTeam"), k::RED, team == PLAYER_TEAM_RED}, {btn_spectator, "spectate", lang::tr("lang_match_spectate"), k::INK, team == PLAYER_TEAM_SPECTATOR}};
 	for (const auto& row : teams)
 		if (control == row.button)
 		{

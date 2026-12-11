@@ -17,6 +17,7 @@
 */
 
 #include "UiKit.h"
+#include "Lang.h"
 #include "AssetRegistry.h"
 
 #ifndef CONSOLE
@@ -208,9 +209,9 @@ unsigned int loadMapPreview(CString mapFilename)
 
 namespace
 {
-	const char* const MODES[4] = {"Free for all", "Team deathmatch", "Capture the flag", "Champion"};
-	const char* const SCORE_LABELS[4] = {"Player score limit", "Team score limit", "Capture limit", "Player score limit"};
-	const char* const RULESETS[2] = {"Normal", "Pro"};
+	const char* const MODES[4] = {"lang_welcome_freeForAll", "lang_welcome_teamDeathmatch", "lang_welcome_captureTheFlag", "lang_browser_champion"};
+	const char* const SCORE_LABELS[4] = {"lang_host_playerScoreLimit", "lang_host_teamScoreLimit", "lang_host_captureLimit", "lang_host_playerScoreLimit"};
+	const char* const RULESETS[2] = {"lang_host_normal", "lang_host_pro"};
 
 	// A round 7 block: a plate with a heading and a rule (as in COption.cpp)
 	void block(float x, float y, float w, float h, const char* label)
@@ -261,7 +262,7 @@ CHost::CHost(CControl* in_parent, CControl* in_alignTo)
 	spn_winLimit = spin(instance, CVector2i(lx, ly + u(127)), lw, gameVar.sv_winLimit, 0, 500, this);
 	spn_timeLimit = spin(instance, CVector2i(lx, ly + u(222)), lw, (int)(gameVar.sv_gameTimeLimit / 60.0f), 0, 120, this);
 
-	btn_advanced = new CControl(instance, CVector2i(0, u(689)), CVector2i(u(283), u(53)), "Advanced settings", this, "BUTTON");
+	btn_advanced = new CControl(instance, CVector2i(0, u(689)), CVector2i(u(283), u(53)), lang::tr("lang_host_advancedSettings"), this, "BUTTON");
 	btn_advanced->icon = "down";
 	advanced = false;
 
@@ -295,7 +296,7 @@ CHost::CHost(CControl* in_parent, CControl* in_alignTo)
 	spn_maxPlayer = spin(pnl_session, CVector2i(sx, ly + u(129)), sw, gameVar.sv_maxPlayer, 1, 32, this);
 	txt_password = new CControl(pnl_session, CVector2i(sx, ly + u(233)), CVector2i(sw, u(46)), gameVar.sv_password, this, "EDIT");
 	txt_password->password = true;
-	txt_password->placeholder = "Optional";
+	txt_password->placeholder = lang::tr("lang_browser_optional");
 	txt_password->SetMaxCarac(15); // the 15 bytes a joining client sends (Client::join)
 
 	//--- Advanced settings, in place of the map rotation and the session
@@ -307,28 +308,28 @@ CHost::CHost(CControl* in_parent, CControl* in_alignTo)
 	fld_ruleset = cycle(pnl_advanced, CVector2i(vx, ly + u(30)), vw, this);
 	spn_bots = spin(pnl_advanced, CVector2i(vx, ly + u(128)), vw, gameVar.sv_bots, 0, 32, this);
 	spn_timeToSpawn = spin(pnl_advanced, CVector2i(vx, ly + u(226)), vw, (int)gameVar.sv_timeToSpawn, 0, 60, this);
-	chk_forceRespawn = new CControl(pnl_advanced, CVector2i(vx, ly + u(308)), CVector2i(w - ax - u(48), u(27)), "Respawn automatically, when off press Shoot to respawn.", this, "CHECK");
+	chk_forceRespawn = new CControl(pnl_advanced, CVector2i(vx, ly + u(308)), CVector2i(w - ax - u(48), u(27)), lang::tr("lang_host_respawnAutomaticallyWhenOffPress"), this, "CHECK");
 	chk_forceRespawn->check = gameVar.sv_forceRespawn;
 	spn_port = spin(pnl_advanced, CVector2i(c2, ly + u(30)), vw, gameVar.sv_port, 1000, 65000, this);
-	chk_public = new CControl(pnl_advanced, CVector2i(c2, ly + u(112)), CVector2i(vw, u(27)), "List in game browser", this, "CHECK");
+	chk_public = new CControl(pnl_advanced, CVector2i(c2, ly + u(112)), CVector2i(vw, u(27)), lang::tr("lang_host_listInGameBrowser"), this, "CHECK");
 	chk_public->check = gameVar.sv_gamePublic;
 	// Team rules across both columns, in team modes only; spawn protection keeps its default (sv_spawnImmunityTime 2 s)
 	const int teamW = w - ax - u(48);
-	chk_ff = new CControl(pnl_advanced, CVector2i(vx, ly + u(388)), CVector2i(teamW, u(27)), "Hits can damage teammates", this, "CHECK");
+	chk_ff = new CControl(pnl_advanced, CVector2i(vx, ly + u(388)), CVector2i(teamW, u(27)), lang::tr("lang_host_hitsCanDamageTeammates"), this, "CHECK");
 	chk_ff->check = gameVar.sv_friendlyFire;
-	chk_ffReflect = new CControl(pnl_advanced, CVector2i(vx, ly + u(426)), CVector2i(teamW, u(27)), "You take damage when you hit a teammate. This works even when friendly fire is off.", this, "CHECK");
+	chk_ffReflect = new CControl(pnl_advanced, CVector2i(vx, ly + u(426)), CVector2i(teamW, u(27)), lang::tr("lang_host_youTakeDamageWhenYou"), this, "CHECK");
 	chk_ffReflect->check = gameVar.sv_reflectedDamage;
-	chk_autoBalance = new CControl(pnl_advanced, CVector2i(vx, ly + u(464)), CVector2i(teamW, u(27)), "Assign players to teams and rebalance teams that become uneven.", this, "CHECK");
+	chk_autoBalance = new CControl(pnl_advanced, CVector2i(vx, ly + u(464)), CVector2i(teamW, u(27)), lang::tr("lang_host_assignPlayersToTeamsAnd"), this, "CHECK");
 	chk_autoBalance->check = gameVar.sv_autoBalance;
 	showModeFields();
 
 	for (CControl* field : {txt_gameName, txt_password})
 		field->fontSize = 24 * R;
 
-	btn_start = new CControl(parent, CVector2i(0, 0), CVector2i(u(224), u(55)), "Start and join", this, "BUTTON");
+	btn_start = new CControl(parent, CVector2i(0, 0), CVector2i(u(224), u(55)), lang::tr("lang_host_startAndJoin"), this, "BUTTON");
 	btn_start->look = CControl::LOOK_PRIMARY;
 	action = btn_start;
-	statusLine = "The server stops when you disconnect.";
+	statusLine = lang::tr("lang_host_theServerStopsWhenYou");
 
 	animY = 0;
 	velY = 0;
@@ -429,32 +430,32 @@ void CHost::Paint(CControl* control)
 	const k::State state = menuManager.hoveringControl == control ? k::HOVER : k::NORMAL;
 	if (control == instance)
 	{
-		k::pageTitle("Host game", "Set up a match, choose its maps and decide how players can join.", x, y);
-		block(x, y + 167 * R, 430 * R, 503 * R, "Match");
+		k::pageTitle(lang::tr("lang_menu_hostGame"), lang::tr("lang_host_setUpAMatchChoose"), x, y);
+		block(x, y + 167 * R, 430 * R, 503 * R, lang::tr("lang_host_match"));
 		const float lx = x + 24 * R, ly = y + 245 * R;
-		k::text("Mode", lx, ly, 22 * R);
-		k::text(SCORE_LABELS[gameVar.sv_gameType], lx, ly + 97 * R, 22 * R);
-		k::text("Time limit (min)", lx, ly + 192 * R, 22 * R);
+		k::text(lang::tr("lang_browser_mode"), lx, ly, 22 * R);
+		k::text(lang::tr(SCORE_LABELS[gameVar.sv_gameType]), lx, ly + 97 * R, 22 * R);
+		k::text(lang::tr("lang_host_timeLimitMin"), lx, ly + 192 * R, 22 * R);
 		const float sessionW = 406 * R, ax = x + 454 * R;
 		if (advanced)
 		{
 			const float vw = (w - 454 * R - 74 * R) / 2, vx = ax + 24 * R, c2 = vx + vw + 26 * R;
-			block(ax, y + 167 * R, w - 454 * R, 570 * R, "Advanced settings");
-			k::text("Ruleset", vx, ly, 22 * R);
-			k::text("Fill slots with bots", vx, ly + 98 * R, 22 * R);
-			k::text("Respawn delay (s)", vx, ly + 196 * R, 22 * R);
-			k::text("Server port", c2, ly, 22 * R);
+			block(ax, y + 167 * R, w - 454 * R, 570 * R, lang::tr("lang_host_advancedSettings"));
+			k::text(lang::tr("lang_host_ruleset"), vx, ly, 22 * R);
+			k::text(lang::tr("lang_host_fillSlotsWithBots"), vx, ly + 98 * R, 22 * R);
+			k::text(lang::tr("lang_host_respawnDelayS"), vx, ly + 196 * R, 22 * R);
+			k::text(lang::tr("lang_host_serverPort"), c2, ly, 22 * R);
 			if (gameVar.sv_gameType != GAME_TYPE_DM)
-				k::text("Team rules", vx, ly + 356 * R, 22 * R);
+				k::text(lang::tr("lang_host_teamRules"), vx, ly + 356 * R, 22 * R);
 		}
 		else
 		{
-			block(ax, y + 167 * R, x + w - ax - 24 * R - sessionW, 503 * R, "Map rotation");
+			block(ax, y + 167 * R, x + w - ax - 24 * R - sessionW, 503 * R, lang::tr("lang_host_mapRotation"));
 			const float sx = x + w - sessionW;
-			block(sx, y + 167 * R, sessionW, 503 * R, "Session");
-			k::text("Game name", sx + 24 * R, ly, 22 * R);
-			k::text("Max player", sx + 24 * R, ly + 99 * R, 22 * R);
-			k::text("Password", sx + 24 * R, ly + 203 * R, 22 * R);
+			block(sx, y + 167 * R, sessionW, 503 * R, lang::tr("lang_host_session"));
+			k::text(lang::tr("lang_host_gameName"), sx + 24 * R, ly, 22 * R);
+			k::text(lang::tr("lang_host_maxPlayer"), sx + 24 * R, ly + 99 * R, 22 * R);
+			k::text(lang::tr("lang_host_password"), sx + 24 * R, ly + 203 * R, 22 * R);
 		}
 		return;
 	}
@@ -483,9 +484,9 @@ void CHost::Paint(CControl* control)
 		}
 	const char* value = nullptr;
 	if (control == fld_mode)
-		value = MODES[gameVar.sv_gameType];
+		value = lang::tr(MODES[gameVar.sv_gameType]);
 	if (control == fld_ruleset)
-		value = RULESETS[gameVar.sv_serverType];
+		value = lang::tr(RULESETS[gameVar.sv_serverType]);
 	if (value)
 		k::field(value, x, y, w, h, state, k::FIELD_CYCLE);
 }

@@ -2,9 +2,11 @@
 
 #include "FontCodes.h"
 
+#include <algorithm>
 #include <cctype>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <set>
 #include <sstream>
@@ -424,6 +426,47 @@ namespace lang
 				}
 		}
 		return "";
+	}
+
+	std::vector<std::pair<std::string, std::string>> languages(const std::vector<std::string>& dirs)
+	{
+		Catalog english;
+		readPo(dirs[0] + "en.pot", english, 0, true);
+		std::map<std::string, std::pair<std::string, std::string>> byFile;
+		for (const std::string& dir : dirs)
+		{
+			std::error_code error;
+			for (const auto& entry : std::filesystem::directory_iterator(dir, error))
+			{
+				const std::string file = entry.path().filename().string();
+				const bool source = file == "en.pot"; // English, chosen over the OS language
+				if ((entry.path().extension() != ".po" && !source) || byFile.count(file))
+					continue;
+				Catalog texts = english;
+				if (!readPo(dir + file, texts, 0))
+					continue;
+				const std::string own = texts.texts["lang_options_languageName"];
+				const bool named = source || (!own.empty() && own != english.texts["lang_options_languageName"]);
+				byFile[file] = std::make_pair(dir + file, named ? own : file.substr(0, file.size() - 3));
+			}
+		}
+		std::vector<std::pair<std::string, std::string>> out;
+		for (const auto& f : byFile)
+			out.push_back(f.second);
+		std::sort(out.begin(), out.end(), [](const std::pair<std::string, std::string>& a, const std::pair<std::string, std::string>& b)
+				  { return a.second < b.second; });
+		return out;
+	}
+
+	std::string nextLanguageFile(const std::string& current, const std::vector<std::string>& files, int step)
+	{
+		const int count = (int)files.size() + 1;
+		int at = 0;
+		for (int i = 0; i < (int)files.size(); ++i)
+			if (files[i] == current)
+				at = i + 1;
+		at = ((at + step) % count + count) % count;
+		return at ? files[at - 1] : "";
 	}
 
 	std::string savedFile(const std::string & languageFile)

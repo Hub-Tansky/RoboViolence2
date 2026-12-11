@@ -139,3 +139,4 @@ What we do, in one or two sentences.
 | [ROBO-315](ROBO-315-ci-checks-the-pinned-art-pack.md) | CI checks the pinned art pack, without goldens | Accepted |
 | [ROBO-317](ROBO-317-en-pot-source-plurals-placeholders-tags.md) | en.pot is the English source; plurals, named placeholders and colour tags | Accepted |
 | [ROBO-330](ROBO-330-no-generated-maps.md) | The game ships and tests only its own maps | Accepted |
+| [ROBO-021](ROBO-021-language-picker-and-hard-coded-text-check.md) | Language picker, every visible string in en.pot, hard-coded text check | Accepted |

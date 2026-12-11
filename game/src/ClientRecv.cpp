@@ -165,12 +165,12 @@ void Client::recvPacket(char * wire, int size, int typeID)
 				game->voting.votingInProgress = false;
 				if (voteResult.passed)
 				{
-					eventMessages.push_back(CString("\x9Vote passed"));
+					eventMessages.push_back(CString("%s", lang::tr("lang_hud_votePassed")));
 					console->add(CString("\x9Vote passed"));
 				}
 				else
 				{
-					eventMessages.push_back(CString("\x9Vote failed"));
+					eventMessages.push_back(CString("%s", lang::tr("lang_hud_voteFailed")));
 					console->add(CString("\x9Vote failed"));
 				}
 			}
@@ -963,7 +963,7 @@ void Client::recvPacket(char * wire, int size, int typeID)
 						{
 							//console->add(CString("\x3> \x1%s\x8 returned the blue flag", textColorLess(game->players[flagState.playerID]->name).s));
 							//eventMessages.push_back(CString(gameVar.lang_returnBlueFlag.s, textColorLess(game->players[flagState.playerID]->name).s));
-							CString message("\x1%s\x8 returned the blue flag", game->players[flagState.playerID]->name.s);
+							CString message("%s", lang::format(lang::tr("lang_returnBlueFlag"), {{"player", game->players[flagState.playerID]->name.s}}).c_str());
 							eventMessages.push_back(message);
 							console->add(CString("\x3> %s", message.s));
 						}
@@ -971,7 +971,7 @@ void Client::recvPacket(char * wire, int size, int typeID)
 						{
 							//console->add(CString("\x3> \x4%s\x8 returned the red flag", textColorLess(game->players[flagState.playerID]->name).s));
 							//eventMessages.push_back(CString(gameVar.lang_returnRedFlag.s, textColorLess(game->players[flagState.playerID]->name).s));
-							CString message("\x4%s\x8 returned the red flag", game->players[flagState.playerID]->name.s);
+							CString message("%s", lang::format(lang::tr("lang_returnRedFlag"), {{"player", game->players[flagState.playerID]->name.s}}).c_str());
 							eventMessages.push_back(message);
 							console->add(CString("\x3> %s", message.s));
 						}
@@ -999,7 +999,7 @@ void Client::recvPacket(char * wire, int size, int typeID)
 						{
 							//console->add(CString("\x3> \x4%s\x8 took the blue flag", textColorLess(game->players[flagState.playerID]->name).s));
 							//eventMessages.push_back(CString(gameVar.lang_tookRedFlag.s, textColorLess(game->players[flagState.playerID]->name).s));
-							CString message("\x4%s\x8 took the blue flag", game->players[flagState.playerID]->name.s);
+							CString message("%s", lang::format(lang::tr("lang_tookBlueFlag"), {{"player", game->players[flagState.playerID]->name.s}}).c_str());
 							eventMessages.push_back(message);
 							console->add(CString("\x3> %s", message.s));
 						}
@@ -1007,7 +1007,7 @@ void Client::recvPacket(char * wire, int size, int typeID)
 						{
 							//console->add(CString("\x3> \x1%s\x8 took the red flag", textColorLess(game->players[flagState.playerID]->name).s));
 							//eventMessages.push_back(CString(gameVar.lang_tookRedFlag.s, textColorLess(game->players[flagState.playerID]->name).s));
-							CString message("\x1%s\x8 took the red flag", game->players[flagState.playerID]->name.s);
+							CString message("%s", lang::format(lang::tr("lang_tookRedFlag"), {{"player", game->players[flagState.playerID]->name.s}}).c_str());
 							eventMessages.push_back(message);
 							console->add(CString("\x3> %s", message.s));
 						}
@@ -1028,7 +1028,7 @@ void Client::recvPacket(char * wire, int size, int typeID)
 
 						if (flagState.flagID == 0)
 						{
-							CString message("\x04%s \x08scores for the Red team!", game->players[flagState.playerID]->name.s);
+							CString message("%s", lang::format(lang::tr("lang_hud_redTeamScores"), {{"player", game->players[flagState.playerID]->name.s}}).c_str());
 							//console->add(CString("\x3> \x4Red team scores!"));
 							//eventMessages.push_back(gameVar.lang_redScore);
 							eventMessages.push_back(message);
@@ -1038,7 +1038,7 @@ void Client::recvPacket(char * wire, int size, int typeID)
 						}
 						else
 						{
-							CString message("\x01%s \x08scores for the Blue team!", game->players[flagState.playerID]->name.s);
+							CString message("%s", lang::format(lang::tr("lang_hud_blueTeamScores"), {{"player", game->players[flagState.playerID]->name.s}}).c_str());
 							//console->add(CString("\x3>\x1 Blue team scores!"));
 							//eventMessages.push_back(gameVar.lang_blueScore);
 							eventMessages.push_back(message);

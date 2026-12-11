@@ -18,6 +18,7 @@
 
 #ifndef CONSOLE
 #include "Game.h"
+#	include "Lang.h"
 #	include "MapThemes.h"
 #	include "Console.h"
 #	include "Scene.h"
@@ -28,11 +29,18 @@
 
 extern Scene * scene;
 
+namespace
+{
+	// The vote box text (ROBO-021): key is lang_hud_voteCast or lang_hud_voteCastKeys
+	CString voteText(const char* key, const Game::SVoting& voting)
+	{
+		return CString("%s", lang::format(lang::tr(key), {{"player", voting.votingFrom.s}, {"vote", voting.votingWhat.s}, {"yes", std::to_string(voting.votingResults[0])}, {"no", std::to_string(voting.votingResults[1])}}).c_str());
+	}
+}
 
-#ifdef RENDER_LAYER_TOGGLE
-	extern int renderToggle;
-#endif
-
+#	ifdef RENDER_LAYER_TOGGLE
+extern int renderToggle;
+#	endif
 
 //
 // Render
@@ -613,28 +621,17 @@ void Game::render()
 				//--- Render le vote à l'écran
 				if (voting.votingInProgress)
 				{
-					if (scene->client->blink <= .25f) printRightText((float)v.w - 10, 10, 30, CString("\x9VOTING : %i", (int)(voting.remaining)));
+					if (scene->client->blink <= .25f)
+						printRightText((float)v.w - 10, 10, 30, CString("%s", lang::format(lang::tr("lang_hud_voting"), {{"seconds", std::to_string((int)(voting.remaining))}}).c_str()));
 					if (voting.voted)
 					{
 						//--- Draw the vote bla bla bla
-						printRightText((float)v.w - 10, 40, 30, CString(
-							"\x9%s casted a vote:\n\x8\"%s\"\n\x2Yes: %i\n\x4No: %i",
-							voting.votingFrom.s,
-							voting.votingWhat.s,
-							voting.votingResults[0],
-							voting.votingResults[1]
-							));
+						printRightText((float)v.w - 10, 40, 30, voteText("lang_hud_voteCast", voting));
 					}
 					else
 					{
 						//--- Draw the vote bla bla bla
-						printRightText((float)v.w - 10, 40, 30, CString(
-							"\x9%s casted a vote:\n\x8\"%s\"\n\x2[F1] Yes: %i\n\x4[F2] No: %i",
-							voting.votingFrom.s,
-							voting.votingWhat.s,
-							voting.votingResults[0],
-							voting.votingResults[1]
-							));
+						printRightText((float)v.w - 10, 40, 30, voteText("lang_hud_voteCastKeys", voting));
 					}
 				}
 			glPopAttrib();

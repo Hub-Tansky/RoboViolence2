@@ -18,6 +18,7 @@
 
 #ifndef CONSOLE
 #include "Paths.h"
+#	include "Lang.h"
 #	include "UiGrid.h"
 #	include "UiKit.h"
 #	include "Editor.h"
@@ -102,11 +103,11 @@ Editor2::Editor2(CString mapName, unsigned int font, int sizeX, int sizeY)
 	editorRoot->wide = true;
 	editorRoot->listener = this;
 	frameMain = new CControl(editorRoot, CVector2i(800 - u(652), u(33)), CVector2i(u(616), u(1014)), "", this, "FRAME");
-	btn_file = new CControl(frameMain, CVector2i(u(343), u(24)), CVector2i(u(79), u(45)), "File", this, "BUTTON");
-	btn_quit = new CControl(frameMain, CVector2i(u(433), u(24)), CVector2i(u(154), u(45)), "Exit editor", this, "BUTTON");
-	btn_terrain = new CControl(frameMain, CVector2i(u(29), u(94)), CVector2i(u(119), u(44)), "Terrain", this, "BUTTON");
-	btn_objects = new CControl(frameMain, CVector2i(u(153), u(94)), CVector2i(u(141), u(44)), "Gameplay", this, "BUTTON");
-	btn_size = new CControl(frameMain, CVector2i(u(299), u(94)), CVector2i(u(166), u(44)), "Map settings", this, "BUTTON");
+	btn_file = new CControl(frameMain, CVector2i(u(343), u(24)), CVector2i(u(79), u(45)), lang::tr("lang_editor_file"), this, "BUTTON");
+	btn_quit = new CControl(frameMain, CVector2i(u(433), u(24)), CVector2i(u(154), u(45)), lang::tr("lang_editor_exitEditor"), this, "BUTTON");
+	btn_terrain = new CControl(frameMain, CVector2i(u(29), u(94)), CVector2i(u(119), u(44)), lang::tr("lang_editor_terrain"), this, "BUTTON");
+	btn_objects = new CControl(frameMain, CVector2i(u(153), u(94)), CVector2i(u(141), u(44)), lang::tr("lang_editor_gameplay"), this, "BUTTON");
+	btn_size = new CControl(frameMain, CVector2i(u(299), u(94)), CVector2i(u(166), u(44)), lang::tr("lang_editor_mapSettings"), this, "BUTTON");
 	for (CControl* tab : {btn_terrain, btn_objects, btn_size})
 		tab->look = CControl::LOOK_TAB;
 
@@ -138,7 +139,7 @@ Editor2::Editor2(CString mapName, unsigned int font, int sizeX, int sizeY)
 	}
 	btn_decor = new CControl(frameTerrain, CVector2i(u(29), u(241) + 7 * u(65)), CVector2i(u(558), u(54)), "", this, "BUTTON");
 	btn_theme = new CControl(frameSize, CVector2i(u(29), u(260)), CVector2i(u(558), u(46)), "", this, "BUTTON");
-	btn_clearMap = new CControl(frameSize, CVector2i(u(29), u(680)), CVector2i(u(180), u(48)), "Clear map", this, "BUTTON");
+	btn_clearMap = new CControl(frameSize, CVector2i(u(29), u(680)), CVector2i(u(180), u(48)), lang::tr("lang_editor_clearMap"), this, "BUTTON");
 	btn_clearMap->look = CControl::LOOK_DESTRUCTIVE;
 
 	for (CControl* control : {frameMain, frameTerrain, frameObjects, frameSize, frameFile, btn_ground, btn_alternative, btn_block1,
@@ -690,26 +691,26 @@ namespace
 		const char* mark;
 		int colour;
 	};
-	const ToolRow TOOL_ROWS[] = {{&Editor2::btn_ground, 0, "Flatten to ground", "G", "erase", 0},
-								 {&Editor2::btn_alternative, 1, "Paint terrain texture", "H", "brush", 0},
-								 {&Editor2::btn_block1, 2, "Wall height 1", "1", "brush", 0},
-								 {&Editor2::btn_block2, 3, "Wall height 2", "2", "brush", 0},
-								 {&Editor2::btn_block3, 4, "Wall height 3", "3", "brush", 0},
-								 {&Editor2::btn_block4, 5, "Wall height 4", "4", "brush", 0},
-								 {&Editor2::btn_block5, 6, "Wall height 5", "5", "brush", 0},
-								 {&Editor2::btn_decor, TOOL_DECOR, "Decoration", "K", "brush", 0},
-								 {&Editor2::btn_spawn, 11, "Shared spawn", "U", "player", 0},
-								 {&Editor2::btn_blueSpawn, 13, "Blue spawn", "J", "player", 1},
-								 {&Editor2::btn_redSpawn, 12, "Red spawn", "M", "player", 2},
-								 {&Editor2::btn_blueFlag, 8, "Blue flag", "B", "flag", 1},
-								 {&Editor2::btn_redFlag, 7, "Red flag", "N", "flag", 2},
-								 {&Editor2::btn_bombSite1, 9, "Bomb site 1", "T", "diamond", 0},
-								 {&Editor2::btn_bombSite2, 10, "Bomb site 2", "Y", "diamond", 0},
-								 {&Editor2::btn_insertLineH, 14, "Insert a row", "", "up", 0},
-								 {&Editor2::btn_insertLineV, 15, "Insert a column", "", "right", 0},
-								 {&Editor2::btn_removeLineH, 16, "Remove a row", "", "down", 0},
-								 {&Editor2::btn_removeLineV, 17, "Remove a column", "", "left", 0}};
-	const char* const FILE_ROWS[4] = {"New", "Open", "Save", "Save as"};
+	const ToolRow TOOL_ROWS[] = {{&Editor2::btn_ground, 0, "lang_editor_flattenToGround", "G", "erase", 0},
+								 {&Editor2::btn_alternative, 1, "lang_editor_paintTerrainTexture", "H", "brush", 0},
+								 {&Editor2::btn_block1, 2, "lang_editor_wallHeight1", "1", "brush", 0},
+								 {&Editor2::btn_block2, 3, "lang_editor_wallHeight2", "2", "brush", 0},
+								 {&Editor2::btn_block3, 4, "lang_editor_wallHeight3", "3", "brush", 0},
+								 {&Editor2::btn_block4, 5, "lang_editor_wallHeight4", "4", "brush", 0},
+								 {&Editor2::btn_block5, 6, "lang_editor_wallHeight5", "5", "brush", 0},
+								 {&Editor2::btn_decor, TOOL_DECOR, "lang_editor_decoration", "K", "brush", 0},
+								 {&Editor2::btn_spawn, 11, "lang_editor_sharedSpawn", "U", "player", 0},
+								 {&Editor2::btn_blueSpawn, 13, "lang_editor_blueSpawn", "J", "player", 1},
+								 {&Editor2::btn_redSpawn, 12, "lang_editor_redSpawn", "M", "player", 2},
+								 {&Editor2::btn_blueFlag, 8, "lang_editor_blueFlag", "B", "flag", 1},
+								 {&Editor2::btn_redFlag, 7, "lang_editor_redFlag", "N", "flag", 2},
+								 {&Editor2::btn_bombSite1, 9, "lang_editor_bombSite1", "T", "diamond", 0},
+								 {&Editor2::btn_bombSite2, 10, "lang_editor_bombSite2", "Y", "diamond", 0},
+								 {&Editor2::btn_insertLineH, 14, "lang_editor_insertARow", "", "up", 0},
+								 {&Editor2::btn_insertLineV, 15, "lang_editor_insertAColumn", "", "right", 0},
+								 {&Editor2::btn_removeLineH, 16, "lang_editor_removeARow", "", "down", 0},
+								 {&Editor2::btn_removeLineV, 17, "lang_editor_removeAColumn", "", "left", 0}};
+	const char* const FILE_ROWS[4] = {"lang_editor_new", "lang_editor_open", "lang_editor_save", "lang_editor_saveAs"};
 }
 
 void Editor2::Paint(CControl* control)
@@ -723,34 +724,34 @@ void Editor2::Paint(CControl* control)
 		frameMain->localPos[0] = (int)(ui::gridWidth() - 652 * R) - control->pos[0];
 		// top-left: the map, the cursor tile and the pan keys, over the live map
 		k::text(map->mapName.s, 53 * R, 46 * R, 49 * R, k::HEADING, k::INK, k::LEFT, true);
-		k::text(CString("Cursor tile %i, %i", cellCursor[0], cellCursor[1]).s, 54 * R, 106 * R, 23 * R, k::BODY, k::INK, k::LEFT, true);
+		k::text(lang::format(lang::tr("lang_editor_cursorTile"), {{"x", std::to_string(cellCursor[0])}, {"y", std::to_string(cellCursor[1])}}).c_str(), 54 * R, 106 * R, 23 * R, k::BODY, k::INK, k::LEFT, true);
 		const char* keys[4] = {"W", "A", "S", "D"};
 		for (int i = 0; i < 4; ++i)
 			k::chip(keys[i], (54.f + (float)i * 47) * R, 145 * R, 39 * R, 37 * R, k::NORMAL);
-		k::text("Pan", 246 * R, 150 * R, 23 * R, k::BODY, k::INK, k::LEFT, true);
+		k::text(lang::tr("lang_editor_pan"), 246 * R, 150 * R, 23 * R, k::BODY, k::INK, k::LEFT, true);
 		return;
 	}
 	if (control == frameMain)
 	{
 		k::plate(x, y, w, h, k::PANEL, &k::STEEL, .975f);
-		k::text("Map editor", x + 29 * R, y + 25 * R, 43 * R, k::HEADING);
+		k::text(lang::tr("lang_menu_mapEditor"), x + 29 * R, y + 25 * R, 43 * R, k::HEADING);
 		k::line(x + 29 * R, y + 145 * R, x + w - 29 * R);
-		const char* section = frameTerrain->visible ? "Terrain" : frameObjects->visible ? "Gameplay"
-																						: "Map settings";
+		const char* section = frameTerrain->visible ? lang::tr("lang_editor_terrain") : frameObjects->visible ? lang::tr("lang_editor_gameplay")
+																											  : lang::tr("lang_editor_mapSettings");
 		k::text(section, x + 29 * R, y + 176 * R, 37 * R, k::HEADING);
 		k::line(x + 29 * R, y + 219 * R, x + w - 29 * R);
 		if (frameTerrain->visible && active == TOOL_DECOR)
 		{
-			const char* hints[5] = {"Left: floor plate or wall top", "Right: floor decal or wall side", "Shift + left: wall-top prop",
-									"Ctrl + left: wall spray", "Shift + right: back to automatic"};
+			const char* hints[5] = {lang::tr("lang_editor_leftFloorPlateOrWall"), lang::tr("lang_editor_rightFloorDecalOrWall"), lang::tr("lang_editor_shiftLeftWallTopProp"),
+									lang::tr("lang_editor_ctrlLeftWallSpray"), lang::tr("lang_editor_shiftRightBackToAutomatic")};
 			for (int i = 0; i < 5; ++i)
 				k::text(hints[i], x + 29 * R, y + (770.f + (float)i * 34) * R, 24 * R, k::BODY, k::DIM);
 		}
 		if (frameSize->visible)
 		{
-			k::text("Map look", x + 29 * R, y + 230 * R, 22 * R);
-			k::text("Map size", x + 29 * R, y + 330 * R, 22 * R);
-			k::text(CString("%i x %i tiles", map->size[0], map->size[1]).s, x + 29 * R, y + 356 * R, 25 * R);
+			k::text(lang::tr("lang_editor_mapLook"), x + 29 * R, y + 230 * R, 22 * R);
+			k::text(lang::tr("lang_editor_mapSize"), x + 29 * R, y + 330 * R, 22 * R);
+			k::text(lang::format(lang::tr("lang_editor_sizeTiles"), {{"width", std::to_string(map->size[0])}, {"height", std::to_string(map->size[1])}}).c_str(), x + 29 * R, y + 356 * R, 25 * R);
 		}
 		return;
 	}
@@ -765,12 +766,12 @@ void Editor2::Paint(CControl* control)
 		if (control == files[i])
 		{
 			k::optionRow(x, y, w, h, hot ? k::HOVER : k::NORMAL);
-			k::text(FILE_ROWS[i], x + 12 * R, y + 6 * R, 24 * R, k::BODY, i == 2 && !isDirty ? k::DIM : k::INK);
+			k::text(lang::tr(FILE_ROWS[i]), x + 12 * R, y + 6 * R, 24 * R, k::BODY, i == 2 && !isDirty ? k::DIM : k::INK);
 			return;
 		}
 	if (control == btn_theme)
 	{
-		k::field(bv2::LOOK_LABELS[bv2::themeLook(map->theme)], x, y, w, h, hot ? k::HOVER : k::NORMAL, k::FIELD_CYCLE);
+		k::field(lang::tr(bv2::LOOK_LABELS[bv2::themeLook(map->theme)]), x, y, w, h, hot ? k::HOVER : k::NORMAL, k::FIELD_CYCLE);
 		return;
 	}
 	for (const ToolRow& row : TOOL_ROWS)
@@ -783,7 +784,7 @@ void Editor2::Paint(CControl* control)
 															: current			? k::AMBER
 																				: k::INK;
 			k::glyph(row.mark, x + 13 * R, y + 13 * R, 27 * R, mark);
-			k::text(row.label, x + 54 * R, y + 11 * R, 26 * R);
+			k::text(lang::tr(row.label), x + 54 * R, y + 11 * R, 26 * R);
 			if (*row.key)
 				k::chip(row.key, x + w - 56 * R, y + 8 * R, 40 * R, 37 * R, k::NORMAL);
 			return;
@@ -925,7 +926,7 @@ void Editor2::Click(CControl* control)
 		// ROBO-259: cycle the four map looks; an old map's alias id moves on to the next look
 		const bv2::MapLook look = bv2::nextLook(bv2::themeLook(map->theme));
 		map->theme = bv2::LOOK_THEME_IDS[look];
-		console->add(CString("\x3> Map theme: %s", bv2::LOOK_LABELS[look]));
+		console->add(CString("\x3> Map theme: %s", lang::tr(bv2::LOOK_LABELS[look])));
 		map->reloadTheme();
 		map->reloadWeather();
 		isDirty = true;

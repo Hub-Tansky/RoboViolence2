@@ -1,0 +1,711 @@
+# Test Polish (ROBO-021): the strings of the pl-* screenshot goldens (tests/golden/pl-*.txt); the rest falls back to
+# English. Not shipped: the real translations come from ROBO-321.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: pl\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+msgctxt "lang_options_languageName"
+msgid "English"
+msgstr "Polski"
+
+msgctxt "lang_options_language"
+msgid "Language"
+msgstr "Język"
+
+msgctxt "lang_options_systemLanguage"
+msgid "System default"
+msgstr "Język systemu"
+
+msgctxt "lang_options_desktop"
+msgid "Desktop"
+msgstr "Pulpit"
+
+msgctxt "lang_options_movement"
+msgid "Movement"
+msgstr "Ruch"
+
+msgctxt "lang_options_combat"
+msgid "Combat"
+msgstr "Walka"
+
+msgctxt "lang_options_chat"
+msgid "Chat"
+msgstr "Czat"
+
+msgctxt "lang_options_matchShortcuts"
+msgid "Match shortcuts"
+msgstr "Skróty w meczu"
+
+msgctxt "lang_options_moveUp"
+msgid "Move up"
+msgstr "Ruch w górę"
+
+msgctxt "lang_options_moveDown"
+msgid "Move down"
+msgstr "Ruch w dół"
+
+msgctxt "lang_options_moveLeft"
+msgid "Move left"
+msgstr "Ruch w lewo"
+
+msgctxt "lang_options_moveRight"
+msgid "Move right"
+msgstr "Ruch w prawo"
+
+msgctxt "lang_options_fireWeapon"
+msgid "Fire weapon"
+msgstr "Strzał"
+
+msgctxt "lang_options_useSecondaryAbility"
+msgid "Use secondary ability"
+msgstr "Umiejętność dodatkowa"
+
+msgctxt "lang_options_throwGrenade"
+msgid "Throw grenade"
+msgstr "Rzut granatem"
+
+msgctxt "lang_options_throwMolotov"
+msgid "Throw Molotov"
+msgstr "Rzut mołotowem"
+
+msgctxt "lang_options_pickUpWeapon"
+msgid "Pick up weapon"
+msgstr "Podnieś broń"
+
+msgctxt "lang_options_chatToEveryone"
+msgid "Chat to everyone"
+msgstr "Czat do wszystkich"
+
+msgctxt "lang_options_chatToTeam"
+msgid "Chat to team"
+msgstr "Czat do drużyny"
+
+msgctxt "lang_options_scoreboard"
+msgid "Scoreboard"
+msgstr "Tabela wyników"
+
+msgctxt "lang_options_matchMenu"
+msgid "Match menu"
+msgstr "Menu meczu"
+
+msgctxt "lang_options_takeScreenshot"
+msgid "Take screenshot"
+msgstr "Zrzut ekranu"
+
+msgctxt "lang_options_exportMatchStats"
+msgid "Export match stats"
+msgstr "Eksport statystyk"
+
+msgctxt "lang_options_small"
+msgid "Small"
+msgstr "Mały"
+
+msgctxt "lang_options_medium"
+msgid "Medium"
+msgstr "Średni"
+
+msgctxt "lang_options_large"
+msgid "Large"
+msgstr "Duży"
+
+msgctxt "lang_options_controls"
+msgid "Controls"
+msgstr "Sterowanie"
+
+msgctxt "lang_options_videoAudio"
+msgid "Video & audio"
+msgstr "Obraz i dźwięk"
+
+msgctxt "lang_options_headsUpDisplay"
+msgid "Heads-up display"
+msgstr "Interfejs w grze"
+
+msgctxt "lang_options_selectABindingThenPress"
+msgid "Select a binding, then press a key or mouse button."
+msgstr "Wybierz akcję, potem naciśnij klawisz lub przycisk myszy."
+
+msgctxt "lang_options_chooseYourDisplayGraphicsAnd"
+msgid "Choose your display, graphics and sound settings."
+msgstr "Ustaw ekran, grafikę i dźwięk."
+
+msgctxt "lang_options_chooseHowChatMatchEvents"
+msgid "Choose how chat, match events and diagnostics appear in play."
+msgstr "Ustaw, jak w grze wyglądają czat, zdarzenia i diagnostyka."
+
+msgctxt "lang_options_resetToDefaults"
+msgid "Reset to defaults"
+msgstr "Przywróć domyślne"
+
+msgctxt "lang_options_showMapSpecificEffectsSuch"
+msgid "Show map-specific effects such as snow, sandstorms and lava"
+msgstr "Efekty mapy, np. śnieg, burze piaskowe i lawa"
+
+msgctxt "lang_options_showBloodAndExplosionMarks"
+msgid "Show blood and explosion marks on the ground"
+msgstr "Krew i ślady wybuchów na ziemi"
+
+msgctxt "lang_options_haloOnTeammates"
+msgid "Halo on teammates"
+msgstr "Poświata wokół sojuszników"
+
+msgctxt "lang_options_soundEffectsVolume"
+msgid "Sound effects volume"
+msgstr "Głośność efektów"
+
+msgctxt "lang_options_playMusicInMenusAnd"
+msgid "Play music in menus and matches."
+msgstr "Muzyka w menu i meczach."
+
+msgctxt "lang_options_showEliminationsAndMatchEvents"
+msgid "Show eliminations and match events during play"
+msgstr "Pokazuj eliminacje i zdarzenia meczu"
+
+msgctxt "lang_options_showTheFrameRate"
+msgid "Show the frame rate"
+msgstr "Pokazuj liczbę klatek"
+
+msgctxt "lang_options_showYourPingOverTime"
+msgid "Show your ping over time"
+msgstr "Pokazuj wykres pingu"
+
+msgctxt "lang_options_quickChat"
+msgid "Quick chat"
+msgstr "Szybki czat"
+
+msgctxt "lang_options_message"
+msgid "Message"
+msgstr "Wiadomość"
+
+msgctxt "lang_options_shortcut"
+msgid "Shortcut"
+msgstr "Skrót"
+
+msgctxt "lang_options_audience"
+msgid "Audience"
+msgstr "Odbiorcy"
+
+msgctxt "lang_options_display"
+msgid "Display"
+msgstr "Ekran"
+
+msgctxt "lang_options_displayChangesApplyWhenYou"
+msgid "Display changes apply when you restart the game"
+msgstr "Zmiany ekranu działają po ponownym uruchomieniu"
+
+msgctxt "lang_options_displayMode"
+msgid "Display mode"
+msgstr "Tryb ekranu"
+
+msgctxt "lang_options_resolution"
+msgid "Resolution"
+msgstr "Rozdzielczość"
+
+msgctxt "lang_options_graphics"
+msgid "Graphics"
+msgstr "Grafika"
+
+msgctxt "lang_options_audio"
+msgid "Audio"
+msgstr "Dźwięk"
+
+msgctxt "lang_options_inGameText"
+msgid "In-game text"
+msgstr "Tekst w grze"
+
+msgctxt "lang_options_chatTextSize"
+msgid "Chat text size"
+msgstr "Rozmiar czatu"
+
+msgctxt "lang_options_eventFeedTextSize"
+msgid "Event feed text size"
+msgstr "Rozmiar zdarzeń"
+
+msgctxt "lang_options_diagnostics"
+msgid "Diagnostics"
+msgstr "Diagnostyka"
+
+msgctxt "lang_options_liveSample"
+msgid "Live sample"
+msgstr "Podgląd"
+
+msgctxt "lang_options_matchEvents"
+msgid "Match events"
+msgstr "Zdarzenia meczu"
+
+msgctxt "lang_options_lordlouTookTheRedFlag"
+msgid "Lordlou took the red flag"
+msgstr "Lordlou zabrał czerwoną flagę"
+
+msgctxt "lang_options_teamChat"
+msgid "Team chat"
+msgstr "Czat drużyny"
+
+msgctxt "lang_options_teamTorqueHoldMid"
+msgid "[Team] Torque: Hold mid."
+msgstr "[Drużyna] Torque: Trzymać środek."
+
+msgctxt "lang_options_everyone"
+msgid "Everyone"
+msgstr "Wszyscy"
+
+msgctxt "lang_options_fullscreenBorderless"
+msgid "Fullscreen (borderless)"
+msgstr "Pełny ekran (bez ramki)"
+
+msgctxt "lang_options_windowed"
+msgid "Windowed"
+msgstr "Okno"
+
+msgctxt "lang_options_hitKey"
+msgid "{red}HIT KEY"
+msgstr "{red}NACIŚNIJ KLAWISZ"
+
+msgctxt "lang_menu_resumeGame"
+msgid "Resume game"
+msgstr "Wróć do gry"
+
+msgctxt "lang_menu_gameBrowser"
+msgid "Game browser"
+msgstr "Lista gier"
+
+msgctxt "lang_menu_appearance"
+msgid "Appearance"
+msgstr "Wygląd"
+
+msgctxt "lang_menu_hostGame"
+msgid "Host game"
+msgstr "Załóż grę"
+
+msgctxt "lang_menu_mapEditor"
+msgid "Map editor"
+msgstr "Edytor map"
+
+msgctxt "lang_browser_refresh"
+msgid "Refresh"
+msgstr "Odśwież"
+
+msgctxt "lang_browser_joinPrivateServerByEntering"
+msgid "Join private server by entering a server address and port."
+msgstr "Dołącz do prywatnego serwera, podając adres i port."
+
+msgctxt "lang_browser_serverIpAddress"
+msgid "Server IP address"
+msgstr "Adres IP serwera"
+
+msgctxt "lang_browser_serverPassword"
+msgid "Server password"
+msgstr "Hasło serwera"
+
+msgctxt "lang_browser_optional"
+msgid "Optional"
+msgstr "Opcjonalne"
+
+msgctxt "lang_browser_join"
+msgid "Join"
+msgstr "Dołącz"
+
+msgctxt "lang_browser_selectAServerAndJoin"
+msgid "Select a server and join a match."
+msgstr "Wybierz serwer i dołącz do meczu."
+
+msgctxt "lang_browser_servers"
+msgid "Servers"
+msgstr "Serwery"
+
+msgctxt "lang_browser_server"
+msgid "Server"
+msgstr "Serwer"
+
+msgctxt "lang_browser_mode"
+msgid "Mode"
+msgstr "Tryb"
+
+msgctxt "lang_browser_directConnect"
+msgid "Direct connect"
+msgstr "Połączenie bezpośrednie"
+
+msgctxt "lang_browser_loading"
+msgid "Loading"
+msgstr "Wczytywanie"
+
+msgctxt "lang_browser_empty"
+msgid "Empty"
+msgstr "Pusto"
+
+msgctxt "lang_browser_lookingForServers"
+msgid "Looking for servers..."
+msgstr "Szukam serwerów..."
+
+msgctxt "lang_browser_noServersFound"
+msgid "No servers found."
+msgstr "Nie znaleziono serwerów."
+
+msgctxt "lang_browser_passwordRequired"
+msgid "Password required"
+msgstr "Wymaga hasła"
+
+msgctxt "lang_browser_serverTooltip"
+msgid "{orange}Map name:{reset} {map}\n{orange}IP:{reset} {ip}\n{orange}Port:{reset} {port}"
+msgstr "{orange}Mapa:{reset} {map}\n{orange}IP:{reset} {ip}\n{orange}Port:{reset} {port}"
+
+msgctxt "lang_editor_filterByName"
+msgid "Filter by name"
+msgstr "Filtruj po nazwie"
+
+msgctxt "lang_editor_openMap"
+msgid "Open map"
+msgstr "Otwórz mapę"
+
+msgctxt "lang_editor_newMap"
+msgid "New map"
+msgstr "Nowa mapa"
+
+msgctxt "lang_editor_createABlankMapOr"
+msgid "Create a blank map or open an installed map to edit."
+msgstr "Utwórz pustą mapę albo otwórz zainstalowaną."
+
+msgctxt "lang_editor_installedMaps"
+msgid "Installed maps"
+msgstr "Zainstalowane mapy"
+
+msgctxt "lang_editor_mapPreview"
+msgid "Map preview"
+msgstr "Podgląd mapy"
+
+msgctxt "lang_editor_author"
+msgid "Author"
+msgstr "Autor"
+
+msgctxt "lang_editor_unknown"
+msgid "Unknown"
+msgstr "Nieznany"
+
+msgctxt "lang_editor_size"
+msgid "Size"
+msgstr "Rozmiar"
+
+msgctxt "lang_editor_sizeTiles"
+msgid "{width} x {height} tiles"
+msgstr "{width} x {height} pól"
+
+msgctxt "lang_editor_file"
+msgid "File"
+msgstr "Plik"
+
+msgctxt "lang_editor_exitEditor"
+msgid "Exit editor"
+msgstr "Zamknij edytor"
+
+msgctxt "lang_editor_terrain"
+msgid "Terrain"
+msgstr "Teren"
+
+msgctxt "lang_editor_gameplay"
+msgid "Gameplay"
+msgstr "Rozgrywka"
+
+msgctxt "lang_editor_mapSettings"
+msgid "Map settings"
+msgstr "Ustawienia mapy"
+
+msgctxt "lang_editor_clearMap"
+msgid "Clear map"
+msgstr "Wyczyść mapę"
+
+msgctxt "lang_editor_flattenToGround"
+msgid "Flatten to ground"
+msgstr "Spłaszcz do ziemi"
+
+msgctxt "lang_editor_paintTerrainTexture"
+msgid "Paint terrain texture"
+msgstr "Maluj teksturę terenu"
+
+msgctxt "lang_editor_wallHeight1"
+msgid "Wall height 1"
+msgstr "Ściana, wysokość 1"
+
+msgctxt "lang_editor_wallHeight2"
+msgid "Wall height 2"
+msgstr "Ściana, wysokość 2"
+
+msgctxt "lang_editor_wallHeight3"
+msgid "Wall height 3"
+msgstr "Ściana, wysokość 3"
+
+msgctxt "lang_editor_wallHeight4"
+msgid "Wall height 4"
+msgstr "Ściana, wysokość 4"
+
+msgctxt "lang_editor_wallHeight5"
+msgid "Wall height 5"
+msgstr "Ściana, wysokość 5"
+
+msgctxt "lang_editor_decoration"
+msgid "Decoration"
+msgstr "Dekoracja"
+
+msgctxt "lang_editor_sharedSpawn"
+msgid "Shared spawn"
+msgstr "Wspólne odrodzenie"
+
+msgctxt "lang_editor_blueSpawn"
+msgid "Blue spawn"
+msgstr "Odrodzenie niebieskich"
+
+msgctxt "lang_editor_redSpawn"
+msgid "Red spawn"
+msgstr "Odrodzenie czerwonych"
+
+msgctxt "lang_editor_blueFlag"
+msgid "Blue flag"
+msgstr "Niebieska flaga"
+
+msgctxt "lang_editor_redFlag"
+msgid "Red flag"
+msgstr "Czerwona flaga"
+
+msgctxt "lang_editor_bombSite1"
+msgid "Bomb site 1"
+msgstr "Punkt bomby 1"
+
+msgctxt "lang_editor_bombSite2"
+msgid "Bomb site 2"
+msgstr "Punkt bomby 2"
+
+msgctxt "lang_editor_insertARow"
+msgid "Insert a row"
+msgstr "Wstaw wiersz"
+
+msgctxt "lang_editor_insertAColumn"
+msgid "Insert a column"
+msgstr "Wstaw kolumnę"
+
+msgctxt "lang_editor_removeARow"
+msgid "Remove a row"
+msgstr "Usuń wiersz"
+
+msgctxt "lang_editor_removeAColumn"
+msgid "Remove a column"
+msgstr "Usuń kolumnę"
+
+msgctxt "lang_editor_new"
+msgid "New"
+msgstr "Nowa"
+
+msgctxt "lang_editor_open"
+msgid "Open"
+msgstr "Otwórz"
+
+msgctxt "lang_editor_save"
+msgid "Save"
+msgstr "Zapisz"
+
+msgctxt "lang_editor_saveAs"
+msgid "Save as"
+msgstr "Zapisz jako"
+
+msgctxt "lang_editor_pan"
+msgid "Pan"
+msgstr "Przesuń"
+
+msgctxt "lang_editor_leftFloorPlateOrWall"
+msgid "Left: floor plate or wall top"
+msgstr "Lewy: płyta podłogi lub góra ściany"
+
+msgctxt "lang_editor_rightFloorDecalOrWall"
+msgid "Right: floor decal or wall side"
+msgstr "Prawy: naklejka podłogi lub bok ściany"
+
+msgctxt "lang_editor_shiftLeftWallTopProp"
+msgid "Shift + left: wall-top prop"
+msgstr "Shift + lewy: rekwizyt na ścianie"
+
+msgctxt "lang_editor_shiftRightBackToAutomatic"
+msgid "Shift + right: back to automatic"
+msgstr "Shift + prawy: z powrotem automatycznie"
+
+msgctxt "lang_editor_mapLook"
+msgid "Map look"
+msgstr "Wygląd mapy"
+
+msgctxt "lang_editor_mapSize"
+msgid "Map size"
+msgstr "Rozmiar mapy"
+
+msgctxt "lang_editor_cursorTile"
+msgid "Cursor tile {x}, {y}"
+msgstr "Pole kursora {x}, {y}"
+
+msgctxt "lang_match_mainMenu"
+msgid "Main menu"
+msgstr "Menu główne"
+
+msgctxt "lang_match_joiningIsClosed"
+msgid "Joining is closed"
+msgstr "Dołączanie zamknięte"
+
+msgctxt "lang_match_serverAutoBalancesTeams"
+msgid "Server auto-balances teams"
+msgstr "Serwer sam wyrównuje drużyny"
+
+msgctxt "lang_match_primaryWeapon"
+msgid "Primary weapon"
+msgstr "Broń główna"
+
+msgctxt "lang_match_forYourNextSpawn"
+msgid "For your next spawn"
+msgstr "Na następne odrodzenie"
+
+msgctxt "lang_match_secondaryAbility"
+msgid "Secondary ability"
+msgstr "Umiejętność dodatkowa"
+
+msgctxt "lang_match_autoAssignTeam"
+msgid "Auto assign team"
+msgstr "Losowa drużyna"
+
+msgctxt "lang_match_joinBlueTeam"
+msgid "Join blue team"
+msgstr "Dołącz do niebieskich"
+
+msgctxt "lang_match_joinRedTeam"
+msgid "Join red team"
+msgstr "Dołącz do czerwonych"
+
+msgctxt "lang_match_spectate"
+msgid "Spectate"
+msgstr "Obserwuj"
+
+msgctxt "lang_match_mapBy"
+msgid "{map} by {author}"
+msgstr "{map}, autor: {author}"
+
+msgctxt "lang_hud_yourScore"
+msgid "Your score"
+msgstr "Twój wynik"
+
+msgctxt "lang_hud_health"
+msgid "Health"
+msgstr "Zdrowie"
+
+msgctxt "lang_hud_chaingunHeat"
+msgid "Chaingun heat"
+msgstr "Temperatura działka"
+
+msgctxt "lang_hud_reload"
+msgid "Reload"
+msgstr "Przeładuj"
+
+msgctxt "lang_hud_team"
+msgid "[Team] "
+msgstr "[Drużyna] "
+
+msgctxt "lang_hud_all"
+msgid "[All] "
+msgstr "[Wszyscy] "
+
+msgctxt "lang_hud_pressToSpawn"
+msgid "Press {key} to spawn"
+msgstr "Naciśnij {key}, aby się odrodzić"
+
+msgctxt "lang_hud_leader"
+msgid "Leader: {player}"
+msgstr "Lider: {player}"
+
+msgctxt "lang_hud_voting"
+msgid "VOTING : {seconds}"
+msgstr "GŁOSOWANIE : {seconds}"
+
+msgctxt "lang_hud_voteCast"
+msgid "{yellow}{player} casted a vote:\n{reset}\"{vote}\"\n{green}Yes: {yes}\n{red}No: {no}"
+msgstr "{yellow}{player} zaczyna głosowanie:\n{reset}\"{vote}\"\n{green}Tak: {yes}\n{red}Nie: {no}"
+
+msgctxt "lang_hud_voteCastKeys"
+msgid "{yellow}{player} casted a vote:\n{reset}\"{vote}\"\n{green}[F1] Yes: {yes}\n{red}[F2] No: {no}"
+msgstr "{yellow}{player} zaczyna głosowanie:\n{reset}\"{vote}\"\n{green}[F1] Tak: {yes}\n{red}[F2] Nie: {no}"
+
+msgctxt "lang_scoreboard_kills"
+msgid "Kills"
+msgstr "Zabójstwa"
+
+msgctxt "lang_scoreboard_death"
+msgid "Death"
+msgstr "Zgony"
+
+msgctxt "lang_scoreboard_damage"
+msgid "Damage"
+msgstr "Obrażenia"
+
+msgctxt "lang_scoreboard_retrn"
+msgid "Retrn"
+msgstr "Zwrot"
+
+msgctxt "lang_scoreboard_caps"
+msgid "Caps"
+msgstr "Zdobyte"
+
+msgctxt "lang_blueTeamC"
+msgid "BLUE TEAM"
+msgstr "NIEBIESCY"
+
+msgctxt "lang_redTeamC"
+msgid "RED TEAM"
+msgstr "CZERWONI"
+
+msgctxt "lang_spectatorC"
+msgid "SPECTATORS"
+msgstr "OBSERWATORZY"
+
+msgctxt "lang_playerNameC"
+msgid "PLAYER NAME"
+msgstr "GRACZ"
+
+msgctxt "lang_scoreC"
+msgid "SCORE"
+msgstr "WYNIK"
+
+msgctxt "lang_captureTheFlagC"
+msgid "CAPTURE THE FLAG"
+msgstr "ZDOBYCIE FLAGI"
+
+msgctxt "lang_captureTheFlagD"
+msgid "Capture the enemy's flag and return it to yours!"
+msgstr "Zdobądź flagę wroga i zanieś ją do swojej!"
+
+msgctxt "lang_spawnIn"
+msgid "Spawn in {minutes}:{seconds}"
+msgstr "Odrodzenie za {minutes}:{seconds}"
+
+msgctxt "lang_pressToRespawn"
+msgid "Press use key [{key}] to respawn"
+msgstr "Naciśnij klawisz akcji [{key}], aby się odrodzić"
+
+msgctxt "lang_reloading"
+msgid "Reloading"
+msgstr "Przeładowanie"
+
+msgctxt "lang_dead"
+msgid "(Dead)"
+msgstr "(Martwy)"
+
+msgctxt "lang_disconnect"
+msgid "Disconnect"
+msgstr "Rozłącz"
+
+msgctxt "lang_mainMenu"
+msgid "Main Menu"
+msgstr "Menu główne"
+
+msgctxt "lang_options"
+msgid "Options"
+msgstr "Opcje"
+
+msgctxt "lang_quit"
+msgid "Quit"
+msgstr "Wyjdź"
+
+msgctxt "lang_players"
+msgid "Players"
+msgstr "Gracze"

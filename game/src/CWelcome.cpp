@@ -1,6 +1,7 @@
 // S01 Welcome (ROBO-263): menu-screens.js welcomeScreen. Static text, so the page draws it all in Paint.
 
 #include "CWelcome.h"
+#include "Lang.h"
 #include "GameVar.h"
 #include "KeyManager.h"
 #include "MouseGlyph.h"
@@ -76,7 +77,7 @@ CWelcome::CWelcome(CControl* parent, CControl* alignTo)
 	instance = new CControl(parent, CVector2i(0, 0), CVector2i(k::pageWidth(), k::PAGE_H), "", this, "FRAME", alignTo, CONTROL_SNAP_BOTTOM);
 	instance->noFill = true;
 	instance->scrolls = false;
-	btn_start = new CControl(parent, CVector2i(0, 0), CVector2i(u(198), u(55)), "Start playing", this, "BUTTON");
+	btn_start = new CControl(parent, CVector2i(0, 0), CVector2i(u(198), u(55)), lang::tr("lang_welcome_startPlaying"), this, "BUTTON");
 	btn_start->look = CControl::LOOK_PRIMARY;
 	action = btn_start;
 	originalY = instance->localPos[1];
@@ -94,24 +95,24 @@ void CWelcome::Paint(CControl* control)
 	if (control != instance)
 		return;
 	const float R = k::R, x = (float)control->pos[0], y = (float)control->pos[1], w = (float)control->size[0];
-	k::pageTitle("Welcome", "Learn the controls and choose a game mode before you join a match.", x, y);
+	k::pageTitle(lang::tr("lang_welcome_welcome"), lang::tr("lang_welcome_learnTheControlsAndChoose"), x, y);
 
 	//--- How to play: the real bindings, so a rebound key shows as bound
-	block(x, y + 167 * R, 950 * R, 553 * R, "How to play");
+	block(x, y + 167 * R, 950 * R, 553 * R, lang::tr("lang_welcome_howToPlay"));
 	const float lx = x + 24 * R, ly = y + 245 * R;
-	k::text("Move and fight", lx, ly, 33 * R, k::HEADING);
-	wrap("Aim with the mouse. Your Robo rolls independently of the direction you are aiming, so strafe, retreat, and lead moving targets.", lx, ly + 43 * R, 902 * R, 24 * R, k::DIM);
+	k::text(lang::tr("lang_welcome_moveAndFight"), lx, ly, 33 * R, k::HEADING);
+	wrap(lang::tr("lang_welcome_aimWithTheMouseYour"), lx, ly + 43 * R, 902 * R, 24 * R, k::DIM);
 	const struct
 	{
 		int GameVar::* key;
 		const char* label;
 		const char* help;
-	} rows[6] = {{nullptr, "Move", "Arrow keys also work."},
-				 {&GameVar::k_shoot, "Fire weapon", "Fire your primary weapon. Hold for automatic weapons."},
-				 {&GameVar::k_throwGrenade, "Throw grenade", "Throw a grenade when one is available."},
-				 {&GameVar::k_throwMolotov, "Throw Molotov", "Throw a Molotov when one is available."},
-				 {&GameVar::k_melee, "Use secondary ability", "Use knives, shield or your selected secondary ability."},
-				 {&GameVar::k_pickUp, "Pick up weapon", "Pick up a nearby weapon from the ground."}};
+	} rows[6] = {{nullptr, lang::tr("lang_welcome_move"), lang::tr("lang_welcome_arrowKeysAlsoWork")},
+				 {&GameVar::k_shoot, lang::tr("lang_options_fireWeapon"), lang::tr("lang_welcome_fireYourPrimaryWeaponHold")},
+				 {&GameVar::k_throwGrenade, lang::tr("lang_options_throwGrenade"), lang::tr("lang_welcome_throwAGrenadeWhenOne")},
+				 {&GameVar::k_throwMolotov, lang::tr("lang_options_throwMolotov"), lang::tr("lang_welcome_throwAMolotovWhenOne")},
+				 {&GameVar::k_melee, lang::tr("lang_options_useSecondaryAbility"), lang::tr("lang_welcome_useKnivesShieldOrYour")},
+				 {&GameVar::k_pickUp, lang::tr("lang_options_pickUpWeapon"), lang::tr("lang_welcome_pickUpANearbyWeapon")}};
 	for (int i = 0; i < 6; ++i)
 	{
 		const int col = i % 2, row = i / 2;
@@ -133,10 +134,10 @@ void CWelcome::Paint(CControl* control)
 
 	//--- Game modes
 	const float mx = x + 974 * R, mw = w - 974 * R;
-	block(mx, y + 167 * R, mw, 553 * R, "Game modes");
-	const char* modes[3][2] = {{"Capture the flag", "Take the enemy flag back to your own flag pod. Your own flag must be home to score."},
-							   {"Team deathmatch", "Red and blue race to the score limit. Work angles together and avoid friendly clustering."},
-							   {"Free for all", "Every other player is an enemy. The first player to the score limit wins."}};
+	block(mx, y + 167 * R, mw, 553 * R, lang::tr("lang_welcome_gameModes"));
+	const char* modes[3][2] = {{lang::tr("lang_welcome_captureTheFlag"), lang::tr("lang_welcome_takeTheEnemyFlagBack")},
+							   {lang::tr("lang_welcome_teamDeathmatch"), lang::tr("lang_welcome_redAndBlueRaceTo")},
+							   {lang::tr("lang_welcome_freeForAll"), lang::tr("lang_welcome_everyOtherPlayerIsAn")}};
 	for (int i = 0; i < 3; ++i)
 	{
 		const float my = ly + (float)(i * 144) * R;
