@@ -300,7 +300,13 @@ namespace bots
 			{
 				if (std::find(live.begin(), live.end(), carrier) != live.end())
 					roles[carrier] = CARRIER;
-				int escorts = w.flagState[own] == -1 ? 1 : tuning.carrierEscorts;
+				// With our flag carried off, the carrier can't score until it is back: free bots intercept instead, or both
+				// teams wait at their pods with each other's flag (ROBO-332, ThunderWorld)
+				int escorts = 0;
+				if (w.flagState[own] == -2)
+					escorts = tuning.carrierEscorts;
+				else if (w.flagState[own] == -1)
+					escorts = 1;
 				for (int s : live)
 					if (escorts > 0 && s != carrier && !natural(s))
 					{
@@ -345,26 +351,32 @@ namespace bots
 			return best;
 		}
 
-		V2 saferCarrierGoal(const CVector3f& carrier, const CVector3f& pod, const std::vector<CVector3f>& spawns, float pressure)
+		// `route` is the candidate picked last frame (-1 none): it is kept unless another scores clearly better. Without
+		// that, two near-equal candidates whose tile routes leave in opposite directions swap every frame and the carrier
+		// steps back and forth on one spot (ROBO-332, Rig and Relay).
+		V2 saferCarrierGoal(const CVector3f& carrier, const CVector3f& pod, const std::vector<CVector3f>& spawns, float pressure, int& route)
 		{
 			const float dx = pod[0] - carrier[0], dy = pod[1] - carrier[1], l = std::max(0.01f, len(dx, dy));
 			if (l <= tuning.carrierDirectCapture)
+			{
+				route = 0;
 				return xy(pod);
+			}
 			const V2 candidates[3] = {xy(pod),
 									  {carrier[0] + dx * 0.5f - dy / l * 2, carrier[1] + dy * 0.5f + dx / l * 2},
 									  {carrier[0] + dx * 0.5f + dy / l * 2, carrier[1] + dy * 0.5f - dx / l * 2}};
-			V2 best = candidates[0];
-			float bestScore = 1e9f;
-			for (const V2& c : candidates)
+			int best = 0;
+			float score[3];
+			for (int c = 0; c < 3; ++c)
 			{
-				const float score = dist(c, carrier) + spawnDanger(c, spawns, pressure) * 4;
-				if (score < bestScore)
-				{
-					bestScore = score;
+				score[c] = dist(candidates[c], carrier) + spawnDanger(candidates[c], spawns, pressure) * 4;
+				if (score[c] < score[best])
 					best = c;
-				}
 			}
-			return best;
+			if (route >= 0 && route < 3 && score[route] <= score[best] + tuning.carrierRouteHysteresis)
+				best = route;
+			route = best;
+			return candidates[best];
 		}
 
 		int desiredState(int slot, int team, float life, bool combat, const World& w, int role, bool& urgent)
@@ -714,8 +726,16 @@ namespace bots
 		if (segmentHasClearance(map, from, goal, 0.30f))
 			return goal;
 		int nx, ny;
-		if (bfsNextTile(map, (int)std::floor(from.x), (int)std::floor(from.y), (int)std::floor(goal.x), (int)std::floor(goal.y), nx, ny))
-			return {nx + 0.5f, ny + 0.5f};
+		const int fx = (int)std::floor(from.x), fy = (int)std::floor(from.y);
+		if (bfsNextTile(map, fx, fy, (int)std::floor(goal.x), (int)std::floor(goal.y), nx, ny))
+		{
+			// Off the tile centre, the line to the next tile can clip a wall corner: the bot bumps it, slides back into
+			// the previous tile and dithers between the two (ROBO-332, GrimSiege). Centre on this tile first.
+			const V2 next{(float)nx + 0.5f, (float)ny + 0.5f}, centre{(float)fx + 0.5f, (float)fy + 0.5f};
+			if (!segmentHasClearance(map, from, next, 0.30f) && dist(from, centre) > 0.1f && hasClearance(map, centre, 0.30f))
+				return centre;
+			return next;
+		}
 		return unstuckHeading(map, from, goal);
 	}
 
@@ -948,7 +968,7 @@ namespace bots
 				switch (b.role)
 				{
 					case CARRIER:
-						b.goal = saferCarrierGoal(myPos, w.flagPod[own], spawns, std::max(0.25f, b.spawnPressure));
+						b.goal = saferCarrierGoal(myPos, w.flagPod[own], spawns, std::max(0.25f, b.spawnPressure), b.carrierRoute);
 						break;
 					case DEFENDER:
 						b.goal = defenderGoal(w, myTeam, slot, b.wanderAngle, map);

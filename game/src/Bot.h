@@ -63,6 +63,7 @@ namespace bots
 		float separationWeight = 1.35f;
 		float defendPressureRange = 6.8f;
 		float carrierDirectCapture = 3.5f;
+		float carrierRouteHysteresis = 1.5f; // a carrier changes its route only for one this much shorter or safer
 		float escapeStep = 1.8f;
 		int carrierEscorts = 2;
 		int missingFlagRecoverers = 2;
@@ -113,6 +114,7 @@ namespace bots
 		float burstPause = 0, spawnPressure = 0, goalStaleFor = 0;
 		V2 goal, navGoal, navWaypoint;
 		bool hasNavGoal = false;
+		int carrierRoute = -1; // the carrier's chosen approach to its pod (saferCarrierGoal)
 		int navFromTile[2] = {-1000000, -1000000};
 		float navWaypointTime = 0, navBestDistance = 1e9f, navNoProgressTime = 0;
 		float goalRefresh = 0, wanderAngle = 0, stuckTime = 0;
