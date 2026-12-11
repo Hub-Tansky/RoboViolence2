@@ -320,6 +320,7 @@ add_executable(test_ui_fit test_ui_fit.cpp)
 target_include_directories(test_ui_fit PRIVATE ${CMAKE_SOURCE_DIR}/game/src)
 bv2_target_defaults(test_ui_fit)
 add_test(NAME ui_fit COMMAND test_ui_fit)
+
 add_executable(test_lang test_lang.cpp ${CMAKE_SOURCE_DIR}/game/src/Lang.cpp)
 target_include_directories(test_lang PRIVATE ${CMAKE_SOURCE_DIR}/game/src ${CMAKE_SOURCE_DIR}/engine/zeven/include)  # FontCodes.h
 bv2_target_defaults(test_lang)

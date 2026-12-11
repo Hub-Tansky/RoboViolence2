@@ -857,7 +857,8 @@ void CControl::renderLook()
 	if (hint)
 		shown = placeholder;
 	bool drawText = !shown.isNull() || haveFocus();
-	k::setPointerOver(hot); // a cut label under the mouse gives the tooltip its full text, whatever its state (ROBO-319)
+	// a cut label under the mouse gives the tooltip its full text, disabled or current tab included (ROBO-319)
+	k::setPointerOver(menuManager.hoveringControl == this);
 	if (!noFill)
 	{
 		if (style == "BUTTON" && look == LOOK_TAB)
@@ -941,6 +942,7 @@ void CControl::renderLook()
 
 	if (listener)
 		listener->Paint(this);
+	k::setPointerOver(false);
 
 	if (slider)
 	{

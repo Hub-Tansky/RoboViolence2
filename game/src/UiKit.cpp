@@ -168,7 +168,7 @@ namespace ui
 			if (!s || !*s)
 				return 0;
 			const bool over = pointerOver;
-			pointerOver = false; // one control's label; kit calls outside CControl never see a stale flag
+			pointerOver = false; // one control's label
 			const fit::Result r = fit::fit(s, w, size, [face](const std::string& t, float z)
 										   { return textWidth(t.c_str(), z, face); });
 			if (r.size == size && !r.cut)
