@@ -351,6 +351,12 @@ target_include_directories(test_map_overrides PRIVATE ${CMAKE_SOURCE_DIR}/game/s
 bv2_target_defaults(test_map_overrides)
 add_test(NAME map_overrides COMMAND test_map_overrides)
 
+# ROBO-297: wall spray placement (game/src/MapSprays.h)
+add_executable(test_map_sprays test_map_sprays.cpp)
+target_include_directories(test_map_sprays PRIVATE ${CMAKE_SOURCE_DIR}/game/src ${CMAKE_SOURCE_DIR}/engine/zeven/include)
+bv2_target_defaults(test_map_sprays)
+add_test(NAME map_sprays COMMAND test_map_sprays)
+
 # ROBO-258: skin names, bot faces, picker order and the team mask recolour
 add_executable(test_skins test_skins.cpp)
 target_include_directories(test_skins PRIVATE ${CMAKE_SOURCE_DIR}/game/src)

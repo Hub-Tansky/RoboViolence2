@@ -688,6 +688,8 @@ GameVar::GameVar()
 	dksvarRegister(CString("r_mapLighting [bool : true | false (default true)]"), &r_mapLighting, true);
 	r_mapProps = true;
 	dksvarRegister(CString("r_mapProps [bool : true | false (default true)]"), &r_mapProps, true);
+	r_mapSprays = true;
+	dksvarRegister(CString("r_mapSprays [bool : true | false (default true)]"), &r_mapSprays, true);
 	r_showCasing = true;
 	dksvarRegister(CString("r_showCasing [bool : true | false (default true)]"), &r_showCasing, true);
 	r_showGroundMark = true;

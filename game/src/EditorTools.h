@@ -164,7 +164,8 @@ public:
 };
 
 // ROBO-298: decoration overrides on the cell under the cursor. Left: floor plate or wall top; right: floor decal or wall
-// side; Shift + left: wall-top prop; Shift + right: back to the automatic picks. Each click steps to the next choice.
+// side; Shift + left: wall-top prop; Ctrl + left: wall spray (ROBO-297); Shift + right: back to the automatic picks. Each
+// click steps to the next choice.
 class ToolDecor : public ITool
 {
 public:

@@ -33,6 +33,7 @@
 #	include "MapDecor.h"
 #	include "MapLight.h"
 #	include "MapProps.h"
+#	include "MapSprays.h"
 
 #	define SHADOW_DETAIL 32
 
@@ -200,6 +201,8 @@ public:
 	unsigned int tex_smoke; // ROBO-311: the exhaust smoke loop (props::EXHAUST_SMOKE), 0 without it
 	std::vector<bv2::props::Prop> props;
 	bv2::props::CellFit propFit[bv2::props::PC_COUNT]; // run cells and end caps fitted to each other (fitRuns)
+	unsigned int tex_sprayPaint, tex_sprayWear, tex_sprayMarks; // ROBO-297: spray paint, letter wear, wall marks; 0 without
+	std::vector<bv2::sprays::Spray> sprays;
 	bv2::light::Lights lights;
 	std::vector<float> emitTimers; // one per glow, then one per emitter
 	float lightTime;
@@ -328,6 +331,13 @@ public:
 	void buildProps();
 	void renderProps();
 	void renderPropSmoke(); // ROBO-311: the smoke loop over Scrap Deck's exhaust pipes
+
+	// ROBO-297: wall sprays (MapSprays.h); placed with the map, drawn while r_mapSprays is on and the pack has the spray
+	// font (lines) and spray_marks (marks)
+	void buildSprays();
+	void renderSprays();
+	// The spray list (content/sprays/lines.txt), loaded once; the editor cycles spray overrides through it
+	static const std::vector<std::string>& sprayLines();
 
 	void renderGround();
 	void renderShadow();

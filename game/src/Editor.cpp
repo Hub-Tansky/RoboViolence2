@@ -741,9 +741,9 @@ void Editor2::Paint(CControl* control)
 		k::line(x + 29 * R, y + 219 * R, x + w - 29 * R);
 		if (frameTerrain->visible && active == TOOL_DECOR)
 		{
-			const char* hints[4] = {"Left: floor plate or wall top", "Right: floor decal or wall side", "Shift + left: wall-top prop",
-									"Shift + right: back to automatic"};
-			for (int i = 0; i < 4; ++i)
+			const char* hints[5] = {"Left: floor plate or wall top", "Right: floor decal or wall side", "Shift + left: wall-top prop",
+									"Ctrl + left: wall spray", "Shift + right: back to automatic"};
+			for (int i = 0; i < 5; ++i)
 				k::text(hints[i], x + 29 * R, y + (770.f + (float)i * 34) * R, 24 * R, k::BODY, k::DIM);
 		}
 		if (frameSize->visible)

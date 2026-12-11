@@ -106,6 +106,7 @@ Map::Map(CString mapFilename, Game* _game, unsigned int font, bool editor, int s
 		t = 0;
 	tex_props = 0;
 	tex_smoke = 0;
+	tex_sprayPaint = tex_sprayWear = tex_sprayMarks = 0;
 	lightTime = 0;
 
 	if (!isServer)
