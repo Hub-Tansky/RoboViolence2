@@ -5,7 +5,8 @@ en.pot is the English source. Fails when en.pot or a content/languages/*.po file
 (game/src/Lang.cpp), an en.pot key has no "#." context comment, a .po has a key en.pot doesn't have, changes a text's set of {placeholders}, changes its colour
 tags ({red}, {reset}, ...), or has plural forms that don't match its Plural-Forms header. Warns about
 characters the font lacks; reports untranslated keys per language.
-Usage: tools/lang-check.py [languages dir]   (default content/languages)
+Also checks packaging/l10n: installer.pot, store.pot and <ll>/*.po the same way, plus max-length and Inno Setup codes.
+Usage: tools/lang-check.py [languages dir [packaging l10n dir]]   (default content/languages, packaging/l10n)
 Python 3, stdlib only.
 """
 import glob
@@ -16,6 +17,7 @@ from collections import Counter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANG_DIR = os.path.join(ROOT, "content", "languages")
+L10N_DIR = os.path.join(ROOT, "packaging", "l10n")  # installer and store texts (ADR ROBO-320)
 sys.dont_write_bytecode = True  # no tools/__pycache__ in the checkout (review.sh scope)
 sys.stdout.reconfigure(encoding="utf-8")  # warnings quote non-ASCII text; Windows consoles default to cp1252
 
@@ -24,6 +26,7 @@ QUOTED = re.compile(r'"((?:[^"\\]|\\.)*)"$')
 KEYWORDS = re.compile(r"msgctxt|msgid|msgid_plural|msgstr|msgstr\[(\d+)\]$")
 # The font's colour bytes 1-9 as tags (game/src/Lang.cpp TAGS)
 TAGS = ("blue", "green", "cyan", "red", "pink", "orange", "grey", "reset", "yellow")
+LANGUAGE_CODE = re.compile(r"[a-z]{2,3}(_[A-Z]{2})?")  # a packaging/l10n folder name
 BRACED = re.compile(r"\{([A-Za-z0-9_]+)\}")
 
 
@@ -53,7 +56,7 @@ def tags(text):
 
 def read_po(path):
     """[entry] of a PO file, each a dict with msgctxt, msgid, msgid_plural (optional), msgstr (a list: one string, or
-    msgstr[0..]) and comments (the "#." lines); raises ValueError where the game's parser would fail."""
+    msgstr[0..]), comments (the "#." lines) and flags (the "#," ones); raises ValueError where the game's parser would fail."""
     entries, cur, field = [], {}, None
 
     def flush():
@@ -71,6 +74,8 @@ def read_po(path):
                     cur, field = {}, None
                 if line.startswith("#."):
                     cur.setdefault("comments", []).append(line[2:].strip())
+                elif line.startswith("#,"):
+                    cur.setdefault("flags", []).extend(f.strip() for f in line[2:].split(","))
                 continue
             keyword, _, rest = line.partition(" ")
             if line.startswith('"'):
@@ -112,8 +117,9 @@ def header_value(entries, name):
     return None
 
 
-def check_text(name, key, text, english, allowed):
-    """Problems of one translated text against its English: placeholders and colour tags."""
+def check_text(name, key, text, english, allowed, font=True):
+    """Problems of one translated text against its English: placeholders and colour tags; with font, a warning about
+    letters the game's font lacks."""
     bad = 0
     unknown = placeholders(text) - allowed
     if unknown:
@@ -122,14 +128,37 @@ def check_text(name, key, text, english, allowed):
     if tags(text) != tags(english):
         print(f"{name}: {key} changes the colour tags {dict(tags(english))} to {dict(tags(text))}")
         bad += 1
-    odd = sorted({c for c in text if ord(c) > 127 and c not in FONT_LETTERS})
+    odd = sorted({c for c in text if font and ord(c) > 127 and c not in FONT_LETTERS})
     if odd:
         print(f"{name}: warning: {key} uses {''.join(odd)}, which the font lacks: the OS default skips this file")
     return bad
 
 
-def check_po(name, entries, english):
-    """Prints the problems of one translation; returns how many fail the check."""
+def max_length(entry):
+    """The N of a "#, max-length:N" flag, or None"""
+    for flag in entry.get("flags", []):
+        if flag.startswith("max-length:"):
+            return int(flag.split(":", 1)[1])
+    return None
+
+
+def packaging_problem(source, key, text, limit):
+    """Why a packaging text (packaging/l10n, ADR ROBO-320) can't ship, or None: over its max-length (enforced here,
+    unlike the game's, which only guide), or braces, %, backslashes or line breaks in an installer text"""
+    if limit is not None and len(unescape(text)) > limit:
+        return f"{key} has {len(unescape(text))} characters, max-length {limit}"
+    if source == "installer.pot" and re.search(r"[{}%\\]", text):
+        return f"{key} has {{, }}, %, a backslash or a line break, which Inno Setup and .desktop files read as codes"
+    return None
+
+
+def unescape(text):
+    return ESCAPES.sub(lambda m: {"\\n": "\n", '\\"': '"', "\\\\": "\\"}[m.group(0)], text)
+
+
+def check_po(name, entries, english, source="en.pot"):
+    """Prints the problems of one translation of source; returns how many fail the check. A source other than en.pot
+    is a packaging catalog: no font warning, max-length enforced."""
     bad, done = 0, set()
     rule = header_value(entries, "Plural-Forms")
     nplurals = int(re.search(r"nplurals\s*=\s*(\d+)", rule)[1]) if rule and "nplurals" in rule else 2
@@ -143,7 +172,7 @@ def check_po(name, entries, english):
             continue
         en = english[key]
         if ("msgid_plural" in en) != ("msgid_plural" in e):
-            print(f"{name}: {key} must {'' if 'msgid_plural' in en else 'not '}have plural forms, as en.pot")
+            print(f"{name}: {key} must {'' if 'msgid_plural' in en else 'not '}have plural forms, as {source}")
             bad += 1
             continue
         if "msgid_plural" in en:
@@ -155,7 +184,11 @@ def check_po(name, entries, english):
                 bad += check_text(name, key, text, en["msgid"], allowed) if text else 0
         else:
             text, allowed = e["msgstr"][0], placeholders(en["msgid"])
-            bad += check_text(name, key, text, en["msgid"], allowed)
+            bad += check_text(name, key, text, en["msgid"], allowed, source == "en.pot")
+            problem = source != "en.pot" and packaging_problem(source, key, text, max_length(en))
+            if problem:
+                print(f"{name}: {problem}")
+                bad += 1
             if placeholders(text) != allowed:
                 print(f"{name}: {key} drops placeholders {sorted(allowed - placeholders(text))}")
                 bad += 1
@@ -167,24 +200,51 @@ def check_po(name, entries, english):
     return bad
 
 
-def read_english(lang_dir):
-    """{key: entry} of en.pot; raises ValueError for invalid PO, a repeated key or a key without a "#." context comment
-    (a "#. box:" line from tools/lang-kit.py doesn't count)."""
+def read_english(lang_dir, source="en.pot"):
+    """{key: entry} of en.pot (or another source catalog in lang_dir); raises ValueError for invalid PO, a repeated key
+    or a key without a "#." context comment (a "#. box:" line from tools/lang-kit.py doesn't count)."""
     english = {}
-    for e in read_po(os.path.join(lang_dir, "en.pot")):
+    for e in read_po(os.path.join(lang_dir, source)):
         key = e.get("msgctxt")
         if not key:
             continue
         if key in english:
-            raise ValueError(f"en.pot: {key} twice")
+            raise ValueError(f"{source}: {key} twice")
         if not [c for c in e.get("comments", []) if c and not c.startswith("box:")]:
-            raise ValueError(f"en.pot: {key} has no context comment (#. where and how it is shown, ROBO-318)")
+            raise ValueError(f"{source}: {key} has no context comment (#. where and how it is shown, ROBO-318)")
+        if source != "en.pot" and packaging_problem(source, key, e["msgid"], max_length(e)):
+            raise ValueError(f"{source}: {packaging_problem(source, key, e['msgid'], max_length(e))}")
         english[key] = e
     return english
 
 
-def main(lang_dir=LANG_DIR):
+def check_packaging(l10n_dir):
+    """installer.pot and store.pot (ADR ROBO-320) and their translations <ll>/installer.po, <ll>/store.po; returns
+    how many problems fail the check"""
     bad = 0
+    for source in ("installer.pot", "store.pot"):
+        try:
+            english = read_english(l10n_dir, source)
+        except ValueError as e:
+            print(e)
+            bad += 1
+            continue
+        for path in sorted(glob.glob(os.path.join(l10n_dir, "*", source[:-4] + ".po"))):
+            name = os.path.relpath(path, l10n_dir).replace(os.sep, "/")
+            if not LANGUAGE_CODE.fullmatch(os.path.basename(os.path.dirname(path))):
+                print(f"{name}: the folder must be a language code, ll or ll_CC")
+                bad += 1
+                continue
+            try:
+                bad += check_po(name, read_po(path), english, source)
+            except ValueError as e:
+                print(e)
+                bad += 1
+    return bad
+
+
+def main(lang_dir=LANG_DIR, l10n_dir=L10N_DIR):
+    bad = check_packaging(l10n_dir)
     try:
         english = read_english(lang_dir)
     except ValueError as e:
@@ -203,4 +263,4 @@ def main(lang_dir=LANG_DIR):
 
 
 if __name__ == "__main__":
-    sys.exit(main(*sys.argv[1:2]))
+    sys.exit(main(*sys.argv[1:3]))

@@ -1,0 +1,64 @@
+# Robo Violence 2 store and website texts, English: the source of every language (README.md, ADR ROBO-320).
+# Translators: copy to <ll>/store.po and fill each msgstr. max-length counts characters; it is the strictest limit of
+# the stores that show the field. Keep "Robo Violence 2" and "BaboViolent 2" as they are (glossary: do-not-translate).
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. One-line summary under the game's name in Linux app stores (Flathub AppStream summary, GNOME Software). Max 35
+#. characters (Flathub quality guidelines); no full stop, no "free"
+#, max-length:35
+msgctxt "store_summary"
+msgid "Top-down multiplayer arena shooter"
+msgstr ""
+
+#. Short description: Steam's text under the header capsule (max 300 characters), itch.io short text, the website's
+#. meta description
+#, max-length:300
+msgctxt "store_short"
+msgid "Free top-down multiplayer arena shooter for Windows, macOS and Linux. We continue the story of BaboViolent 2."
+msgstr ""
+
+#. Long description: store page body (Steam "About this game", Microsoft Store description, max 10,000 characters).
+#. Each \n\n starts a paragraph
+#, max-length:10000
+msgctxt "store_long"
+msgid ""
+"Robo Violence 2 is a fast top-down multiplayer arena shooter. Pick a weapon, jump into a match and fight other "
+"players in short, deceptively simple rounds.\n\n"
+"Play capture the flag, team deathmatch, free for all or champion on maps made for quick fights. Windows, macOS and "
+"Linux players share the same servers.\n\n"
+"The game is free: no in-app purchases, ads, analytics or tracking. The code is open source, and anyone can host a "
+"server. Robo Violence 2 is an unofficial revival of BaboViolent 2."
+msgstr ""
+
+#. Feature bullet 1 of 4 (Microsoft Store "Product features", max 200 characters each; website feature list)
+#, max-length:200
+msgctxt "store_feature1"
+msgid "Capture the flag, team deathmatch, free for all and champion"
+msgstr ""
+
+#. Feature bullet 2 of 4, see store_feature1
+#, max-length:200
+msgctxt "store_feature2"
+msgid "One game, three systems: Windows, macOS and Linux players share the same servers"
+msgstr ""
+
+#. Feature bullet 3 of 4, see store_feature1
+#, max-length:200
+msgctxt "store_feature3"
+msgid "Absolutely free: no in-app purchases, ads, analytics or tracking"
+msgstr ""
+
+#. Feature bullet 4 of 4, see store_feature1
+#, max-length:200
+msgctxt "store_feature4"
+msgid "Open source, and anyone can host a server"
+msgstr ""
+
+#. Release announcement (Discord message, max 2,000 characters; store news). {version} is the release, e.g. v0.1.0;
+#. {changes} is the list of changes, filled in per release
+#, max-length:2000
+msgctxt "store_releaseNote"
+msgid "Robo Violence 2 {version} is out.\n\n{changes}\n\nDownload: https://roboviolence.com/install.html"
+msgstr ""

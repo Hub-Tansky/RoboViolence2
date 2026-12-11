@@ -444,6 +444,7 @@ add_test(NAME lang_check COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DI
 add_test(NAME lang_literals COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_lang_literals.py "${BV2_TEST_SCRATCH}")
 add_test(NAME lang_kit COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_lang_kit.py "${BV2_TEST_SCRATCH}")
 add_test(NAME lang_pseudo COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_lang_pseudo.py "${BV2_TEST_SCRATCH}")
+add_test(NAME installer_l10n COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_installer_l10n.py "${BV2_TEST_SCRATCH}")
 add_test(NAME osv_vcpkg COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_osv_vcpkg.py "${BV2_TEST_SCRATCH}")
 
 # Phase T3: the autotest runner, then the client on autotest scripts (Linux under Xvfb, so only where it is installed;

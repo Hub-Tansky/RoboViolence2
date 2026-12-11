@@ -1,0 +1,33 @@
+# Robo Violence 2 installer and launcher strings, English: the source of every language (README.md, ADR ROBO-320).
+# Translators: copy to <ll>/installer.po and fill each msgstr. No {braces} or % signs: Inno Setup reads them as codes.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. Windows installer, "Select Additional Tasks" page: a check box, off by default. Turns off the public server list
+#. (the game then joins servers by address only). Keep the host name master.roboviolence.com as it is
+msgctxt "inno_noMaster"
+msgid "Don't contact the public server list at master.roboviolence.com (join servers by address only)"
+msgstr ""
+
+#. Windows installer, "Select Additional Tasks" page: the heading above the inno_noMaster check box
+msgctxt "inno_privacyGroup"
+msgid "Privacy:"
+msgstr ""
+
+#. Windows installer: a link at the bottom left of every page that opens the privacy policy web page
+msgctxt "inno_privacyPolicy"
+msgid "Privacy policy"
+msgstr ""
+
+#. Linux app menu: the tooltip or subtitle of the game's launcher (.desktop Comment). Keep "BaboViolent 2" as it is
+msgctxt "desktop_comment"
+msgid "Top-down multiplayer shooter (unofficial fork of BaboViolent 2)"
+msgstr ""
+
+#. Linux .deb package summary (apt, package managers), lower case, no full stop. Debian has no per-language package
+#. text, so only the English is used; translate it for consistency with store_summary only
+#, max-length:80
+msgctxt "deb_summary"
+msgid "free top-down multiplayer arena shooter"
+msgstr ""

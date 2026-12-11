@@ -14,6 +14,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from l10n import deb_summary
+
 PACKAGING = Path(__file__).resolve().parent
 PACKAGE = "roboviolence2"
 MAINTAINER = "Robo Violence 2 contributors <337104978+Hub-Tansky@users.noreply.github.com>"
@@ -30,7 +32,7 @@ Depends: {depends}
 Section: games
 Priority: optional
 Homepage: https://roboviolence.com
-Description: free top-down multiplayer arena shooter
+Description: {summary}
  Robo Violence 2 is an unofficial fork of BaboViolent 2. This package holds
  the game client (bv2) and the dedicated server (bv2dedicated). The client
  downloads the game's art pack on first start.
@@ -130,7 +132,8 @@ def build_deb(build, licences, deb, version):
     size_kib = sum(p.stat().st_size for p in root.rglob("*") if p.is_file()) // 1024 + 1
     (root / "DEBIAN").mkdir()
     (root / "DEBIAN" / "control").write_text(CONTROL.format(
-        package=PACKAGE, version=v, maintainer=MAINTAINER, size_kib=size_kib, depends=depends(binaries)))
+        package=PACKAGE, version=v, maintainer=MAINTAINER, size_kib=size_kib, depends=depends(binaries),
+        summary=deb_summary()))
     subprocess.run(["dpkg-deb", "--root-owner-group", "-Zxz", "--build", root, deb], check=True)
     shutil.rmtree(root)
     return deb

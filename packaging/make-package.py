@@ -25,6 +25,7 @@ import tempfile
 from pathlib import Path
 from typing import Callable, NamedTuple
 
+from l10n import write_inno
 from make_deb import build_deb
 
 PACKAGING = Path(__file__).resolve().parent
@@ -140,7 +141,9 @@ def ship_windows(runtime, stage, out, name, version):
         # The installer shows a reflowed copy; the package keeps the licence files verbatim
         info = Path(tmp) / "info.txt"
         write_installer_info(info, stage)
-        run(ISCC, "/Q", f"/DSourceDir={stage.resolve()}", f"/DInfoFile={info}", f"/DOutputDir={out.resolve()}",
+        languages = write_inno(tmp)  # one [Languages] entry per packaging/l10n/<ll>/installer.po (ADR ROBO-320)
+        run(ISCC, "/Q", f"/DSourceDir={stage.resolve()}", f"/DInfoFile={info}", f"/DLanguagesFile={languages}",
+            f"/DOutputDir={out.resolve()}",
             f"/DOutputName={name}-setup", f"/DAppVersion={version.removeprefix('v')}",
             PACKAGING / "windows" / "roboviolence2.iss")
     return [archive, out / (name + "-setup.exe")]

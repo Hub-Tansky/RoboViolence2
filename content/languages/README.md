@@ -54,7 +54,8 @@ It rewrites the `box`/`max-length` lines in `en.pot` and `screens.tsv`, and leav
 
 1. Copy `en.pot` to `<ll>.po` (ISO 639-1, e.g. `pl.po`), or `<ll>_<CC>.po` for a regional variant (`pt_BR.po`).
 2. Translate in [Poedit](https://poedit.net/) or Weblate: fill each `msgstr`. Leave `msgctxt` (the key) and `msgid` (the English) unchanged. An empty `msgstr` shows the English text.
-3. Run `python3 tools/lang-check.py` and the `box_fit` test (`ctest -R box_fit`). lang-check rejects invalid PO, unknown keys, changed placeholders, tags or plural forms, warns about characters the font lacks, and lists untranslated keys.
+3. Translate the installer and store texts too: [`packaging/l10n`](../../packaging/l10n/README.md).
+4. Run `python3 tools/lang-check.py` and the `box_fit` test (`ctest -R box_fit`). lang-check rejects invalid PO, unknown keys, changed placeholders, tags or plural forms, warns about characters the font lacks, and lists untranslated keys.
 
 ## How the game picks a language
 
