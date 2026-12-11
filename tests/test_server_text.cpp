@@ -36,6 +36,8 @@ int main()
 	std::vector<char> out;
 	check(packet::checkServerMessage((char*)&msg, sizeof(msg), NET_SVCL_TEXT, out), "check passes");
 	check(!packet::checkServerMessage((char*)&msg, sizeof(msg) - 1, NET_SVCL_TEXT, out), "wrong size dropped");
+	// No GAME_VERSION bump (ADR ROBO-322): a client without a rule for a type drops it, as clients before this one do
+	check(!packet::checkServerMessage((char*)&msg, sizeof(msg), 999, out), "unknown type dropped");
 	net_svcl_text open;
 	std::memset(&open, 'A', sizeof(open));
 	check(packet::checkServerMessage((char*)&open, sizeof(open), NET_SVCL_TEXT, out), "unterminated text accepted");
