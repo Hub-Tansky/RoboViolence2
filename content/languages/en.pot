@@ -71,8 +71,6 @@ msgid "Spectator"
 msgstr ""
 
 #. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Button that returns to the main menu
-#. box: 182 px, font 32 px
-#, max-length:14, max-size:182
 msgctxt "lang_mainMenu"
 msgid "Main Menu"
 msgstr ""
@@ -335,8 +333,6 @@ msgid "Game Type"
 msgstr ""
 
 #. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Mode name. See glossary (FFA)
-#. box: 302 px, font 23 px
-#, max-length:33, max-size:302
 msgctxt "lang_freeForAll"
 msgid "Free for All"
 msgstr ""
@@ -497,8 +493,6 @@ msgid "Can refresh in {seconds} sec"
 msgstr ""
 
 #. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser progress: servers queried. {done} and {total} are numbers
-#. box: 143 px, font 23 px
-#, max-length:16, max-size:143
 msgctxt "lang_nbGamesRefreshed"
 msgid "{done} of {total}"
 msgstr ""
@@ -1259,8 +1253,6 @@ msgid "Red and blue race to the score limit. Work angles together and avoid frie
 msgstr ""
 
 #. Welcome page: text
-#. box: 302 px, font 23 px
-#, max-length:33, max-size:302
 msgctxt "lang_welcome_freeForAll"
 msgid "Free for all"
 msgstr ""
@@ -1952,14 +1944,7 @@ msgctxt "lang_hud_voteFailed"
 msgid "{yellow}Vote failed"
 msgstr ""
 
-#. In-match menu (Esc): the close button, shown upper-case, with the menu key in a box beside it
-msgctxt "lang_match_resume"
-msgid "Resume"
-msgstr ""
-
 #. In-match menu: button
-#. box: 182 px, font 32 px
-#, max-length:14, max-size:182
 msgctxt "lang_match_mainMenu"
 msgid "Main menu"
 msgstr ""
@@ -2270,8 +2255,6 @@ msgid "Skin preview"
 msgstr ""
 
 #. Appearance page: field under the face cards that cycles pages; {page} and {pages} are numbers
-#. box: 143 px, font 23 px
-#, max-length:16, max-size:143
 msgctxt "lang_appearance_page"
 msgid "Page {page} of {pages}"
 msgstr ""
@@ -2286,7 +2269,7 @@ msgctxt "lang_hud_voteCast"
 msgid "{yellow}{player} casted a vote:\n{reset}\"{vote}\"\n{green}Yes: {yes}\n{red}No: {no}"
 msgstr ""
 
-#. In match, top right, before you voted; same as lang_hud_voteCast, keep [F1] and [F2] as they are (keyboard keys)
+#. In match, top right, before you voted; {player} started it, {vote} is the console command voted on (do not translate it), {yes}/{no} are counts; keep [F1] and [F2] as they are (keyboard keys)
 msgctxt "lang_hud_voteCastKeys"
 msgid "{yellow}{player} casted a vote:\n{reset}\"{vote}\"\n{green}[F1] Yes: {yes}\n{red}[F2] No: {no}"
 msgstr ""

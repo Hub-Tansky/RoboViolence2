@@ -16,5 +16,5 @@
 
 ## Consequences
 - `max-length` is an estimate from English letter widths; ROBO-319's per-language text-fit test is the real check.
-- Keys drawn only on screens no script reaches (dialog states, errors) have no limit and no screen; add a `tests/lang-kit/` script to cover one.
+- Keys drawn only on screens no script reaches (spawned HUD, dialogs, votes) or by legacy `CControl` pages have no limit and no screen (ROBO-333). A text two keys share gets no limit, since the box belongs to one of them.
 - Rejected: computing widths from the layout code in Python (duplicates the grid, drifts); committing the kit screenshots (regenerated, ~10 MB).

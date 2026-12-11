@@ -33,6 +33,16 @@ msgctxt "lang_joined"
 msgid "{blue}{player}{reset} joined the game"
 msgstr ""
 
+#. In-match menu button
+msgctxt "lang_match_mainMenu"
+msgid "Main Menu"
+msgstr ""
+
+#. Legacy, not shown
+msgctxt "lang_mainMenu"
+msgid "Main Menu"
+msgstr ""
+
 #. Hint, wrapped on screen
 msgctxt "lang_hint"
 msgid "Fire your primary weapon. Hold for automatic weapons."
@@ -49,14 +59,16 @@ def main():
     trace = os.path.join(scratch, "a.texts.tsv")
     with open(trace, "w", encoding="latin-1", newline="\n") as f:
         # upper-cased label in a 140 px box, 70 px wide; the same key in a wider box elsewhere; a colour byte;
-        # a wrapped line; a text no key has
+        # a wrapped line; a text no key has; a text two keys have
         f.write("OPTIONS\t140\t70\t32\nQuit\t0\t40\t32\n\x01Bob\x08 joined the game\t0\t200\t23\n"
-                "Hold for automatic weapons.\t0\t250\t23\n12:30\t0\t40\t23\n")
+                "Hold for automatic weapons.\t0\t250\t23\n12:30\t0\t40\t23\nMAIN MENU\t180\t90\t32\n")
     traces = {"a": kit.read_trace(trace), "b": [("Options", 300, 70, 32)]}
     found = kit.collect(traces, kit.pot_texts(pot))
     failures = []
     expect = {"lang_options": ({"a", "b"}, (14, 140, 32)), "lang_quit": ({"a"}, None),
-              "lang_joined": ({"a"}, None), "lang_hint": ({"a"}, None)}
+              "lang_joined": ({"a"}, None), "lang_hint": ({"a"}, None),
+              # two keys with the drawn text: both on the screen, neither gets the box
+              "lang_match_mainMenu": ({"a"}, None), "lang_mainMenu": ({"a"}, None)}
     got = {k: (v["screens"], v["limit"]) for k, v in found.items()}
     if got != expect:
         failures.append(f"collect: {got}")

@@ -221,7 +221,7 @@ void Client::Paint(CControl* control)
 		// RESUME and the menu key in a box on the right; drawn over the primary plate
 		const CString key = keyManager.getKeyName(gameVar.k_menuAccess);
 		const float kw = std::max(67 * R, k::textWidth(key.s, 23 * R, k::BODY_STRONG) + 16 * R), kx = x + w - 19 * R - kw;
-		k::text(upper(lang::tr("lang_match_resume")).s, (x + kx) / 2, y + 13 * R, 36 * R, k::HEADING, k::OIL, k::CENTRE);
+		k::text("RESUME", (x + kx) / 2, y + 13 * R, 36 * R, k::HEADING, k::OIL, k::CENTRE);
 		k::border(kx, y + 13 * R, kw, 35 * R, k::OIL);
 		k::text(key.s, kx + kw / 2, y + 15 * R, 23 * R, k::BODY_STRONG, k::OIL, k::CENTRE);
 		return;

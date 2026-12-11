@@ -75,10 +75,11 @@ def collect(traces, texts):
             if not hits and len(text) >= 12:  # one line of a wrapped text: no box, the screen only
                 hits = [key for key, variants in texts.items() if any(text.lower() in v.lower() for v in variants)]
                 box = 0
-            for key in dict.fromkeys(hits):
+            hits = list(dict.fromkeys(hits))
+            for key in hits:
                 entry = found.setdefault(key, {"screens": set(), "limit": None})
                 entry["screens"].add(screen)
-                if box and width:
+                if box and width and len(hits) == 1:  # two keys with this text: which one has the box is unknown
                     n = max(1, int(len(text) * box / width))  # the drawn text (placeholders filled) fills width
                     if entry["limit"] is None or box < entry["limit"][1]:
                         entry["limit"] = (n, box, size)
@@ -103,7 +104,7 @@ def apply(pot_text, found):
 
 
 def screens_tsv(found):
-    lines = ["# key\tscreens showing it (tests/golden/<name>.png, tests/lang-kit/<name>.txt); tools/lang-kit.py writes it"]
+    lines = ["# key\tscreens showing it (tests/golden/<name>.png or tests/lang-kit/<name>.txt); tools/lang-kit.py writes it"]
     for key in sorted(found):
         lines.append(key + "\t" + ",".join(sorted(found[key]["screens"])))
     return "\n".join(lines) + "\n"
