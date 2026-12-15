@@ -225,7 +225,7 @@ def ask_claude_code(kwargs, exe="claude"):
         if out.get("is_error") or r.returncode:
             raise Declined(f"claude -p failed: {str(out.get('result', ''))[:300]}")
         return out.get("structured_output") or json.loads(out["result"])
-    except (ValueError, KeyError, AttributeError):
+    except (ValueError, KeyError, AttributeError, TypeError):
         raise Declined(f"claude -p failed: {(r.stderr or r.stdout).strip()[:300]}")
 
 
