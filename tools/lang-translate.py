@@ -345,8 +345,8 @@ def header_plural(header):
     return m[1] if m else "nplurals=2; plural=(n != 1);"
 
 
-def review(ll, result, english, ask, lang_dir):
-    """{key: (back_translation, note)} of the texts the back-translation flags"""
+def review(ll, result, english, ask, lang_dir, log=lambda line: None):
+    """{key: (back_translation, note)} of the texts the back-translation flags; log gets a line per request"""
     style = REVIEW_PROMPT.format(ll=ll) + "\n\nThe translators' style guide:\n\n" + open(
         os.path.join(lang_dir, "STYLE.md"), encoding="utf-8").read()
     keys = [k for k, (_, fuzzy) in result.items() if not fuzzy]
@@ -354,6 +354,7 @@ def review(ll, result, english, ask, lang_dir):
     for i in range(0, len(keys), BATCH * 2):
         entries = [{"key": k, "translation": result[k][0], "context": " ".join(english[k].get("comments", []))}
                    for k in keys[i:i + BATCH * 2]]
+        log(f"review: texts {i + 1}-{i + len(entries)} of {len(keys)}")
         text = f"Back-translate these {ll} texts and flag drift.\nEntries:\n{json.dumps(entries, ensure_ascii=False, indent=1)}"
         try:
             answer = ask(request(style, text, REVIEWS, CONFIG["review_model"]))["reviews"]
@@ -463,7 +464,7 @@ def main(args, ask=ask_claude):
         return 0
     result, failed, missing = translate(o.ll, todo, english, merged, n, screens, o.screens, o.lang_dir, source, ask,
                                         o.box_fit if game else None, header, print)
-    flagged = review(o.ll, result, english, ask, o.lang_dir)
+    flagged = review(o.ll, result, english, ask, o.lang_dir, print)
     for k in flagged:
         result[k] = (result[k][0], True)
     texts.update(result)

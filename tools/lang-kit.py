@@ -8,9 +8,13 @@ art-pack-*, pl-* or qps-*) and the extra kit screens (tests/lang-kit/*.txt) with
   `#. box: <B> px, font <S> px <face>[ upper]` (font id; upper: the label is drawn upper-cased) and `#, max-length:<N>, max-size:<B>`, N = the drawn length scaled by box / text width
   (1080p pixels, the narrowest box the key appears in).
 
-Usage: tools/lang-kit.py <bv2 client> <out dir> [--write | --language <ll.po>]   (without --write it only prints what it
-would change; --language <po> shoots the same screens in that translation, for the native speaker's spot check, ROBO-321)
-Needs Xvfb on Linux, as the goldens do. Python 3, stdlib only.
+Usage: tools/lang-kit.py <bv2 client> <out dir> [--write | --language <ll.po>] [--art-pack <dir>]
+Without --write it only prints what it would change; --language <po> shoots the same screens in that translation, for the
+native speaker's spot check (ROBO-321). --art-pack <dir> shoots them on that art pack (a folder holding main/pack.tsv, such
+as build/<preset>/runtime/packs/robo_art), so the fonts are the ones players see; not with --write, whose limits come from
+the base pack. A screen whose picture is missing is shot once more (a covered macOS window can skip the frame).
+On macOS the client is build/<preset>/runtime/bv2.app/Contents/MacOS/bv2. Needs Xvfb on Linux, as the goldens do.
+Python 3, stdlib only.
 """
 import glob
 import os
@@ -123,9 +127,23 @@ def screen_config(extra, language=None):
     return "r_showStats false\n" + extra + (f'languageFile "{os.path.abspath(language).replace(os.sep, "/")}"\n' if language else "")
 
 
-def run_screens(exe, out, language=None):
+def shoot(exe, pref, script, config, name):
+    """(exit code, log, screenshot path or None) of one screen, run twice when the first run saved no picture"""
     from autotest_client import run_client
+    shot = os.path.join(pref, "screenshots", name + ".bmp")
+    for _ in range(2):
+        code, log = run_client(exe, pref, script, config, own_xvfb=True)
+        if code != 0:
+            break
+        if os.path.exists(shot):
+            return code, log, shot
+    return code, log, None
+
+
+def run_screens(exe, out, language=None, art_pack=None):
     from screenshots import read_bmp, write_png
+    if art_pack:  # stacked over the base pack, as the art-pack-* goldens do (ADR 0069)
+        os.environ["BV2_DATA_DIR"] = os.path.abspath(art_pack)
     traces = {}
     os.makedirs(os.path.join(out, "screens"), exist_ok=True)
     for script in scripts():
@@ -133,9 +151,8 @@ def run_screens(exe, out, language=None):
         config = script[:-4] + ".cfg"
         extra = open(config).read() if os.path.exists(config) else ""
         pref = os.path.join(out, "pref", name)
-        code, log = run_client(exe, pref, script, screen_config(extra, language), own_xvfb=True)
-        shot = os.path.join(pref, "screenshots", name + ".bmp")
-        if code != 0 or not os.path.exists(shot):
+        code, log, shot = shoot(exe, pref, script, screen_config(extra, language), name)
+        if shot is None:
             print(log[-2000:])
             print(f"FAIL: {name}: exit code {code}")
             return None
@@ -144,15 +161,26 @@ def run_screens(exe, out, language=None):
     return traces
 
 
+def option(args, name):
+    """(value or None, args without the option, given without a value or with an empty one)"""
+    if name not in args:
+        return None, args, False
+    i = args.index(name)
+    value = args[i + 1] if i + 1 < len(args) and not args[i + 1].startswith("--") else None
+    return value, args[:i] + args[i + 2 if value is not None else i + 1:], not value
+
+
 def main(args):
-    flag = "--language" in args
-    language = args[args.index("--language") + 1] if "--language" in args[:-1] else None
-    if flag:
-        args = args[:args.index("--language")] + args[args.index("--language") + 2:]
-    if len(args) < 2 or args[0].startswith("--") or args[1].startswith("--") or (flag and (not language or "--write" in args)):
+    language, args, bad_language = option(args, "--language")
+    art_pack, args, bad_pack = option(args, "--art-pack")
+    if (len(args) < 2 or args[0].startswith("--") or args[1].startswith("--") or bad_language or bad_pack
+            or ((language or art_pack) and "--write" in args)):
         print(__doc__)
         return 2
-    traces = run_screens(args[0], os.path.abspath(args[1]), language)
+    if art_pack and not os.path.isfile(os.path.join(art_pack, "main", "pack.tsv")):
+        print(f"no art pack in {art_pack}: it needs main/pack.tsv (build/<preset>/runtime/packs/robo_art)")
+        return 2
+    traces = run_screens(args[0], os.path.abspath(args[1]), language, art_pack)
     if traces is None:
         return 1
     if language:

@@ -6,7 +6,9 @@ each answer, sends failures back at most twice, keeps what still fails and what 
 
 Usage: test_lang_translate.py <scratch dir>   (exit 77, skipped, without gettext's msgmerge)
 """
+import contextlib
 import importlib.util
+import io
 import json
 import os
 import re
@@ -111,7 +113,10 @@ def main():
                 'msgctxt "lang_gone"\nmsgid "Gone"\nmsgstr "Nie ma"\n')
     model = FakeModel()
     report = os.path.join(work, "pl-report.md")
-    code = tool.main(["pl", "--lang-dir", lang_dir, "--screens", screens, "--report", report], ask=model)
+    printed = io.StringIO()
+    with contextlib.redirect_stdout(printed):
+        code = tool.main(["pl", "--lang-dir", lang_dir, "--screens", screens, "--report", report], ask=model)
+    sys.stdout.write(printed.getvalue())
     failures = []
 
     def expect(ok, what):
@@ -119,6 +124,7 @@ def main():
             failures.append(what)
 
     expect(code == 0, f"exit code {code}")
+    expect(re.search(r"^review: texts 1-\d+ of \d+$", printed.getvalue(), re.M), "the review prints no progress (ROBO-340)")
     first = [c for c in model.calls if "translations" in c["output_config"]["format"]["schema"]["properties"]]
     keys = [e["key"] for c in first for e in sent(c) if not e.get("rejected")]
     expect("lang_sniper" not in keys, "a current translation is sent again")

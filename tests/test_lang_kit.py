@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """ROBO-318: tools/lang-kit.py matches traced texts to en.pot keys and writes the box and max-length lines; ROBO-321:
-its --language option.
+its --language option; ROBO-340: --art-pack and the second shot of a screen whose picture is missing.
 
 Usage: test_lang_kit.py <scratch dir>   (the client run itself is tools/lang-kit.py's job, not this test's)
 """
@@ -92,6 +92,48 @@ def main():
         failures.append("--write with --language must refuse: the limits come from English")
     if kit.main(["exe", scratch, "--write", "--language"]) != 2:
         failures.append("--language without a file must refuse, not shoot English with --write")
+    # ROBO-340: --art-pack needs a pack folder and never goes with --write
+    pack = os.path.join(scratch, "pack")
+    os.makedirs(os.path.join(pack, "main"), exist_ok=True)
+    for args, why in ((["exe", scratch, "--art-pack"], "without a folder"), (["exe", scratch, "--art-pack", ""], "empty"),
+                      (["exe", scratch, "--art-pack", pack, "--write"], "with --write"),
+                      (["exe", scratch, "--art-pack", os.path.join(scratch, "none")], "on a folder without main/pack.tsv"),
+                      (["exe", scratch, "--art-pack", pack], "on a folder without main/pack.tsv")):
+        if kit.main(args) != 2:
+            failures.append(f"--art-pack {why} must refuse")
+    # ROBO-340: a run that saved no picture is run once more (a covered macOS window can skip the frame)
+    import autotest_client
+    real, runs = autotest_client.run_client, []
+    pref = os.path.join(scratch, "pref")
+
+    def fake(exe, pref_dir, script, config, own_xvfb=False):
+        runs.append(script)
+        if len(runs) == 2:
+            os.makedirs(os.path.join(pref_dir, "screenshots"), exist_ok=True)
+            open(os.path.join(pref_dir, "screenshots", "s.bmp"), "w").close()
+        return 0, "log"
+    autotest_client.run_client = fake
+    try:
+        code, _, shot = kit.shoot("exe", pref, "s.txt", "", "s")
+        if len(runs) != 2 or shot != os.path.join(pref, "screenshots", "s.bmp"):
+            failures.append(f"shoot: {len(runs)} runs, picture {shot}")
+        runs.clear()
+        autotest_client.run_client = lambda *a, **k: (runs.append(1), (3, "crash"))[1]
+        if kit.shoot("exe", os.path.join(scratch, "pref2"), "s.txt", "", "s")[2] is not None or len(runs) != 1:
+            failures.append("shoot: a failed run must not be repeated or give a picture")
+        # an accepted --art-pack reaches the client as BV2_DATA_DIR, stacked over the base pack (ADR 0069)
+        seen = []
+        autotest_client.run_client = lambda *a, **k: (seen.append(os.environ.get("BV2_DATA_DIR")), (3, "crash"))[1]
+        old = os.environ.get("BV2_DATA_DIR")
+        kit.run_screens("exe", os.path.join(scratch, "out"), None, pack)
+        if seen[:1] != [os.path.abspath(pack)]:
+            failures.append(f"run_screens: BV2_DATA_DIR {seen[:1]}, want {os.path.abspath(pack)}")
+        if old is None:
+            os.environ.pop("BV2_DATA_DIR", None)
+        else:
+            os.environ["BV2_DATA_DIR"] = old
+    finally:
+        autotest_client.run_client = real
     for f in failures:
         print("FAIL " + f)
     if not failures:
