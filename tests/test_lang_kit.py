@@ -85,7 +85,8 @@ def main():
         failures.append(f"screens_tsv: {tsv}")
     # ROBO-321: --language runs the screens in a translation for the spot check (languageFile in each config)
     cfg = kit.screen_config('languageFile "x.po"\n', os.path.join(scratch, "pl.po"))
-    if not cfg.endswith(f'languageFile "{os.path.join(scratch, "pl.po")}"\n') or not cfg.startswith("r_showStats false\n"):
+    want = os.path.abspath(os.path.join(scratch, "pl.po")).replace(os.sep, "/")  # forward slashes on Windows too
+    if not cfg.endswith(f'languageFile "{want}"\n') or not cfg.startswith("r_showStats false\n"):
         failures.append(f"screen_config: {cfg!r}")
     if kit.main(["exe", scratch, "--language", "pl.po", "--write"]) != 2:
         failures.append("--write with --language must refuse: the limits come from English")

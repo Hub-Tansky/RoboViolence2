@@ -120,7 +120,7 @@ def scripts():
 
 def screen_config(extra, language=None):
     """The client config of one screen: no stats overlay, the script's own .cfg lines, then the translation, if any"""
-    return "r_showStats false\n" + extra + (f'languageFile "{os.path.abspath(language)}"\n' if language else "")
+    return "r_showStats false\n" + extra + (f'languageFile "{os.path.abspath(language).replace(os.sep, "/")}"\n' if language else "")
 
 
 def run_screens(exe, out, language=None):
