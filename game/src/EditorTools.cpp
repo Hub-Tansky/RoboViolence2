@@ -970,8 +970,30 @@ void ToolDecor::cycle(Editor2* editor, bool left)
 	const int x = editor->cellCursor[0], y = editor->cellCursor[1];
 	const bool floor = map->decorGrid().at(x, y) == 0;
 	const bool shift = dkiGetState(DIK_LSHIFT) || dkiGetState(DIK_RSHIFT);
+	const bool ctrl = dkiGetState(DIK_LCONTROL) || dkiGetState(DIK_RCONTROL);
 	static const char* const NAMES[OV_KIND_COUNT] = {"floor plate", "floor decal", "wall top", "wall side", "wall-top prop", "spray"};
-	if (shift && !left)
+	const std::vector<std::string>& lines = Map::sprayLines();
+	if (ctrl && left)
+	{
+		// ROBO-297: Ctrl + left on a wall: the spray on the cell's first face (south, east, north, west), through none,
+		// every line of the spray list and every wall mark, then back to auto
+		if (floor)
+			return;
+		cycleOverride(map->decorOverrides, x, y, OV_SPRAY, map->floorPlateCount(), (int)lines.size());
+		int v;
+		if (!map->decorOverrides.get(x, y, OV_SPRAY, v))
+			console->add(CString("\x3> Tile %i, %i spray: auto", x, y));
+		else if (v == OV_NONE)
+			console->add(CString("\x3> Tile %i, %i spray: none", x, y));
+		else if (v >= SPRAY_MARK_VALUE)
+			console->add(CString("\x3> Tile %i, %i spray: mark %i", x, y, v - SPRAY_MARK_VALUE));
+		else
+		{
+			const std::string text = bv2::sprays::fontBytes(lines[(size_t)v]); // never the format: the owner's text
+			console->add(CString("\x3> Tile %i, %i spray: line %i, ", x, y, v) + CString("%s", text.c_str()));
+		}
+	}
+	else if (shift && !left)
 	{
 		map->decorOverrides.clearCell(x, y);
 		console->add(CString("\x3> Tile %i, %i: automatic decoration", x, y));

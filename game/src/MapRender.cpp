@@ -23,10 +23,14 @@
 #include "SpawnOverlay.h"
 #include "AssetRegistry.h"
 #include "dkt_image.h"
+#include "dkf.h"
+#include "Paths.h"
 
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <fstream>
+#include <sstream>
 #include <vector>
 
 #ifndef CONSOLE
@@ -45,6 +49,7 @@ void Map::buildAll()
 	buildWalls();
 	buildLight();
 	buildProps();
+	buildSprays();
 }
 
 void Map::buildGround()
@@ -427,6 +432,25 @@ void Map::loadMapPieces(const char* lookFolder)
 		if (readable(path))
 			tex_effect[i] = dktCreateTextureFromFile(path, DKT_FILTER_LINEAR);
 	}
+	// ROBO-297: spray paint, letter wear (tiles: repeat) and wall marks, the same in every look
+	const struct
+	{
+		const char* id;
+		unsigned int* tex;
+		GLint wrap;
+	} spray[3] = {{bv2::sprays::SPRAY_PAINT, &tex_sprayPaint, GL_CLAMP_TO_EDGE},
+				  {bv2::sprays::SPRAY_WEAR, &tex_sprayWear, GL_REPEAT},
+				  {bv2::sprays::SPRAY_MARKS, &tex_sprayMarks, GL_CLAMP_TO_EDGE}};
+	for (const auto& t : spray)
+	{
+		char* path = bv2::assetPath(t.id);
+		if (!readable(path))
+			continue;
+		*t.tex = dktCreateTextureFromFile(path, DKT_FILTER_BILINEAR);
+		glBindTexture(GL_TEXTURE_2D, *t.tex);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, t.wrap);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, t.wrap);
+	}
 }
 
 void Map::deleteMapPieces()
@@ -436,7 +460,7 @@ void Map::deleteMapPieces()
 			dktDeleteTexture(&t);
 	if (tex_floorAO)
 		dktDeleteTexture(&tex_floorAO);
-	for (unsigned int* t : {&tex_light, &tex_glow, &tex_props, &tex_smoke})
+	for (unsigned int* t : {&tex_light, &tex_glow, &tex_props, &tex_smoke, &tex_sprayPaint, &tex_sprayWear, &tex_sprayMarks})
 		if (*t)
 			dktDeleteTexture(t);
 	for (unsigned int& t : tex_effect)
@@ -1022,6 +1046,246 @@ void Map::renderPropSmoke()
 	glPopAttrib();
 }
 
+// ROBO-297: wall sprays (MapSprays.h, ADR ROBO-297). The line in the spray font, thickened, its paint worn by spray_wear
+// on a second texture unit; overspray behind, drips under; a mark is one quad of spray_marks. Drawn every frame: a map
+// has a handful.
+
+namespace
+{
+	// The spray font, baked once it is there (0: no pack with it yet, so no lines; the art pack can arrive later, ADR ROBO-260)
+	unsigned int sprayFont()
+	{
+		static unsigned int font = 0;
+		if (!font && bv2::assetKnown(bv2::sprays::SPRAY_FONT))
+		{
+			char* path = bv2::assetPath(bv2::sprays::SPRAY_FONT);
+			if (readable(path))
+				font = dkfCreateFontNatural(path);
+		}
+		return font;
+	}
+
+	// Binds the spray font and puts the font bound before back when it goes: player names and other text draw with
+	// whatever font is bound (owner saw names in Rubik Iso)
+	struct SprayFontBinding
+	{
+		const unsigned int before = dkfGetBoundFont();
+		SprayFontBinding() { dkfBindFont(sprayFont()); }
+		~SprayFontBinding() { dkfBindFont(before); }
+		SprayFontBinding(const SprayFontBinding&) = delete;
+		SprayFontBinding& operator=(const SprayFontBinding&) = delete;
+	};
+
+	// Size to pass dkfPrint so the font's em is TEXT_H on the wall
+	float sprayFontSize()
+	{
+		float ascent = 0.8f, em = 1;
+		const SprayFontBinding bind;
+		dkfGetFontMetrics(&ascent, &em);
+		return bv2::sprays::TEXT_H / (em > 0 ? em : 1);
+	}
+
+	// Width of a row on the wall, in cells
+	float sprayRowWidth(const std::string& row)
+	{
+		std::string bytes = bv2::sprays::fontBytes(row);
+		const float size = sprayFontSize();
+		const SprayFontBinding bind;
+		return dkfGetStringWidth(size, &bytes[0]);
+	}
+
+	// A point on face f of a run starting at cell (x, y): u cells along the run, at height z, lifted off the face
+	void sprayPoint(const bv2::sprays::Spray& S, float u, float z, float lift, float out[3])
+	{
+		float l[2], r[2];
+		faceEnds(S.face, (float)S.x, (float)S.y, l, r);
+		const int d = (S.face + 1) % 4;
+		out[0] = l[0] + (float)DIR_X[d] * u + (float)DIR_X[S.face] * lift;
+		out[1] = l[1] + (float)DIR_Y[d] * u + (float)DIR_Y[S.face] * lift;
+		out[2] = z;
+	}
+
+	// A band of the paint atlas (4 x 2) from u0 to u1 along the run and za to zb up the face; the cell tiles along the run
+	void sprayBand(const bv2::sprays::Spray& S, int cell, float u0, float u1, float za, float zb, float lift)
+	{
+		const float cu = (float)(cell % 4) * 0.25f, cv = cell < 4 ? 0.5f : 0.0f; // PNG rows load bottom first: row 0 is the top half
+		for (int i = 0; u0 + (float)i < u1 - 1e-4f; ++i)
+		{
+			const float a = u0 + (float)i, b = std::min(u1, a + 1), t = b - a;
+			float p[4][3];
+			sprayPoint(S, a, za, lift, p[0]);
+			sprayPoint(S, b, za, lift, p[1]);
+			sprayPoint(S, b, zb, lift, p[2]);
+			sprayPoint(S, a, zb, lift, p[3]);
+			const float uv[4][2] = {{cu, cv}, {cu + 0.25f * t, cv}, {cu + 0.25f * t, cv + 0.5f}, {cu, cv + 0.5f}};
+			for (int k = 0; k < 4; ++k)
+			{
+				glTexCoord2fv(uv[k]);
+				glVertex3fv(p[k]);
+			}
+		}
+	}
+}
+
+const std::vector<std::string>& Map::sprayLines()
+{
+	static bool loaded = false;
+	static std::vector<std::string> lines;
+	if (!loaded)
+	{
+		loaded = true;
+		const std::string path = bv2::contentFile(bv2::sprays::SPRAY_LINES);
+		std::ifstream in(path, std::ios::binary);
+		if (in)
+		{
+			std::ostringstream text;
+			text << in.rdbuf();
+			lines = bv2::sprays::parseLines(text.str());
+		}
+	}
+	return lines;
+}
+
+void Map::buildSprays()
+{
+	sprays.clear();
+	// only over the new map pieces, like the props: the old walls have no faces worth painting
+	if (isServer || !hasFloorPieces() || (!sprayFont() && !tex_sprayMarks))
+		return;
+	// without the font no lines, without the marks atlas no marks: an empty list leaves only marks
+	const std::vector<std::string> none;
+	const std::vector<std::string>& lines = sprayFont() ? sprayLines() : none;
+	std::vector<bv2::sprays::Spray> all = bv2::sprays::placeSprays(decorGrid(), mapLook(), lines, sprayRowWidth, decorOverrides);
+	for (const bv2::sprays::Spray& S : all)
+		if (S.line >= 0 || tex_sprayMarks)
+			sprays.push_back(S);
+	int faces = 0;
+	for (const bv2::sprays::Run& R : bv2::sprays::faceRuns(decorGrid()))
+		faces += R.length;
+	// one line per build, for playtests and shots
+	console->add(CString("Map sprays %s: %d on %d wall faces", bv2::LOOK_FOLDERS[mapLook()], (int)sprays.size(), faces));
+}
+
+void Map::renderSprays()
+{
+	using namespace bv2::sprays;
+	if (!gameVar.r_mapSprays || sprays.empty())
+		return;
+	const float LIFT = 0.005f;
+	glPushAttrib((GLbitfield)GL_ENABLE_BIT | (GLbitfield)GL_CURRENT_BIT | (GLbitfield)GL_COLOR_BUFFER_BIT | (GLbitfield)GL_DEPTH_BUFFER_BIT | (GLbitfield)GL_TEXTURE_BIT);
+	glDisable(GL_LIGHTING);
+	glDisable(GL_CULL_FACE);
+	glEnable(GL_TEXTURE_2D);
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glDepthMask(GL_FALSE); // tested against the walls, writes nothing
+	const std::vector<std::string>& lines = sprayLines();
+	for (const Spray& S : sprays)
+	{
+		const float* rgb = TINT_RGB[S.tint];
+		const float zc = (float)S.z - 0.5f; // the top unit of the face: nearest the camera
+		if (S.mark >= 0)
+		{
+			if (!tex_sprayMarks)
+				continue;
+			glBindTexture(GL_TEXTURE_2D, tex_sprayMarks);
+			glColor4f(rgb[0], rgb[1], rgb[2], 0.9f);
+			const float u0 = S.start + 0.5f - MARK_SIZE / 2, za = zc - MARK_SIZE / 2;
+			const int col = S.mark % 4, row = S.mark / 4; // 4 x 4, PNG rows load bottom first
+			const float cu = (float)col * 0.25f, cv = 1.0f - (float)(row + 1) * 0.25f;
+			float p[4][3];
+			sprayPoint(S, u0, za, LIFT, p[0]);
+			sprayPoint(S, u0 + MARK_SIZE, za, LIFT, p[1]);
+			sprayPoint(S, u0 + MARK_SIZE, za + MARK_SIZE, LIFT, p[2]);
+			sprayPoint(S, u0, za + MARK_SIZE, LIFT, p[3]);
+			const float uv[4][2] = {{cu, cv}, {cu + 0.25f, cv}, {cu + 0.25f, cv + 0.25f}, {cu, cv + 0.25f}};
+			glBegin(GL_QUADS);
+			for (int k = 0; k < 4; ++k)
+			{
+				glTexCoord2fv(uv[k]);
+				glVertex3fv(p[k]);
+			}
+			glEnd();
+			continue;
+		}
+		if (S.line < 0 || S.line >= (int)lines.size() || !sprayFont())
+			continue;
+		const std::string& line = lines[(size_t)S.line];
+		const std::vector<std::string> rs = sprayRows(line, S.split);
+		// an override on a run too short for its line draws it smaller
+		const float natural = lineWidth(line, sprayRowWidth, S.split);
+		const float k = natural > 0 ? std::min(1.0f, (S.length - 2 * MARGIN) / natural) : 1;
+		const float size = sprayFontSize() * k, rowH = TEXT_H * k, gap = ROW_GAP * k;
+		const float blockH = (float)rs.size() * rowH + (float)(rs.size() - 1) * gap, zTop = zc + blockH / 2, zBottom = zc - blockH / 2;
+		const float textU0 = S.start + MARGIN, textU1 = S.start + S.length - MARGIN;
+
+		// overspray behind, then the drips hanging from the letters' foot (the drip cell's paint line is 30 % down)
+		if (tex_sprayPaint)
+		{
+			glBindTexture(GL_TEXTURE_2D, tex_sprayPaint);
+			glBegin(GL_QUADS);
+			glColor4f(rgb[0], rgb[1], rgb[2], 0.55f);
+			sprayBand(S, S.overspray, S.start, S.start + S.length, zBottom - 0.12f, zTop + 0.12f, LIFT);
+			glColor4f(rgb[0], rgb[1], rgb[2], 0.8f);
+			const float dripH = 0.45f;
+			sprayBand(S, S.drips, textU0, textU1, zBottom + 0.3f * dripH - dripH, zBottom + 0.3f * dripH, LIFT);
+			glEnd();
+		}
+
+		// the letters: wear multiplied in on unit 1 (texture coordinates from wall position, eye-linear so the pattern
+		// runs across the glyphs), drawn a few times a hair apart so the thin Rubik Iso strokes read
+		float ascent = 0.8f, em = 1;
+		const SprayFontBinding bind;
+		dkfGetFontMetrics(&ascent, &em);
+		glColor4f(rgb[0], rgb[1], rgb[2], 0.92f);
+		for (size_t i = 0; i < rs.size(); ++i)
+		{
+			std::string bytes = fontBytes(rs[i]);
+			const float w = dkfGetStringWidth(size, &bytes[0]);
+			// upright on the wall, letter feet toward the floor, like the drips: the perspective camera shows faces above and
+			// below the screen centre from opposite sides, and a lettering turned for the screen read as upside down (owner)
+			const float baseline = zTop - (float)i * (rowH + gap) - rowH * 0.85f;
+			const float left = textU0 + (textU1 - textU0 - w) / 2;
+			float o[3];
+			sprayPoint(S, left, baseline + ascent * size, LIFT, o);
+			const int d = (S.face + 1) % 4;
+			// glyph space: x along the run, y down the face, z out of it
+			const GLfloat m[16] = {(GLfloat)DIR_X[d], (GLfloat)DIR_Y[d], 0, 0, 0, 0, -1, 0, (GLfloat)DIR_X[S.face], (GLfloat)DIR_Y[S.face], 0, 0, o[0], o[1], o[2], 1};
+			glPushMatrix();
+			glMultMatrixf(m);
+			if (tex_sprayWear)
+			{
+				glActiveTexture(GL_TEXTURE1);
+				glEnable(GL_TEXTURE_2D);
+				glBindTexture(GL_TEXTURE_2D, tex_sprayWear);
+				glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+				const GLfloat ps[4] = {1.6f, 0, 0, 0.37f * (GLfloat)S.x}, pt[4] = {0, 1.6f, 0, 0.53f * (GLfloat)S.y}; // 1.6 tiles a cell
+				glTexGeni(GL_S, GL_TEXTURE_GEN_MODE, GL_EYE_LINEAR);
+				glTexGeni(GL_T, GL_TEXTURE_GEN_MODE, GL_EYE_LINEAR);
+				glTexGenfv(GL_S, GL_EYE_PLANE, ps); // taken in this glyph space: the modelview now
+				glTexGenfv(GL_T, GL_EYE_PLANE, pt);
+				glEnable(GL_TEXTURE_GEN_S);
+				glEnable(GL_TEXTURE_GEN_T);
+				glActiveTexture(GL_TEXTURE0);
+			}
+			const float bold = rowH * 0.035f;
+			const float offsets[5][2] = {{0, 0}, {bold, 0}, {-bold, 0}, {0, bold}, {0, -bold}};
+			for (const auto& off : offsets)
+				dkfPrint(size, off[0], off[1], 0, &bytes[0]);
+			if (tex_sprayWear)
+			{
+				glActiveTexture(GL_TEXTURE1);
+				glDisable(GL_TEXTURE_GEN_S);
+				glDisable(GL_TEXTURE_GEN_T);
+				glDisable(GL_TEXTURE_2D);
+				glActiveTexture(GL_TEXTURE0);
+			}
+			glPopMatrix();
+		}
+	}
+	glPopAttrib();
+}
+
 void Map::updateLights(float delay)
 {
 	lightTime += delay;
@@ -1211,6 +1475,7 @@ void Map::renderWalls()
 	wallMesh->render();
 	renderProps(); // over the pillar heads (0.004), under the light pass (0.006), which lies a hair above them and lights them with the wall tops
 	renderPropSmoke(); // ROBO-311: over the props, under the light pass
+	renderSprays(); // ROBO-297: on the faces (0.005), under the light pass (0.006)
 	renderLightWalls();
 
 	// Tout est fini, on peut maintenant renderer le plancher dans le zbuffer

@@ -1735,6 +1735,11 @@ msgid "Shift + left: wall-top prop"
 msgstr ""
 
 #. Map editor: text
+msgctxt "lang_editor_ctrlLeftWallSpray"
+msgid "Ctrl + left: wall spray"
+msgstr ""
+
+#. Map editor: text
 msgctxt "lang_editor_shiftRightBackToAutomatic"
 msgid "Shift + right: back to automatic"
 msgstr ""

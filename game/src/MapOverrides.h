@@ -22,7 +22,7 @@ namespace bv2
 			OV_WALL_TOP, // TopBase of the wall top
 			OV_WALL_SIDE, // SidePiece of the run faces (plain, panel A, panel B); corners and ends stay
 			OV_PROP, // wall_props atlas cell of a loose prop on the wall top, or OV_NONE
-			OV_SPRAY, // wall spray line (ROBO-297): saved, not drawn until sprays exist
+			OV_SPRAY, // wall spray (ROBO-297, MapSprays.h): a line index of the spray list, 1000 + a wall mark, or OV_NONE
 			OV_KIND_COUNT
 		};
 		const int OV_NONE = -1;
@@ -65,8 +65,10 @@ namespace bv2
 			o.cells.swap(moved);
 		}
 
+		const int SPRAY_MARK_VALUE = 1000, SPRAY_MARK_COUNT = 9; // MapSprays.h MARK_VALUE, MARK_COUNT
+
 		// The choices the editor cycles through for a kind, in order; past the last one the cell goes back to auto
-		inline std::vector<int> overrideChoices(int kind, int plateCount)
+		inline std::vector<int> overrideChoices(int kind, int plateCount, int sprayLines = 0)
 		{
 			std::vector<int> c;
 			switch (kind)
@@ -91,14 +93,21 @@ namespace bv2
 					for (int i = 4; i < 16; ++i) // props::PC_LOOSE_FIRST .. PC_COUNT - 1
 						c.push_back(i);
 					break;
+				case OV_SPRAY:
+					c.push_back(OV_NONE);
+					for (int i = 0; i < sprayLines; ++i)
+						c.push_back(i);
+					for (int i = 0; i < SPRAY_MARK_COUNT; ++i)
+						c.push_back(SPRAY_MARK_VALUE + i);
+					break;
 			}
 			return c;
 		}
 
 		// Next step of the editor's cycle for (x, y, kind): auto -> first choice -> ... -> last choice -> auto
-		inline void cycleOverride(Overrides& o, int x, int y, int kind, int plateCount)
+		inline void cycleOverride(Overrides& o, int x, int y, int kind, int plateCount, int sprayLines = 0)
 		{
-			const std::vector<int> c = overrideChoices(kind, plateCount);
+			const std::vector<int> c = overrideChoices(kind, plateCount, sprayLines);
 			int v;
 			size_t next = 0;
 			if (o.get(x, y, kind, v))

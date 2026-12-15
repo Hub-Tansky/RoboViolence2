@@ -89,6 +89,11 @@ void dkfGetFontMetrics(float* ascent, float* em)
 	*em = currentBind ? currentBind->em : 1;
 }
 
+unsigned int dkfGetBoundFont()
+{
+	return currentBind ? currentBind->fontID : 0;
+}
+
 //
 // Pour effacer une fonct
 //
