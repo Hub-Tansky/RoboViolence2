@@ -17,9 +17,11 @@
 (no screens; max-length is a hard limit there, ADR ROBO-320).
 
 Usage: tools/lang-translate.py <ll> [--catalog game|installer|store] [--screens DIR] [--box-fit EXE] [--report FILE]
-       [--dry-run] [--lang-dir DIR] [--l10n-dir DIR]
+       [--via api|claude-code] [--claude EXE] [--dry-run] [--lang-dir DIR] [--l10n-dir DIR]
 Needs gettext (msgmerge) and the `anthropic` package (pip install anthropic). The key comes from ANTHROPIC_API_KEY
-(or an `ant auth login` profile), never from the repo. --dry-run prints the batches and calls nothing.
+(or an `ant auth login` profile), never from the repo. --dry-run prints the batches and calls nothing. --via claude-code sends the same requests through Claude Code
+(`claude -p`, signed in with a Claude subscription) instead: no key, counts against the plan's usage limits
+(ADR ROBO-339).
 """
 import argparse
 import base64
@@ -31,6 +33,7 @@ import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -190,6 +193,42 @@ def ask_claude(kwargs):
     return json.loads(next(b.text for b in message.content if b.type == "text"))
 
 
+def ask_claude_code(kwargs, exe="claude"):
+    """Sends one request through Claude Code (`claude -p`, ROBO-339): runs on a Claude subscription, no API key. Same
+    system prompt, text, JSON schema, model and effort; the run sits in a scratch folder holding only the screenshot,
+    with Read as its only tool and the file tools confined to that folder (--restricted), no CLAUDE.md, skills, hooks
+    or plugins (--safe-mode), no MCP servers and no saved session. Any failure is Declined: the batch stays empty"""
+    content = kwargs["messages"][0]["content"]
+    text = content[-1]["text"]
+    image = next((c for c in content if c["type"] == "image"), None)
+    with tempfile.TemporaryDirectory() as tmp:
+        system = os.path.join(tmp, "..", os.path.basename(tmp) + "-system.md")
+        with open(system, "w", encoding="utf-8") as f:
+            f.write(kwargs["system"])
+        if image:
+            with open(os.path.join(tmp, "screen.png"), "wb") as f:
+                f.write(base64.standard_b64decode(image["source"]["data"]))
+            text = "First read the screenshot screen.png with the Read tool: it shows the screen these texts are on.\n" + text
+        args = [shutil.which(exe) or exe, "-p", "--output-format", "json",
+                "--json-schema", json.dumps(kwargs["output_config"]["format"]["schema"]),
+                "--model", kwargs["model"], "--effort", kwargs["output_config"]["effort"],
+                "--system-prompt-file", system, "--tools", "Read" if image else "", "--restricted", "--safe-mode",
+                "--strict-mcp-config", "--no-session-persistence"]
+        try:
+            r = subprocess.run(args, input=text, capture_output=True, encoding="utf-8", cwd=tmp, timeout=3600)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            raise Declined(f"claude -p failed: {e}")
+        finally:
+            os.remove(system)
+    try:
+        out = json.loads(r.stdout)
+        if out.get("is_error") or r.returncode:
+            raise Declined(f"claude -p failed: {str(out.get('result', ''))[:300]}")
+        return out.get("structured_output") or json.loads(out["result"])
+    except (ValueError, KeyError, AttributeError, TypeError):
+        raise Declined(f"claude -p failed: {(r.stderr or r.stdout).strip()[:300]}")
+
+
 def problems(en, forms, n, source="en.pot"):
     """Why a translation can't ship: tools/lang-check.py's rules for one entry, plus letters the font lacks (game) or
     the packaging rules (packaging/l10n: hard max-length, no codes in installer texts)"""
@@ -268,12 +307,15 @@ def translate(ll, todo, english, merged, n, screens, screens_dir, lang_dir, sour
             try:
                 answer = {t["key"]: t["forms"] for t in ask(request(style, text, TRANSLATIONS, CONFIG["model"], image))["translations"]}
             except Declined as e:
-                answer = {}
+                answer, stopped = {}, str(e)
                 log(f"{screen}: model stopped: {e}")
+            else:
+                stopped = None
             accepted, bad = {}, {}
             for k in left:
                 forms = answer.get(k)
-                p = ["no answer"] if forms is None else problems(english[k], forms, n, source)
+                p = [f"no answer: {stopped}" if stopped else "no answer"] if forms is None else problems(
+                    english[k], forms, n, source)
                 if not p and not box_exe and source == "en.pot":
                     p = too_long(english[k], forms)
                 (bad.__setitem__(k, p) if p else accepted.__setitem__(k, forms))
@@ -389,7 +431,12 @@ def main(args, ask=ask_claude):
     p.add_argument("--box-fit", help="test_box_fit executable (build/<preset>/runtime/test_box_fit)")
     p.add_argument("--report", help="default build/lang-translate/<ll>-<catalog>-report.md")
     p.add_argument("--dry-run", action="store_true", help="print the batches, call nothing")
+    p.add_argument("--via", choices=("api", "claude-code"), default="api",
+                   help="api: the anthropic SDK and an API key; claude-code: `claude -p` on a Claude subscription")
+    p.add_argument("--claude", default="claude", help="the Claude Code executable for --via claude-code")
     o = p.parse_args(args)
+    if o.via == "claude-code" and ask is ask_claude:
+        ask = lambda kwargs: ask_claude_code(kwargs, o.claude)  # noqa: E731
     if not re.fullmatch(r"[a-z]{2,3}(_[A-Z]{2})?", o.ll):
         p.error("language code like pl or pt_BR")
     game = o.catalog == "game"
