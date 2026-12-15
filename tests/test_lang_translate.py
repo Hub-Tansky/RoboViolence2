@@ -64,6 +64,28 @@ class FakeModel:
         return {"translations": out}
 
 
+CLAUDE_STUB = r'''import json, os, re, sys
+args = sys.argv[1:]
+prompt = sys.stdin.read()
+system = open(args[args.index("--system-prompt-file") + 1], encoding="utf-8").read()
+image = "screen.png" in prompt
+with open(CALLS, "a", encoding="utf-8") as f:
+    f.write(json.dumps({"argv": args, "system": system, "image": image, "files": sorted(os.listdir("."))}) + "\n")
+if "Screen: kit-match" in prompt:
+    print(json.dumps({"type": "result", "is_error": True, "result": "usage limit reached"}))
+    sys.exit(1)
+entries = json.loads(prompt.split("\nEntries:\n", 1)[1])
+flip = lambda t: re.sub(r"\{\w+\}|[^{]+", lambda m: m[0] if m[0].startswith("{") else m[0].swapcase(), t)
+if "reviews" in args[args.index("--json-schema") + 1]:
+    out = {"reviews": [{"key": e["key"], "back_translation": e["translation"][0], "drift": False, "note": ""}
+                       for e in entries]}
+else:
+    out = {"translations": [{"key": e["key"], "forms": [flip(e["english"])] if "forms" not in e
+                             else [flip(e["english_plural"])] * e["forms"]} for e in entries]}
+print(json.dumps({"type": "result", "is_error": False, "result": "", "structured_output": out}))
+'''
+
+
 def main():
     if not shutil.which("msgmerge"):
         print("skip: no msgmerge (gettext)")
@@ -187,6 +209,35 @@ def main():
         expect(False, "a broken box_fit run passes")
     except SystemExit as e:
         expect("bake" in str(e), f"box_fit error: {e}")
+    # ROBO-339: --via claude-code sends the same batches through `claude -p` (stub): structured output, CONFIG's model
+    # and effort, a scratch folder with only the screenshot, Read as the only tool; a failed call is a failed batch
+    os.remove(os.path.join(lang_dir, "pl.po"))
+    calls = os.path.join(work, "claude-calls.jsonl")
+    stub = os.path.join(work, "claude_stub.py")
+    with open(stub, "w", encoding="utf-8") as f:
+        f.write(CLAUDE_STUB.replace("CALLS", repr(calls)))
+    exe = os.path.join(work, "claude_stub.sh" if os.name != "nt" else "claude_stub.bat")
+    with open(exe, "w", encoding="utf-8") as f:
+        f.write(f'#!/bin/sh\nexec "{sys.executable}" "{stub}" "$@"\n' if os.name != "nt" else f'@"{sys.executable}" "{stub}" %*\n')
+    os.chmod(exe, 0o755)
+    code = tool.main(["pl", "--lang-dir", lang_dir, "--screens", screens, "--report", report, "--via", "claude-code",
+                      "--claude", exe])
+    expect(code == 0, f"--via claude-code exit {code}")
+    log = [json.loads(line) for line in open(calls, encoding="utf-8")]
+    out = {e["msgctxt"]: e for e in check.read_po(os.path.join(lang_dir, "pl.po")) if "msgctxt" in e}
+    expect(out["lang_quit"]["msgstr"] == ["qUIT"], f"lang_quit via claude-code: {out['lang_quit']['msgstr']}")
+    expect(out["lang_bazooka"]["msgstr"] == [""], "a batch whose claude call failed got text")
+    for c in log:
+        a = c["argv"]
+        expect(a[:1] == ["-p"] and a[a.index("--output-format") + 1] == "json" and "--json-schema" in a, f"argv {a}")
+        expect(a[a.index("--model") + 1] == tool.CONFIG["model"] and a[a.index("--effort") + 1] == tool.CONFIG["effort"],
+               f"model/effort {a}")
+        expect({"--strict-mcp-config", "--no-session-persistence"} <= set(a), f"MCP or session not off: {a}")
+        expect(c["system"].startswith("# Translation style") or "back into English" in c["system"], "system prompt")
+        expect(c["files"] == (["screen.png"] if c["image"] else []), f"scratch folder holds {c['files']}")
+        expect(a[a.index("--tools") + 1] == ("Read" if c["image"] else ""), f"tools {a}")
+    expect(any(c["image"] for c in log), "no screenshot sent through claude-code")
+    expect("claude -p failed: usage limit reached" in open(report, encoding="utf-8").read(), "failure not reported")
     for f in failures:
         print("FAIL", f)
     if not failures:
