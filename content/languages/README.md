@@ -45,7 +45,7 @@ Refresh the limits, the map and the screenshots after a GUI change (Linux, needs
 python3 -B tools/lang-kit.py $PWD/build/<preset>/runtime/bv2 /tmp/kit --write
 ```
 
-It rewrites the `box`/`max-length` lines in `en.pot` and `screens.tsv`, and leaves the screenshots in `/tmp/kit/screens/<name>.png`. Commit the first two. A new screen or HUD state: add a script to `tests/lang-kit/` that ends with `screenshot kit-<name>`. The client's `screenshot` command writes `<name>.texts.tsv` next to the picture: each drawn text with its box (`game/src/UiKit.h` `startTextTrace`).
+On macOS `<bv2>` is `build/<preset>/runtime/bv2.app/Contents/MacOS/bv2`; keep its window in front while it runs. It rewrites the `box`/`max-length` lines in `en.pot` and `screens.tsv`, and leaves the screenshots in `/tmp/kit/screens/<name>.png`. Commit the first two. A new screen or HUD state: add a script to `tests/lang-kit/` that ends with `screenshot kit-<name>`. The client's `screenshot` command writes `<name>.texts.tsv` next to the picture: each drawn text with its box (`game/src/UiKit.h` `startTextTrace`).
 
 ## Pseudo-locale and text fit (ROBO-319)
 
@@ -61,7 +61,7 @@ Translations are machine-made first ([ADR ROBO-321](../../docs/decisions/ROBO-32
 - Claude subscription, no key: add `--via claude-code` ([ADR ROBO-339](../../docs/decisions/ROBO-339-translate-through-claude-code.md)). Each batch runs `claude -p` (Claude Code signed in with your plan) with the same prompt, screenshot and JSON schema; it counts against the plan's usage limits, and a batch that hits the limit stays untranslated (rerun later: only missing keys go again).
 
 ```sh
-python3 -B tools/lang-kit.py $PWD/build/<preset>/runtime/bv2 build/lang-kit       # screenshots for the model
+python3 -B tools/lang-kit.py $PWD/build/<preset>/runtime/bv2 build/lang-kit --art-pack build/<preset>/runtime/packs/robo_art   # screenshots for the model
 python3 -B tools/lang-translate.py pl --box-fit build/<preset>/runtime/test_box_fit   # --dry-run: batches only
 python3 -B tools/lang-translate.py pl --catalog installer                           # and store: packaging/l10n
 ```
@@ -74,7 +74,7 @@ python3 -B tools/lang-translate.py pl --catalog installer                       
 
 A native speaker checks a machine translation before it ships (first: Polish):
 
-1. Screens in the language and in the pseudo-locale: `tools/lang-kit.py <bv2> build/lang-kit-pl --language content/languages/pl.po`, and the same with `tests/data/qps.po` (text without brackets is hard-coded).
+1. Screens in the language and in the pseudo-locale: `tools/lang-kit.py <bv2> build/lang-kit-pl --language content/languages/pl.po --art-pack build/<preset>/runtime/packs/robo_art`, and the same with `tests/data/qps.po` (text without brackets is hard-coded). Without `--art-pack` the screens use the base pack's pixel font, which draws `ł` as `l` (Glyph limit below).
 2. The speaker reads every screen and the report's drift list, fixes texts in the PO, and plays one match (kill feed, banners, server messages).
 3. Record it in the PO header: `"X-Spot-Check: <name>, <YYYY-MM-DD>, screens and qps pass\n"`, and list what changed in the PR.
 
