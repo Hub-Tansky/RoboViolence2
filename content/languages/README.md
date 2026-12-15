@@ -10,6 +10,8 @@ The game's strings. Format and fallback: [ADR 0011](../../docs/decisions/0011-ge
 | `STYLE.md` | The translation brief, written as the system prompt of the translating model |
 | `screens.tsv` | Key, then the screens that show it; written by `tools/lang-kit.py` |
 
+`tools/lang-translate.py` writes the translations with Claude (below).
+
 ## Text rules (en.pot and every translation)
 
 - Placeholders are named: `{player} joined the game`. A translation may move them but must keep every one and add none.
@@ -51,10 +53,32 @@ It rewrites the `box`/`max-length` lines in `en.pot` and `screens.tsv`, and leav
 - Labels of buttons, tabs, chips and cycle fields fit their box (owner, 2026-12-10): smaller down to 80 % of the size, then cut with `...`; a cut label under the mouse shows its full text as the tooltip (`game/src/UiKit.cpp` `fitText`). Other text has no box yet (ROBO-335).
 - Test `box_fit` (`tests/test_box_fit.cpp`) measures every boxed key (`#. box:`) in English and in each `content/languages/*.po` with the interface fonts (Teko, Barlow Semi Condensed) and fails on any text wider than its box, even though the game would shrink or cut it.
 
-## Add a language
+## Machine translation (ROBO-321)
+
+Translations are machine-made first ([ADR ROBO-321](../../docs/decisions/ROBO-321-machine-translation-first.md)). Needs gettext (`msgmerge`), `pip install anthropic`, and a key in `ANTHROPIC_API_KEY` (or `ant auth login`); never put the key in the repo.
+
+```sh
+python3 -B tools/lang-kit.py $PWD/build/<preset>/runtime/bv2 build/lang-kit       # screenshots for the model
+python3 -B tools/lang-translate.py pl --box-fit build/<preset>/runtime/test_box_fit   # --dry-run: batches only
+python3 -B tools/lang-translate.py pl --catalog installer                           # and store: packaging/l10n
+```
+
+- Only new, changed and `#, fuzzy` keys are sent (a fuzzy text is replaced, so delete `fuzzy` from a text you fixed); the committed `<ll>.po` is the translation memory. Model, review model, effort and output limit: `CONFIG` in `tools/lang-translate.py`.
+- A text that still fails the checks after two retries, or that the back-translation flags, is written `#, fuzzy`: the game and the installer show English for it. The report (`build/lang-translate/<ll>-<catalog>-report.md`) lists both. Fix or accept the text, then delete `fuzzy`.
+- The PO gets `X-Machine-Translation` and loses `X-Spot-Check`, so `tools/lang-check.py` fails it until the spot check below.
+
+## Ship a language
+
+A native speaker checks a machine translation before it ships (first: Polish):
+
+1. Screens in the language and in the pseudo-locale: `tools/lang-kit.py <bv2> build/lang-kit-pl --language content/languages/pl.po`, and the same with `tests/data/qps.po` (text without brackets is hard-coded).
+2. The speaker reads every screen and the report's drift list, fixes texts in the PO, and plays one match (kill feed, banners, server messages).
+3. Record it in the PO header: `"X-Spot-Check: <name>, <YYYY-MM-DD>, screens and qps pass\n"`, and list what changed in the PR.
+
+## Add a language by hand
 
 1. Copy `en.pot` to `<ll>.po` (ISO 639-1, e.g. `pl.po`), or `<ll>_<CC>.po` for a regional variant (`pt_BR.po`).
-2. Translate in [Poedit](https://poedit.net/) or Weblate: fill each `msgstr`. Leave `msgctxt` (the key) and `msgid` (the English) unchanged. An empty `msgstr` shows the English text.
+2. Translate in [Poedit](https://poedit.net/) or Weblate: fill each `msgstr`. Leave `msgctxt` (the key) and `msgid` (the English) unchanged. An empty `msgstr` or a `#, fuzzy` entry shows the English text.
 3. Translate the installer and store texts too: [`packaging/l10n`](../../packaging/l10n/README.md).
 4. Run `python3 tools/lang-check.py` and the `box_fit` test (`ctest -R box_fit`). lang-check rejects invalid PO, unknown keys, changed placeholders, tags or plural forms, warns about characters the font lacks, and lists untranslated keys.
 

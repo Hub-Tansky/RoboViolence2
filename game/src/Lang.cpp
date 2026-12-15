@@ -293,6 +293,7 @@ namespace lang
 		std::string ctxt, id, idPlural;
 		std::vector<std::string> strs;
 		bool seenCtxt = false, seenId = false, seenPlural = false, seenStr = false;
+		bool fuzzy = false; // "#, fuzzy": machine text that failed a check or awaits review shows English (ROBO-321)
 		std::string* cur = 0;
 		bool ok = true;
 		auto flush = [&]()
@@ -310,7 +311,7 @@ namespace lang
 				else
 					out.texts[ctxt] = utf8ToFont(id, ok);
 			}
-			else if (seenCtxt && seenPlural)
+			else if (seenCtxt && seenPlural && !fuzzy)
 			{
 				// Each form may use only placeholders the English forms have (not its own msgid's); a bad form stays
 				// untranslated
@@ -330,7 +331,7 @@ namespace lang
 					}
 				}
 			}
-			else if (seenCtxt && !strs.empty())
+			else if (seenCtxt && !strs.empty() && !fuzzy)
 			{
 				// Only keys out already has (English), and only with the English text's placeholders (not its own
 				// msgid's): the game fills in the English ones
@@ -339,7 +340,7 @@ namespace lang
 					en->second = utf8ToFont(strs[0], ok);
 			}
 			ctxt.clear(), id.clear(), idPlural.clear(), strs.clear();
-			seenCtxt = seenId = seenPlural = seenStr = false;
+			seenCtxt = seenId = seenPlural = seenStr = fuzzy = false;
 			cur = 0;
 		};
 		std::istringstream in(text);
@@ -349,6 +350,12 @@ namespace lang
 			if (!line.empty() && line[line.size() - 1] == '\r')
 				line.erase(line.size() - 1);
 			size_t start = line.find_first_not_of(" \t");
+			if (start != std::string::npos && line.compare(start, 2, "#,") == 0)
+			{
+				if (seenStr)
+					flush(); // a comment after a msgstr belongs to the next entry
+				fuzzy = fuzzy || line.find("fuzzy", start) != std::string::npos;
+			}
 			if (start == std::string::npos || line[start] == '#')
 				continue;
 			line = line.substr(start);

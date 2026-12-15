@@ -4,7 +4,8 @@
 en.pot is the English source. Fails when en.pot or a content/languages/*.po file is not valid PO as the game parses it
 (game/src/Lang.cpp), an en.pot key has no "#." context comment, a .po has a key en.pot doesn't have, changes a text's set of {placeholders}, changes its colour
 tags ({red}, {reset}, ...), or has plural forms that don't match its Plural-Forms header. Warns about
-characters the font lacks; reports untranslated keys per language.
+characters the font lacks; reports untranslated keys per language. Skips "#, fuzzy" entries (the game shows English) and
+fails a machine translation (X-Machine-Translation header) without an X-Spot-Check header (ROBO-321).
 Also checks packaging/l10n: installer.pot, store.pot and <ll>/*.po the same way, plus max-length and Inno Setup codes.
 Usage: tools/lang-check.py [languages dir [packaging l10n dir]]   (default content/languages, packaging/l10n)
 Python 3, stdlib only.
@@ -69,7 +70,7 @@ def read_po(path):
             if not line:
                 continue
             if line.startswith("#"):
-                if line.startswith("#.") and "msgstr" in cur:
+                if "msgstr" in cur:  # a comment after a msgstr starts the next entry
                     flush()
                     cur, field = {}, None
                 if line.startswith("#."):
@@ -160,12 +161,16 @@ def check_po(name, entries, english, source="en.pot"):
     """Prints the problems of one translation of source; returns how many fail the check. A source other than en.pot
     is a packaging catalog: no font warning, max-length enforced."""
     bad, done = 0, set()
+    if header_value(entries, "X-Machine-Translation") and not header_value(entries, "X-Spot-Check"):
+        print(f"{name}: machine translation without an X-Spot-Check header: a native speaker checks it before it "
+              "ships (content/languages/README.md, ROBO-321)")
+        bad += 1
     rule = header_value(entries, "Plural-Forms")
     nplurals = int(re.search(r"nplurals\s*=\s*(\d+)", rule)[1]) if rule and "nplurals" in rule else 2
     for e in entries:
         key = e.get("msgctxt")
-        if not key or not any(e.get("msgstr", [])):
-            continue
+        if not key or not any(e.get("msgstr", [])) or "fuzzy" in e.get("flags", []):
+            continue  # untranslated, or fuzzy: the game shows English (ROBO-321)
         if key not in english:
             print(f"{name}: unknown key {key}")
             bad += 1
