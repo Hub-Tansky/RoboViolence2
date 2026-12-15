@@ -17,7 +17,6 @@
 - What still fails and what is flagged is written `#, fuzzy`. The game (`lang::parsePo`), `packaging/l10n.py`, lang-check and `test_box_fit` treat a fuzzy entry as untranslated: English shows. A report in `build/lang-translate/` lists both.
 - The PO gets `X-Machine-Translation: <model>, <date>` and loses `X-Spot-Check`. lang-check fails a PO with the first and without the second, so machine text cannot merge before the native speaker's check (README, Ship a language). `tools/lang-kit.py --language <po>` shoots the kit screens in that language for the check.
 - `--catalog installer|store` translates the ROBO-320 catalogs the same way, without screens.
-- ROBO-339: `--via claude-code` sends each request through `claude -p` (a Claude subscription, no API key): `--json-schema`, `--model` and `--effort` from `CONFIG`, the style guide as `--system-prompt-file`, run in a scratch folder holding only the screenshot, `Read` as the only tool, `--strict-mcp-config`, `--no-session-persistence`. A failed call (usage limit, not signed in) fails that batch like a refusal.
 
 ## Consequences
 - Running it costs API tokens; tests use a fake model and never call the API. `--dry-run` shows the batches first.

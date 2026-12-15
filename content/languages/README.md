@@ -58,7 +58,7 @@ It rewrites the `box`/`max-length` lines in `en.pot` and `screens.tsv`, and leav
 Translations are machine-made first ([ADR ROBO-321](../../docs/decisions/ROBO-321-machine-translation-first.md)). Needs gettext (`msgmerge`) and either an API key or Claude Code:
 
 - API: `pip install anthropic` and a key in `ANTHROPIC_API_KEY` (or `ant auth login`); never put the key in the repo.
-- Claude subscription, no key: add `--via claude-code`. Each batch runs `claude -p` (Claude Code signed in with your plan) with the same prompt, screenshot and JSON schema; it counts against the plan's usage limits, and a batch that hits the limit stays untranslated (rerun later: only missing keys go again).
+- Claude subscription, no key: add `--via claude-code` ([ADR ROBO-339](../../docs/decisions/ROBO-339-translate-through-claude-code.md)). Each batch runs `claude -p` (Claude Code signed in with your plan) with the same prompt, screenshot and JSON schema; it counts against the plan's usage limits, and a batch that hits the limit stays untranslated (rerun later: only missing keys go again).
 
 ```sh
 python3 -B tools/lang-kit.py $PWD/build/<preset>/runtime/bv2 build/lang-kit       # screenshots for the model

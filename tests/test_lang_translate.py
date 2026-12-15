@@ -232,12 +232,18 @@ def main():
         expect(a[:1] == ["-p"] and a[a.index("--output-format") + 1] == "json" and "--json-schema" in a, f"argv {a}")
         expect(a[a.index("--model") + 1] == tool.CONFIG["model"] and a[a.index("--effort") + 1] == tool.CONFIG["effort"],
                f"model/effort {a}")
-        expect({"--strict-mcp-config", "--no-session-persistence"} <= set(a), f"MCP or session not off: {a}")
+        expect({"--strict-mcp-config", "--no-session-persistence", "--restricted", "--safe-mode"} <= set(a)
+               and "--allowedTools" not in a, f"MCP, session, settings or file confinement not set: {a}")
         expect(c["system"].startswith("# Translation style") or "back into English" in c["system"], "system prompt")
         expect(c["files"] == (["screen.png"] if c["image"] else []), f"scratch folder holds {c['files']}")
         expect(a[a.index("--tools") + 1] == ("Read" if c["image"] else ""), f"tools {a}")
     expect(any(c["image"] for c in log), "no screenshot sent through claude-code")
     expect("claude -p failed: usage limit reached" in open(report, encoding="utf-8").read(), "failure not reported")
+    try:
+        tool.ask_claude_code(tool.request("s", "x", tool.TRANSLATIONS, "m"), os.path.join(work, "no-such-claude"))
+        expect(False, "a missing claude passes")
+    except tool.Declined as e:
+        expect("claude -p failed" in str(e), f"missing claude: {e}")
     for f in failures:
         print("FAIL", f)
     if not failures:

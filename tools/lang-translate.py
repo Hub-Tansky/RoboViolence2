@@ -17,10 +17,11 @@
 (no screens; max-length is a hard limit there, ADR ROBO-320).
 
 Usage: tools/lang-translate.py <ll> [--catalog game|installer|store] [--screens DIR] [--box-fit EXE] [--report FILE]
-       [--dry-run] [--lang-dir DIR] [--l10n-dir DIR]
+       [--via api|claude-code] [--claude EXE] [--dry-run] [--lang-dir DIR] [--l10n-dir DIR]
 Needs gettext (msgmerge) and the `anthropic` package (pip install anthropic). The key comes from ANTHROPIC_API_KEY
 (or an `ant auth login` profile), never from the repo. --dry-run prints the batches and calls nothing. --via claude-code sends the same requests through Claude Code
-(`claude -p`, signed in with a Claude subscription) instead: no key, counts against the plan's usage limits (ROBO-339).
+(`claude -p`, signed in with a Claude subscription) instead: no key, counts against the plan's usage limits
+(ADR ROBO-339).
 """
 import argparse
 import base64
@@ -195,7 +196,8 @@ def ask_claude(kwargs):
 def ask_claude_code(kwargs, exe="claude"):
     """Sends one request through Claude Code (`claude -p`, ROBO-339): runs on a Claude subscription, no API key. Same
     system prompt, text, JSON schema, model and effort; the run sits in a scratch folder holding only the screenshot,
-    with Read as its only tool, no MCP servers and no saved session"""
+    with Read as its only tool and the file tools confined to that folder (--restricted), no CLAUDE.md, skills, hooks
+    or plugins (--safe-mode), no MCP servers and no saved session. Any failure is Declined: the batch stays empty"""
     content = kwargs["messages"][0]["content"]
     text = content[-1]["text"]
     image = next((c for c in content if c["type"] == "image"), None)
@@ -210,19 +212,21 @@ def ask_claude_code(kwargs, exe="claude"):
         args = [shutil.which(exe) or exe, "-p", "--output-format", "json",
                 "--json-schema", json.dumps(kwargs["output_config"]["format"]["schema"]),
                 "--model", kwargs["model"], "--effort", kwargs["output_config"]["effort"],
-                "--system-prompt-file", system, "--tools", "Read" if image else "", "--allowedTools", "Read",
+                "--system-prompt-file", system, "--tools", "Read" if image else "", "--restricted", "--safe-mode",
                 "--strict-mcp-config", "--no-session-persistence"]
         try:
             r = subprocess.run(args, input=text, capture_output=True, encoding="utf-8", cwd=tmp, timeout=3600)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            raise Declined(f"claude -p failed: {e}")
         finally:
             os.remove(system)
     try:
         out = json.loads(r.stdout)
-    except ValueError:
+        if out.get("is_error") or r.returncode:
+            raise Declined(f"claude -p failed: {str(out.get('result', ''))[:300]}")
+        return out.get("structured_output") or json.loads(out["result"])
+    except (ValueError, KeyError, AttributeError):
         raise Declined(f"claude -p failed: {(r.stderr or r.stdout).strip()[:300]}")
-    if out.get("is_error") or r.returncode:
-        raise Declined(f"claude -p failed: {str(out.get('result', ''))[:300]}")
-    return out.get("structured_output") or json.loads(out["result"])
 
 
 def problems(en, forms, n, source="en.pot"):
