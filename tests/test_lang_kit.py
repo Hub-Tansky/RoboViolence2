@@ -95,7 +95,7 @@ def main():
     # ROBO-340: --art-pack needs a pack folder and never goes with --write
     pack = os.path.join(scratch, "pack")
     os.makedirs(os.path.join(pack, "main"), exist_ok=True)
-    for args, why in ((["exe", scratch, "--art-pack"], "without a folder"),
+    for args, why in ((["exe", scratch, "--art-pack"], "without a folder"), (["exe", scratch, "--art-pack", ""], "empty"),
                       (["exe", scratch, "--art-pack", pack, "--write"], "with --write"),
                       (["exe", scratch, "--art-pack", os.path.join(scratch, "none")], "on a folder without main/pack.tsv"),
                       (["exe", scratch, "--art-pack", pack], "on a folder without main/pack.tsv")):
@@ -121,6 +121,17 @@ def main():
         autotest_client.run_client = lambda *a, **k: (runs.append(1), (3, "crash"))[1]
         if kit.shoot("exe", os.path.join(scratch, "pref2"), "s.txt", "", "s")[2] is not None or len(runs) != 1:
             failures.append("shoot: a failed run must not be repeated or give a picture")
+        # an accepted --art-pack reaches the client as BV2_DATA_DIR, stacked over the base pack (ADR 0069)
+        seen = []
+        autotest_client.run_client = lambda *a, **k: (seen.append(os.environ.get("BV2_DATA_DIR")), (3, "crash"))[1]
+        old = os.environ.get("BV2_DATA_DIR")
+        kit.run_screens("exe", os.path.join(scratch, "out"), None, pack)
+        if seen[:1] != [os.path.abspath(pack)]:
+            failures.append(f"run_screens: BV2_DATA_DIR {seen[:1]}, want {os.path.abspath(pack)}")
+        if old is None:
+            os.environ.pop("BV2_DATA_DIR", None)
+        else:
+            os.environ["BV2_DATA_DIR"] = old
     finally:
         autotest_client.run_client = real
     for f in failures:

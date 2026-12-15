@@ -162,12 +162,12 @@ def run_screens(exe, out, language=None, art_pack=None):
 
 
 def option(args, name):
-    """(value or None, args without the option, given without a value)"""
+    """(value or None, args without the option, given without a value or with an empty one)"""
     if name not in args:
         return None, args, False
     i = args.index(name)
     value = args[i + 1] if i + 1 < len(args) and not args[i + 1].startswith("--") else None
-    return value, args[:i] + args[i + 2 if value else i + 1:], value is None
+    return value, args[:i] + args[i + 2 if value is not None else i + 1:], not value
 
 
 def main(args):

@@ -39,13 +39,13 @@ What a translator, human or model, gets with `en.pot` ([ADR ROBO-318](../../docs
 - Screenshots: one per menu screen and HUD state, from the English screenshot goldens and `tests/lang-kit/*.txt`; `screens.tsv` maps each key to them.
 - `glossary.csv` and `STYLE.md`. Pass STYLE.md as the system prompt, the glossary row set and the screenshots as context.
 
-Refresh the limits, the map and the screenshots after a GUI change (Linux, needs Xvfb as the goldens do):
+Refresh the limits, the map and the screenshots after a GUI change (on Linux it needs Xvfb, as the goldens do; `<bv2>` is `$PWD/build/<preset>/runtime/bv2`, on macOS `$PWD/build/<preset>/runtime/bv2.app/Contents/MacOS/bv2`):
 
 ```sh
-python3 -B tools/lang-kit.py $PWD/build/<preset>/runtime/bv2 /tmp/kit --write
+python3 -B tools/lang-kit.py <bv2> /tmp/kit --write
 ```
 
-On macOS `<bv2>` is `build/<preset>/runtime/bv2.app/Contents/MacOS/bv2`; keep its window in front while it runs. It rewrites the `box`/`max-length` lines in `en.pot` and `screens.tsv`, and leaves the screenshots in `/tmp/kit/screens/<name>.png`. Commit the first two. A new screen or HUD state: add a script to `tests/lang-kit/` that ends with `screenshot kit-<name>`. The client's `screenshot` command writes `<name>.texts.tsv` next to the picture: each drawn text with its box (`game/src/UiKit.h` `startTextTrace`).
+On macOS keep the game window in front while it runs. It rewrites the `box`/`max-length` lines in `en.pot` and `screens.tsv`, and leaves the screenshots in `/tmp/kit/screens/<name>.png`. Commit the first two. A new screen or HUD state: add a script to `tests/lang-kit/` that ends with `screenshot kit-<name>`. The client's `screenshot` command writes `<name>.texts.tsv` next to the picture: each drawn text with its box (`game/src/UiKit.h` `startTextTrace`).
 
 ## Pseudo-locale and text fit (ROBO-319)
 
@@ -61,7 +61,7 @@ Translations are machine-made first ([ADR ROBO-321](../../docs/decisions/ROBO-32
 - Claude subscription, no key: add `--via claude-code` ([ADR ROBO-339](../../docs/decisions/ROBO-339-translate-through-claude-code.md)). Each batch runs `claude -p` (Claude Code signed in with your plan) with the same prompt, screenshot and JSON schema; it counts against the plan's usage limits, and a batch that hits the limit stays untranslated (rerun later: only missing keys go again).
 
 ```sh
-python3 -B tools/lang-kit.py $PWD/build/<preset>/runtime/bv2 build/lang-kit --art-pack build/<preset>/runtime/packs/robo_art   # screenshots for the model
+python3 -B tools/lang-kit.py <bv2> build/lang-kit --art-pack build/<preset>/runtime/packs/robo_art   # screenshots for the model
 python3 -B tools/lang-translate.py pl --box-fit build/<preset>/runtime/test_box_fit   # --dry-run: batches only
 python3 -B tools/lang-translate.py pl --catalog installer                           # and store: packaging/l10n
 ```
