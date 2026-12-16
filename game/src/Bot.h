@@ -68,7 +68,7 @@ namespace bots
 		float carrierRouteHysteresis = 1.5f; // a carrier changes its route only for one this much shorter or safer
 		float escapeStep = 1.8f;
 		int carrierEscorts = 2;
-		int defenderShare = 4; // one natural defender per this many bots on a team, rounded (at least 1, at most 3)
+		int defenderShare = 4; // at least 1: one natural defender per this many bots on a team (naturalDefenders)
 		int missingFlagRecoverers = 2;
 		float utilityCapture = 1000, utilityRecover = 900, utilityEscort = 70, utilityAttack = 40,
 			  utilityObjective = 30, utilityWander = 5, utilityRetreatHealth = 180;
@@ -100,6 +100,9 @@ namespace bots
 		bool enemyRecentlyDead[2] = {};
 	};
 	World buildWorld(Game& game);
+	// CTF bots of a team that defend its pod when nothing else needs them: about one per `defenderShare`, rounded, none
+	// with one bot, at least one otherwise, at most 3 and never the whole team (ROBO-347)
+	int naturalDefenders(int teamBots);
 
 	// The brain's memory (bots.rs BotBrain)
 	struct Brain

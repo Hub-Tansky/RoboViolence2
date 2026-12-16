@@ -293,7 +293,7 @@ namespace bots
 				return;
 			const int own = ownFlag(team), enemy = 1 - own;
 			const int n = (int)roster.size();
-			const int defenders = n <= 1 ? 0 : std::min(std::max((n + tuning.defenderShare / 2) / tuning.defenderShare, 1), std::min(3, n - 1));
+			const int defenders = naturalDefenders(n);
 			auto natural = [&](int slot)
 			{ return std::find(roster.begin(), roster.begin() + defenders, slot) != roster.begin() + defenders; };
 			bool anyDefender = false;
@@ -769,6 +769,12 @@ namespace bots
 				return true;
 		}
 		return false;
+	}
+
+	int naturalDefenders(int teamBots)
+	{
+		const int share = tuning.defenderShare;
+		return teamBots <= 1 ? 0 : std::min(std::max((teamBots + share / 2) / share, 1), std::min(3, teamBots - 1));
 	}
 
 	World buildWorld(Game& game)

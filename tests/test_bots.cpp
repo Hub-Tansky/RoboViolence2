@@ -86,6 +86,16 @@ namespace
 		CHECK(bots::loadNames("no-such-file.txt").empty());
 	}
 
+	// ROBO-347: about a quarter of a CTF team defends. With a third, 2 of 4 defended and Rig matches often scored no capture.
+	void naturalDefenders()
+	{
+		CHECK(bots::naturalDefenders(1) == 0);
+		CHECK(bots::naturalDefenders(2) == 1 && bots::naturalDefenders(3) == 1);
+		CHECK(bots::naturalDefenders(4) == 1 && bots::naturalDefenders(5) == 1);
+		CHECK(bots::naturalDefenders(6) == 2 && bots::naturalDefenders(9) == 2);
+		CHECK(bots::naturalDefenders(10) == 3 && bots::naturalDefenders(16) == 3);
+	}
+
 	// ROBO-212: with friendly fire on in a team mode, bots don't hit their own team
 	void holdsForTeammate()
 	{
@@ -124,6 +134,7 @@ namespace
 int main(int, char** argv)
 {
 	rosterRules();
+	naturalDefenders();
 	holdsForTeammate();
 	if (!harness::start(argv[0]))
 	{
