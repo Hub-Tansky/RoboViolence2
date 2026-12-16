@@ -5,7 +5,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
 "X-Machine-Translation: claude-opus-5-5, 2026-12-15\n"
-"X-Spot-Check: Piotr, 2026-12-16, screens pass (art pack), qps playtested 2026-12-11\n"
+"X-Spot-Check: Piotr, 2026-12-16, screens (art pack) and one match pass; qps by CI (ROBO-321 decision)\n"
 
 #. The game's name, window title. Never translate it (glossary: do-not-translate)
 msgctxt "lang_gameName"
