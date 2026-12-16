@@ -20,9 +20,9 @@ msgctxt "inno_privacyPolicy"
 msgid "Privacy policy"
 msgstr ""
 
-#. Linux app menu: the tooltip or subtitle of the game's launcher (.desktop Comment). Keep "BaboViolent 2" as it is
+#. Linux app menu: the tooltip or subtitle of the game's launcher (.desktop Comment)
 msgctxt "desktop_comment"
-msgid "Top-down multiplayer shooter (unofficial fork of BaboViolent 2)"
+msgid "Free top-down multiplayer arena shooter"
 msgstr ""
 
 #. Linux .deb package summary (apt, package managers), lower case, no full stop. Debian has no per-language package

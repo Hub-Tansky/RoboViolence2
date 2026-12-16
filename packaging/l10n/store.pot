@@ -1,6 +1,6 @@
 # Robo Violence 2 store and website texts, English: the source of every language (README.md, ADR ROBO-320).
 # Translators: copy to <ll>/store.po and fill each msgstr. max-length counts characters; it is the strictest limit of
-# the stores that show the field. Keep "Robo Violence 2" and "BaboViolent 2" as they are (glossary: do-not-translate).
+# the stores that show the field. Keep "Robo Violence 2" as it is (glossary: do-not-translate).
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -16,7 +16,7 @@ msgstr ""
 #. meta description
 #, max-length:300
 msgctxt "store_short"
-msgid "Free top-down multiplayer arena shooter for Windows, macOS and Linux. We continue the story of BaboViolent 2."
+msgid "Free top-down multiplayer arena shooter for Windows, macOS and Linux. No microtransactions, ads or tracking."
 msgstr ""
 
 #. Long description: store page body (Steam "About this game", Microsoft Store description, max 10,000 characters).
@@ -29,7 +29,7 @@ msgid ""
 "Play capture the flag, team deathmatch, free for all or champion on maps made for quick fights. Windows, macOS and "
 "Linux players share the same servers.\n\n"
 "The game is free: no in-app purchases, ads, analytics or tracking. The code is open source, and anyone can host a "
-"server. Robo Violence 2 is an unofficial revival of BaboViolent 2."
+"server."
 msgstr ""
 
 #. Feature bullet 1 of 4 (Microsoft Store "Product features", max 200 characters each; website feature list)
