@@ -5,6 +5,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
 "X-Machine-Translation: claude-opus-5-5, 2026-12-16\n"
+"X-Spot-Check: Piotr, 2026-12-16, read every text; Champion -> Mistrz, Linuksa, deb_summary matches desktop_comment\n"
 
 #. Windows installer, "Select Additional Tasks" page: a check box, off by default. Turns off the public server list
 #. (the game then joins servers by address only). Keep the host name master.roboviolence.com as it is

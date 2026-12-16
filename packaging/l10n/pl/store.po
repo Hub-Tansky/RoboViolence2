@@ -5,6 +5,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
 "X-Machine-Translation: claude-opus-5-5, 2026-12-16\n"
+"X-Spot-Check: Piotr, 2026-12-16, read every text; Champion -> Mistrz, Linuksa, deb_summary matches desktop_comment\n"
 
 #. One-line summary under the game's name in Linux app stores (Flathub AppStream summary, GNOME Software). Max 35
 #. characters (Flathub quality guidelines); no full stop, no "free"
