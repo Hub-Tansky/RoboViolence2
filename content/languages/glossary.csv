@@ -31,7 +31,7 @@ skin,noun,no,"The look of a player's robot (face, colours). Gamers often say ""s
 theme,noun,no,"A map's look (Wasteland, Foundry, ...)",motyw
 bot,noun,no,A computer-controlled player,bot
 weapon,noun,no,,broń
-Dual Machine Gun,noun phrase,no,Weapon: two machine guns fired together,Karabin maszynowy
+Dual Machine Gun,noun phrase,no,Weapon: two machine guns fired together; pl uses the short form to fit the HUD box (owner 2026-12-16),Karabin maszynowy
 Sub Machine Gun,noun phrase,no,Weapon,Pistolet maszynowy
 Chain Gun,noun phrase,no,"Weapon: rotary, very fast fire",Działko obrotowe
 Shotgun,noun,no,Weapon,Strzelba
@@ -44,7 +44,7 @@ Photon Rifle,noun phrase,no,Weapon: an energy beam rifle,Karabin fotonowy
 Popup Knives,noun phrase,no,Close-range weapon: knives spring out of the robot,Wysuwane noże
 Nuke Bot,noun phrase,no,"Secondary weapon: a small robot that walks off and explodes big",Nukebot
 Mini Bot,noun phrase,no,Secondary weapon: a small helper robot,Minibot
-Instant Shield,noun phrase,no,Secondary weapon: a short shield around the robot,Tarcza
+Instant Shield,noun phrase,no,Secondary weapon: a short shield around the robot; pl uses the short form to fit the HUD box (owner 2026-12-16),Tarcza
 Wasteland,proper noun,no,Map theme: desert junkyard,Pustkowie
 Foundry,proper noun,no,Map theme: hot industrial plant,Odlewnia
 Winter Coming,proper noun,no,Map theme: frozen base; a nod to a TV series line,Nadchodzi zima
