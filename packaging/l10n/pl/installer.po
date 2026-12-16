@@ -1,0 +1,36 @@
+# Machine-translated by tools/lang-translate.py (ROBO-321); edit freely; the next run keeps every text without a fuzzy flag.
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+"X-Machine-Translation: claude-opus-5-5, 2026-12-16\n"
+"X-Spot-Check: Piotr, 2026-12-16, read every text; Champion -> Mistrz, Linuksa, deb_summary matches desktop_comment\n"
+
+#. Windows installer, "Select Additional Tasks" page: a check box, off by default. Turns off the public server list
+#. (the game then joins servers by address only). Keep the host name master.roboviolence.com as it is
+msgctxt "inno_noMaster"
+msgid "Don't contact the public server list at master.roboviolence.com (join servers by address only)"
+msgstr "Nie łącz się z publiczną listą serwerów na master.roboviolence.com (dołączaj do serwerów tylko przez adres)"
+
+#. Windows installer, "Select Additional Tasks" page: the heading above the inno_noMaster check box
+msgctxt "inno_privacyGroup"
+msgid "Privacy:"
+msgstr "Prywatność:"
+
+#. Windows installer: a link at the bottom left of every page that opens the privacy policy web page
+msgctxt "inno_privacyPolicy"
+msgid "Privacy policy"
+msgstr "Polityka prywatności"
+
+#. Linux app menu: the tooltip or subtitle of the game's launcher (.desktop Comment)
+msgctxt "desktop_comment"
+msgid "Free top-down multiplayer arena shooter"
+msgstr "Darmowa sieciowa strzelanka arenowa z widokiem z góry"
+
+#. Linux .deb package summary (apt, package managers), lower case, no full stop. Debian has no per-language package
+#. text, so only the English is used; translate it for consistency with store_summary only
+#, max-length:80
+msgctxt "deb_summary"
+msgid "free top-down multiplayer arena shooter"
+msgstr "darmowa sieciowa strzelanka arenowa z widokiem z góry"

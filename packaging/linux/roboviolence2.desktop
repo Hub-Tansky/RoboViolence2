@@ -2,6 +2,7 @@
 Type=Application
 Name=Robo Violence 2
 Comment=Free top-down multiplayer arena shooter
+Comment[pl]=Darmowa sieciowa strzelanka arenowa z widokiem z góry
 Exec=bv2
 Icon=roboviolence2
 Categories=Game;ActionGame;
