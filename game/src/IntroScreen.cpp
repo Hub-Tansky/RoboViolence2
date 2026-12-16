@@ -18,6 +18,8 @@
 
 #ifndef CONSOLE
 #include "IntroScreen.h"
+#	include "FontCodes.h"
+#	include "Lang.h"
 #	include "UiGrid.h"
 #	include "GameVar.h"
 #	include "Helper.h"
@@ -62,7 +64,9 @@ void IntroScreen::renderLoading(unsigned int font, float brightness)
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	dkfBindFont(font);
 	glColor3f(brightness, brightness, brightness);
-	printCenterText(400, 268, 64, CString("LOADING"));
+	CString loading("%s", lang::tr("lang_loading"));
+	bv2::upperFontText(loading.s);
+	printCenterText(400, 268, 64, loading);
 	glPopAttrib();
 	ui::popOrtho();
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ROBO-021: tools/lang-literals.py finds hard-coded player text and passes what en.pot or the allow-list covers.
+"""ROBO-021, ROBO-334: tools/lang-literals.py finds hard-coded player text and passes what en.pot or the allow-list covers.
 
 Usage: test_lang_literals.py <scratch dir>
 """
@@ -27,6 +27,10 @@ void f()
 	id("FIELD_CYCLE");                   // an all-caps id
 	print("\x4> Map %s");                // 12: text with a colour byte
 	ch('"'); label("Quit");              // 13: a quote char, then text
+	k::text("RESUME", x, y);             // 14: an all-caps word drawn
+	printCenterText(4, 2, 6, CString("LOADING")); // 15: drawn inside a CString
+	k::text(name(")", "OK"), x, y);      // 16: drawn after a quoted paren
+	k::glyph("TAB", x, y); get("RESUME"); // an all-caps id, not drawn
 }
 '''
 
@@ -46,7 +50,7 @@ def main():
         f.write(SOURCE)
     bad = 0
     found = ll.literals(src)
-    want = [(7, "Start game"), (12, r"\x4> Map %s"), (13, "Quit")]
+    want = [(7, "Start game"), (12, r"\x4> Map %s"), (13, "Quit"), (14, "RESUME"), (15, "LOADING"), (16, "OK")]
     if found != want:
         print(f"FAIL: literals {found}, want {want}")
         bad += 1
@@ -62,7 +66,7 @@ def main():
         print(f"FAIL: unlisted text should fail, allowed text pass ({code}):\n{out}")
         bad += 1
     with open(allow, "a", encoding="utf-8") as f:
-        f.write("Fake.cpp\tStart game\nFake.cpp\tQuit\n")
+        f.write("Fake.cpp\tStart game\nFake.cpp\tQuit\nFake.cpp\tRESUME\nFake.cpp\tLOADING\nFake.cpp\tOK\n")
     code, out = run([])
     if code != 0 or "ok: no hard-coded player text" not in out:
         print(f"FAIL: a fully listed file should pass ({code}):\n{out}")

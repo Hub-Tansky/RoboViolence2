@@ -147,6 +147,11 @@ msgctxt "lang_blueScore"
 msgid "Blue team scores!"
 msgstr ""
 
+#. Loading screen: shown alone while the game or a map loads. Shown upper-case
+msgctxt "lang_loading"
+msgid "Loading"
+msgstr ""
+
 #. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. HUD state while the weapon reloads
 msgctxt "lang_reloading"
 msgid "Reloading"
@@ -1942,6 +1947,11 @@ msgstr ""
 #. In match: event feed line when a vote ends
 msgctxt "lang_hud_voteFailed"
 msgid "{yellow}Vote failed"
+msgstr ""
+
+#. In-match menu: button that closes the menu, next to the menu key. Shown upper-case
+msgctxt "lang_match_resume"
+msgid "Resume"
 msgstr ""
 
 #. In-match menu: button

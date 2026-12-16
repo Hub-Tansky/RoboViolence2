@@ -79,6 +79,7 @@ lang_match_joinRedTeam	kit-match
 lang_match_mainMenu	kit-match
 lang_match_mapBy	desktop,kit-editor,kit-match,main-menu
 lang_match_primaryWeapon	kit-match
+lang_match_resume	kit-match
 lang_match_secondaryAbility	kit-match
 lang_match_serverAutoBalancesTeams	kit-match
 lang_match_spectate	kit-match

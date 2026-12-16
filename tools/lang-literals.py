@@ -3,8 +3,9 @@
 
 Player-visible text comes from content/languages/en.pot (lang::tr, lang::trn, lang::format; ADR ROBO-317). This
 fails when game/src has a string literal that looks like text (a word of two letters or more, and a space or a
-capital first letter) and is not in tools/lang-literals-allow.txt, the list of literals that are not player text:
-console and log output, config names, protocol strings. Add a literal there only when players never see it.
+capital first letter; an all-caps word such as "RESUME" only as an argument of a drawing call on the same line,
+ROBO-334) and is not in tools/lang-literals-allow.txt, the list of literals that are not player text: console and log
+output, config names, protocol strings. Add a literal there only when players never see it.
 Usage: tools/lang-literals.py [--list]   (--list prints every text-like literal per file and exits 0)
 Python 3, stdlib only.
 """
@@ -18,7 +19,25 @@ ALLOW = os.path.join(ROOT, "tools", "lang-literals-allow.txt")
 SKIP = ("tinyxml",)  # third-party parser messages, never shown to players
 LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"|\'(?:[^\'\\\n]|\\.)*\'')  # a string, or a char literal (skipped)
 TEXT = re.compile(r"[A-Za-z]{2}")
-NOT_TEXT = re.compile(r"\.(tga|png|wav|ogg|cfg|bvm|dko|db|txt|po|pot|ttf|lang|sql|log|bmp|exe)\b|^main/|^[a-z_]+$|^[a-z][A-Za-z0-9]*$|^[A-Z][A-Z0-9_]+$")
+NOT_TEXT = re.compile(r"\.(tga|png|wav|ogg|cfg|bvm|dko|db|txt|po|pot|ttf|lang|sql|log|bmp|exe)\b|^main/|^[a-z_]+$|^[a-z][A-Za-z0-9]*$")
+ALL_CAPS = re.compile(r"^[A-Z][A-Z0-9_]+$")  # an id (env var, tag), unless a drawing call draws it
+DRAW = re.compile(r"\b(?:(?:k|kit)::(?:text|textWidth|button|tab|field|chip)|print(?:Center|Left|Right)Text|dkfPrint)\(")
+
+
+def drawn_spans(line):
+    """[(start, end)] of the argument lists of the drawing calls on one line (to the line's end if unclosed)"""
+    spans = []
+    for m in DRAW.finditer(line):
+        depth, i = 1, m.end()
+        while i < len(line) and depth:
+            if line[i] in "\"'":
+                lit = LITERAL.match(line, i)
+                i = lit.end() if lit else i + 1
+                continue
+            depth += {"(": 1, ")": -1}.get(line[i], 0)
+            i += 1
+        spans.append((m.end(), i))
+    return spans
 
 
 def strip_comments(text):
@@ -54,10 +73,14 @@ def literals(path):
     for n, line in enumerate(source.split("\n"), 1):
         if line.lstrip().startswith("#"):
             continue  # #include, #pragma, #define names
+        spans = drawn_spans(line)
         for m in LITERAL.finditer(line):
             t = m.group(1)
-            if t is not None and TEXT.search(t) and (" " in t or t[:1].isupper()) and not NOT_TEXT.search(t):
-                found.append((n, t))
+            if t is None or not TEXT.search(t) or not (" " in t or t[:1].isupper()) or NOT_TEXT.search(t):
+                continue
+            if ALL_CAPS.search(t) and not any(a <= m.start() < b for a, b in spans):
+                continue
+            found.append((n, t))
     return found
 
 
