@@ -33,9 +33,10 @@ Section: games
 Priority: optional
 Homepage: https://roboviolence.com
 Description: {summary}
- Robo Violence 2 is an unofficial fork of BaboViolent 2. This package holds
- the game client (bv2) and the dedicated server (bv2dedicated). The client
- downloads the game's art pack on first start.
+ Robo Violence 2 is a free top-down multiplayer arena shooter: no
+ microtransactions, ads or tracking. This package holds the game client (bv2)
+ and the dedicated server (bv2dedicated). The client downloads the game's art
+ pack on first start.
  .
  Online play sends your IP address, nickname and chat to the servers you join;
  privacy policy: https://roboviolence.com/privacy.html
