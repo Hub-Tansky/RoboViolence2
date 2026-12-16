@@ -18,7 +18,8 @@ for line in ("r_fullScreen true", "r_resolution 0 0"):
         sys.exit(f'FAIL bv2.example.cfg lacks "{line}"')
 print("ok: example config starts fullscreen at the desktop resolution")
 
-# The owner's defaults for every server and the Host tab (ROBO-212, ADR 0053): the example config and each launch script
+# The owner's defaults for every server and the Host tab (ROBO-212, ADR 0053): the example config and each launch script,
+# except friendly fire, off on CTF and TDM (ROBO-343)
 defaults = ("sv_serverType 1", "sv_spawnType 0", "sv_winLimit 7", "sv_friendlyFire true", "sv_reflectedDamage false",
             "sv_forceRespawn false", "sv_enableNuclear false", "sv_enableMinibot false", "sv_ftMaxRange 5")
 for line in defaults:
