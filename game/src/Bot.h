@@ -68,6 +68,7 @@ namespace bots
 		float carrierRouteHysteresis = 1.5f; // a carrier changes its route only for one this much shorter or safer
 		float escapeStep = 1.8f;
 		int carrierEscorts = 2;
+		int defenderShare = 4; // one natural defender per this many bots on a team, rounded (at least 1, at most 3)
 		int missingFlagRecoverers = 2;
 		float utilityCapture = 1000, utilityRecover = 900, utilityEscort = 70, utilityAttack = 40,
 			  utilityObjective = 30, utilityWander = 5, utilityRetreatHealth = 180;

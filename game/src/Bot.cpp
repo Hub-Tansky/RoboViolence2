@@ -275,7 +275,7 @@ namespace bots
 			return false;
 		}
 
-		// The team's shared plan: about a third defend, the carrier gets escorts, a missing flag gets recoverers or
+		// The team's shared plan: about a quarter defend, the carrier gets escorts, a missing flag gets recoverers or
 		// interceptors, the rest attack. Every bot reads the same plan, so they don't all chase one objective.
 		void assignCtfRoles(int team, const World& w, int* roles)
 		{
@@ -293,7 +293,7 @@ namespace bots
 				return;
 			const int own = ownFlag(team), enemy = 1 - own;
 			const int n = (int)roster.size();
-			const int defenders = n <= 1 ? 0 : std::min(std::max((n + 2) / 3, 1), std::min(3, n - 1));
+			const int defenders = n <= 1 ? 0 : std::min(std::max((n + tuning.defenderShare / 2) / tuning.defenderShare, 1), std::min(3, n - 1));
 			auto natural = [&](int slot)
 			{ return std::find(roster.begin(), roster.begin() + defenders, slot) != roster.begin() + defenders; };
 			bool anyDefender = false;
