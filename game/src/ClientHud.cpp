@@ -66,7 +66,7 @@ void Client::renderHud()
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-	//--- Scores top-left: the time left, then the teams with the player's own first and marked
+	//--- Scores top-left: the time left, then the teams with the player's own first
 	const float sx = 55 * R, sy = 48 * R;
 	digits(CString("%01i:%02i", (int)((game->gameTimeLeft + 1) / 60), (int)(game->gameTimeLeft + 1) % 60).s, sx, sy, 56 * R);
 	if (game->gameType == GAME_TYPE_CTF || game->gameType == GAME_TYPE_TDM)
@@ -79,8 +79,6 @@ void Client::renderHud()
 		{
 			const bool isRed = (row == 0) == redFirst;
 			const float y = sy + (65.f + (float)row * 48) * R;
-			if (row == 0 && p && (p->teamID == PLAYER_TEAM_BLUE || p->teamID == PLAYER_TEAM_RED))
-				k::flat(sx - 14 * R, y, 4 * R, 37 * R, k::AMBER);
 			k::image(isRed ? tex_redFlag : tex_blueFlag, sx, y, 37 * R, 37 * R);
 			digits(CString("%i / %i", isRed ? red : blue, limit).s, sx + 53 * R, y - 6 * R, 43 * R);
 		}
