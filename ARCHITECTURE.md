@@ -1,6 +1,6 @@
 # Architecture
 
-Robo Violence 2: a free top-down multiplayer arena shooter (C++, GPLv3), built on the BaboViolent 2 source release. State: Phases A and B done; Phase C done, first release pending; Phase T steps 1–3 done. Backlog: `40-backlog/` in the private vault repo [rv2-docs](https://github.com/Hub-Tansky/rv2-docs) (ADR 0044); public bug intake: [issues](https://github.com/Hub-Tansky/RoboViolence2/issues).
+Robo Violence 2: a free top-down multiplayer arena shooter (C++), built on the GPLv3 source release of BaboViolent 2. State: Phases A and B done; Phase C done, first release pending; Phase T steps 1–3 done. Backlog: `40-backlog/` in the private vault repo [rv2-docs](https://github.com/Hub-Tansky/rv2-docs) (ADR 0044); public bug intake: [issues](https://github.com/Hub-Tansky/RoboViolence2/issues).
 
 ## Summary
 
