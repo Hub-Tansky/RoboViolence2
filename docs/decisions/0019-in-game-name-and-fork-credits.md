@@ -1,6 +1,6 @@
 # 0019: The game shows its own name and credits the original as an unofficial fork
 
-- Status: Accepted
+- Status: Accepted; fork wording dropped by [ROBO-346](ROBO-346-credit-babo-without-fork-wording.md)
 - Date: 2026-10-14
 - Affects: [Phase C step 2](https://github.com/Hub-Tansky/RoboViolence2/blob/58c91b2a660db2b290b0b5f504381980a6aedba2/docs/roadmap/phase-c-installers-and-fixes/step2-name-and-credits.md); amends [0008](0008-display-name-robo-violence-2.md) and [0010](0010-bv2-asset-compat-and-gui-freeze.md)
 
