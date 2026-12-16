@@ -1,6 +1,6 @@
 # Robo Violence 2 store and website texts, English: the source of every language (README.md, ADR ROBO-320).
 # Translators: copy to <ll>/store.po and fill each msgstr. max-length counts characters; it is the strictest limit of
-# the stores that show the field. Keep "Robo Violence 2" and "BaboViolent 2" as they are (glossary: do-not-translate).
+# the stores that show the field. Keep "Robo Violence 2" as it is (glossary: do-not-translate).
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
