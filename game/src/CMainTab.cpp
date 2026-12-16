@@ -143,7 +143,6 @@ void CMainTab::renderShell()
 	}
 	k::flat(0, 0, W, 179 * R, k::PANEL, .91f);
 	k::line(0, 178 * R, W);
-	k::text(lang::tr("lang_menu_roboViolence2"), W / 2, 28 * R, 66 * R, k::TITLE, k::INK, k::CENTRE);
 
 	// footer: the version on the right of the content column, Resume on its left while a game runs
 	const float width = std::min(W - 180 * R, 1540 * R), left = (W - width) / 2;

@@ -86,7 +86,6 @@ lang_menu_appearance	appearance,desktop,kit-controls,kit-editor,kit-host,kit-hud
 lang_menu_gameBrowser	appearance,desktop,kit-controls,kit-editor,kit-host,kit-hud,kit-video,main-menu,options,options-custom,welcome
 lang_menu_hostGame	appearance,desktop,kit-controls,kit-editor,kit-host,kit-hud,kit-video,main-menu,options,options-custom,welcome
 lang_menu_mapEditor	appearance,desktop,kit-controls,kit-editor,kit-host,kit-hud,kit-map-editor,kit-video,main-menu,options,options-custom,welcome
-lang_menu_roboViolence2	appearance,desktop,kit-controls,kit-editor,kit-host,kit-hud,kit-video,main-menu,options,options-custom,welcome
 lang_moveDown	kit-controls,options,options-custom
 lang_moveLeft	kit-controls,options,options-custom
 lang_moveRight	kit-controls,options,options-custom

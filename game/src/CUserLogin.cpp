@@ -336,7 +336,7 @@ void CUserLogin::Paint(CControl* control)
 					dkglSetPointLight(1, -1000, -500, 2000, 1, 1, 1);
 					glPushMatrix();
 						glTranslatef(0, 0, 5);
-						glRotatef(90, 0, 1, 0);
+						// The skin's poles (gluSphere's z) stay vertical so its faces stand upright while it turns (ROBO-344)
 						glRotatef(rollingAngle, 0, 0, 1);
 
 
