@@ -1157,11 +1157,6 @@ msgctxt "lang_menu_mapEditor"
 msgid "Map editor"
 msgstr "[Máp éďíťöř ~]"
 
-#. Main menu: label
-msgctxt "lang_menu_roboViolence2"
-msgid "ROBO VIOLENCE 2"
-msgstr "[ŘÖBÖ VÍÖŁÉÑÇÉ 2 ~~~]"
-
 #. Welcome page: button
 #. box: 182 px, font 32 px title upper
 #, max-length:13, max-size:182
