@@ -10,9 +10,10 @@
 
 ## Decision
 - Player-facing and repo texts describe Robo Violence 2 as "a free top-down multiplayer arena shooter" and never call it a fork or revival.
-- The credit stays, worded "built on the GPLv3 source release of BaboViolent 2" (owner OK 2026-12-16), with a link to the source and the note that it is not affiliated with or endorsed by the original authors.
+- The credit stays, worded "built on the GPLv3 source release of BaboViolent 2" (owner OK 2026-12-16). The repo README credit also links the source and notes that the game is not affiliated with or endorsed by the original authors.
 - Display name and identifiers from ADR 0008 are unchanged.
 
 ## Consequences
 - New texts must not reintroduce "fork", "revival" or "continue the story".
 - Historical ADRs and done backlog items keep their old wording.
+- Rejected: dropping the BaboViolent 2 credit entirely (the code is GPLv3 and the original authors deserve the credit; owner kept it).
