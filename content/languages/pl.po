@@ -1342,7 +1342,7 @@ msgstr "Połączenie bezpośrednie"
 #. Game browser: label
 msgctxt "lang_browser_loading"
 msgid "Loading"
-msgstr ""
+msgstr "Ładowanie"
 
 #. Game browser: label
 msgctxt "lang_browser_empty"
