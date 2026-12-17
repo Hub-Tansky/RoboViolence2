@@ -22,12 +22,12 @@ DEVICE_NAMES = {"CON", "PRN", "AUX", "NUL"} | {f"{d}{i}" for d in ("COM", "LPT")
 root = sys.argv[1]
 maps_dir = os.path.join(root, "content", "maps")
 failures = []
-# The look of each game map (ROBO-329, owner 2026-12-10)
+# The look of each game map (ROBO-329; ROBO-358, owner 2026-12-17)
 LOOKS = {
-    "DM-CyberLab": "SCRAP_DECK", "DirtyTroll": "SCRAP_DECK", "Relay": "SCRAP_DECK",
+    "Relay": "SCRAP_DECK",
     "DM-LongDesert": "WASTELAND", "GrimSiege": "WASTELAND",
-    "DM-Hangar": "FOUNDRY", "Rig": "FOUNDRY", "ThunderWorld": "FOUNDRY",
-    "DM-RebelBunker": "WINTER_COMING", "RuinDome": "WINTER_COMING",
+    "DM-Hangar": "FOUNDRY", "DirtyTroll": "FOUNDRY", "Rig": "FOUNDRY", "ThunderWorld": "FOUNDRY",
+    "DM-CyberLab": "WINTER_COMING", "DM-RebelBunker": "WINTER_COMING", "RuinDome": "WINTER_COMING",
 }
 
 

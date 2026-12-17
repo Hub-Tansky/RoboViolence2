@@ -1,7 +1,7 @@
 # One map per look on the fixture art pack (ROBO-302, ROBO-259): each loads all 24 map pieces from its look folder, so a
 # piece missing from a look or a theme id aliased to the wrong folder fails here. Runs with run_autotest.py --art-pack.
 # Each look also logs its wall-top props (ROBO-296; the fixture pack has wall_props).
-# Theme ids: GrimSiege sand (Wasteland), Rig lava (Foundry), RuinDome snow (Winter Coming), DirtyTroll grass (Scrap Deck).
+# Theme ids: GrimSiege sand (Wasteland), Rig lava (Foundry), RuinDome snow (Winter Coming), Relay city (Scrap Deck).
 expect-scene menu
 host GrimSiege
 expect-console Map look wasteland: 24 of 24 map pieces
@@ -13,6 +13,6 @@ expect-console Map props foundry:
 host RuinDome
 expect-console Map look winter-coming: 24 of 24 map pieces
 expect-console Map props winter-coming:
-host DirtyTroll
+host Relay
 expect-console Map look scrap-deck: 24 of 24 map pieces
 expect-console Map props scrap-deck:
