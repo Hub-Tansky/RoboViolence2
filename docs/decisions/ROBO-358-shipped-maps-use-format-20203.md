@@ -6,7 +6,7 @@
 
 ## Context
 - The owner re-edited all ten maps with the decoration overrides of [ADR ROBO-289](ROBO-289-automatic-map-decoration-and-faked-lighting.md). The editor saves them as map version 20203 (`game/src/Map.h:80`).
-- A client plays the map the server sends, not its own copy (`game/src/Map.cpp:146`).
+- A client plays the map the server sends, not its own copy (`game/src/Map.cpp:153`).
 - v0.0.7 and older read only 20202 and share `GAME_VERSION` 22100, so they pass the version check and then disconnect on "Unknown map version".
 
 ## Decision
