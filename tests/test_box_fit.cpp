@@ -1,8 +1,8 @@
 // ROBO-319: every text drawn in a fixed box (en.pot `#. box: B px, font S px F[ upper]`, written by tools/lang-kit.py,
 // ROBO-318) fits that box in English and in each translation, measured with the interface fonts as the UI kit bakes
 // them. The kit shrinks or cuts a label that doesn't fit (game/src/UiKit.cpp fitText); this test still fails on it,
-// unless the owner accepted that overrun (ROBO-356): --accepted names a file of `<catalog> <key> <px>` lines, and a
-// listed text passes only at exactly that width, so a changed text is checked again; a line that matches nothing fails.
+// unless the owner accepted that exact text (ROBO-356): --accepted names a PO file whose msgctxt is `<catalog> <key>` and
+// msgid the accepted text, so a changed text is checked again; an entry that matches no overrun fails.
 // No GL context needed.
 // Usage: test_box_fit <en.pot> <font id>=<font.ttf>... [--accepted <file>] [--] <translation.po>...
 #include "FontCodes.h"
@@ -58,26 +58,14 @@ namespace
 		return out;
 	}
 
-	// "<catalog> <key>" -> accepted width in px, from the --accepted file ('#' starts a comment)
-	typedef std::map<std::string, int> Accepted;
+	// "<catalog> <key>" -> accepted text (font bytes); emptied once it matched an overrun
+	typedef std::map<std::string, std::string> Accepted;
 	bool readAccepted(const char* path, Accepted& out)
 	{
-		std::ifstream in(path);
-		if (!in)
+		lang::Catalog cat;
+		if (!lang::readPo(path, cat, nullptr, true))
 			return false;
-		for (std::string line; std::getline(in, line);)
-		{
-			char name[64] = {}, key[128] = {};
-			int px = 0;
-			if (line.empty() || line[0] == '#')
-				continue;
-			if (std::sscanf(line.c_str(), "%63s %127s %d", name, key, &px) != 3)
-			{
-				std::printf("FAIL: %s: bad line \"%s\"\n", path, line.c_str());
-				return false;
-			}
-			out[std::string(name) + " " + key] = px;
-		}
+		out = cat.texts;
 		return true;
 	}
 
@@ -116,17 +104,18 @@ namespace
 			{
 				if (text.empty())
 					continue;
+				const std::string original = text;
 				if (kv.second.upper)
 					bv2::upperFontText(&text[0]);
 				const float w = width(font->second, text, kv.second.size);
 				if (w > kv.second.width + 0.5f)
 				{
 					const auto ok = accepted.find(std::string(name) + " " + kv.first);
-					if (ok != accepted.end() && ok->second == (int)(w + 0.5f))
+					if (ok != accepted.end() && ok->second == original)
 					{
-						std::printf("accepted: %s: %s is %d px wide in its %.0f px box\n", name, kv.first.c_str(), ok->second,
+						std::printf("accepted: %s: %s is %.0f px wide in its %.0f px box\n", name, kv.first.c_str(), w,
 									kv.second.width);
-						ok->second = -1; // used
+						ok->second.clear(); // used
 						continue;
 					}
 					std::printf("FAIL: %s: %s is %.0f px wide in its %.0f px box (font %s %.0f px)\n", name, kv.first.c_str(), w,
@@ -201,9 +190,9 @@ int main(int argc, char** argv)
 		bad += check(slash ? slash + 1 : po, cat, boxes, fonts, accepted);
 	}
 	for (const auto& kv : accepted)
-		if (kv.second >= 0)
+		if (!kv.second.empty())
 		{
-			std::printf("FAIL: accepted overrun %s at %d px matches no text: delete or update its line\n", kv.first.c_str(), kv.second);
+			std::printf("FAIL: accepted overrun %s matches no text: delete or update its entry\n", kv.first.c_str());
 			++bad;
 		}
 	if (!bad)

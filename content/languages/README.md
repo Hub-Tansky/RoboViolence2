@@ -78,7 +78,7 @@ A native speaker checks a machine translation before it ships (first: Polish):
 2. The speaker reads every screen and the report's drift list, fixes texts in the PO, and plays one match (kill feed, banners, server messages).
 3. Record it in the PO header: `"X-Spot-Check: <name>, <YYYY-MM-DD>, screens and qps pass\n"`, and list what changed in the PR.
 
-Or the owner accepts it unchecked ([ADR ROBO-356](../../docs/decisions/ROBO-356-owner-accepted-translations.md)): `"X-Owner-Acceptance: <name>, <YYYY-MM-DD>; <scope>\n"` in the header, and each accepted `box_fit` overrun as a line in `tests/data/box-fit-accepted.txt`.
+Or the owner accepts it unchecked ([ADR ROBO-356](../../docs/decisions/ROBO-356-owner-accepted-translations.md)): `"X-Owner-Acceptance: <name>, <YYYY-MM-DD>; <scope>\n"` in the header, and each accepted `box_fit` overrun as an entry in `tests/data/box-fit-accepted.po`.
 
 ## Add a language by hand
 

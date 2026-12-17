@@ -1,0 +1,98 @@
+# ROBO-356: box_fit overruns the owner accepted on 2026-12-17 with the 12 machine-translated languages; fixing them is
+# ROBO-357. msgctxt "<catalog> <key>", msgid the accepted text: a changed text is checked again. Delete an entry once
+# its text fits. Read by test_box_fit --accepted (tests/CMakeLists.txt).
+
+#. 90 px wide
+msgctxt "cs.po lang_editor_file"
+msgid "Soubor"
+msgstr ""
+
+#. 91 px wide
+msgctxt "cs.po lang_quit"
+msgid "Ukončit"
+msgstr ""
+
+#. 64 px wide
+msgctxt "de.po lang_editor_file"
+msgid "Datei"
+msgstr ""
+
+#. 98 px wide
+msgctxt "es.po lang_editor_file"
+msgid "Archivo"
+msgstr ""
+
+#. 135 px wide
+msgctxt "fr.po lang_browser_refresh"
+msgid "Actualiser"
+msgstr ""
+
+#. 86 px wide
+msgctxt "fr.po lang_editor_file"
+msgid "Fichier"
+msgstr ""
+
+#. 82 px wide
+msgctxt "fr.po lang_quit"
+msgid "Quitter"
+msgstr ""
+
+#. 141 px wide
+msgctxt "it.po lang_browser_refresh"
+msgid "Aggiornare"
+msgstr ""
+
+#. 101 px wide
+msgctxt "nl.po lang_editor_file"
+msgid "Bestand"
+msgstr ""
+
+#. 121 px wide
+msgctxt "pt_BR.po lang_browser_refresh"
+msgid "Atualizar"
+msgstr ""
+
+#. 98 px wide
+msgctxt "pt_BR.po lang_editor_file"
+msgid "Arquivo"
+msgstr ""
+
+#. 167 px wide
+msgctxt "pt_BR.po lang_editor_mapSettings"
+msgid "Opções do mapa"
+msgstr ""
+
+#. 213 px wide
+msgctxt "ro.po lang_browser_refresh"
+msgid "Reîmprospătează"
+msgstr ""
+
+#. 70 px wide
+msgctxt "ro.po lang_editor_file"
+msgid "Fișier"
+msgstr ""
+
+#. 173 px wide
+msgctxt "ro.po lang_menu_mapEditor"
+msgid "editor de hărți"
+msgstr ""
+
+#. 75 px wide
+msgctxt "sk.po lang_editor_file"
+msgid "Súbor"
+msgstr ""
+
+#. 118 px wide
+msgctxt "sv.po lang_options"
+msgid "Alternativ"
+msgstr ""
+
+#. 90 px wide
+msgctxt "sv.po lang_quit"
+msgid "Avsluta"
+msgstr ""
+
+#. 75 px wide
+msgctxt "tr.po lang_editor_file"
+msgid "Dosya"
+msgstr ""
