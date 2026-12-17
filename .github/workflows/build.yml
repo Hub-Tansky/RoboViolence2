@@ -205,7 +205,7 @@ jobs:
     needs: build
     if: needs.build.outputs.docs != 'true'  # a docs-only PR built no packages (ADR 0068)
     runs-on: ubuntu-24.04
-    container: ubuntu:24.04
+    container: mirror.gcr.io/library/ubuntu:24.04  # Docker Hub's anonymous pull limit failed main runs (ROBO-355)
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -240,7 +240,7 @@ jobs:
     needs: build
     if: needs.build.outputs.docs != 'true'  # a docs-only PR built no packages (ADR 0068)
     runs-on: ubuntu-24.04
-    container: ${{ matrix.image }}
+    container: mirror.gcr.io/library/${{ matrix.image }}  # Docker Hub's anonymous pull limit (ROBO-355)
     strategy:
       fail-fast: false
       matrix:
