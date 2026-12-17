@@ -87,7 +87,7 @@ What we do, in one or two sentences.
 | [0051](0051-release-symbols-kept-privately-per-tag.md) | Keep release debug symbols privately, per tag in the rv2-docs vault | Accepted |
 | [0052](0052-public-servers-play-pro-ruleset.md) | The shipped launch scripts play the Pro ruleset | Accepted |
 | [0053](0053-three-public-servers-and-owner-defaults.md) | Three public servers, the owner's defaults, disabled secondaries hidden | Accepted (amended by 0054, ROBO-343) |
-| [0054](0054-game-ships-its-own-maps.md) | The game ships its own maps in content/maps | Accepted (amended by ROBO-330) |
+| [0054](0054-game-ships-its-own-maps.md) | The game ships its own maps in content/maps | Accepted (amended by ROBO-330, ROBO-358) |
 | [0055](0055-browser-refresh-uses-a-fresh-master-session.md) | The server browser's Refresh uses a fresh master session | Accepted |
 | [0056](0056-main-ci-runs-finish-notify-nightly-fuzz.md) | Main CI runs finish, a red main notifies the owner, fuzz runs nightly | Accepted |
 | [0057](0057-review-record-keyed-to-patch-id-post-deploy-criteria.md) | The review record is keyed to the diff's patch-id; post-deploy criteria don't block | Accepted |
@@ -150,3 +150,4 @@ What we do, in one or two sentences.
 | [ROBO-348](ROBO-348-drop-copilot-review-from-high-tier.md) | HIGH PRs no longer wait for a Copilot review | Accepted |
 | [ROBO-354](ROBO-354-playtest-agent-takes-nightly-builds.md) | The playtest agent also takes green nightly builds | Accepted |
 | [ROBO-356](ROBO-356-owner-accepted-translations.md) | Owner acceptance (`X-Owner-Acceptance`) in place of a spot check, listed accepted box overruns, vendored Romanian Inno wizard | Accepted |
+| [ROBO-358](ROBO-358-shipped-maps-use-format-20203.md) | Ship the game's maps in format 20203, deploy them to production only after a release that reads it | Accepted |

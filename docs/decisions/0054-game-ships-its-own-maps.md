@@ -1,6 +1,6 @@
 # 0054: The game ships its own maps in content/maps
 
-- Status: Accepted
+- Status: Accepted; amended by [ROBO-358](ROBO-358-shipped-maps-use-format-20203.md)
 - Date: 2026-11-14
 - Affects: `content/maps/`, `content/LaunchScript/*.cfg`, `CMakeLists.txt`, `game/src/Paths.cpp` (`listMapNames`, `mapFileForRead`), `.gitignore`, `.dockerignore`; amends [ADR 0016](0016-player-data-lookup-and-package-content.md) and [ADR 0053](0053-three-public-servers-and-owner-defaults.md); ROBO-214
 
