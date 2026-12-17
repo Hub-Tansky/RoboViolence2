@@ -1,6 +1,6 @@
 # 0054: The game ships its own maps in content/maps
 
-- Status: Accepted
+- Status: Accepted; amended by [ROBO-358](ROBO-358-shipped-maps-use-format-20203.md)
 - Date: 2026-11-14
 - Affects: `content/maps/`, `content/LaunchScript/*.cfg`, `CMakeLists.txt`, `game/src/Paths.cpp` (`listMapNames`, `mapFileForRead`), `.gitignore`, `.dockerignore`; amends [ADR 0016](0016-player-data-lookup-and-package-content.md) and [ADR 0053](0053-three-public-servers-and-owner-defaults.md); ROBO-214
 
@@ -10,7 +10,7 @@
 - [ADR 0016](0016-player-data-lookup-and-package-content.md) reads maps only from the data root. With `BV2_DATA_DIR` or the player's BV2 copy as the data root, maps in the package would be invisible.
 
 ## Decision
-- The owner's maps are tracked in `content/maps/` (format 20202; 20203 with the editor's decoration overrides since ROBO-358). The build copies them into `main/maps` beside the placeholders, so every package and the server image ship them.
+- The owner's maps are tracked in `content/maps/` (BV2 format 20202, unchanged). The build copies them into `main/maps` beside the placeholders, so every package and the server image ship them.
 - `bv2::listMapNames` lists the data root's `main/maps`, the pref dir's `maps` and the package's `main/maps`. `bv2::mapFileForRead` reads the pref dir first, then the data root, then the package. A player's or server owner's map of the same name wins over the package's.
 - The CTF and TDM launch scripts rotate the six CTF/TDM maps, the FFA script the four `DM-` maps. Tests that rely on the placeholder layout (`bot_sim`, e2e `ctf_capture`) set the placeholder map themselves.
 - `tests/test_content_maps.py` checks the maps: valid names, spawns and flag pods on open connected cells, flag pods at height 0, and launch scripts naming only these maps.
