@@ -1,6 +1,6 @@
 # ROBO-320: installer and store texts as PO catalogs
 
-- Status: Accepted
+- Status: Accepted (vendored Romanian wizard: ROBO-356)
 - Date: 2026-12-11
 - Affects: [ADR 0020](0020-package-and-release-format.md) (packaging), [ROBO-317](ROBO-317-en-pot-source-plurals-placeholders-tags.md) (PO rules)
 

@@ -1,6 +1,6 @@
 # ROBO-321: machine translation first
 
-- Status: Accepted
+- Status: Accepted (amended by ROBO-339, ROBO-356)
 - Date: 2026-12-11
 - Affects: [ROBO-318](ROBO-318-translation-kit.md) (kit), [ROBO-319](ROBO-319-pseudo-locale-and-label-fit.md) (text fit), [ROBO-320](ROBO-320-installer-and-store-texts.md) (packaging catalogs), [ADR 0011](0011-gettext-po-translations.md) (PO)
 

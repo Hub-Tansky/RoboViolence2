@@ -1,8 +1,10 @@
 // ROBO-319: every text drawn in a fixed box (en.pot `#. box: B px, font S px F[ upper]`, written by tools/lang-kit.py,
 // ROBO-318) fits that box in English and in each translation, measured with the interface fonts as the UI kit bakes
-// them. The kit shrinks or cuts a label that doesn't fit (game/src/UiKit.cpp fitText); this test still fails on it.
+// them. The kit shrinks or cuts a label that doesn't fit (game/src/UiKit.cpp fitText); this test still fails on it,
+// unless the owner accepted that overrun (ROBO-356): --accepted names a file of `<catalog> <key> <px>` lines, and a
+// listed text passes only at exactly that width, so a changed text is checked again; a line that matches nothing fails.
 // No GL context needed.
-// Usage: test_box_fit <en.pot> <font id>=<font.ttf>... [--] <translation.po>...
+// Usage: test_box_fit <en.pot> <font id>=<font.ttf>... [--accepted <file>] [--] <translation.po>...
 #include "FontCodes.h"
 #include "Lang.h"
 #include "dkf_ttf.h"
@@ -56,6 +58,29 @@ namespace
 		return out;
 	}
 
+	// "<catalog> <key>" -> accepted width in px, from the --accepted file ('#' starts a comment)
+	typedef std::map<std::string, int> Accepted;
+	bool readAccepted(const char* path, Accepted& out)
+	{
+		std::ifstream in(path);
+		if (!in)
+			return false;
+		for (std::string line; std::getline(in, line);)
+		{
+			char name[64] = {}, key[128] = {};
+			int px = 0;
+			if (line.empty() || line[0] == '#')
+				continue;
+			if (std::sscanf(line.c_str(), "%63s %127s %d", name, key, &px) != 3)
+			{
+				std::printf("FAIL: %s: bad line \"%s\"\n", path, line.c_str());
+				return false;
+			}
+			out[std::string(name) + " " + key] = px;
+		}
+		return true;
+	}
+
 	// 1080p pixels of a font-byte text at an em of `size`, as UiKit draws it (line height = size / em)
 	float width(const bv2::BakedFont& f, const std::string& text, float size)
 	{
@@ -67,7 +92,7 @@ namespace
 	}
 
 	int check(const char* name, const lang::Catalog& cat, const std::map<std::string, Box>& boxes,
-			  const std::map<std::string, bv2::BakedFont>& fonts)
+			  const std::map<std::string, bv2::BakedFont>& fonts, Accepted& accepted)
 	{
 		int bad = 0;
 		for (const auto& kv : boxes)
@@ -96,6 +121,14 @@ namespace
 				const float w = width(font->second, text, kv.second.size);
 				if (w > kv.second.width + 0.5f)
 				{
+					const auto ok = accepted.find(std::string(name) + " " + kv.first);
+					if (ok != accepted.end() && ok->second == (int)(w + 0.5f))
+					{
+						std::printf("accepted: %s: %s is %d px wide in its %.0f px box\n", name, kv.first.c_str(), ok->second,
+									kv.second.width);
+						ok->second = -1; // used
+						continue;
+					}
 					std::printf("FAIL: %s: %s is %.0f px wide in its %.0f px box (font %s %.0f px)\n", name, kv.first.c_str(), w,
 								kv.second.width, kv.second.font.c_str(), kv.second.size);
 					++bad;
@@ -110,7 +143,7 @@ int main(int argc, char** argv)
 {
 	if (argc < 3)
 	{
-		std::printf("usage: test_box_fit <en.pot> <font id>=<font.ttf>... [--] <translation.po>...\n");
+		std::printf("usage: test_box_fit <en.pot> <font id>=<font.ttf>... [--accepted <file>] [--] <translation.po>...\n");
 		return 2;
 	}
 	const std::map<std::string, Box> boxes = readBoxes(argv[1]);
@@ -121,11 +154,21 @@ int main(int argc, char** argv)
 	}
 	std::map<std::string, bv2::BakedFont> fonts;
 	std::vector<const char*> translations;
+	Accepted accepted;
 	for (int i = 2; i < argc; ++i)
 	{
 		const char* eq = std::strchr(argv[i], '=');
 		if (std::strcmp(argv[i], "--") == 0)
 			continue;
+		if (std::strcmp(argv[i], "--accepted") == 0 && i + 1 < argc)
+		{
+			if (!readAccepted(argv[++i], accepted))
+			{
+				std::printf("FAIL: can't read %s\n", argv[i]);
+				return 1;
+			}
+			continue;
+		}
 		if (!eq)
 		{
 			translations.push_back(argv[i]);
@@ -144,7 +187,7 @@ int main(int argc, char** argv)
 		std::printf("FAIL: can't read %s\n", argv[1]);
 		return 1;
 	}
-	int bad = check("en.pot", english, boxes, fonts);
+	int bad = check("en.pot", english, boxes, fonts, accepted);
 	for (const char* po : translations)
 	{
 		lang::Catalog cat = english; // the translation over English, as the game loads it
@@ -155,9 +198,16 @@ int main(int argc, char** argv)
 			continue;
 		}
 		const char* slash = std::strrchr(po, '/');
-		bad += check(slash ? slash + 1 : po, cat, boxes, fonts);
+		bad += check(slash ? slash + 1 : po, cat, boxes, fonts, accepted);
 	}
+	for (const auto& kv : accepted)
+		if (kv.second >= 0)
+		{
+			std::printf("FAIL: accepted overrun %s at %d px matches no text: delete or update its line\n", kv.first.c_str(), kv.second);
+			++bad;
+		}
 	if (!bad)
-		std::printf("ok: %zu boxed keys fit in English and %zu translations\n", boxes.size(), translations.size());
+		std::printf("ok: %zu boxed keys fit in English and %zu translations, %zu accepted overruns\n", boxes.size(),
+					translations.size(), accepted.size());
 	return bad ? 1 : 0;
 }

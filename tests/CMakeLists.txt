@@ -268,7 +268,9 @@ if(TARGET zeven_client)
     "body=${CMAKE_CURRENT_SOURCE_DIR}/data/BarlowSemiCondensed-Medium-subset.ttf"
     "body-strong=${CMAKE_CURRENT_SOURCE_DIR}/data/BarlowSemiCondensed-SemiBold-subset.ttf")
   file(GLOB BV2_SHIPPED_PO CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/content/languages/*.po")
-  add_test(NAME box_fit COMMAND test_box_fit "${CMAKE_SOURCE_DIR}/content/languages/en.pot" ${BV2_BOX_FIT_FONTS} -- ${BV2_SHIPPED_PO})
+  # ROBO-356: minus the overruns the owner accepted (data/box-fit-accepted.txt)
+  add_test(NAME box_fit COMMAND test_box_fit "${CMAKE_SOURCE_DIR}/content/languages/en.pot" ${BV2_BOX_FIT_FONTS}
+    --accepted "${CMAKE_CURRENT_SOURCE_DIR}/data/box-fit-accepted.txt" -- ${BV2_SHIPPED_PO})
   add_test(NAME box_fit_qps COMMAND test_box_fit "${CMAKE_SOURCE_DIR}/content/languages/en.pot" ${BV2_BOX_FIT_FONTS} --
     "${CMAKE_CURRENT_SOURCE_DIR}/data/qps.po")
   set_tests_properties(box_fit_qps PROPERTIES PASS_REGULAR_EXPRESSION "FAIL: qps.po: ")

@@ -448,7 +448,8 @@ def main(args, ask=ask_claude):
     with tempfile.TemporaryDirectory() as tmp:
         merged = merge(os.path.join(folder, source), target, o.ll, os.path.join(tmp, "merged.po"))
     header = next(e["msgstr"][0] for e in merged if "msgctxt" not in e and e.get("msgid") == "")
-    header = "\\n".join(line for line in header.split("\\n") if line and not line.startswith(("X-Spot-Check:", "X-Machine-Translation:")))
+    header = "\\n".join(line for line in header.split("\\n") if line and not line.startswith(
+        ("X-Spot-Check:", "X-Owner-Acceptance:", "X-Translation-Status:", "X-Machine-Translation:")))
     n = nplurals(header)
     todo = pending(merged, english)
     if o.dry_run:

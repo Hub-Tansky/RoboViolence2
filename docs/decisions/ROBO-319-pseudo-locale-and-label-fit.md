@@ -1,6 +1,6 @@
 # ROBO-319: pseudo-locale, label fit rule and per-box text-fit test
 
-- Status: Accepted
+- Status: Accepted (accepted overruns: ROBO-356)
 - Date: 2026-12-11
 - Affects: [ROBO-318](ROBO-318-translation-kit.md) (trace gains a face column; `#. box:` names the font)
 
