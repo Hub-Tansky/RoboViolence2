@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """ROBO-195: the client reaches the menu with a map of unknown version in its maps/ (the Host tab previews every map).
+ROBO-353: the editor refuses that map and the client stays in the menu.
 
 Usage: test_corrupt_map_preview.py <bv2> <scratch dir>
 """
@@ -17,4 +18,4 @@ print(out[-4000:])
 if returncode != 0 or "autotest: PASS" not in out:
     print(f"FAIL: exit code {returncode}, expected 0 and autotest: PASS")
     sys.exit(1)
-print("ok: menu built with a corrupt map in maps/")
+print("ok: menu built and editor refused a corrupt map in maps/")

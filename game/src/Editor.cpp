@@ -36,7 +36,7 @@
 extern Scene * scene;
 
 Editor2::Editor2(CString mapName, unsigned int font, int sizeX, int sizeY)
-	: needToShutDown(false), map(0), active(0), activeDialog(0), inFrameFor(1.0f), mouseInMenu(false), isDirty(false), saveAsPending(false)
+	: needToShutDown(false), map(0), active(0), editorRoot(0), activeDialog(0), inFrameFor(1.0f), mouseInMenu(false), isDirty(false), saveAsPending(false)
 {
 	if (mapName.len() > 15)
 		mapName.resize(15);
@@ -157,7 +157,7 @@ Editor2::Editor2(CString mapName, unsigned int font, int sizeX, int sizeY)
 
 Editor2::~Editor2()
 {
-	if((0 <= active) && (active <= tools.size()))
+	if (active < tools.size()) // empty when the constructor gave up on an invalid map (ROBO-353)
 	{
 		tools[active]->NotifyActivate(false);
 	}
