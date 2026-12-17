@@ -1,0 +1,2324 @@
+# Machine-translated by tools/lang-translate.py (ROBO-321); edit freely; the next run keeps every text without a fuzzy flag.
+msgid ""
+msgstr ""
+"Language: sk\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+"X-Machine-Translation: claude-opus-5-5 + Codex, 2026-12-17\n"
+"X-Source-Review: Codex, 2026-12-17, checked label punctuation, glossary and English; native spot check not performed; owner accepted translations.\n"
+"X-Fuzzy-Review: Codex, 2026-12-17, reviewed 4 flagged entries against English, glossary and measured layout; native spot check not performed; owner accepted translations.\n"
+"X-Translation-Status: accepted-final\n"
+"X-Owner-Acceptance: Piotr, 2026-12-17; all translations accepted as finished, including 21 former fuzzy entries and known width/register issues; native and runtime QA not claimed.\n"
+
+#. The game's name, window title. Never translate it (glossary: do-not-translate)
+msgctxt "lang_gameName"
+msgid "Robo Violence 2"
+msgstr "Robo Violence 2"
+
+#. Weapon name (kill feed, weapon pick-up, HUD). Keep it short; see glossary
+msgctxt "lang_dualMachineGun"
+msgid "Dual Machine Gun"
+msgstr "Dvojitý guľomet"
+
+#. Weapon name (kill feed, weapon pick-up, HUD). See glossary
+msgctxt "lang_subMachineGun"
+msgid "Sub Machine Gun"
+msgstr "Samopal"
+
+#. Weapon name: a rotary chain gun (kill feed, HUD). See glossary
+msgctxt "lang_changGun"
+msgid "Chain Gun"
+msgstr "Rotačný guľomet"
+
+#. Weapon name (kill feed, HUD). See glossary
+msgctxt "lang_shotgun"
+msgid "Shotgun"
+msgstr "Brokovnica"
+
+#. Weapon name (kill feed, HUD). See glossary
+msgctxt "lang_sniper"
+msgid "Sniper Rifle"
+msgstr "Odstreľovačská puška"
+
+#. Weapon name: rocket launcher (kill feed, HUD). See glossary
+msgctxt "lang_bazooka"
+msgid "Bazooka"
+msgstr "Bazuka"
+
+#. Weapon name: hand grenade, thrown with its own key (kill feed, HUD). See glossary
+msgctxt "lang_grenade"
+msgid "Grenade"
+msgstr "Granát"
+
+#. Weapon name: flamethrower / fire from a molotov cocktail (kill feed). See glossary
+msgctxt "lang_flame"
+msgid "Flame"
+msgstr "Plameň"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Team choice button: the game picks the team for you
+msgctxt "lang_autoAssignTeam"
+msgid "Auto-assign Team"
+msgstr "Automaticky priradiť tím"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Team choice button
+msgctxt "lang_joinBlueTeam"
+msgid "Join Blue Team"
+msgstr "Pripojiť sa k modrému tímu"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Team choice button
+msgctxt "lang_joinRedTeam"
+msgid "Join Red Team"
+msgstr "Pripojiť sa k červenému tímu"
+
+#. Chat line prefix for a spectator, shown in brackets: (Spectator) Name: text
+msgctxt "lang_spectator"
+msgid "Spectator"
+msgstr "Divák"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Button that returns to the main menu
+msgctxt "lang_mainMenu"
+msgid "Main Menu"
+msgstr "Hlavné menu"
+
+#. In-match menu (Esc) button: leave the server and return to the main menu
+#. box: 195 px, font 32 px title upper
+#, max-length:14, max-size:195
+msgctxt "lang_disconnect"
+msgid "Disconnect"
+msgstr "Odpojiť"
+
+#. Console line when the server drops the connection
+msgctxt "lang_serverDisconnected"
+msgid "Server disconnected"
+msgstr "Server ukončil spojenie"
+
+#. Chat line prefix for a dead player's message, in brackets as written
+msgctxt "lang_dead"
+msgid "(Dead)"
+msgstr "(Po smrti)"
+
+#. Team chat prefix in brackets, (Team) Name: text, and the heading of the team picker in the in-match menu
+msgctxt "lang_team"
+msgid "Team"
+msgstr "Tím"
+
+#. Event feed: a player joined the server. {player} is a name
+msgctxt "lang_joinedTheGame"
+msgid "{player}{reset} joined the game"
+msgstr "{player}{reset} sa pripája do hry"
+
+#. Event feed: a player left the server. {player} is a name
+msgctxt "lang_playerDisconnected"
+msgid "{player}{reset} disconnected"
+msgstr "{player}{reset} sa odpája"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Generic word for a player
+msgctxt "lang_player"
+msgid "Player"
+msgstr "Hráč"
+
+#. Event feed: a player renamed. {oldName} and {newName} are player names; no gendered pronoun
+msgctxt "lang_playerChangedHisNameFor"
+msgid "{oldName}{reset} is now {newName}"
+msgstr "{oldName}{reset} je teraz {newName}"
+
+#. Event feed in Capture the Flag: a blue player brought the blue flag back to base. {player} is a name
+msgctxt "lang_returnBlueFlag"
+msgid "{blue}{player}{reset} returned the blue flag"
+msgstr "{blue}{player}{reset} vracia modrú vlajku"
+
+#. Event feed in Capture the Flag: a red player brought the red flag back to base. {player} is a name
+msgctxt "lang_returnRedFlag"
+msgid "{red}{player}{reset} returned the red flag"
+msgstr "{red}{player}{reset} vracia červenú vlajku"
+
+#. Event feed in Capture the Flag: a red player picked up the enemy (blue) flag. {player} is a name
+msgctxt "lang_tookBlueFlag"
+msgid "{red}{player}{reset} took the blue flag"
+msgstr "{red}{player}{reset} berie modrú vlajku"
+
+#. Event feed in Capture the Flag: a blue player picked up the enemy (red) flag. {player} is a name
+msgctxt "lang_tookRedFlag"
+msgid "{blue}{player}{reset} took the red flag"
+msgstr "{blue}{player}{reset} berie červenú vlajku"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Announcement when red captures a flag
+msgctxt "lang_redScore"
+msgid "Red team scores!"
+msgstr "Červený tím skóruje!"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Announcement when blue captures a flag
+msgctxt "lang_blueScore"
+msgid "Blue team scores!"
+msgstr "Modrý tím skóruje!"
+
+#. Loading screen: shown alone while the game or a map loads. Shown upper-case
+msgctxt "lang_loading"
+msgid "Loading"
+msgstr "Načítava sa"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. HUD state while the weapon reloads
+msgctxt "lang_reloading"
+msgid "Reloading"
+msgstr "Nabíjanie"
+
+#. HUD while dead: countdown to respawn. {minutes}:{seconds} is a clock, keep the colon
+msgctxt "lang_spawnIn"
+msgid "Spawn in {minutes}:{seconds}"
+msgstr "Respawn o {minutes}:{seconds}"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. HUD while dead. {key} is a key name such as Space
+msgctxt "lang_pressToRespawn"
+msgid "Press use key [{key}] to respawn"
+msgstr "Na respawn stlač kláves použitia [{key}]"
+
+#. Large centre banner at the end of a round, shown in capitals
+msgctxt "lang_blueTeamWin"
+msgid "BLUE TEAM WINS"
+msgstr "VYHRÁVA MODRÝ TÍM"
+
+#. Large centre banner at the end of a round, shown in capitals
+msgctxt "lang_redTeamWin"
+msgid "RED TEAM WINS"
+msgstr "VYHRÁVA ČERVENÝ TÍM"
+
+#. Large centre banner when a round ends tied, shown in capitals
+msgctxt "lang_roundDraw"
+msgid "ROUND DRAW"
+msgstr "REMÍZA"
+
+#. Large centre banner while the server loads the next map, shown in capitals
+msgctxt "lang_changingMap"
+msgid "CHANGING MAP"
+msgstr "ZMENA MAPY"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Mode name in capitals (Free for All). See glossary
+msgctxt "lang_deathmatchC"
+msgid "DEATHMATCH"
+msgstr "DEATHMATCH"
+
+#. Mode rules line in the in-match menu for Free for All: highest score wins
+msgctxt "lang_deathmatchD"
+msgid "The player with the highest scores wins!"
+msgstr "Vyhráva najvyššie skóre!"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Mode name in capitals. See glossary
+msgctxt "lang_teamDeathmatchC"
+msgid "TEAM DEATHMATCH"
+msgstr "TÍMOVÝ DEATHMATCH"
+
+#. Mode rules line in the in-match menu for Team Deathmatch: the team with the most points wins
+msgctxt "lang_teamDeathmatchD"
+msgid "The team with the highest scores wins!"
+msgstr "Vyhráva tím s najvyšším skóre!"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Mode name in capitals. See glossary
+msgctxt "lang_captureTheFlagC"
+msgid "CAPTURE THE FLAG"
+msgstr "DOBÝVANIE VLAJKY"
+
+#. Mode rules line in the in-match menu for Capture the Flag
+msgctxt "lang_captureTheFlagD"
+msgid "Capture the enemy's flag and return it to yours!"
+msgstr "Ukradni nepriateľskú vlajku a dones ju k tej svojej!"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Name of a removed bomb mode; a pun on a famous shooter. Translate loosely or keep
+msgctxt "lang_counterBaboristC"
+msgid "COUNTER BABORIST"
+msgstr "COUNTER BABORIST"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Rules of the removed bomb mode: red plants the bomb, blue defends the site
+msgctxt "lang_counterBaboristD"
+msgid "Red : plank the explosive on the bomb site. Blue : defend the bomb site"
+msgstr "Červení: polož výbušninu na miesto pre bombu. Modrí: bráň miesto pre bombu"
+
+#. Large centre text while joining a server, shown in capitals
+msgctxt "lang_connectingC"
+msgid "CONNECTING"
+msgstr "PRIPÁJANIE"
+
+#. Under CONNECTING: the key that aborts joining. Keep F10
+msgctxt "lang_pressF10ToCancel"
+msgid "Press F10 to cancel"
+msgstr "Stlač F10 na zrušenie"
+
+#. Event feed: a player left their team to watch. {player} is a name
+msgctxt "lang_goesSpectator"
+msgid "{player}{reset} goes spectator"
+msgstr "{player}{reset} prechádza medzi divákov"
+
+#. Event feed: a player joined the blue team. {player} is a name
+msgctxt "lang_joinBlueTeamP"
+msgid "{player}{blue} joins blue team"
+msgstr "{player}{blue} sa pridáva k modrému tímu"
+
+#. Event feed: a player joined the red team. {player} is a name
+msgctxt "lang_joinRedTeamP"
+msgid "{player}{red} joins red team"
+msgstr "{player}{red} sa pridáva k červenému tímu"
+
+#. Scoreboard (Tab) heading of the blue team block, capitals
+msgctxt "lang_blueTeamC"
+msgid "BLUE TEAM"
+msgstr "MODRÝ TÍM"
+
+#. Scoreboard (Tab) heading of the red team block, capitals
+msgctxt "lang_redTeamC"
+msgid "RED TEAM"
+msgstr "ČERVENÝ TÍM"
+
+#. Scoreboard (Tab) heading in Free for All, capitals. {score} is the score limit
+msgctxt "lang_freeForAllC"
+msgid "FREE FOR ALL {score}"
+msgstr "KAŽDÝ SÁM ZA SEBA {score}"
+
+#. Scoreboard (Tab) heading of the spectator block, capitals
+msgctxt "lang_spectatorC"
+msgid "SPECTATORS"
+msgstr "DIVÁCI"
+
+#. Scoreboard (Tab) column heading, capitals, narrow column
+msgctxt "lang_playerNameC"
+msgid "PLAYER NAME"
+msgstr "MENO HRÁČA"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Scoreboard column heading, capitals
+msgctxt "lang_scoreC"
+msgid "SCORE"
+msgstr "SKÓRE"
+
+#. Scoreboard (Tab) column heading: network delay in ms, capitals, very narrow column. Usually kept as PING
+msgctxt "lang_pingC"
+msgid "PING"
+msgstr "PING"
+
+#. Blinks beside the name of a player with a bad connection, over their robot. Short
+msgctxt "lang_laggerC"
+msgid "*LAGGER*"
+msgstr "*LAGGER*"
+
+#. Kill feed tag when a player hits a teammate; also a server setting name. See glossary
+msgctxt "lang_friendlyFire"
+msgid "Friendly Fire"
+msgstr "Priateľská paľba"
+
+#. Main menu, bottom corner: the game version. {version} is a number like 0.1.0
+msgctxt "lang_version"
+msgid "version: {version}"
+msgstr "verzia: {version}"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Error after a failed direct join
+msgctxt "lang_connectionFailed"
+msgid "{red} Connection Failed! {reset} Check IP Address"
+msgstr "{red} Pripojenie zlyhalo! {reset} Skontroluj IP adresu"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Back button; the arrow is part of the label
+msgctxt "lang_back"
+msgid "<- Back"
+msgstr "<- Späť"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Button that starts a hosted server
+msgctxt "lang_launch"
+msgid "Launch !"
+msgstr "Spustiť!"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Button that starts a dedicated (headless) server
+msgctxt "lang_dedicate"
+msgid "Dedicate"
+msgstr "Dedikovaný server"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Section heading of the host settings
+msgctxt "lang_generalGameOption"
+msgid "General Game Options"
+msgstr "Všeobecné možnosti hry"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: the server's name in the browser
+msgctxt "lang_gameNameS"
+msgid "Game Name"
+msgstr "Názov hry"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: the game mode
+msgctxt "lang_gameType"
+msgid "Game Type"
+msgstr "Typ hry"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Mode name. See glossary (FFA)
+msgctxt "lang_freeForAll"
+msgid "Free for All"
+msgstr "Každý sám za seba"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Mode name. See glossary (TDM)
+msgctxt "lang_teamDeathmatch"
+msgid "Team Deathmatch"
+msgstr "Tímový deathmatch"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Mode name. See glossary (CTF)
+msgctxt "lang_captureTheFlag"
+msgid "Capture the Flag"
+msgstr "Dobývanie vlajky"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: network port number
+msgctxt "lang_TCPnUDPport"
+msgid "TCP & UDP Port"
+msgstr "TCP a UDP port"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Section heading of the host settings
+msgctxt "lang_gameLimits"
+msgid "Game Limits"
+msgstr "Limity hry"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label
+msgctxt "lang_scoreLimit"
+msgid "Score Limit (0 = Unlimited)"
+msgstr "Limit skóre (0 = bez limitu)"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: rounds a team must win
+msgctxt "lang_teamWinLimit"
+msgid "Team Win Limit (0 = Unlimited)"
+msgstr "Limit tímových výhier (0 = bez limitu)"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: match length in seconds
+msgctxt "lang_timeLimit"
+msgid "Time Limit in Second (0 = Unlimited)"
+msgstr "Časový limit v sekundách (0 = bez limitu)"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label
+msgctxt "lang_maxPlayer"
+msgid "Max player (1 to 32)"
+msgstr "Max. hráčov (1 až 32)"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Section heading of the host settings
+msgctxt "lang_spawning"
+msgid "Spawning"
+msgstr "Respawnovanie"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: seconds a dead player waits
+msgctxt "lang_timeToSpawn"
+msgid "Time To Spawn in Second"
+msgstr "Čas do respawnu v sekundách"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: dead players come back without pressing a key
+msgctxt "lang_forceRespawn"
+msgid "Force Respawn"
+msgstr "Vynútený respawn"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Off value of a yes/no setting, shown red
+msgctxt "lang_no"
+msgid "{red}No"
+msgstr "{red}Nie"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. On value of a yes/no setting, shown green
+msgctxt "lang_yes"
+msgid "{green}Yes"
+msgstr "{green}Áno"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Server setting: damage to a teammate hurts the shooter instead
+msgctxt "lang_reflectDamage"
+msgid "Reflect Damage"
+msgstr "Odrážať poškodenie"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Section heading: the map list
+msgctxt "lang_maps"
+msgid "Maps"
+msgstr "Mapy"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. List heading: maps in the server's rotation
+msgctxt "lang_includedMaps"
+msgid "Included Maps"
+msgstr "Zahrnuté mapy"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits role
+msgctxt "lang_gameDesigner"
+msgid "Game Designer"
+msgstr "Herný dizajn"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits role
+msgctxt "lang_programmers"
+msgid "Programmers"
+msgstr "Programovanie"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits role
+msgctxt "lang_soundDesigners"
+msgid "Sound Designers"
+msgstr "Zvukový dizajn"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits role: the music authors
+msgctxt "lang_musics"
+msgid "Musics"
+msgstr "Hudba"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits heading
+msgctxt "lang_thanksTo"
+msgid "Thanks to"
+msgstr "Poďakovanie"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits role
+msgctxt "lang_betaTesters"
+msgid "Beta Testers"
+msgstr "Beta testovanie"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits line about a band's album; keep the album name Sacrament
+msgctxt "lang_buyAlbum"
+msgid "Check out their new album \"Sacrament\""
+msgstr "Pozri si ich nový album \"Sacrament\""
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser tab: servers on the internet
+msgctxt "lang_internet"
+msgid "Internet"
+msgstr "Internet"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser tab: servers on the LAN
+msgctxt "lang_localNetwork"
+msgid "Local Network"
+msgstr "Lokálna sieť"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser button
+msgctxt "lang_refreshList"
+msgid "Refresh List"
+msgstr "Obnoviť zoznam"
+
+#. Server browser column heading: player count such as 3/16
+msgctxt "lang_players"
+msgid "Players"
+msgstr "Hráči"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser column heading
+msgctxt "lang_mapName"
+msgid "Map Name"
+msgstr "Názov mapy"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser button that joins the selected server
+msgctxt "lang_join"
+msgid "Join !"
+msgstr "Pripojiť sa!"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label for a direct join by address
+msgctxt "lang_IPAdress"
+msgid "IP Adress"
+msgstr "IP adresa"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser: wait before refreshing again. {seconds} is a number
+msgctxt "lang_canRefreshIn"
+msgid "Can refresh in {seconds} sec"
+msgstr "Obnoviť môžeš o {seconds} s"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser progress: servers queried. {done} and {total} are numbers
+msgctxt "lang_nbGamesRefreshed"
+msgid "{done} of {total}"
+msgstr "{done} z {total}"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser: the list is empty
+msgctxt "lang_noGameFound"
+msgid "No games found. Try to refresh again."
+msgstr "Nenašli sa žiadne hry. Skús obnoviť znova."
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser error: the server list service did not answer
+msgctxt "lang_problemConnectingToMaster"
+msgid "Problem connecting to master."
+msgstr "Problém s pripojením k master serveru."
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Main menu button: back to the running match
+msgctxt "lang_resumeCurrentGame"
+msgid "Resume current game"
+msgstr "Pokračovať v aktuálnej hre"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Main menu button: open the server browser
+msgctxt "lang_joinGame"
+msgid "Join game"
+msgstr "Pripojiť sa k hre"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Main menu button: host a match
+msgctxt "lang_createServer"
+msgid "Create server"
+msgstr "Vytvoriť server"
+
+#. Main menu tab label: the settings screen, in a fixed tab
+#. box: 117 px, font 34 px title
+#, max-length:8, max-size:117
+msgctxt "lang_options"
+msgid "Options"
+msgstr "Možnosti"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Main menu button: the credits screen
+msgctxt "lang_credits"
+msgid "Credits"
+msgstr "Autori"
+
+#. Main menu tab label and the quit dialog's title: close the game
+#. box: 74 px, font 34 px title
+#, max-length:5, max-size:74
+msgctxt "lang_quit"
+msgid "Quit"
+msgstr "Odísť"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Message when Resume is pressed with no match
+msgctxt "lang_noGameRunning"
+msgid "There is no game currently running"
+msgstr "Momentálne nebeží žiadna hra"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Host error: the map list is empty
+msgctxt "lang_selectAtLeastOneMap"
+msgid "You have to select at least one map"
+msgstr "Musíš vybrať aspoň jednu mapu"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Button that saves settings; the arrow is part of the label
+msgctxt "lang_apply"
+msgid "<- Apply"
+msgstr "<- Použiť"
+
+#. Dialog button: close without doing anything. Shown upper-case in a fixed button
+msgctxt "lang_cancel"
+msgid "Cancel"
+msgstr "Zrušiť"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings note
+msgctxt "lang_someOptionRequireRestart"
+msgid "Some options require the game to be restarted"
+msgstr "Niektoré možnosti vyžadujú reštart hry"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings section heading
+msgctxt "lang_clientOptions"
+msgid "Client Options"
+msgstr "Možnosti klienta"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
+msgctxt "lang_playerName"
+msgid "Player Name"
+msgstr "Meno hráča"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label: music during a match
+msgctxt "lang_inGameMusic"
+msgid "In Game Music"
+msgstr "Hudba v hre"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings section heading: graphics
+msgctxt "lang_renderingOptions"
+msgid "Rendering Options"
+msgstr "Možnosti vykresľovania"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: an overlay with frame rate and particle count
+msgctxt "lang_showStats"
+msgid "Show FPS/Particle Count"
+msgstr "Zobraziť FPS/počet častíc"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
+msgctxt "lang_fullscreen"
+msgid "Fullscreen"
+msgstr "Celá obrazovka"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
+msgctxt "lang_screenResolution"
+msgid "Screen Resolution"
+msgstr "Rozlíšenie obrazovky"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
+msgctxt "lang_colorDepth"
+msgid "Color Depth"
+msgstr "Farebná hĺbka"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Unit after a colour depth such as 32 bits
+msgctxt "lang_bits"
+msgid "bits"
+msgstr "bitov"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
+msgctxt "lang_wallShadowQuality"
+msgid "Wall Shadow Quality"
+msgstr "Kvalita tieňov stien"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Shadow quality value
+msgctxt "lang_noShadows"
+msgid "No Shadows"
+msgstr "Bez tieňov"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Shadow quality value: sharp shadows
+msgctxt "lang_hardEdges"
+msgid "Hard Edges"
+msgstr "Ostré okraje"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Shadow quality value: blurred shadows
+msgctxt "lang_softEdges"
+msgid "Soft Edges"
+msgstr "Mäkké okraje"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: shadows under the players (robots); Babo is the old name of the robot
+msgctxt "lang_baboShadow"
+msgid "Babo Shadow"
+msgstr "Tieň robota Babo"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
+msgctxt "lang_projectileShadow"
+msgid "Projectile Shadow"
+msgstr "Tiene projektilov"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
+msgctxt "lang_particleLighting"
+msgid "Particle Lighting"
+msgstr "Osvetlenie častíc"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
+msgctxt "lang_particleSorting"
+msgid "Particle Sorting"
+msgstr "Triedenie častíc"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: blended ground textures
+msgctxt "lang_terrainSplatter"
+msgid "Terrain Splatering"
+msgstr "Prelínanie textúr terénu"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: spent bullet casings on the ground
+msgctxt "lang_showCasing"
+msgid "Show Casing"
+msgstr "Zobraziť nábojnice"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: scorch marks and blood decals
+msgctxt "lang_groundMarkNBlood"
+msgid "Ground Mark & Blood"
+msgstr "Stopy na zemi a krv"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings section heading
+msgctxt "lang_soundOptions"
+msgid "Sound Options"
+msgstr "Možnosti zvuku"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: audio sample rate
+msgctxt "lang_mixRate"
+msgid "Mix Rate"
+msgstr "Vzorkovacia frekvencia"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Unit symbol, usually kept as Hz
+msgctxt "lang_hertz"
+msgid "Hz"
+msgstr "Hz"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: number of sounds played at once
+msgctxt "lang_maxSoftwareChannels"
+msgid "Max Software Channels"
+msgstr "Max. softvérových kanálov"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
+msgctxt "lang_masterVolume"
+msgid "Master Volume"
+msgstr "Hlavná hlasitosť"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings section heading: controls
+msgctxt "lang_keyOptions"
+msgid "Key Options"
+msgstr "Ovládanie"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_moveUp"
+msgid "Move Up"
+msgstr "Pohyb hore"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_moveDown"
+msgid "Move Down"
+msgstr "Pohyb dole"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_moveRight"
+msgid "Move Right"
+msgstr "Pohyb doprava"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_moveLeft"
+msgid "Move Left"
+msgstr "Pohyb doľava"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_shoot"
+msgid "Shoot"
+msgstr "Strieľať"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_throwGrenade"
+msgid "Throw Grenade"
+msgstr "Hodiť granát"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name: throw a molotov cocktail (fire bomb)
+msgctxt "lang_throwCocktailMolotov"
+msgid "Throw Cocktail Molotov"
+msgstr "Hodiť Molotovov koktail"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name: pick up, respawn, interact
+msgctxt "lang_use"
+msgid "Use"
+msgstr "Použiť"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_chatToAll"
+msgid "Chat to All"
+msgstr "Chat pre všetkých"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_chatToTeam"
+msgid "Chat to Team"
+msgstr "Chat pre tím"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_showScoreBoard"
+msgid "Show Score Board"
+msgstr "Zobraziť tabuľku skóre"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_toggleMenu"
+msgid "Toggle Menu"
+msgstr "Prepnúť menu"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Quit confirmation
+msgctxt "lang_areYouSureYouWantToQuit"
+msgid "Are you sure you want to quit?"
+msgstr "Naozaj chceš ukončiť hru?"
+
+#. Confirmation dialog button: yes, do it. Shown upper-case in a fixed button
+msgctxt "lang_yesQ"
+msgid "Yes"
+msgstr "Áno"
+
+#. Confirmation dialog button: no, go back. Shown upper-case in a fixed button
+msgctxt "lang_noQ"
+msgid "No"
+msgstr "Nie"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Error when the server ends the connection
+msgctxt "lang_serverHasClosedTheConnection"
+msgid "The server has closed the connection"
+msgstr "Server ukončil spojenie"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label: the game's language
+msgctxt "lang_language"
+msgid "Language"
+msgstr "Jazyk"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Error for a name that is too short or the default name. Keep the line breaks; Unnamed Babo is the default name
+msgctxt "lang_incorrectName"
+msgid "Your player name must contain at least 2 characters\nand should not be \"Unnamed Babo\".\nPlease change it now."
+msgstr "Tvoje meno hráča musí mať aspoň 2 znaky\na nesmie byť \"Unnamed Babo\".\nZmeň si ho, prosím, hneď teraz."
+
+#. HUD banner in team modes: the server will move a player to even the teams in {n} seconds. Plural forms
+msgctxt "lang_autobalanceIn"
+msgid "Autobalance in {n} second"
+msgid_plural "Autobalance in {n} seconds"
+msgstr[0] "Vyváženie tímov o {n} sekundu"
+msgstr[1] "Vyváženie tímov o {n} sekundy"
+msgstr[2] "Vyváženie tímov o {n} sekúnd"
+
+#. Options > Video & audio > Language field: this language's name in itself (Polski, Deutsch, Français), never translated into English
+msgctxt "lang_options_languageName"
+msgid "English"
+msgstr "Slovenčina"
+
+#. Options > Video & audio > Display: label above the Language field, under Resolution
+msgctxt "lang_options_language"
+msgid "Language"
+msgstr "Jazyk"
+
+#. Options > Video & audio > Language field: the first choice, follow the operating system's language
+#. box: 489 px, font 23 px body
+#, max-length:51, max-size:489
+msgctxt "lang_options_systemLanguage"
+msgid "System default"
+msgstr "Podľa systému"
+
+#. Options: text
+msgctxt "lang_options_desktop"
+msgid "Desktop"
+msgstr "Pracovná plocha"
+
+#. Options: text
+msgctxt "lang_options_movement"
+msgid "Movement"
+msgstr "Pohyb"
+
+#. Options: text
+msgctxt "lang_options_combat"
+msgid "Combat"
+msgstr "Boj"
+
+#. Options: text
+msgctxt "lang_options_chat"
+msgid "Chat"
+msgstr "Chat"
+
+#. Options: text
+msgctxt "lang_options_matchShortcuts"
+msgid "Match shortcuts"
+msgstr "Skratky v zápase"
+
+#. Options: text
+msgctxt "lang_options_moveUp"
+msgid "Move up"
+msgstr "Pohyb hore"
+
+#. Options: text
+msgctxt "lang_options_moveDown"
+msgid "Move down"
+msgstr "Pohyb dole"
+
+#. Options: text
+msgctxt "lang_options_moveLeft"
+msgid "Move left"
+msgstr "Pohyb doľava"
+
+#. Options: text
+msgctxt "lang_options_moveRight"
+msgid "Move right"
+msgstr "Pohyb doprava"
+
+#. Options: text
+msgctxt "lang_options_fireWeapon"
+msgid "Fire weapon"
+msgstr "Strieľať"
+
+#. Options: text
+msgctxt "lang_options_useSecondaryAbility"
+msgid "Use secondary ability"
+msgstr "Použiť sekundárnu schopnosť"
+
+#. Options: text
+msgctxt "lang_options_throwGrenade"
+msgid "Throw grenade"
+msgstr "Hodiť granát"
+
+#. Options: text
+msgctxt "lang_options_throwMolotov"
+msgid "Throw Molotov"
+msgstr "Hodiť Molotovov koktail"
+
+#. Options: text
+msgctxt "lang_options_pickUpWeapon"
+msgid "Pick up weapon"
+msgstr "Zdvihnúť zbraň"
+
+#. Options: text
+msgctxt "lang_options_chatToEveryone"
+msgid "Chat to everyone"
+msgstr "Chat pre všetkých"
+
+#. Options: text
+msgctxt "lang_options_chatToTeam"
+msgid "Chat to team"
+msgstr "Chat pre tím"
+
+#. Options: text
+msgctxt "lang_options_scoreboard"
+msgid "Scoreboard"
+msgstr "Tabuľka skóre"
+
+#. Options: text
+msgctxt "lang_options_matchMenu"
+msgid "Match menu"
+msgstr "Menu zápasu"
+
+#. Options: text
+msgctxt "lang_options_takeScreenshot"
+msgid "Take screenshot"
+msgstr "Urobiť snímku obrazovky"
+
+#. Options: text
+msgctxt "lang_options_exportMatchStats"
+msgid "Export match stats"
+msgstr "Exportovať štatistiky zápasu"
+
+#. Options: text
+#. box: 489 px, font 23 px body
+#, max-length:49, max-size:489
+msgctxt "lang_options_small"
+msgid "Small"
+msgstr "Malá"
+
+#. Options: text
+msgctxt "lang_options_medium"
+msgid "Medium"
+msgstr "Stredná"
+
+#. Options: text
+msgctxt "lang_options_large"
+msgid "Large"
+msgstr "Veľká"
+
+#. Options: text
+#. box: 146 px, font 32 px title
+#, max-length:10, max-size:146
+msgctxt "lang_options_controls"
+msgid "Controls"
+msgstr "Ovládanie"
+
+#. Options: text
+#. box: 175 px, font 32 px title
+#, max-length:13, max-size:175
+msgctxt "lang_options_videoAudio"
+msgid "Video & audio"
+msgstr "Obraz a zvuk"
+
+#. Options: text
+#. box: 223 px, font 32 px title
+#, max-length:17, max-size:223
+msgctxt "lang_options_headsUpDisplay"
+msgid "Heads-up display"
+msgstr "Herné rozhranie"
+
+#. Options: text
+msgctxt "lang_options_selectABindingThenPress"
+msgid "Select a binding, then press a key or mouse button."
+msgstr "Vyber akciu a potom stlač kláves alebo tlačidlo myši."
+
+#. Options: text
+msgctxt "lang_options_chooseYourDisplayGraphicsAnd"
+msgid "Choose your display, graphics and sound settings."
+msgstr "Vyber si nastavenia obrazovky, grafiky a zvuku."
+
+#. Options: text
+msgctxt "lang_options_chooseHowChatMatchEvents"
+msgid "Choose how chat, match events and diagnostics appear in play."
+msgstr "Vyber, ako sa v hre zobrazí chat, udalosti zápasu a diagnostika."
+
+#. Options: button
+#. box: 254 px, font 32 px title upper
+#, max-length:19, max-size:254
+msgctxt "lang_options_resetToDefaults"
+msgid "Reset to defaults"
+msgstr "Obnoviť predvolené"
+
+#. Options: checkbox label
+msgctxt "lang_options_showMapSpecificEffectsSuch"
+msgid "Show map-specific effects such as snow, sandstorms and lava"
+msgstr "Efekty mapy ako sneh, piesočné búrky a láva"
+
+#. Options: checkbox label
+msgctxt "lang_options_showBloodAndExplosionMarks"
+msgid "Show blood and explosion marks on the ground"
+msgstr "Zobraziť krv a stopy výbuchov na zemi"
+
+#. Options: checkbox label
+msgctxt "lang_options_haloOnTeammates"
+msgid "Halo on teammates"
+msgstr "Žiara okolo spoluhráčov"
+
+#. Options: label
+msgctxt "lang_options_soundEffectsVolume"
+msgid "Sound effects volume"
+msgstr "Hlasitosť zvukových efektov"
+
+#. Options: checkbox label
+msgctxt "lang_options_playMusicInMenusAnd"
+msgid "Play music in menus and matches."
+msgstr "Hrať hudbu v menu a zápasoch"
+
+#. Options: checkbox label
+msgctxt "lang_options_showEliminationsAndMatchEvents"
+msgid "Show eliminations and match events during play"
+msgstr "Zobrazovať zabitia a udalosti zápasu počas hry"
+
+#. Options: checkbox label
+msgctxt "lang_options_showTheFrameRate"
+msgid "Show the frame rate"
+msgstr "Zobrazovať snímkovú frekvenciu"
+
+#. Options: checkbox label
+msgctxt "lang_options_showYourPingOverTime"
+msgid "Show your ping over time"
+msgstr "Zobrazovať vývoj tvojho pingu"
+
+#. Options: section heading
+msgctxt "lang_options_quickChat"
+msgid "Quick chat"
+msgstr "Rýchly chat"
+
+#. Options: label
+msgctxt "lang_options_message"
+msgid "Message"
+msgstr "Správa"
+
+#. Options: label
+msgctxt "lang_options_shortcut"
+msgid "Shortcut"
+msgstr "Skratka"
+
+#. Options: label
+msgctxt "lang_options_audience"
+msgid "Audience"
+msgstr "Príjemcovia"
+
+#. Options: box heading
+msgctxt "lang_options_display"
+msgid "Display"
+msgstr "Obrazovka"
+
+#. Options: label
+msgctxt "lang_options_displayChangesApplyWhenYou"
+msgid "Display changes apply when you restart the game"
+msgstr "Zmeny obrazovky sa prejavia po reštarte hry"
+
+#. Options: label
+msgctxt "lang_options_displayMode"
+msgid "Display mode"
+msgstr "Režim zobrazenia"
+
+#. Options: label
+msgctxt "lang_options_resolution"
+msgid "Resolution"
+msgstr "Rozlíšenie"
+
+#. Options: box heading
+msgctxt "lang_options_graphics"
+msgid "Graphics"
+msgstr "Grafika"
+
+#. Options: box heading
+msgctxt "lang_options_audio"
+msgid "Audio"
+msgstr "Zvuk"
+
+#. Options: box heading
+msgctxt "lang_options_inGameText"
+msgid "In-game text"
+msgstr "Text v hre"
+
+#. Options: label
+msgctxt "lang_options_chatTextSize"
+msgid "Chat text size"
+msgstr "Veľkosť textu chatu"
+
+#. Options: label
+msgctxt "lang_options_eventFeedTextSize"
+msgid "Event feed text size"
+msgstr "Veľkosť textu udalostí"
+
+#. Options: box heading
+msgctxt "lang_options_diagnostics"
+msgid "Diagnostics"
+msgstr "Diagnostika"
+
+#. Options: box heading
+msgctxt "lang_options_liveSample"
+msgid "Live sample"
+msgstr "Živá ukážka"
+
+#. Options: label
+msgctxt "lang_options_matchEvents"
+msgid "Match events"
+msgstr "Udalosti zápasu"
+
+#. Options: label
+msgctxt "lang_options_lordlouTookTheRedFlag"
+msgid "Lordlou took the red flag"
+msgstr "Lordlou berie červenú vlajku"
+
+#. Options: label
+msgctxt "lang_options_teamChat"
+msgid "Team chat"
+msgstr "Tímový chat"
+
+#. Options: label
+msgctxt "lang_options_teamTorqueHoldMid"
+msgid "[Team] Torque: Hold mid."
+msgstr "[Tím] Torque: Držte stred."
+
+#. Options: text
+msgctxt "lang_options_everyone"
+msgid "Everyone"
+msgstr "Všetci"
+
+#. Options: text
+msgctxt "lang_options_fullscreenBorderless"
+msgid "Fullscreen (borderless)"
+msgstr "Celá obrazovka (bez okrajov)"
+
+#. Options: text
+#. box: 489 px, font 23 px body
+#, max-length:50, max-size:489
+msgctxt "lang_options_windowed"
+msgid "Windowed"
+msgstr "V okne"
+
+#. Main menu: button
+msgctxt "lang_menu_resumeGame"
+msgid "Resume game"
+msgstr "Pokračovať v hre"
+
+#. Main menu: text
+#. box: 184 px, font 34 px title
+#, max-length:13, max-size:184
+msgctxt "lang_menu_gameBrowser"
+msgid "Game browser"
+msgstr "Zoznam hier"
+
+#. Main menu: text
+#. box: 160 px, font 34 px title
+#, max-length:11, max-size:160
+msgctxt "lang_menu_appearance"
+msgid "Appearance"
+msgstr "Vzhľad"
+
+#. Main menu: text
+#. box: 140 px, font 34 px title
+#, max-length:10, max-size:140
+msgctxt "lang_menu_hostGame"
+msgid "Host game"
+msgstr "Hostovať"
+
+#. Main menu: text
+#. box: 155 px, font 34 px title
+#, max-length:11, max-size:155
+msgctxt "lang_menu_mapEditor"
+msgid "Map editor"
+msgstr "Editor máp"
+
+#. Welcome page: button
+#. box: 182 px, font 32 px title upper
+#, max-length:13, max-size:182
+msgctxt "lang_welcome_startPlaying"
+msgid "Start playing"
+msgstr "Začať hrať"
+
+#. Welcome page: text
+msgctxt "lang_welcome_welcome"
+msgid "Welcome"
+msgstr "Vitaj"
+
+#. Welcome page: text
+msgctxt "lang_welcome_learnTheControlsAndChoose"
+msgid "Learn the controls and choose a game mode before you join a match."
+msgstr "Nauč sa ovládanie a vyber si herný režim, než sa pripojíš k zápasu."
+
+#. Welcome page: box heading
+msgctxt "lang_welcome_howToPlay"
+msgid "How to play"
+msgstr "Ako hrať"
+
+#. Welcome page: label
+msgctxt "lang_welcome_moveAndFight"
+msgid "Move and fight"
+msgstr "Pohyb a boj"
+
+#. Welcome page: text
+msgctxt "lang_welcome_aimWithTheMouseYour"
+msgid "Aim with the mouse. Your Robo rolls independently of the direction you are aiming, so strafe, retreat, and lead moving targets."
+msgstr "Mier myšou. Tvoj robot sa kotúľa nezávisle od smeru mierenia, takže uhýbaj do strán, ustupuj a na pohyblivé ciele mier s predstihom."
+
+#. Welcome page: text
+msgctxt "lang_welcome_move"
+msgid "Move"
+msgstr "Pohyb"
+
+#. Welcome page: text
+msgctxt "lang_welcome_arrowKeysAlsoWork"
+msgid "Arrow keys also work."
+msgstr "Fungujú aj šípky."
+
+#. Welcome page: text
+msgctxt "lang_welcome_fireYourPrimaryWeaponHold"
+msgid "Fire your primary weapon. Hold for automatic weapons."
+msgstr "Strieľaj z hlavnej zbrane. Pri automatických zbraniach drž tlačidlo."
+
+#. Welcome page: text
+msgctxt "lang_welcome_throwAGrenadeWhenOne"
+msgid "Throw a grenade when one is available."
+msgstr "Hoď granát, ak nejaký máš."
+
+#. Welcome page: text
+msgctxt "lang_welcome_throwAMolotovWhenOne"
+msgid "Throw a Molotov when one is available."
+msgstr "Hoď Molotovov koktail, ak nejaký máš."
+
+#. Welcome page: text
+msgctxt "lang_welcome_useKnivesShieldOrYour"
+msgid "Use knives, shield or your selected secondary ability."
+msgstr "Použi nože, štít alebo zvolenú sekundárnu schopnosť."
+
+#. Welcome page: text
+msgctxt "lang_welcome_pickUpANearbyWeapon"
+msgid "Pick up a nearby weapon from the ground."
+msgstr "Zdvihni zo zeme zbraň v blízkosti."
+
+#. Welcome page: box heading
+msgctxt "lang_welcome_gameModes"
+msgid "Game modes"
+msgstr "Herné režimy"
+
+#. Welcome page: text
+msgctxt "lang_welcome_captureTheFlag"
+msgid "Capture the flag"
+msgstr "Dobývanie vlajky"
+
+#. Welcome page: text
+msgctxt "lang_welcome_takeTheEnemyFlagBack"
+msgid "Take the enemy flag back to your own flag pod. Your own flag must be home to score."
+msgstr "Dones nepriateľskú vlajku k svojmu podstavcu. Bod získaš, len ak je tvoja vlajka doma."
+
+#. Welcome page: text
+msgctxt "lang_welcome_teamDeathmatch"
+msgid "Team deathmatch"
+msgstr "Tímový deathmatch"
+
+#. Welcome page: text
+msgctxt "lang_welcome_redAndBlueRaceTo"
+msgid "Red and blue race to the score limit. Work angles together and avoid friendly clustering."
+msgstr "Červení a modrí súperia o limit skóre. Kryte uhly spolu a nezhlukujte sa."
+
+#. Welcome page: text
+msgctxt "lang_welcome_freeForAll"
+msgid "Free for all"
+msgstr "Každý sám za seba"
+
+#. Welcome page: text
+msgctxt "lang_welcome_everyOtherPlayerIsAn"
+msgid "Every other player is an enemy. The first player to the score limit wins."
+msgstr "Všetci ostatní hráči sú nepriatelia. Vyhráva, kto prvý dosiahne limit skóre."
+
+#. Game browser: button
+#. box: 118 px, font 32 px title upper
+#, max-length:8, max-size:118
+msgctxt "lang_browser_refresh"
+msgid "Refresh"
+msgstr "Obnoviť"
+
+#. Game browser: label
+msgctxt "lang_browser_joinPrivateServerByEntering"
+msgid "Join private server by entering a server address and port."
+msgstr "Pripoj sa na súkromný server zadaním adresy a portu servera."
+
+#. Game browser: label
+msgctxt "lang_browser_serverIpAddress"
+msgid "Server IP address"
+msgstr "IP adresa servera"
+
+#. Game browser: text
+msgctxt "lang_browser_ex203011342"
+msgid "ex. 203.0.113.42:3333"
+msgstr "napr. 203.0.113.42:3333"
+
+#. Game browser: label
+msgctxt "lang_browser_serverPassword"
+msgid "Server password"
+msgstr "Heslo servera"
+
+#. Game browser: text
+msgctxt "lang_browser_optional"
+msgid "Optional"
+msgstr "Voliteľné"
+
+#. Game browser: button
+#. box: 182 px, font 32 px title upper
+#, max-length:13, max-size:182
+msgctxt "lang_browser_join"
+msgid "Join"
+msgstr "Pripojiť sa"
+
+#. Game browser: text
+msgctxt "lang_browser_champion"
+msgid "Champion"
+msgstr "Šampión"
+
+#. Game browser: text
+msgctxt "lang_browser_selectAServerAndJoin"
+msgid "Select a server and join a match."
+msgstr "Vyber server a pripoj sa k zápasu."
+
+#. Game browser: label
+msgctxt "lang_browser_servers"
+msgid "Servers"
+msgstr "Servery"
+
+#. Game browser: text
+msgctxt "lang_browser_server"
+msgid "Server"
+msgstr "Server"
+
+#. Game browser: text
+msgctxt "lang_browser_mode"
+msgid "Mode"
+msgstr "Režim"
+
+#. Game browser: text
+msgctxt "lang_browser_ping"
+msgid "Ping"
+msgstr "Ping"
+
+#. Game browser: label
+msgctxt "lang_browser_directConnect"
+msgid "Direct connect"
+msgstr "Priame pripojenie"
+
+#. Game browser: label
+msgctxt "lang_browser_loading"
+msgid "Loading"
+msgstr "Načítava sa"
+
+#. Game browser: label
+msgctxt "lang_browser_empty"
+msgid "Empty"
+msgstr "Prázdny"
+
+#. Game browser: label
+msgctxt "lang_browser_lookingForServers"
+msgid "Looking for servers..."
+msgstr "Hľadám servery..."
+
+#. Game browser: label
+msgctxt "lang_browser_noServersFound"
+msgid "No servers found."
+msgstr "Nenašli sa žiadne servery."
+
+#. Game browser: label
+msgctxt "lang_browser_passwordRequired"
+msgid "Password required"
+msgstr "Vyžaduje sa heslo"
+
+#. Game browser: server row, ping column. {ping} = round-trip time in milliseconds
+msgctxt "lang_browser_pingMs"
+msgid "{ping} ms"
+msgstr "{ping} ms"
+
+#. Game browser: tooltip over a server name. {map} = map name, {ip} = server address, {port} = port number
+msgctxt "lang_browser_serverTooltip"
+msgid "{orange}Map name:{reset} {map}\n{orange}IP:{reset} {ip}\n{orange}Port:{reset} {port}"
+msgstr "{orange}Názov mapy:{reset} {map}\n{orange}IP:{reset} {ip}\n{orange}Port:{reset} {port}"
+
+#. Host game: text
+msgctxt "lang_host_playerScoreLimit"
+msgid "Player score limit"
+msgstr "Limit skóre hráča"
+
+#. Host game: text
+msgctxt "lang_host_teamScoreLimit"
+msgid "Team score limit"
+msgstr "Limit tímového skóre"
+
+#. Host game: text
+msgctxt "lang_host_captureLimit"
+msgid "Capture limit"
+msgstr "Limit dobytí vlajky"
+
+#. Host game: text
+msgctxt "lang_host_normal"
+msgid "Normal"
+msgstr "Normálne"
+
+#. Host game: text
+msgctxt "lang_host_pro"
+msgid "Pro"
+msgstr "Pro"
+
+#. Host game: button
+#. box: 243 px, font 32 px title upper
+#, max-length:18, max-size:243
+msgctxt "lang_host_advancedSettings"
+msgid "Advanced settings"
+msgstr "Ďalšie nastavenia"
+
+#. Host game: checkbox label
+msgctxt "lang_host_respawnAutomaticallyWhenOffPress"
+msgid "Respawn automatically, when off press Shoot to respawn."
+msgstr "Automatický respawn. Ak je vypnutý, respawnneš sa stlačením Streľby."
+
+#. Host game: checkbox label
+msgctxt "lang_host_listInGameBrowser"
+msgid "List in game browser"
+msgstr "Zobraziť v prehliadači hier"
+
+#. Host game: checkbox label
+msgctxt "lang_host_hitsCanDamageTeammates"
+msgid "Hits can damage teammates"
+msgstr "Zásahy môžu zraniť spoluhráčov"
+
+#. Host game: checkbox label
+msgctxt "lang_host_youTakeDamageWhenYou"
+msgid "You take damage when you hit a teammate. This works even when friendly fire is off."
+msgstr "Keď zasiahneš spoluhráča, utrpíš zranenie. Funguje to aj pri vypnutej priateľskej paľbe."
+
+#. Host game: checkbox label
+msgctxt "lang_host_assignPlayersToTeamsAnd"
+msgid "Assign players to teams and rebalance teams that become uneven."
+msgstr "Rozdeliť hráčov do tímov a vyvážiť tímy, ktoré sa stanú nerovnomernými."
+
+#. Host game: button
+#. box: 207 px, font 32 px title upper
+#, max-length:16, max-size:207
+msgctxt "lang_host_startAndJoin"
+msgid "Start and join"
+msgstr "Spustiť a hrať"
+
+#. Host game: status line over the footer
+msgctxt "lang_host_theServerStopsWhenYou"
+msgid "The server stops when you disconnect."
+msgstr "Server sa vypne, keď sa odpojíš."
+
+#. Host game: text
+msgctxt "lang_host_setUpAMatchChoose"
+msgid "Set up a match, choose its maps and decide how players can join."
+msgstr "Nastav zápas, vyber mapy a rozhodni, ako sa hráči môžu pripojiť."
+
+#. Host game: box heading
+msgctxt "lang_host_match"
+msgid "Match"
+msgstr "Zápas"
+
+#. Host game: label
+msgctxt "lang_host_timeLimitMin"
+msgid "Time limit (min)"
+msgstr "Časový limit (min)"
+
+#. Host game: label
+msgctxt "lang_host_ruleset"
+msgid "Ruleset"
+msgstr "Pravidlá"
+
+#. Host game: label
+msgctxt "lang_host_fillSlotsWithBots"
+msgid "Fill slots with bots"
+msgstr "Doplniť voľné miesta botmi"
+
+#. Host game: label
+msgctxt "lang_host_respawnDelayS"
+msgid "Respawn delay (s)"
+msgstr "Oneskorenie respawnu (s)"
+
+#. Host game: label
+msgctxt "lang_host_serverPort"
+msgid "Server port"
+msgstr "Port servera"
+
+#. Host game: label
+msgctxt "lang_host_teamRules"
+msgid "Team rules"
+msgstr "Tímové pravidlá"
+
+#. Host game: box heading
+msgctxt "lang_host_mapRotation"
+msgid "Map rotation"
+msgstr "Rotácia máp"
+
+#. Host game: box heading
+msgctxt "lang_host_session"
+msgid "Session"
+msgstr "Relácia"
+
+#. Host game: label
+msgctxt "lang_host_gameName"
+msgid "Game name"
+msgstr "Názov hry"
+
+#. Host game: label
+msgctxt "lang_host_maxPlayer"
+msgid "Max player"
+msgstr "Max. hráčov"
+
+#. Host game: label
+msgctxt "lang_host_password"
+msgid "Password"
+msgstr "Heslo"
+
+#. Map editor page: text
+msgctxt "lang_editor_filterByName"
+msgid "Filter by name"
+msgstr "Filtrovať podľa názvu"
+
+#. Map editor page: button
+#. box: 182 px, font 32 px title upper
+#, max-length:14, max-size:182
+msgctxt "lang_editor_openMap"
+msgid "Open map"
+msgstr "Otvoriť mapu"
+
+#. Map editor page: button
+#. box: 142 px, font 32 px title upper
+#, max-length:11, max-size:142
+msgctxt "lang_editor_newMap"
+msgid "New map"
+msgstr "Nová mapa"
+
+#. Map editor page: text
+msgctxt "lang_editor_createABlankMapOr"
+msgid "Create a blank map or open an installed map to edit."
+msgstr "Vytvor prázdnu mapu alebo otvor nainštalovanú mapu a uprav ju."
+
+#. Map editor page: label
+msgctxt "lang_editor_installedMaps"
+msgid "Installed maps"
+msgstr "Nainštalované mapy"
+
+#. Map editor page: label
+msgctxt "lang_editor_mapPreview"
+msgid "Map preview"
+msgstr "Náhľad mapy"
+
+#. Map editor page: label
+msgctxt "lang_editor_author"
+msgid "Author"
+msgstr "Autor"
+
+#. Map editor page: label
+msgctxt "lang_editor_unknown"
+msgid "Unknown"
+msgstr "Neznáme"
+
+#. Map editor page: label
+msgctxt "lang_editor_size"
+msgid "Size"
+msgstr "Veľkosť"
+
+#. Map editor page: map preview, size value. {width}, {height} = map size in tiles
+msgctxt "lang_editor_sizeTiles"
+msgid "{width} x {height} tiles"
+msgstr "{width} x {height} dlaždíc"
+
+#. Map editor: button
+#. box: 63 px, font 32 px title upper
+#, max-length:4, max-size:63
+msgctxt "lang_editor_file"
+msgid "File"
+msgstr "Súbor"
+
+#. Map editor: button
+#. box: 139 px, font 32 px title upper
+#, max-length:10, max-size:139
+msgctxt "lang_editor_exitEditor"
+msgid "Exit editor"
+msgstr "Zavrieť"
+
+#. Map editor: button
+#. box: 119 px, font 29 px title
+#, max-length:9, max-size:119
+msgctxt "lang_editor_terrain"
+msgid "Terrain"
+msgstr "Terén"
+
+#. Map editor: button
+#. box: 140 px, font 29 px title
+#, max-length:11, max-size:140
+msgctxt "lang_editor_gameplay"
+msgid "Gameplay"
+msgstr "Herné prvky"
+
+#. Map editor: button
+#. box: 166 px, font 29 px title
+#, max-length:13, max-size:166
+msgctxt "lang_editor_mapSettings"
+msgid "Map settings"
+msgstr "Nastavenia"
+
+#. Map editor: button
+msgctxt "lang_editor_clearMap"
+msgid "Clear map"
+msgstr "Vymazať mapu"
+
+#. Map editor: text
+msgctxt "lang_editor_flattenToGround"
+msgid "Flatten to ground"
+msgstr "Zarovnať so zemou"
+
+#. Map editor: text
+msgctxt "lang_editor_paintTerrainTexture"
+msgid "Paint terrain texture"
+msgstr "Maľovať textúru terénu"
+
+#. Map editor: text
+msgctxt "lang_editor_wallHeight1"
+msgid "Wall height 1"
+msgstr "Výška steny 1"
+
+#. Map editor: text
+msgctxt "lang_editor_wallHeight2"
+msgid "Wall height 2"
+msgstr "Výška steny 2"
+
+#. Map editor: text
+msgctxt "lang_editor_wallHeight3"
+msgid "Wall height 3"
+msgstr "Výška steny 3"
+
+#. Map editor: text
+msgctxt "lang_editor_wallHeight4"
+msgid "Wall height 4"
+msgstr "Výška steny 4"
+
+#. Map editor: text
+msgctxt "lang_editor_wallHeight5"
+msgid "Wall height 5"
+msgstr "Výška steny 5"
+
+#. Map editor: text
+msgctxt "lang_editor_decoration"
+msgid "Decoration"
+msgstr "Dekorácia"
+
+#. Map editor: text
+msgctxt "lang_editor_sharedSpawn"
+msgid "Shared spawn"
+msgstr "Spoločný spawn"
+
+#. Map editor: text
+msgctxt "lang_editor_blueSpawn"
+msgid "Blue spawn"
+msgstr "Modrý spawn"
+
+#. Map editor: text
+msgctxt "lang_editor_redSpawn"
+msgid "Red spawn"
+msgstr "Červený spawn"
+
+#. Map editor: text
+msgctxt "lang_editor_blueFlag"
+msgid "Blue flag"
+msgstr "Modrá vlajka"
+
+#. Map editor: text
+msgctxt "lang_editor_redFlag"
+msgid "Red flag"
+msgstr "Červená vlajka"
+
+#. Map editor: text
+msgctxt "lang_editor_bombSite1"
+msgid "Bomb site 1"
+msgstr "Miesto bomby 1"
+
+#. Map editor: text
+msgctxt "lang_editor_bombSite2"
+msgid "Bomb site 2"
+msgstr "Miesto bomby 2"
+
+#. Map editor: text
+msgctxt "lang_editor_insertARow"
+msgid "Insert a row"
+msgstr "Vložiť riadok"
+
+#. Map editor: text
+msgctxt "lang_editor_insertAColumn"
+msgid "Insert a column"
+msgstr "Vložiť stĺpec"
+
+#. Map editor: text
+msgctxt "lang_editor_removeARow"
+msgid "Remove a row"
+msgstr "Odstrániť riadok"
+
+#. Map editor: text
+msgctxt "lang_editor_removeAColumn"
+msgid "Remove a column"
+msgstr "Odstrániť stĺpec"
+
+#. Map editor: text
+msgctxt "lang_editor_new"
+msgid "New"
+msgstr "Nový"
+
+#. Map editor: text
+msgctxt "lang_editor_open"
+msgid "Open"
+msgstr "Otvoriť"
+
+#. Map editor: text
+msgctxt "lang_editor_save"
+msgid "Save"
+msgstr "Uložiť"
+
+#. Map editor: text
+msgctxt "lang_editor_saveAs"
+msgid "Save as"
+msgstr "Uložiť ako"
+
+#. Map editor: label
+msgctxt "lang_editor_pan"
+msgid "Pan"
+msgstr "Posun"
+
+#. Map editor: text
+msgctxt "lang_editor_leftFloorPlateOrWall"
+msgid "Left: floor plate or wall top"
+msgstr "Ľavé: podlahová platňa alebo vrch steny"
+
+#. Map editor: text
+msgctxt "lang_editor_rightFloorDecalOrWall"
+msgid "Right: floor decal or wall side"
+msgstr "Pravé: obtlačok na podlahe alebo bok steny"
+
+#. Map editor: text
+msgctxt "lang_editor_shiftLeftWallTopProp"
+msgid "Shift + left: wall-top prop"
+msgstr "Shift + ľavé: predmet na vrchu steny"
+
+#. Map editor: text
+msgctxt "lang_editor_ctrlLeftWallSpray"
+msgid "Ctrl + left: wall spray"
+msgstr "Ctrl + ľavé: sprej na stenu"
+
+#. Map editor: text
+msgctxt "lang_editor_shiftRightBackToAutomatic"
+msgid "Shift + right: back to automatic"
+msgstr "Shift + pravé: späť na automatiku"
+
+#. Map editor: label
+msgctxt "lang_editor_mapLook"
+msgid "Map look"
+msgstr "Vzhľad mapy"
+
+#. Map editor: label
+msgctxt "lang_editor_mapSize"
+msgid "Map size"
+msgstr "Veľkosť mapy"
+
+#. Map editor dialog: message box
+msgctxt "lang_editorDialog_invalidMapName"
+msgid "Invalid map name!"
+msgstr "Neplatný názov mapy!"
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_115LettersDigitsOr"
+msgid "1-15 letters, digits, _ - or spaces inside."
+msgstr "1-15 písmen, číslic, _ - alebo medzier vnútri."
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_notConPrnAuxNul"
+msgid "Not CON, PRN, AUX, NUL, COM1-9, LPT1-9."
+msgstr "Nie CON, PRN, AUX, NUL, COM1-9, LPT1-9."
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_otherPlayersCanTDownload"
+msgid "Other players can't download other names."
+msgstr "Iní hráči si mapy s inými názvami nestiahnu."
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_warning"
+msgid "Warning!"
+msgstr "Upozornenie!"
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_yourCurrentMapWasnT"
+msgid "Your current map wasn't saved yet."
+msgstr "Tvoja aktuálna mapa ešte nebola uložená."
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_wouldYouLikeToSave"
+msgid "Would you like to save it first?"
+msgstr "Chceš ju najprv uložiť?"
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_mapWithThisNameAlready"
+msgid "Map with this name already exists."
+msgstr "Mapa s týmto názvom už existuje."
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_doYouWantToOverwrite"
+msgid "Do you want to overwrite?"
+msgstr "Chceš ju prepísať?"
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_createNewMap"
+msgid "Create New Map"
+msgstr "Vytvoriť novú mapu"
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_authorName"
+msgid "Author name:"
+msgstr "Meno autora:"
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_authorNameMaximum24Characters"
+msgid "Author name (maximum 24 characters)"
+msgstr "Meno autora (najviac 24 znakov)"
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_mapName"
+msgid "Map name:"
+msgstr "Názov mapy:"
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_mapNameMaximum15Characters"
+msgid "Map name (maximum 15 characters). You can leave it blank and use \"Save As\" later."
+msgstr "Názov mapy (najviac 15 znakov). Môžeš ho nechať prázdny a neskôr použiť \"Uložiť ako\"."
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_mapWidth"
+msgid "Map width:"
+msgstr "Šírka mapy:"
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_widthOfTheMap16"
+msgid "Width of the map [16; 64]. You can change the maps size later."
+msgstr "Šírka mapy [16; 64]. Veľkosť mapy môžeš neskôr zmeniť."
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_mapHeight"
+msgid "Map height:"
+msgstr "Výška mapy:"
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_heightOfTheMap16"
+msgid "Height of the map [16; 64]. You can change the maps size later."
+msgstr "Výška mapy [16; 64]. Veľkosť mapy môžeš neskôr zmeniť."
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_create"
+msgid "Create"
+msgstr "Vytvoriť"
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_mapWithThisNameAlready2"
+msgid "Map with this name already exists!"
+msgstr "Mapa s týmto názvom už existuje!"
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_ifYouWantToOpen"
+msgid "If you want to open the existing map,"
+msgstr "Ak chceš otvoriť existujúcu mapu,"
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_chooseFileOpen"
+msgid "choose File -> Open."
+msgstr "zvoľ Súbor -> Otvoriť."
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_openExistingMap"
+msgid "Open Existing Map"
+msgstr "Otvoriť existujúcu mapu"
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_map"
+msgid "Map:"
+msgstr "Mapa:"
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_author"
+msgid "Author: "
+msgstr "Autor: "
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_size"
+msgid "Size: "
+msgstr "Veľkosť: "
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_preview"
+msgid "Preview"
+msgstr "Náhľad"
+
+#. Map editor dialog: message box
+msgctxt "lang_editorDialog_error"
+msgid "Error!"
+msgstr "Chyba!"
+
+#. Map editor dialog: message box
+msgctxt "lang_editorDialog_thisMapFileIsInvalid"
+msgid "This map file is invalid or corrupt."
+msgstr "Tento súbor mapy je neplatný alebo poškodený."
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_saveMapAs"
+msgid "Save Map As"
+msgstr "Uložiť mapu ako"
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_author2"
+msgid "Author:"
+msgstr "Autor:"
+
+#. Map editor dialog: message box
+msgctxt "lang_editorDialog_youForgotToEnterThe"
+msgid "You forgot to enter the file name."
+msgstr "Chýba názov súboru. Zadaj ho."
+
+#. Map editor: top left over the map. {x}, {y} = tile under the mouse
+msgctxt "lang_editor_cursorTile"
+msgid "Cursor tile {x}, {y}"
+msgstr "Políčko pod kurzorom {x}, {y}"
+
+#. Map editor dialog: Open and Save As, map details. {author} = map author name
+msgctxt "lang_editorDialog_authorValue"
+msgid "Author: {author}"
+msgstr "Autor: {author}"
+
+#. Map editor dialog: Open and Save As, map details. {width}, {height} = map size in tiles
+msgctxt "lang_editorDialog_sizeValue"
+msgid "Size: {width}x{height}"
+msgstr "Veľkosť: {width}x{height}"
+
+#. In match: event feed line. {player} = player who captured the flag
+msgctxt "lang_hud_redTeamScores"
+msgid "{red}{player} {reset}scores for the Red team!"
+msgstr "{red}{player} {reset}skóruje za červený tím!"
+
+#. In match: event feed line. {player} = player who captured the flag
+msgctxt "lang_hud_blueTeamScores"
+msgid "{blue}{player} {reset}scores for the Blue team!"
+msgstr "{blue}{player} {reset}skóruje za modrý tím!"
+
+#. In match: event feed line when a vote ends
+msgctxt "lang_hud_votePassed"
+msgid "{yellow}Vote passed"
+msgstr "{yellow}Hlasovanie prešlo"
+
+#. In match: event feed line when a vote ends
+msgctxt "lang_hud_voteFailed"
+msgid "{yellow}Vote failed"
+msgstr "{yellow}Hlasovanie neprešlo"
+
+#. In-match menu: button that closes the menu, next to the menu key. Shown upper-case
+msgctxt "lang_match_resume"
+msgid "Resume"
+msgstr "Pokračovať"
+
+#. In-match menu: button
+msgctxt "lang_match_mainMenu"
+msgid "Main menu"
+msgstr "Hlavné menu"
+
+#. In-match menu: label
+msgctxt "lang_match_joiningIsClosed"
+msgid "Joining is closed"
+msgstr "Pripájanie je uzavreté"
+
+#. In-match menu: label
+msgctxt "lang_match_serverAutoBalancesTeams"
+msgid "Server auto-balances teams"
+msgstr "Server automaticky vyvažuje tímy"
+
+#. In-match menu: label
+msgctxt "lang_match_primaryWeapon"
+msgid "Primary weapon"
+msgstr "Hlavná zbraň"
+
+#. In-match menu: label
+msgctxt "lang_match_forYourNextSpawn"
+msgid "For your next spawn"
+msgstr "Pri ďalšom respawne"
+
+#. In-match menu: label
+msgctxt "lang_match_secondaryAbility"
+msgid "Secondary ability"
+msgstr "Vedľajšia schopnosť"
+
+#. In-match menu: text
+msgctxt "lang_match_autoAssignTeam"
+msgid "Auto assign team"
+msgstr "Automatický výber"
+
+#. In-match menu: text
+msgctxt "lang_match_joinBlueTeam"
+msgid "Join blue team"
+msgstr "Do modrého tímu"
+
+#. In-match menu: text
+msgctxt "lang_match_joinRedTeam"
+msgid "Join red team"
+msgstr "Do červeného tímu"
+
+#. In-match menu: text
+msgctxt "lang_match_spectate"
+msgid "Spectate"
+msgstr "Sledovať"
+
+#. In-match menu: under the mode title. {map} = map name, {author} = map author
+msgctxt "lang_match_mapBy"
+msgid "{map} by {author}"
+msgstr "{map} od {author}"
+
+#. HUD: label
+msgctxt "lang_hud_yourScore"
+msgid "Your score"
+msgstr "Tvoje skóre"
+
+#. HUD: label
+msgctxt "lang_hud_health"
+msgid "Health"
+msgstr "Zdravie"
+
+#. HUD: text
+msgctxt "lang_hud_chaingunHeat"
+msgid "Chaingun heat"
+msgstr "Teplota rotačného guľometu"
+
+#. HUD: text
+msgctxt "lang_hud_reload"
+msgid "Reload"
+msgstr "Nabíjanie"
+
+#. HUD: label
+msgctxt "lang_hud_team"
+msgid "[Team] "
+msgstr "[Tím] "
+
+#. HUD: label
+msgctxt "lang_hud_all"
+msgid "[All] "
+msgstr "[Všetci] "
+
+#. HUD: centre line while dead. {key} = name of the Fire key, e.g. Mouse1
+msgctxt "lang_hud_pressToSpawn"
+msgid "Press {key} to spawn"
+msgstr "Stlač {key} a respawnuj sa"
+
+#. HUD: score box, under the leader's score. {player} = leading player's name
+msgctxt "lang_hud_leader"
+msgid "Leader: {player}"
+msgstr "Vedie: {player}"
+
+#. Scoreboard: column heading: text
+msgctxt "lang_scoreboard_kills"
+msgid "Kills"
+msgstr "Zabitia"
+
+#. Scoreboard: column heading: text
+msgctxt "lang_scoreboard_death"
+msgid "Death"
+msgstr "Smrti"
+
+#. Scoreboard: column heading: text
+msgctxt "lang_scoreboard_damage"
+msgid "Damage"
+msgstr "Poškodenie"
+
+#. Scoreboard: column heading: text
+msgctxt "lang_scoreboard_retrn"
+msgid "Retrn"
+msgstr "Vrát."
+
+#. Scoreboard: column heading: text
+msgctxt "lang_scoreboard_caps"
+msgid "Caps"
+msgstr "Dobytia"
+
+#. Dialog: text
+msgctxt "lang_dialog_quitGame"
+msgid "Quit game?"
+msgstr "Ukončiť hru?"
+
+#. Dialog: text
+msgctxt "lang_dialog_createMap"
+msgid "Create map"
+msgstr "Vytvoriť mapu"
+
+#. Dialog: label
+msgctxt "lang_dialog_mapName"
+msgid "Map name"
+msgstr "Názov mapy"
+
+#. Dialog: label
+msgctxt "lang_dialog_enter1664TilesFor"
+msgid "Enter 16-64 tiles for each side."
+msgstr "Pre každú stranu zadaj 16-64 dlaždíc."
+
+#. Dialog: label
+msgctxt "lang_dialog_width"
+msgid "Width"
+msgstr "Šírka"
+
+#. Dialog: label
+msgctxt "lang_dialog_height"
+msgid "Height"
+msgstr "Výška"
+
+#. Password dialog: first line. {server} = the server's name
+msgctxt "lang_dialog_enterPassword"
+msgid "Enter the password to join {server}."
+msgstr "Zadaj heslo pre server {server}."
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_fracturedPorcelain"
+msgid "Fractured Porcelain"
+msgstr "Prasknutý porcelán"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_redlineBrow"
+msgid "Redline Brow"
+msgstr "Červené obočie"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_salvagedJaw"
+msgid "Salvaged Jaw"
+msgstr "Šrotová čeľusť"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_amberObsidian"
+msgid "Amber Obsidian"
+msgstr "Jantárový obsidián"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_tungstenGoggles"
+msgid "Tungsten Goggles"
+msgstr "Volfrámové okuliare"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_veteranIron"
+msgid "Veteran Iron"
+msgstr "Veteránske železo"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_ivorySerenity"
+msgid "Ivory Serenity"
+msgstr "Slonovinový pokoj"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_neonTemple"
+msgid "Neon Temple"
+msgstr "Neónové spánky"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_tripleAperture"
+msgid "Triple Aperture"
+msgstr "Trojitá clona"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_halfLit"
+msgid "Half-Lit"
+msgstr "Pološero"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_furnaceFrown"
+msgid "Furnace Frown"
+msgstr "Zamračená pec"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_pressureMask"
+msgid "Pressure Mask"
+msgstr "Tlaková maska"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_crosshairEye"
+msgid "Crosshair Eye"
+msgstr "Zameriavacie oko"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_copperSmile"
+msgid "Copper Smile"
+msgstr "Medený úsmev"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_twinShutters"
+msgid "Twin Shutters"
+msgstr "Dvojité clony"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_porcelainFault"
+msgid "Porcelain Fault"
+msgstr "Porcelánová trhlina"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_brassMonocle"
+msgid "Brass Monocle"
+msgstr "Mosadzný monokel"
+
+#. Map editor: Map settings, map look (theme) name in a cycle field: text
+msgctxt "lang_theme_wasteland"
+msgid "Wasteland"
+msgstr "Pustatina"
+
+#. Map editor: Map settings, map look (theme) name in a cycle field: text
+msgctxt "lang_theme_foundry"
+msgid "Foundry"
+msgstr "Zlievareň"
+
+#. Map editor: Map settings, map look (theme) name in a cycle field: text
+msgctxt "lang_theme_winterComing"
+msgid "Winter Coming"
+msgstr "Zima sa blíži"
+
+#. Map editor: Map settings, map look (theme) name in a cycle field: text
+msgctxt "lang_theme_scrapDeck"
+msgid "Scrap Deck"
+msgstr "Šrotová paluba"
+
+#. Weapon or secondary ability name: HUD, in-match menu, kill feed
+msgctxt "lang_weapon_popupKnives"
+msgid "Popup Knives"
+msgstr "Vystreľovacie nože"
+
+#. Weapon or secondary ability name: HUD, in-match menu, kill feed
+msgctxt "lang_weapon_nukeBot"
+msgid "Nuke Bot"
+msgstr "Jadrový bot"
+
+#. Weapon or secondary ability name: HUD, in-match menu, kill feed
+msgctxt "lang_weapon_photonRifle"
+msgid "Photon Rifle"
+msgstr "Fotónová puška"
+
+#. Weapon or secondary ability name: HUD, in-match menu, kill feed
+msgctxt "lang_weapon_flameThrower"
+msgid "Flame Thrower"
+msgstr "Plameňomet"
+
+#. Weapon or secondary ability name: HUD, in-match menu, kill feed
+msgctxt "lang_weapon_instantShield"
+msgid "Instant Shield"
+msgstr "Okamžitý štít"
+
+#. Weapon or secondary ability name: HUD, in-match menu, kill feed
+msgctxt "lang_weapon_miniBot"
+msgid "Mini Bot"
+msgstr "Minibot"
+
+#. Appearance page: label
+msgctxt "lang_appearance_chooseYourName"
+msgid "Choose your name"
+msgstr "Vyber si meno"
+
+#. Appearance page: text
+msgctxt "lang_appearance_chooseTheNameAndSkin"
+msgid "Choose the name and skin other players see in matches."
+msgstr "Vyber si meno a skin, ktoré uvidia ostatní hráči v zápasoch."
+
+#. Appearance page: label
+msgctxt "lang_appearance_skin"
+msgid "Skin"
+msgstr "Skin"
+
+#. Appearance page: label
+msgctxt "lang_appearance_skinPreview"
+msgid "Skin preview"
+msgstr "Náhľad skinu"
+
+#. Appearance page: field under the face cards that cycles pages; {page} and {pages} are numbers
+msgctxt "lang_appearance_page"
+msgid "Page {page} of {pages}"
+msgstr "Strana {page} z {pages}"
+
+#. In match, top right, blinking while a vote runs; {seconds} counts down. Short, all caps is fine
+msgctxt "lang_hud_voting"
+msgid "VOTING : {seconds}"
+msgstr "HLASOVANIE : {seconds}"
+
+#. In match, top right, after you voted; {player} started it, {vote} is the console command voted on (do not translate it), {yes}/{no} are counts
+msgctxt "lang_hud_voteCast"
+msgid "{yellow}{player} casted a vote:\n{reset}\"{vote}\"\n{green}Yes: {yes}\n{red}No: {no}"
+msgstr "{yellow}Hlasovanie od {player}:\n{reset}\"{vote}\"\n{green}Áno: {yes}\n{red}Nie: {no}"
+
+#. In match, top right, before you voted; {player} started it, {vote} is the console command voted on (do not translate it), {yes}/{no} are counts; keep [F1] and [F2] as they are (keyboard keys)
+msgctxt "lang_hud_voteCastKeys"
+msgid "{yellow}{player} casted a vote:\n{reset}\"{vote}\"\n{green}[F1] Yes: {yes}\n{red}[F2] No: {no}"
+msgstr "{yellow}Hlasovanie od {player}:\n{reset}\"{vote}\"\n{green}[F1] Áno: {yes}\n{red}[F2] Nie: {no}"
+
+#. Options > Controls: shown in a key binding field while it waits for a key press. Short, all caps is fine
+msgctxt "lang_options_hitKey"
+msgid "{red}HIT KEY"
+msgstr "{red}STLAČ KLÁVES"
+
+#. In match and menus, top right corner when the show-stats option is on; {fps} is frames per second
+msgctxt "lang_hud_fps"
+msgid "FPS : {fps}"
+msgstr "FPS : {fps}"
+
+#. Chat line (console and chat box in match): a message from the server itself; {text} is one of the lang_server_*
+#. texts, already translated
+msgctxt "lang_server_says"
+msgid "Server: {text}"
+msgstr "Server: {text}"
+
+#. Chat line sent by the server to one player whose ping stayed above the server's limit; the player is moved to the
+#. spectators
+msgctxt "lang_server_maxPing"
+msgid "Ping too high, moved to spectators"
+msgstr "Príliš vysoký ping, presun medzi divákov"
+
+#. Chat line to everyone: the anti-cheat kicked {player} (a player name); {reason} is the rule's English id, e.g.
+#. "speed", "flood": keep it as is
+msgctxt "lang_server_kickedAntiCheat"
+msgid "{player} was kicked by the anti-cheat ({reason})"
+msgstr "Vyhodenie anticheatom: {player} ({reason})"
+
+#. Chat line to everyone: {player} (a player name) was kicked for spawning with a weapon the server doesn't allow
+msgctxt "lang_server_kickedWeapon"
+msgid "{player} was kicked for an invalid weapon"
+msgstr "Vyhodenie za nepovolenú zbraň: {player}"

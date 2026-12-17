@@ -268,7 +268,13 @@ if(TARGET zeven_client)
     "body=${CMAKE_CURRENT_SOURCE_DIR}/data/BarlowSemiCondensed-Medium-subset.ttf"
     "body-strong=${CMAKE_CURRENT_SOURCE_DIR}/data/BarlowSemiCondensed-SemiBold-subset.ttf")
   file(GLOB BV2_SHIPPED_PO CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/content/languages/*.po")
-  add_test(NAME box_fit COMMAND test_box_fit "${CMAKE_SOURCE_DIR}/content/languages/en.pot" ${BV2_BOX_FIT_FONTS} -- ${BV2_SHIPPED_PO})
+  # ROBO-356: minus the overruns the owner accepted (data/box-fit-accepted.po); a changed or stale entry fails
+  add_test(NAME box_fit COMMAND test_box_fit "${CMAKE_SOURCE_DIR}/content/languages/en.pot" ${BV2_BOX_FIT_FONTS}
+    --accepted "${CMAKE_CURRENT_SOURCE_DIR}/data/box-fit-accepted.po" -- ${BV2_SHIPPED_PO})
+  add_test(NAME box_fit_stale COMMAND test_box_fit "${CMAKE_SOURCE_DIR}/content/languages/en.pot" ${BV2_BOX_FIT_FONTS}
+    --accepted "${CMAKE_CURRENT_SOURCE_DIR}/data/box-fit-accepted-stale.po" -- "${CMAKE_SOURCE_DIR}/content/languages/ro.po")
+  set_tests_properties(box_fit_stale PROPERTIES
+    PASS_REGULAR_EXPRESSION "FAIL: ro.po: lang_editor_file is .*accepted overrun ro.po lang_editor_file matches no text.*accepted overrun ro.po lang_nope matches no text")
   add_test(NAME box_fit_qps COMMAND test_box_fit "${CMAKE_SOURCE_DIR}/content/languages/en.pot" ${BV2_BOX_FIT_FONTS} --
     "${CMAKE_CURRENT_SOURCE_DIR}/data/qps.po")
   set_tests_properties(box_fit_qps PROPERTIES PASS_REGULAR_EXPRESSION "FAIL: qps.po: ")

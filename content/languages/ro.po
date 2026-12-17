@@ -1,0 +1,2325 @@
+# Machine-translated by tools/lang-translate.py (ROBO-321); edit freely; the next run keeps every text without a fuzzy flag.
+msgid ""
+msgstr ""
+"Language: ro\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < 20)) ? 1 : 2);\n"
+"X-Machine-Translation: claude-opus-5-5 + Codex, 2026-12-17\n"
+"X-Translation-Notes: Codex completed 40 missing editor strings after Claude quota; back-translation and native spot check not performed; owner accepted translations.\n"
+"X-Source-Review: Codex, 2026-12-17, compared 40 quota-interrupted entries with English; native spot check not performed; owner accepted translations.\n"
+"X-Fuzzy-Review: Codex, 2026-12-17, reviewed 5 flagged entries against English, glossary and measured layout; native spot check not performed; owner accepted translations.\n"
+"X-Translation-Status: accepted-final\n"
+"X-Owner-Acceptance: Piotr, 2026-12-17; all translations accepted as finished, including 21 former fuzzy entries and known width/register issues; native and runtime QA not claimed.\n"
+
+#. The game's name, window title. Never translate it (glossary: do-not-translate)
+msgctxt "lang_gameName"
+msgid "Robo Violence 2"
+msgstr "Robo Violence 2"
+
+#. Weapon name (kill feed, weapon pick-up, HUD). Keep it short; see glossary
+msgctxt "lang_dualMachineGun"
+msgid "Dual Machine Gun"
+msgstr "Mitralieră dublă"
+
+#. Weapon name (kill feed, weapon pick-up, HUD). See glossary
+msgctxt "lang_subMachineGun"
+msgid "Sub Machine Gun"
+msgstr "Pistol-mitralieră"
+
+#. Weapon name: a rotary chain gun (kill feed, HUD). See glossary
+msgctxt "lang_changGun"
+msgid "Chain Gun"
+msgstr "Mitralieră rotativă"
+
+#. Weapon name (kill feed, HUD). See glossary
+msgctxt "lang_shotgun"
+msgid "Shotgun"
+msgstr "Pușcă cu alice"
+
+#. Weapon name (kill feed, HUD). See glossary
+msgctxt "lang_sniper"
+msgid "Sniper Rifle"
+msgstr "Pușcă cu lunetă"
+
+#. Weapon name: rocket launcher (kill feed, HUD). See glossary
+msgctxt "lang_bazooka"
+msgid "Bazooka"
+msgstr "Bazooka"
+
+#. Weapon name: hand grenade, thrown with its own key (kill feed, HUD). See glossary
+msgctxt "lang_grenade"
+msgid "Grenade"
+msgstr "Grenadă"
+
+#. Weapon name: flamethrower / fire from a molotov cocktail (kill feed). See glossary
+msgctxt "lang_flame"
+msgid "Flame"
+msgstr "Flacără"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Team choice button: the game picks the team for you
+msgctxt "lang_autoAssignTeam"
+msgid "Auto-assign Team"
+msgstr "Echipă automată"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Team choice button
+msgctxt "lang_joinBlueTeam"
+msgid "Join Blue Team"
+msgstr "Alătură-te echipei albastre"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Team choice button
+msgctxt "lang_joinRedTeam"
+msgid "Join Red Team"
+msgstr "Alătură-te echipei roșii"
+
+#. Chat line prefix for a spectator, shown in brackets: (Spectator) Name: text
+msgctxt "lang_spectator"
+msgid "Spectator"
+msgstr "Spectator"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Button that returns to the main menu
+msgctxt "lang_mainMenu"
+msgid "Main Menu"
+msgstr "Meniu principal"
+
+#. In-match menu (Esc) button: leave the server and return to the main menu
+#. box: 195 px, font 32 px title upper
+#, max-length:14, max-size:195
+msgctxt "lang_disconnect"
+msgid "Disconnect"
+msgstr "Deconectează"
+
+#. Console line when the server drops the connection
+msgctxt "lang_serverDisconnected"
+msgid "Server disconnected"
+msgstr "Serverul s-a deconectat"
+
+#. Chat line prefix for a dead player's message, in brackets as written
+msgctxt "lang_dead"
+msgid "(Dead)"
+msgstr "(Mort)"
+
+#. Team chat prefix in brackets, (Team) Name: text, and the heading of the team picker in the in-match menu
+msgctxt "lang_team"
+msgid "Team"
+msgstr "Echipă"
+
+#. Event feed: a player joined the server. {player} is a name
+msgctxt "lang_joinedTheGame"
+msgid "{player}{reset} joined the game"
+msgstr "{player}{reset} a intrat în joc"
+
+#. Event feed: a player left the server. {player} is a name
+msgctxt "lang_playerDisconnected"
+msgid "{player}{reset} disconnected"
+msgstr "{player}{reset} s-a deconectat"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Generic word for a player
+msgctxt "lang_player"
+msgid "Player"
+msgstr "Jucător"
+
+#. Event feed: a player renamed. {oldName} and {newName} are player names; no gendered pronoun
+msgctxt "lang_playerChangedHisNameFor"
+msgid "{oldName}{reset} is now {newName}"
+msgstr "{oldName}{reset} se numește acum {newName}"
+
+#. Event feed in Capture the Flag: a blue player brought the blue flag back to base. {player} is a name
+msgctxt "lang_returnBlueFlag"
+msgid "{blue}{player}{reset} returned the blue flag"
+msgstr "{blue}{player}{reset} a readus steagul albastru"
+
+#. Event feed in Capture the Flag: a red player brought the red flag back to base. {player} is a name
+msgctxt "lang_returnRedFlag"
+msgid "{red}{player}{reset} returned the red flag"
+msgstr "{red}{player}{reset} a readus steagul roșu"
+
+#. Event feed in Capture the Flag: a red player picked up the enemy (blue) flag. {player} is a name
+msgctxt "lang_tookBlueFlag"
+msgid "{red}{player}{reset} took the blue flag"
+msgstr "{red}{player}{reset} a luat steagul albastru"
+
+#. Event feed in Capture the Flag: a blue player picked up the enemy (red) flag. {player} is a name
+msgctxt "lang_tookRedFlag"
+msgid "{blue}{player}{reset} took the red flag"
+msgstr "{blue}{player}{reset} a luat steagul roșu"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Announcement when red captures a flag
+msgctxt "lang_redScore"
+msgid "Red team scores!"
+msgstr "Echipa roșie înscrie!"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Announcement when blue captures a flag
+msgctxt "lang_blueScore"
+msgid "Blue team scores!"
+msgstr "Echipa albastră înscrie!"
+
+#. Loading screen: shown alone while the game or a map loads. Shown upper-case
+msgctxt "lang_loading"
+msgid "Loading"
+msgstr "Se încarcă"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. HUD state while the weapon reloads
+msgctxt "lang_reloading"
+msgid "Reloading"
+msgstr "Reîncărcare"
+
+#. HUD while dead: countdown to respawn. {minutes}:{seconds} is a clock, keep the colon
+msgctxt "lang_spawnIn"
+msgid "Spawn in {minutes}:{seconds}"
+msgstr "Reapari în {minutes}:{seconds}"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. HUD while dead. {key} is a key name such as Space
+msgctxt "lang_pressToRespawn"
+msgid "Press use key [{key}] to respawn"
+msgstr "Apasă tasta de folosire [{key}] ca să reapari"
+
+#. Large centre banner at the end of a round, shown in capitals
+msgctxt "lang_blueTeamWin"
+msgid "BLUE TEAM WINS"
+msgstr "ECHIPA ALBASTRĂ CÂȘTIGĂ"
+
+#. Large centre banner at the end of a round, shown in capitals
+msgctxt "lang_redTeamWin"
+msgid "RED TEAM WINS"
+msgstr "ECHIPA ROȘIE CÂȘTIGĂ"
+
+#. Large centre banner when a round ends tied, shown in capitals
+msgctxt "lang_roundDraw"
+msgid "ROUND DRAW"
+msgstr "RUNDĂ EGALĂ"
+
+#. Large centre banner while the server loads the next map, shown in capitals
+msgctxt "lang_changingMap"
+msgid "CHANGING MAP"
+msgstr "SE SCHIMBĂ HARTA"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Mode name in capitals (Free for All). See glossary
+msgctxt "lang_deathmatchC"
+msgid "DEATHMATCH"
+msgstr "DEATHMATCH"
+
+#. Mode rules line in the in-match menu for Free for All: highest score wins
+msgctxt "lang_deathmatchD"
+msgid "The player with the highest scores wins!"
+msgstr "Câștigă jucătorul cu cel mai mare scor!"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Mode name in capitals. See glossary
+msgctxt "lang_teamDeathmatchC"
+msgid "TEAM DEATHMATCH"
+msgstr "DEATHMATCH PE ECHIPE"
+
+#. Mode rules line in the in-match menu for Team Deathmatch: the team with the most points wins
+msgctxt "lang_teamDeathmatchD"
+msgid "The team with the highest scores wins!"
+msgstr "Echipa cu cel mai mare scor câștigă!"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Mode name in capitals. See glossary
+msgctxt "lang_captureTheFlagC"
+msgid "CAPTURE THE FLAG"
+msgstr "CAPTUREAZĂ STEAGUL"
+
+#. Mode rules line in the in-match menu for Capture the Flag
+msgctxt "lang_captureTheFlagD"
+msgid "Capture the enemy's flag and return it to yours!"
+msgstr "Capturează steagul inamic și adu-l la baza ta!"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Name of a removed bomb mode; a pun on a famous shooter. Translate loosely or keep
+msgctxt "lang_counterBaboristC"
+msgid "COUNTER BABORIST"
+msgstr "COUNTER BABORIST"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Rules of the removed bomb mode: red plants the bomb, blue defends the site
+msgctxt "lang_counterBaboristD"
+msgid "Red : plank the explosive on the bomb site. Blue : defend the bomb site"
+msgstr "Roșii: plantează explozibilul în zona bombei. Albaștrii: apără zona bombei"
+
+#. Large centre text while joining a server, shown in capitals
+msgctxt "lang_connectingC"
+msgid "CONNECTING"
+msgstr "SE CONECTEAZĂ"
+
+#. Under CONNECTING: the key that aborts joining. Keep F10
+msgctxt "lang_pressF10ToCancel"
+msgid "Press F10 to cancel"
+msgstr "Apasă F10 pentru a anula"
+
+#. Event feed: a player left their team to watch. {player} is a name
+msgctxt "lang_goesSpectator"
+msgid "{player}{reset} goes spectator"
+msgstr "{player}{reset} trece la spectatori"
+
+#. Event feed: a player joined the blue team. {player} is a name
+msgctxt "lang_joinBlueTeamP"
+msgid "{player}{blue} joins blue team"
+msgstr "{player}{blue} intră în echipa albastră"
+
+#. Event feed: a player joined the red team. {player} is a name
+msgctxt "lang_joinRedTeamP"
+msgid "{player}{red} joins red team"
+msgstr "{player}{red} intră în echipa roșie"
+
+#. Scoreboard (Tab) heading of the blue team block, capitals
+msgctxt "lang_blueTeamC"
+msgid "BLUE TEAM"
+msgstr "ECHIPA ALBASTRĂ"
+
+#. Scoreboard (Tab) heading of the red team block, capitals
+msgctxt "lang_redTeamC"
+msgid "RED TEAM"
+msgstr "ECHIPA ROȘIE"
+
+#. Scoreboard (Tab) heading in Free for All, capitals. {score} is the score limit
+msgctxt "lang_freeForAllC"
+msgid "FREE FOR ALL {score}"
+msgstr "TOȚI CONTRA TOȚI {score}"
+
+#. Scoreboard (Tab) heading of the spectator block, capitals
+msgctxt "lang_spectatorC"
+msgid "SPECTATORS"
+msgstr "SPECTATORI"
+
+#. Scoreboard (Tab) column heading, capitals, narrow column
+msgctxt "lang_playerNameC"
+msgid "PLAYER NAME"
+msgstr "NUME JUCĂTOR"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Scoreboard column heading, capitals
+msgctxt "lang_scoreC"
+msgid "SCORE"
+msgstr "SCOR"
+
+#. Scoreboard (Tab) column heading: network delay in ms, capitals, very narrow column. Usually kept as PING
+msgctxt "lang_pingC"
+msgid "PING"
+msgstr "PING"
+
+#. Blinks beside the name of a player with a bad connection, over their robot. Short
+msgctxt "lang_laggerC"
+msgid "*LAGGER*"
+msgstr "*LAGGER*"
+
+#. Kill feed tag when a player hits a teammate; also a server setting name. See glossary
+msgctxt "lang_friendlyFire"
+msgid "Friendly Fire"
+msgstr "Foc aliat"
+
+#. Main menu, bottom corner: the game version. {version} is a number like 0.1.0
+msgctxt "lang_version"
+msgid "version: {version}"
+msgstr "versiune: {version}"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Error after a failed direct join
+msgctxt "lang_connectionFailed"
+msgid "{red} Connection Failed! {reset} Check IP Address"
+msgstr "{red} Conectare eșuată! {reset} Verifică adresa IP"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Back button; the arrow is part of the label
+msgctxt "lang_back"
+msgid "<- Back"
+msgstr "<- Înapoi"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Button that starts a hosted server
+msgctxt "lang_launch"
+msgid "Launch !"
+msgstr "Lansează!"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Button that starts a dedicated (headless) server
+msgctxt "lang_dedicate"
+msgid "Dedicate"
+msgstr "Server dedicat"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Section heading of the host settings
+msgctxt "lang_generalGameOption"
+msgid "General Game Options"
+msgstr "Opțiuni generale de joc"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: the server's name in the browser
+msgctxt "lang_gameNameS"
+msgid "Game Name"
+msgstr "Nume joc"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: the game mode
+msgctxt "lang_gameType"
+msgid "Game Type"
+msgstr "Tip de joc"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Mode name. See glossary (FFA)
+msgctxt "lang_freeForAll"
+msgid "Free for All"
+msgstr "Toți contra toți"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Mode name. See glossary (TDM)
+msgctxt "lang_teamDeathmatch"
+msgid "Team Deathmatch"
+msgstr "Deathmatch pe echipe"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Mode name. See glossary (CTF)
+msgctxt "lang_captureTheFlag"
+msgid "Capture the Flag"
+msgstr "Capturează steagul"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: network port number
+msgctxt "lang_TCPnUDPport"
+msgid "TCP & UDP Port"
+msgstr "Port TCP și UDP"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Section heading of the host settings
+msgctxt "lang_gameLimits"
+msgid "Game Limits"
+msgstr "Limite de joc"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label
+msgctxt "lang_scoreLimit"
+msgid "Score Limit (0 = Unlimited)"
+msgstr "Limită de scor (0 = nelimitat)"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: rounds a team must win
+msgctxt "lang_teamWinLimit"
+msgid "Team Win Limit (0 = Unlimited)"
+msgstr "Limită de victorii pe echipă (0 = nelimitat)"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: match length in seconds
+msgctxt "lang_timeLimit"
+msgid "Time Limit in Second (0 = Unlimited)"
+msgstr "Limită de timp în secunde (0 = nelimitat)"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label
+msgctxt "lang_maxPlayer"
+msgid "Max player (1 to 32)"
+msgstr "Număr maxim de jucători (1-32)"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Section heading of the host settings
+msgctxt "lang_spawning"
+msgid "Spawning"
+msgstr "Reapariție"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: seconds a dead player waits
+msgctxt "lang_timeToSpawn"
+msgid "Time To Spawn in Second"
+msgstr "Timp de reapariție în secunde"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: dead players come back without pressing a key
+msgctxt "lang_forceRespawn"
+msgid "Force Respawn"
+msgstr "Reapariție forțată"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Off value of a yes/no setting, shown red
+msgctxt "lang_no"
+msgid "{red}No"
+msgstr "{red}Nu"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. On value of a yes/no setting, shown green
+msgctxt "lang_yes"
+msgid "{green}Yes"
+msgstr "{green}Da"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Server setting: damage to a teammate hurts the shooter instead
+msgctxt "lang_reflectDamage"
+msgid "Reflect Damage"
+msgstr "Daune reflectate"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Section heading: the map list
+msgctxt "lang_maps"
+msgid "Maps"
+msgstr "Hărți"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. List heading: maps in the server's rotation
+msgctxt "lang_includedMaps"
+msgid "Included Maps"
+msgstr "Hărți incluse"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits role
+msgctxt "lang_gameDesigner"
+msgid "Game Designer"
+msgstr "Designer de joc"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits role
+msgctxt "lang_programmers"
+msgid "Programmers"
+msgstr "Programatori"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits role
+msgctxt "lang_soundDesigners"
+msgid "Sound Designers"
+msgstr "Designeri de sunet"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits role: the music authors
+msgctxt "lang_musics"
+msgid "Musics"
+msgstr "Muzică"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits heading
+msgctxt "lang_thanksTo"
+msgid "Thanks to"
+msgstr "Mulțumiri"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits role
+msgctxt "lang_betaTesters"
+msgid "Beta Testers"
+msgstr "Beta testeri"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits line about a band's album; keep the album name Sacrament
+msgctxt "lang_buyAlbum"
+msgid "Check out their new album \"Sacrament\""
+msgstr "Descoperă noul lor album \"Sacrament\""
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser tab: servers on the internet
+msgctxt "lang_internet"
+msgid "Internet"
+msgstr "Internet"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser tab: servers on the LAN
+msgctxt "lang_localNetwork"
+msgid "Local Network"
+msgstr "Rețea locală"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser button
+msgctxt "lang_refreshList"
+msgid "Refresh List"
+msgstr "Reîmprospătează lista"
+
+#. Server browser column heading: player count such as 3/16
+msgctxt "lang_players"
+msgid "Players"
+msgstr "Jucători"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser column heading
+msgctxt "lang_mapName"
+msgid "Map Name"
+msgstr "Numele hărții"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser button that joins the selected server
+msgctxt "lang_join"
+msgid "Join !"
+msgstr "Alătură-te!"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label for a direct join by address
+msgctxt "lang_IPAdress"
+msgid "IP Adress"
+msgstr "Adresă IP"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser: wait before refreshing again. {seconds} is a number
+msgctxt "lang_canRefreshIn"
+msgid "Can refresh in {seconds} sec"
+msgstr "Poți reîmprospăta peste {seconds} s"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser progress: servers queried. {done} and {total} are numbers
+msgctxt "lang_nbGamesRefreshed"
+msgid "{done} of {total}"
+msgstr "{done} din {total}"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser: the list is empty
+msgctxt "lang_noGameFound"
+msgid "No games found. Try to refresh again."
+msgstr "Nu s-a găsit niciun joc. Reîmprospătează din nou."
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser error: the server list service did not answer
+msgctxt "lang_problemConnectingToMaster"
+msgid "Problem connecting to master."
+msgstr "Problemă la conectarea la serverul master."
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Main menu button: back to the running match
+msgctxt "lang_resumeCurrentGame"
+msgid "Resume current game"
+msgstr "Reia jocul curent"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Main menu button: open the server browser
+msgctxt "lang_joinGame"
+msgid "Join game"
+msgstr "Alătură-te unui joc"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Main menu button: host a match
+msgctxt "lang_createServer"
+msgid "Create server"
+msgstr "Creează server"
+
+#. Main menu tab label: the settings screen, in a fixed tab
+#. box: 117 px, font 34 px title
+#, max-length:8, max-size:117
+msgctxt "lang_options"
+msgid "Options"
+msgstr "Opțiuni"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Main menu button: the credits screen
+msgctxt "lang_credits"
+msgid "Credits"
+msgstr "Credite"
+
+#. Main menu tab label and the quit dialog's title: close the game
+#. box: 74 px, font 34 px title
+#, max-length:5, max-size:74
+msgctxt "lang_quit"
+msgid "Quit"
+msgstr "Ieși"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Message when Resume is pressed with no match
+msgctxt "lang_noGameRunning"
+msgid "There is no game currently running"
+msgstr "Momentan nu rulează niciun joc"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Host error: the map list is empty
+msgctxt "lang_selectAtLeastOneMap"
+msgid "You have to select at least one map"
+msgstr "Trebuie să selectezi cel puțin o hartă"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Button that saves settings; the arrow is part of the label
+msgctxt "lang_apply"
+msgid "<- Apply"
+msgstr "<- Aplică"
+
+#. Dialog button: close without doing anything. Shown upper-case in a fixed button
+msgctxt "lang_cancel"
+msgid "Cancel"
+msgstr "Anulează"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings note
+msgctxt "lang_someOptionRequireRestart"
+msgid "Some options require the game to be restarted"
+msgstr "Unele opțiuni necesită repornirea jocului"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings section heading
+msgctxt "lang_clientOptions"
+msgid "Client Options"
+msgstr "Opțiuni client"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
+msgctxt "lang_playerName"
+msgid "Player Name"
+msgstr "Nume jucător"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label: music during a match
+msgctxt "lang_inGameMusic"
+msgid "In Game Music"
+msgstr "Muzică în joc"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings section heading: graphics
+msgctxt "lang_renderingOptions"
+msgid "Rendering Options"
+msgstr "Opțiuni de randare"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: an overlay with frame rate and particle count
+msgctxt "lang_showStats"
+msgid "Show FPS/Particle Count"
+msgstr "Afișează FPS/numărul de particule"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
+msgctxt "lang_fullscreen"
+msgid "Fullscreen"
+msgstr "Ecran complet"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
+msgctxt "lang_screenResolution"
+msgid "Screen Resolution"
+msgstr "Rezoluția ecranului"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
+msgctxt "lang_colorDepth"
+msgid "Color Depth"
+msgstr "Adâncime de culoare"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Unit after a colour depth such as 32 bits
+msgctxt "lang_bits"
+msgid "bits"
+msgstr "biți"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
+msgctxt "lang_wallShadowQuality"
+msgid "Wall Shadow Quality"
+msgstr "Calitatea umbrelor pereților"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Shadow quality value
+msgctxt "lang_noShadows"
+msgid "No Shadows"
+msgstr "Fără umbre"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Shadow quality value: sharp shadows
+msgctxt "lang_hardEdges"
+msgid "Hard Edges"
+msgstr "Margini clare"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Shadow quality value: blurred shadows
+msgctxt "lang_softEdges"
+msgid "Soft Edges"
+msgstr "Margini estompate"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: shadows under the players (robots); Babo is the old name of the robot
+msgctxt "lang_baboShadow"
+msgid "Babo Shadow"
+msgstr "Umbră Babo"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
+msgctxt "lang_projectileShadow"
+msgid "Projectile Shadow"
+msgstr "Umbra proiectilelor"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
+msgctxt "lang_particleLighting"
+msgid "Particle Lighting"
+msgstr "Iluminarea particulelor"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
+msgctxt "lang_particleSorting"
+msgid "Particle Sorting"
+msgstr "Sortarea particulelor"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: blended ground textures
+msgctxt "lang_terrainSplatter"
+msgid "Terrain Splatering"
+msgstr "Amestecare texturi teren"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: spent bullet casings on the ground
+msgctxt "lang_showCasing"
+msgid "Show Casing"
+msgstr "Afișează tuburile de cartuș"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: scorch marks and blood decals
+msgctxt "lang_groundMarkNBlood"
+msgid "Ground Mark & Blood"
+msgstr "Urme pe sol și sânge"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings section heading
+msgctxt "lang_soundOptions"
+msgid "Sound Options"
+msgstr "Opțiuni de sunet"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: audio sample rate
+msgctxt "lang_mixRate"
+msgid "Mix Rate"
+msgstr "Frecvență de mixare"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Unit symbol, usually kept as Hz
+msgctxt "lang_hertz"
+msgid "Hz"
+msgstr "Hz"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: number of sounds played at once
+msgctxt "lang_maxSoftwareChannels"
+msgid "Max Software Channels"
+msgstr "Nr. maxim de canale software"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
+msgctxt "lang_masterVolume"
+msgid "Master Volume"
+msgstr "Volum general"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings section heading: controls
+msgctxt "lang_keyOptions"
+msgid "Key Options"
+msgstr "Opțiuni taste"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_moveUp"
+msgid "Move Up"
+msgstr "Deplasare sus"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_moveDown"
+msgid "Move Down"
+msgstr "Deplasare jos"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_moveRight"
+msgid "Move Right"
+msgstr "Deplasare dreapta"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_moveLeft"
+msgid "Move Left"
+msgstr "Deplasare stânga"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_shoot"
+msgid "Shoot"
+msgstr "Trage"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_throwGrenade"
+msgid "Throw Grenade"
+msgstr "Aruncă grenada"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name: throw a molotov cocktail (fire bomb)
+msgctxt "lang_throwCocktailMolotov"
+msgid "Throw Cocktail Molotov"
+msgstr "Aruncă cocktail Molotov"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name: pick up, respawn, interact
+msgctxt "lang_use"
+msgid "Use"
+msgstr "Folosește"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_chatToAll"
+msgid "Chat to All"
+msgstr "Chat cu toți"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_chatToTeam"
+msgid "Chat to Team"
+msgstr "Chat cu echipa"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_showScoreBoard"
+msgid "Show Score Board"
+msgstr "Afișează tabela de scor"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_toggleMenu"
+msgid "Toggle Menu"
+msgstr "Afișează/ascunde meniul"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Quit confirmation
+msgctxt "lang_areYouSureYouWantToQuit"
+msgid "Are you sure you want to quit?"
+msgstr "Sigur vrei să ieși?"
+
+#. Confirmation dialog button: yes, do it. Shown upper-case in a fixed button
+msgctxt "lang_yesQ"
+msgid "Yes"
+msgstr "Da"
+
+#. Confirmation dialog button: no, go back. Shown upper-case in a fixed button
+msgctxt "lang_noQ"
+msgid "No"
+msgstr "Nu"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Error when the server ends the connection
+msgctxt "lang_serverHasClosedTheConnection"
+msgid "The server has closed the connection"
+msgstr "Serverul a închis conexiunea"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label: the game's language
+msgctxt "lang_language"
+msgid "Language"
+msgstr "Limbă"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Error for a name that is too short or the default name. Keep the line breaks; Unnamed Babo is the default name
+msgctxt "lang_incorrectName"
+msgid "Your player name must contain at least 2 characters\nand should not be \"Unnamed Babo\".\nPlease change it now."
+msgstr "Numele tău de jucător trebuie să aibă cel puțin 2 caractere\nși nu poate fi \"Unnamed Babo\".\nTe rog să-l schimbi acum."
+
+#. HUD banner in team modes: the server will move a player to even the teams in {n} seconds. Plural forms
+msgctxt "lang_autobalanceIn"
+msgid "Autobalance in {n} second"
+msgid_plural "Autobalance in {n} seconds"
+msgstr[0] "Echilibrare automată în {n} secundă"
+msgstr[1] "Echilibrare automată în {n} secunde"
+msgstr[2] "Echilibrare automată în {n} de secunde"
+
+#. Options > Video & audio > Language field: this language's name in itself (Polski, Deutsch, Français), never translated into English
+msgctxt "lang_options_languageName"
+msgid "English"
+msgstr "Română"
+
+#. Options > Video & audio > Display: label above the Language field, under Resolution
+msgctxt "lang_options_language"
+msgid "Language"
+msgstr "Limbă"
+
+#. Options > Video & audio > Language field: the first choice, follow the operating system's language
+#. box: 489 px, font 23 px body
+#, max-length:51, max-size:489
+msgctxt "lang_options_systemLanguage"
+msgid "System default"
+msgstr "Limba sistemului"
+
+#. Options: text
+msgctxt "lang_options_desktop"
+msgid "Desktop"
+msgstr "Desktop"
+
+#. Options: text
+msgctxt "lang_options_movement"
+msgid "Movement"
+msgstr "Deplasare"
+
+#. Options: text
+msgctxt "lang_options_combat"
+msgid "Combat"
+msgstr "Luptă"
+
+#. Options: text
+msgctxt "lang_options_chat"
+msgid "Chat"
+msgstr "Chat"
+
+#. Options: text
+msgctxt "lang_options_matchShortcuts"
+msgid "Match shortcuts"
+msgstr "Comenzi rapide în meci"
+
+#. Options: text
+msgctxt "lang_options_moveUp"
+msgid "Move up"
+msgstr "Deplasare sus"
+
+#. Options: text
+msgctxt "lang_options_moveDown"
+msgid "Move down"
+msgstr "Deplasare jos"
+
+#. Options: text
+msgctxt "lang_options_moveLeft"
+msgid "Move left"
+msgstr "Deplasare stânga"
+
+#. Options: text
+msgctxt "lang_options_moveRight"
+msgid "Move right"
+msgstr "Deplasare dreapta"
+
+#. Options: text
+msgctxt "lang_options_fireWeapon"
+msgid "Fire weapon"
+msgstr "Trage cu arma"
+
+#. Options: text
+msgctxt "lang_options_useSecondaryAbility"
+msgid "Use secondary ability"
+msgstr "Folosește abilitatea secundară"
+
+#. Options: text
+msgctxt "lang_options_throwGrenade"
+msgid "Throw grenade"
+msgstr "Aruncă grenada"
+
+#. Options: text
+msgctxt "lang_options_throwMolotov"
+msgid "Throw Molotov"
+msgstr "Aruncă Molotov"
+
+#. Options: text
+msgctxt "lang_options_pickUpWeapon"
+msgid "Pick up weapon"
+msgstr "Ridică arma"
+
+#. Options: text
+msgctxt "lang_options_chatToEveryone"
+msgid "Chat to everyone"
+msgstr "Chat cu toți"
+
+#. Options: text
+msgctxt "lang_options_chatToTeam"
+msgid "Chat to team"
+msgstr "Chat cu echipa"
+
+#. Options: text
+msgctxt "lang_options_scoreboard"
+msgid "Scoreboard"
+msgstr "Clasament"
+
+#. Options: text
+msgctxt "lang_options_matchMenu"
+msgid "Match menu"
+msgstr "Meniu meci"
+
+#. Options: text
+msgctxt "lang_options_takeScreenshot"
+msgid "Take screenshot"
+msgstr "Captură de ecran"
+
+#. Options: text
+msgctxt "lang_options_exportMatchStats"
+msgid "Export match stats"
+msgstr "Exportă statisticile meciului"
+
+#. Options: text
+#. box: 489 px, font 23 px body
+#, max-length:49, max-size:489
+msgctxt "lang_options_small"
+msgid "Small"
+msgstr "Mică"
+
+#. Options: text
+msgctxt "lang_options_medium"
+msgid "Medium"
+msgstr "Mediu"
+
+#. Options: text
+msgctxt "lang_options_large"
+msgid "Large"
+msgstr "Mare"
+
+#. Options: text
+#. box: 146 px, font 32 px title
+#, max-length:10, max-size:146
+msgctxt "lang_options_controls"
+msgid "Controls"
+msgstr "Comenzi"
+
+#. Options: text
+#. box: 175 px, font 32 px title
+#, max-length:13, max-size:175
+msgctxt "lang_options_videoAudio"
+msgid "Video & audio"
+msgstr "Video & audio"
+
+#. Options: text
+#. box: 223 px, font 32 px title
+#, max-length:17, max-size:223
+msgctxt "lang_options_headsUpDisplay"
+msgid "Heads-up display"
+msgstr "Afișaj în joc"
+
+#. Options: text
+msgctxt "lang_options_selectABindingThenPress"
+msgid "Select a binding, then press a key or mouse button."
+msgstr "Alege o comandă, apoi apasă o tastă sau un buton al mouse-ului."
+
+#. Options: text
+msgctxt "lang_options_chooseYourDisplayGraphicsAnd"
+msgid "Choose your display, graphics and sound settings."
+msgstr "Alege setările de afișaj, grafică și sunet."
+
+#. Options: text
+msgctxt "lang_options_chooseHowChatMatchEvents"
+msgid "Choose how chat, match events and diagnostics appear in play."
+msgstr "Alege cum apar în joc chatul, evenimentele meciului și diagnosticarea."
+
+#. Options: button
+#. box: 254 px, font 32 px title upper
+#, max-length:19, max-size:254
+msgctxt "lang_options_resetToDefaults"
+msgid "Reset to defaults"
+msgstr "Resetează setările"
+
+#. Options: checkbox label
+msgctxt "lang_options_showMapSpecificEffectsSuch"
+msgid "Show map-specific effects such as snow, sandstorms and lava"
+msgstr "Efecte de hartă: zăpadă, furtuni de nisip, lavă"
+
+#. Options: checkbox label
+msgctxt "lang_options_showBloodAndExplosionMarks"
+msgid "Show blood and explosion marks on the ground"
+msgstr "Arată urme de sânge și explozii pe sol"
+
+#. Options: checkbox label
+msgctxt "lang_options_haloOnTeammates"
+msgid "Halo on teammates"
+msgstr "Aură în jurul coechipierilor"
+
+#. Options: label
+msgctxt "lang_options_soundEffectsVolume"
+msgid "Sound effects volume"
+msgstr "Volum efecte sonore"
+
+#. Options: checkbox label
+msgctxt "lang_options_playMusicInMenusAnd"
+msgid "Play music in menus and matches."
+msgstr "Redă muzică în meniuri și meciuri"
+
+#. Options: checkbox label
+msgctxt "lang_options_showEliminationsAndMatchEvents"
+msgid "Show eliminations and match events during play"
+msgstr "Arată eliminările și evenimentele meciului în timpul jocului"
+
+#. Options: checkbox label
+msgctxt "lang_options_showTheFrameRate"
+msgid "Show the frame rate"
+msgstr "Arată numărul de cadre pe secundă"
+
+#. Options: checkbox label
+msgctxt "lang_options_showYourPingOverTime"
+msgid "Show your ping over time"
+msgstr "Arată evoluția ping-ului tău"
+
+#. Options: section heading
+msgctxt "lang_options_quickChat"
+msgid "Quick chat"
+msgstr "Chat rapid"
+
+#. Options: label
+msgctxt "lang_options_message"
+msgid "Message"
+msgstr "Mesaj"
+
+#. Options: label
+msgctxt "lang_options_shortcut"
+msgid "Shortcut"
+msgstr "Tastă"
+
+#. Options: label
+msgctxt "lang_options_audience"
+msgid "Audience"
+msgstr "Destinatari"
+
+#. Options: box heading
+msgctxt "lang_options_display"
+msgid "Display"
+msgstr "Afișaj"
+
+#. Options: label
+msgctxt "lang_options_displayChangesApplyWhenYou"
+msgid "Display changes apply when you restart the game"
+msgstr "Modificările de afișaj se aplică după repornirea jocului"
+
+#. Options: label
+msgctxt "lang_options_displayMode"
+msgid "Display mode"
+msgstr "Mod de afișare"
+
+#. Options: label
+msgctxt "lang_options_resolution"
+msgid "Resolution"
+msgstr "Rezoluție"
+
+#. Options: box heading
+msgctxt "lang_options_graphics"
+msgid "Graphics"
+msgstr "Grafică"
+
+#. Options: box heading
+msgctxt "lang_options_audio"
+msgid "Audio"
+msgstr "Audio"
+
+#. Options: box heading
+msgctxt "lang_options_inGameText"
+msgid "In-game text"
+msgstr "Text în joc"
+
+#. Options: label
+msgctxt "lang_options_chatTextSize"
+msgid "Chat text size"
+msgstr "Mărimea textului din chat"
+
+#. Options: label
+msgctxt "lang_options_eventFeedTextSize"
+msgid "Event feed text size"
+msgstr "Mărimea textului evenimentelor"
+
+#. Options: box heading
+msgctxt "lang_options_diagnostics"
+msgid "Diagnostics"
+msgstr "Diagnosticare"
+
+#. Options: box heading
+msgctxt "lang_options_liveSample"
+msgid "Live sample"
+msgstr "Previzualizare live"
+
+#. Options: label
+msgctxt "lang_options_matchEvents"
+msgid "Match events"
+msgstr "Evenimente meci"
+
+#. Options: label
+msgctxt "lang_options_lordlouTookTheRedFlag"
+msgid "Lordlou took the red flag"
+msgstr "Lordlou a luat steagul roșu"
+
+#. Options: label
+msgctxt "lang_options_teamChat"
+msgid "Team chat"
+msgstr "Chat de echipă"
+
+#. Options: label
+msgctxt "lang_options_teamTorqueHoldMid"
+msgid "[Team] Torque: Hold mid."
+msgstr "[Echipă] Torque: Țineți mijlocul."
+
+#. Options: text
+msgctxt "lang_options_everyone"
+msgid "Everyone"
+msgstr "Toată lumea"
+
+#. Options: text
+msgctxt "lang_options_fullscreenBorderless"
+msgid "Fullscreen (borderless)"
+msgstr "Ecran complet (fără margini)"
+
+#. Options: text
+#. box: 489 px, font 23 px body
+#, max-length:50, max-size:489
+msgctxt "lang_options_windowed"
+msgid "Windowed"
+msgstr "În fereastră"
+
+#. Main menu: button
+msgctxt "lang_menu_resumeGame"
+msgid "Resume game"
+msgstr "Reia jocul"
+
+#. Main menu: text
+#. box: 184 px, font 34 px title
+#, max-length:13, max-size:184
+msgctxt "lang_menu_gameBrowser"
+msgid "Game browser"
+msgstr "Listă servere"
+
+#. Main menu: text
+#. box: 160 px, font 34 px title
+#, max-length:11, max-size:160
+msgctxt "lang_menu_appearance"
+msgid "Appearance"
+msgstr "Aspect"
+
+#. Main menu: text
+#. box: 140 px, font 34 px title
+#, max-length:10, max-size:140
+msgctxt "lang_menu_hostGame"
+msgid "Host game"
+msgstr "Găzduiește"
+
+#. Main menu: text
+#. box: 155 px, font 34 px title
+#, max-length:11, max-size:155
+msgctxt "lang_menu_mapEditor"
+msgid "Map editor"
+msgstr "editor de hărți"
+
+#. Welcome page: button
+#. box: 182 px, font 32 px title upper
+#, max-length:13, max-size:182
+msgctxt "lang_welcome_startPlaying"
+msgid "Start playing"
+msgstr "Joacă acum"
+
+#. Welcome page: text
+msgctxt "lang_welcome_welcome"
+msgid "Welcome"
+msgstr "Bun venit"
+
+#. Welcome page: text
+msgctxt "lang_welcome_learnTheControlsAndChoose"
+msgid "Learn the controls and choose a game mode before you join a match."
+msgstr "Învață comenzile și alege un mod de joc înainte să intri într-un meci."
+
+#. Welcome page: box heading
+msgctxt "lang_welcome_howToPlay"
+msgid "How to play"
+msgstr "Cum se joacă"
+
+#. Welcome page: label
+msgctxt "lang_welcome_moveAndFight"
+msgid "Move and fight"
+msgstr "Mișcă-te și luptă"
+
+#. Welcome page: text
+msgctxt "lang_welcome_aimWithTheMouseYour"
+msgid "Aim with the mouse. Your Robo rolls independently of the direction you are aiming, so strafe, retreat, and lead moving targets."
+msgstr "Țintește cu mouse-ul. Robotul tău se rostogolește independent de direcția în care țintești, așa că mișcă-te lateral, retrage-te și anticipează țintele în mișcare."
+
+#. Welcome page: text
+msgctxt "lang_welcome_move"
+msgid "Move"
+msgstr "Mișcare"
+
+#. Welcome page: text
+msgctxt "lang_welcome_arrowKeysAlsoWork"
+msgid "Arrow keys also work."
+msgstr "Merg și săgețile."
+
+#. Welcome page: text
+msgctxt "lang_welcome_fireYourPrimaryWeaponHold"
+msgid "Fire your primary weapon. Hold for automatic weapons."
+msgstr "Trage cu arma principală. Ține apăsat pentru armele automate."
+
+#. Welcome page: text
+msgctxt "lang_welcome_throwAGrenadeWhenOne"
+msgid "Throw a grenade when one is available."
+msgstr "Aruncă o grenadă când ai una disponibilă."
+
+#. Welcome page: text
+msgctxt "lang_welcome_throwAMolotovWhenOne"
+msgid "Throw a Molotov when one is available."
+msgstr "Aruncă un Molotov când ai unul disponibil."
+
+#. Welcome page: text
+msgctxt "lang_welcome_useKnivesShieldOrYour"
+msgid "Use knives, shield or your selected secondary ability."
+msgstr "Folosește lamele, scutul sau abilitatea secundară aleasă."
+
+#. Welcome page: text
+msgctxt "lang_welcome_pickUpANearbyWeapon"
+msgid "Pick up a nearby weapon from the ground."
+msgstr "Ridică de pe jos o armă din apropiere."
+
+#. Welcome page: box heading
+msgctxt "lang_welcome_gameModes"
+msgid "Game modes"
+msgstr "Moduri de joc"
+
+#. Welcome page: text
+msgctxt "lang_welcome_captureTheFlag"
+msgid "Capture the flag"
+msgstr "Capturează steagul"
+
+#. Welcome page: text
+msgctxt "lang_welcome_takeTheEnemyFlagBack"
+msgid "Take the enemy flag back to your own flag pod. Your own flag must be home to score."
+msgstr "Du steagul inamic la baza ta. Steagul tău trebuie să fie la bază ca să punctezi."
+
+#. Welcome page: text
+msgctxt "lang_welcome_teamDeathmatch"
+msgid "Team deathmatch"
+msgstr "Deathmatch pe echipe"
+
+#. Welcome page: text
+msgctxt "lang_welcome_redAndBlueRaceTo"
+msgid "Red and blue race to the score limit. Work angles together and avoid friendly clustering."
+msgstr "Roșii și albaștrii se întrec până la limita de scor. Atacați din unghiuri diferite și nu vă îngrămădiți."
+
+#. Welcome page: text
+msgctxt "lang_welcome_freeForAll"
+msgid "Free for all"
+msgstr "Toți contra toți"
+
+#. Welcome page: text
+msgctxt "lang_welcome_everyOtherPlayerIsAn"
+msgid "Every other player is an enemy. The first player to the score limit wins."
+msgstr "Toți ceilalți jucători sunt inamici. Primul care atinge limita de scor câștigă."
+
+#. Game browser: button
+#. box: 118 px, font 32 px title upper
+#, max-length:8, max-size:118
+msgctxt "lang_browser_refresh"
+msgid "Refresh"
+msgstr "Reîmprospătează"
+
+#. Game browser: label
+msgctxt "lang_browser_joinPrivateServerByEntering"
+msgid "Join private server by entering a server address and port."
+msgstr "Alătură-te unui server privat introducând adresa și portul acestuia."
+
+#. Game browser: label
+msgctxt "lang_browser_serverIpAddress"
+msgid "Server IP address"
+msgstr "Adresa IP a serverului"
+
+#. Game browser: text
+msgctxt "lang_browser_ex203011342"
+msgid "ex. 203.0.113.42:3333"
+msgstr "ex. 203.0.113.42:3333"
+
+#. Game browser: label
+msgctxt "lang_browser_serverPassword"
+msgid "Server password"
+msgstr "Parola serverului"
+
+#. Game browser: text
+msgctxt "lang_browser_optional"
+msgid "Optional"
+msgstr "Opțional"
+
+#. Game browser: button
+#. box: 182 px, font 32 px title upper
+#, max-length:13, max-size:182
+msgctxt "lang_browser_join"
+msgid "Join"
+msgstr "Alătură-te"
+
+#. Game browser: text
+msgctxt "lang_browser_champion"
+msgid "Champion"
+msgstr "Campion"
+
+#. Game browser: text
+msgctxt "lang_browser_selectAServerAndJoin"
+msgid "Select a server and join a match."
+msgstr "Alege un server și alătură-te unui meci."
+
+#. Game browser: label
+msgctxt "lang_browser_servers"
+msgid "Servers"
+msgstr "Servere"
+
+#. Game browser: text
+msgctxt "lang_browser_server"
+msgid "Server"
+msgstr "Server"
+
+#. Game browser: text
+msgctxt "lang_browser_mode"
+msgid "Mode"
+msgstr "Mod de joc"
+
+#. Game browser: text
+msgctxt "lang_browser_ping"
+msgid "Ping"
+msgstr "Ping"
+
+#. Game browser: label
+msgctxt "lang_browser_directConnect"
+msgid "Direct connect"
+msgstr "Conectare directă"
+
+#. Game browser: label
+msgctxt "lang_browser_loading"
+msgid "Loading"
+msgstr "Se încarcă"
+
+#. Game browser: label
+msgctxt "lang_browser_empty"
+msgid "Empty"
+msgstr "Gol"
+
+#. Game browser: label
+msgctxt "lang_browser_lookingForServers"
+msgid "Looking for servers..."
+msgstr "Se caută servere..."
+
+#. Game browser: label
+msgctxt "lang_browser_noServersFound"
+msgid "No servers found."
+msgstr "Niciun server găsit."
+
+#. Game browser: label
+msgctxt "lang_browser_passwordRequired"
+msgid "Password required"
+msgstr "Parolă necesară"
+
+#. Game browser: server row, ping column. {ping} = round-trip time in milliseconds
+msgctxt "lang_browser_pingMs"
+msgid "{ping} ms"
+msgstr "{ping} ms"
+
+#. Game browser: tooltip over a server name. {map} = map name, {ip} = server address, {port} = port number
+msgctxt "lang_browser_serverTooltip"
+msgid "{orange}Map name:{reset} {map}\n{orange}IP:{reset} {ip}\n{orange}Port:{reset} {port}"
+msgstr "{orange}Nume hartă:{reset} {map}\n{orange}IP:{reset} {ip}\n{orange}Port:{reset} {port}"
+
+#. Host game: text
+msgctxt "lang_host_playerScoreLimit"
+msgid "Player score limit"
+msgstr "Limită de scor per jucător"
+
+#. Host game: text
+msgctxt "lang_host_teamScoreLimit"
+msgid "Team score limit"
+msgstr "Limită de scor pe echipă"
+
+#. Host game: text
+msgctxt "lang_host_captureLimit"
+msgid "Capture limit"
+msgstr "Limită de capturi"
+
+#. Host game: text
+msgctxt "lang_host_normal"
+msgid "Normal"
+msgstr "Normal"
+
+#. Host game: text
+msgctxt "lang_host_pro"
+msgid "Pro"
+msgstr "Pro"
+
+#. Host game: button
+#. box: 243 px, font 32 px title upper
+#, max-length:18, max-size:243
+msgctxt "lang_host_advancedSettings"
+msgid "Advanced settings"
+msgstr "Setări avansate"
+
+#. Host game: checkbox label
+msgctxt "lang_host_respawnAutomaticallyWhenOffPress"
+msgid "Respawn automatically, when off press Shoot to respawn."
+msgstr "Reapariție automată; când e oprită, apasă Trage ca să reapari."
+
+#. Host game: checkbox label
+msgctxt "lang_host_listInGameBrowser"
+msgid "List in game browser"
+msgstr "Afișează în lista de jocuri"
+
+#. Host game: checkbox label
+msgctxt "lang_host_hitsCanDamageTeammates"
+msgid "Hits can damage teammates"
+msgstr "Loviturile pot răni coechipierii"
+
+#. Host game: checkbox label
+msgctxt "lang_host_youTakeDamageWhenYou"
+msgid "You take damage when you hit a teammate. This works even when friendly fire is off."
+msgstr "Primești daune când lovești un coechipier. Funcționează chiar și cu focul aliat oprit."
+
+#. Host game: checkbox label
+msgctxt "lang_host_assignPlayersToTeamsAnd"
+msgid "Assign players to teams and rebalance teams that become uneven."
+msgstr "Împarte jucătorii pe echipe și reechilibrează echipele când devin inegale."
+
+#. Host game: button
+#. box: 207 px, font 32 px title upper
+#, max-length:16, max-size:207
+msgctxt "lang_host_startAndJoin"
+msgid "Start and join"
+msgstr "Creează și intră"
+
+#. Host game: status line over the footer
+msgctxt "lang_host_theServerStopsWhenYou"
+msgid "The server stops when you disconnect."
+msgstr "Serverul se oprește când te deconectezi."
+
+#. Host game: text
+msgctxt "lang_host_setUpAMatchChoose"
+msgid "Set up a match, choose its maps and decide how players can join."
+msgstr "Configurează un meci, alege-i hărțile și decide cum se pot alătura jucătorii."
+
+#. Host game: box heading
+msgctxt "lang_host_match"
+msgid "Match"
+msgstr "Meci"
+
+#. Host game: label
+msgctxt "lang_host_timeLimitMin"
+msgid "Time limit (min)"
+msgstr "Limită de timp (min)"
+
+#. Host game: label
+msgctxt "lang_host_ruleset"
+msgid "Ruleset"
+msgstr "Set de reguli"
+
+#. Host game: label
+msgctxt "lang_host_fillSlotsWithBots"
+msgid "Fill slots with bots"
+msgstr "Completează locurile cu boți"
+
+#. Host game: label
+msgctxt "lang_host_respawnDelayS"
+msgid "Respawn delay (s)"
+msgstr "Întârziere reapariție (s)"
+
+#. Host game: label
+msgctxt "lang_host_serverPort"
+msgid "Server port"
+msgstr "Port server"
+
+#. Host game: label
+msgctxt "lang_host_teamRules"
+msgid "Team rules"
+msgstr "Reguli de echipă"
+
+#. Host game: box heading
+msgctxt "lang_host_mapRotation"
+msgid "Map rotation"
+msgstr "Rotația hărților"
+
+#. Host game: box heading
+msgctxt "lang_host_session"
+msgid "Session"
+msgstr "Sesiune"
+
+#. Host game: label
+msgctxt "lang_host_gameName"
+msgid "Game name"
+msgstr "Nume joc"
+
+#. Host game: label
+msgctxt "lang_host_maxPlayer"
+msgid "Max player"
+msgstr "Nr. maxim de jucători"
+
+#. Host game: label
+msgctxt "lang_host_password"
+msgid "Password"
+msgstr "Parolă"
+
+#. Map editor page: text
+msgctxt "lang_editor_filterByName"
+msgid "Filter by name"
+msgstr "Filtrează după nume"
+
+#. Map editor page: button
+#. box: 182 px, font 32 px title upper
+#, max-length:14, max-size:182
+msgctxt "lang_editor_openMap"
+msgid "Open map"
+msgstr "Deschide"
+
+#. Map editor page: button
+#. box: 142 px, font 32 px title upper
+#, max-length:11, max-size:142
+msgctxt "lang_editor_newMap"
+msgid "New map"
+msgstr "Hartă nouă"
+
+#. Map editor page: text
+msgctxt "lang_editor_createABlankMapOr"
+msgid "Create a blank map or open an installed map to edit."
+msgstr "Creează o hartă goală sau deschide o hartă instalată ca s-o editezi."
+
+#. Map editor page: label
+msgctxt "lang_editor_installedMaps"
+msgid "Installed maps"
+msgstr "Hărți instalate"
+
+#. Map editor page: label
+msgctxt "lang_editor_mapPreview"
+msgid "Map preview"
+msgstr "Previzualizare hartă"
+
+#. Map editor page: label
+msgctxt "lang_editor_author"
+msgid "Author"
+msgstr "Autor"
+
+#. Map editor page: label
+msgctxt "lang_editor_unknown"
+msgid "Unknown"
+msgstr "Necunoscut"
+
+#. Map editor page: label
+msgctxt "lang_editor_size"
+msgid "Size"
+msgstr "Dimensiune"
+
+#. Map editor page: map preview, size value. {width}, {height} = map size in tiles
+msgctxt "lang_editor_sizeTiles"
+msgid "{width} x {height} tiles"
+msgstr "{width} x {height} pătrățele"
+
+#. Map editor: button
+#. box: 63 px, font 32 px title upper
+#, max-length:4, max-size:63
+msgctxt "lang_editor_file"
+msgid "File"
+msgstr "Fișier"
+
+#. Map editor: button
+#. box: 139 px, font 32 px title upper
+#, max-length:10, max-size:139
+msgctxt "lang_editor_exitEditor"
+msgid "Exit editor"
+msgstr "Închide"
+
+#. Map editor: button
+#. box: 119 px, font 29 px title
+#, max-length:9, max-size:119
+msgctxt "lang_editor_terrain"
+msgid "Terrain"
+msgstr "Teren"
+
+#. Map editor: button
+#. box: 140 px, font 29 px title
+#, max-length:11, max-size:140
+msgctxt "lang_editor_gameplay"
+msgid "Gameplay"
+msgstr "Joc"
+
+#. Map editor: button
+#. box: 166 px, font 29 px title
+#, max-length:13, max-size:166
+msgctxt "lang_editor_mapSettings"
+msgid "Map settings"
+msgstr "Setări hartă"
+
+#. Map editor: button
+msgctxt "lang_editor_clearMap"
+msgid "Clear map"
+msgstr "Golește harta"
+
+#. Map editor: text
+msgctxt "lang_editor_flattenToGround"
+msgid "Flatten to ground"
+msgstr "Nivelează la sol"
+
+#. Map editor: text
+msgctxt "lang_editor_paintTerrainTexture"
+msgid "Paint terrain texture"
+msgstr "Pictează textura terenului"
+
+#. Map editor: text
+msgctxt "lang_editor_wallHeight1"
+msgid "Wall height 1"
+msgstr "Înălțime zid 1"
+
+#. Map editor: text
+msgctxt "lang_editor_wallHeight2"
+msgid "Wall height 2"
+msgstr "Înălțime zid 2"
+
+#. Map editor: text
+msgctxt "lang_editor_wallHeight3"
+msgid "Wall height 3"
+msgstr "Înălțime zid 3"
+
+#. Map editor: text
+msgctxt "lang_editor_wallHeight4"
+msgid "Wall height 4"
+msgstr "Înălțime zid 4"
+
+#. Map editor: text
+msgctxt "lang_editor_wallHeight5"
+msgid "Wall height 5"
+msgstr "Înălțime zid 5"
+
+#. Map editor: text
+msgctxt "lang_editor_decoration"
+msgid "Decoration"
+msgstr "Decor"
+
+#. Map editor: text
+msgctxt "lang_editor_sharedSpawn"
+msgid "Shared spawn"
+msgstr "Reapariție comună"
+
+#. Map editor: text
+msgctxt "lang_editor_blueSpawn"
+msgid "Blue spawn"
+msgstr "Reapariție albastră"
+
+#. Map editor: text
+msgctxt "lang_editor_redSpawn"
+msgid "Red spawn"
+msgstr "Reapariție roșie"
+
+#. Map editor: text
+msgctxt "lang_editor_blueFlag"
+msgid "Blue flag"
+msgstr "Steag albastru"
+
+#. Map editor: text
+msgctxt "lang_editor_redFlag"
+msgid "Red flag"
+msgstr "Steag roșu"
+
+#. Map editor: text
+msgctxt "lang_editor_bombSite1"
+msgid "Bomb site 1"
+msgstr "Zona de bombă 1"
+
+#. Map editor: text
+msgctxt "lang_editor_bombSite2"
+msgid "Bomb site 2"
+msgstr "Zona de bombă 2"
+
+#. Map editor: text
+msgctxt "lang_editor_insertARow"
+msgid "Insert a row"
+msgstr "Inserează un rând"
+
+#. Map editor: text
+msgctxt "lang_editor_insertAColumn"
+msgid "Insert a column"
+msgstr "Inserează o coloană"
+
+#. Map editor: text
+msgctxt "lang_editor_removeARow"
+msgid "Remove a row"
+msgstr "Elimină un rând"
+
+#. Map editor: text
+msgctxt "lang_editor_removeAColumn"
+msgid "Remove a column"
+msgstr "Elimină o coloană"
+
+#. Map editor: text
+msgctxt "lang_editor_new"
+msgid "New"
+msgstr "Nou"
+
+#. Map editor: text
+msgctxt "lang_editor_open"
+msgid "Open"
+msgstr "Deschide"
+
+#. Map editor: text
+msgctxt "lang_editor_save"
+msgid "Save"
+msgstr "Salvează"
+
+#. Map editor: text
+msgctxt "lang_editor_saveAs"
+msgid "Save as"
+msgstr "Salvează ca"
+
+#. Map editor: label
+msgctxt "lang_editor_pan"
+msgid "Pan"
+msgstr "Deplasare"
+
+#. Map editor: text
+msgctxt "lang_editor_leftFloorPlateOrWall"
+msgid "Left: floor plate or wall top"
+msgstr "Stânga: placă de podea sau partea de sus a zidului"
+
+#. Map editor: text
+msgctxt "lang_editor_rightFloorDecalOrWall"
+msgid "Right: floor decal or wall side"
+msgstr "Dreapta: decal pe podea sau latura zidului"
+
+#. Map editor: text
+msgctxt "lang_editor_shiftLeftWallTopProp"
+msgid "Shift + left: wall-top prop"
+msgstr "Shift + stânga: obiect pe partea de sus a zidului"
+
+#. Map editor: text
+msgctxt "lang_editor_ctrlLeftWallSpray"
+msgid "Ctrl + left: wall spray"
+msgstr "Ctrl + stânga: graffiti pe zid"
+
+#. Map editor: text
+msgctxt "lang_editor_shiftRightBackToAutomatic"
+msgid "Shift + right: back to automatic"
+msgstr "Shift + dreapta: revino la modul automat"
+
+#. Map editor: label
+msgctxt "lang_editor_mapLook"
+msgid "Map look"
+msgstr "Aspectul hărții"
+
+#. Map editor: label
+msgctxt "lang_editor_mapSize"
+msgid "Map size"
+msgstr "Dimensiunea hărții"
+
+#. Map editor dialog: message box
+msgctxt "lang_editorDialog_invalidMapName"
+msgid "Invalid map name!"
+msgstr "Nume de hartă invalid!"
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_115LettersDigitsOr"
+msgid "1-15 letters, digits, _ - or spaces inside."
+msgstr "1-15 litere, cifre, _ - sau spații în interior."
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_notConPrnAuxNul"
+msgid "Not CON, PRN, AUX, NUL, COM1-9, LPT1-9."
+msgstr "Nu CON, PRN, AUX, NUL, COM1-9, LPT1-9."
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_otherPlayersCanTDownload"
+msgid "Other players can't download other names."
+msgstr "Alte nume nu permit descărcarea hărții de către ceilalți."
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_warning"
+msgid "Warning!"
+msgstr "Atenție!"
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_yourCurrentMapWasnT"
+msgid "Your current map wasn't saved yet."
+msgstr "Harta curentă nu a fost încă salvată."
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_wouldYouLikeToSave"
+msgid "Would you like to save it first?"
+msgstr "Vrei să o salvezi mai întâi?"
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_mapWithThisNameAlready"
+msgid "Map with this name already exists."
+msgstr "Există deja o hartă cu acest nume."
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_doYouWantToOverwrite"
+msgid "Do you want to overwrite?"
+msgstr "Vrei să o suprascrii?"
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_createNewMap"
+msgid "Create New Map"
+msgstr "Creează o hartă nouă"
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_authorName"
+msgid "Author name:"
+msgstr "Numele autorului:"
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_authorNameMaximum24Characters"
+msgid "Author name (maximum 24 characters)"
+msgstr "Numele autorului (maximum 24 de caractere)"
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_mapName"
+msgid "Map name:"
+msgstr "Numele hărții:"
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_mapNameMaximum15Characters"
+msgid "Map name (maximum 15 characters). You can leave it blank and use \"Save As\" later."
+msgstr "Numele hărții (maximum 15 caractere). Poți lăsa câmpul gol și folosi \"Salvează ca\" mai târziu."
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_mapWidth"
+msgid "Map width:"
+msgstr "Lățimea hărții:"
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_widthOfTheMap16"
+msgid "Width of the map [16; 64]. You can change the maps size later."
+msgstr "Lățimea hărții [16; 64]. Poți schimba dimensiunea hărții mai târziu."
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_mapHeight"
+msgid "Map height:"
+msgstr "Înălțimea hărții:"
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_heightOfTheMap16"
+msgid "Height of the map [16; 64]. You can change the maps size later."
+msgstr "Înălțimea hărții [16; 64]. Poți schimba dimensiunea hărții mai târziu."
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_create"
+msgid "Create"
+msgstr "Creează"
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_mapWithThisNameAlready2"
+msgid "Map with this name already exists!"
+msgstr "Există deja o hartă cu acest nume!"
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_ifYouWantToOpen"
+msgid "If you want to open the existing map,"
+msgstr "Dacă vrei să deschizi harta existentă,"
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_chooseFileOpen"
+msgid "choose File -> Open."
+msgstr "alege Fișier -> Deschide."
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_openExistingMap"
+msgid "Open Existing Map"
+msgstr "Deschide o hartă existentă"
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_map"
+msgid "Map:"
+msgstr "Hartă:"
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_author"
+msgid "Author: "
+msgstr "Autor: "
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_size"
+msgid "Size: "
+msgstr "Dimensiune: "
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_preview"
+msgid "Preview"
+msgstr "Previzualizare"
+
+#. Map editor dialog: message box
+msgctxt "lang_editorDialog_error"
+msgid "Error!"
+msgstr "Eroare!"
+
+#. Map editor dialog: message box
+msgctxt "lang_editorDialog_thisMapFileIsInvalid"
+msgid "This map file is invalid or corrupt."
+msgstr "Fișierul hărții este invalid sau corupt."
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_saveMapAs"
+msgid "Save Map As"
+msgstr "Salvează harta ca"
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_author2"
+msgid "Author:"
+msgstr "Autor:"
+
+#. Map editor dialog: message box
+msgctxt "lang_editorDialog_youForgotToEnterThe"
+msgid "You forgot to enter the file name."
+msgstr "Ai uitat să introduci numele fișierului."
+
+#. Map editor: top left over the map. {x}, {y} = tile under the mouse
+msgctxt "lang_editor_cursorTile"
+msgid "Cursor tile {x}, {y}"
+msgstr "Celula cursorului {x}, {y}"
+
+#. Map editor dialog: Open and Save As, map details. {author} = map author name
+msgctxt "lang_editorDialog_authorValue"
+msgid "Author: {author}"
+msgstr "Autor: {author}"
+
+#. Map editor dialog: Open and Save As, map details. {width}, {height} = map size in tiles
+msgctxt "lang_editorDialog_sizeValue"
+msgid "Size: {width}x{height}"
+msgstr "Dimensiune: {width}x{height}"
+
+#. In match: event feed line. {player} = player who captured the flag
+msgctxt "lang_hud_redTeamScores"
+msgid "{red}{player} {reset}scores for the Red team!"
+msgstr "{red}{player} {reset}marchează pentru echipa roșie!"
+
+#. In match: event feed line. {player} = player who captured the flag
+msgctxt "lang_hud_blueTeamScores"
+msgid "{blue}{player} {reset}scores for the Blue team!"
+msgstr "{blue}{player} {reset}marchează pentru echipa albastră!"
+
+#. In match: event feed line when a vote ends
+msgctxt "lang_hud_votePassed"
+msgid "{yellow}Vote passed"
+msgstr "{yellow}Vot aprobat"
+
+#. In match: event feed line when a vote ends
+msgctxt "lang_hud_voteFailed"
+msgid "{yellow}Vote failed"
+msgstr "{yellow}Vot respins"
+
+#. In-match menu: button that closes the menu, next to the menu key. Shown upper-case
+msgctxt "lang_match_resume"
+msgid "Resume"
+msgstr "Reia"
+
+#. In-match menu: button
+msgctxt "lang_match_mainMenu"
+msgid "Main menu"
+msgstr "Meniu principal"
+
+#. In-match menu: label
+msgctxt "lang_match_joiningIsClosed"
+msgid "Joining is closed"
+msgstr "Intrarea e închisă"
+
+#. In-match menu: label
+msgctxt "lang_match_serverAutoBalancesTeams"
+msgid "Server auto-balances teams"
+msgstr "Serverul echilibrează automat echipele"
+
+#. In-match menu: label
+msgctxt "lang_match_primaryWeapon"
+msgid "Primary weapon"
+msgstr "Armă principală"
+
+#. In-match menu: label
+msgctxt "lang_match_forYourNextSpawn"
+msgid "For your next spawn"
+msgstr "Pentru următoarea reapariție"
+
+#. In-match menu: label
+msgctxt "lang_match_secondaryAbility"
+msgid "Secondary ability"
+msgstr "Abilitate secundară"
+
+#. In-match menu: text
+msgctxt "lang_match_autoAssignTeam"
+msgid "Auto assign team"
+msgstr "Echipă automată"
+
+#. In-match menu: text
+msgctxt "lang_match_joinBlueTeam"
+msgid "Join blue team"
+msgstr "Alătură-te echipei albastre"
+
+#. In-match menu: text
+msgctxt "lang_match_joinRedTeam"
+msgid "Join red team"
+msgstr "Alătură-te echipei roșii"
+
+#. In-match menu: text
+msgctxt "lang_match_spectate"
+msgid "Spectate"
+msgstr "Privește"
+
+#. In-match menu: under the mode title. {map} = map name, {author} = map author
+msgctxt "lang_match_mapBy"
+msgid "{map} by {author}"
+msgstr "{map} de {author}"
+
+#. HUD: label
+msgctxt "lang_hud_yourScore"
+msgid "Your score"
+msgstr "Scorul tău"
+
+#. HUD: label
+msgctxt "lang_hud_health"
+msgid "Health"
+msgstr "Viață"
+
+#. HUD: text
+msgctxt "lang_hud_chaingunHeat"
+msgid "Chaingun heat"
+msgstr "Căldură mitralieră rotativă"
+
+#. HUD: text
+msgctxt "lang_hud_reload"
+msgid "Reload"
+msgstr "Reîncarcă"
+
+#. HUD: label
+msgctxt "lang_hud_team"
+msgid "[Team] "
+msgstr "[Echipă] "
+
+#. HUD: label
+msgctxt "lang_hud_all"
+msgid "[All] "
+msgstr "[Toți] "
+
+#. HUD: centre line while dead. {key} = name of the Fire key, e.g. Mouse1
+msgctxt "lang_hud_pressToSpawn"
+msgid "Press {key} to spawn"
+msgstr "Apasă {key} ca să reapari"
+
+#. HUD: score box, under the leader's score. {player} = leading player's name
+msgctxt "lang_hud_leader"
+msgid "Leader: {player}"
+msgstr "Lider: {player}"
+
+#. Scoreboard: column heading: text
+msgctxt "lang_scoreboard_kills"
+msgid "Kills"
+msgstr "Eliminări"
+
+#. Scoreboard: column heading: text
+msgctxt "lang_scoreboard_death"
+msgid "Death"
+msgstr "Morți"
+
+#. Scoreboard: column heading: text
+msgctxt "lang_scoreboard_damage"
+msgid "Damage"
+msgstr "Daune"
+
+#. Scoreboard: column heading: text
+msgctxt "lang_scoreboard_retrn"
+msgid "Retrn"
+msgstr "Returnări"
+
+#. Scoreboard: column heading: text
+msgctxt "lang_scoreboard_caps"
+msgid "Caps"
+msgstr "Capturi"
+
+#. Dialog: text
+msgctxt "lang_dialog_quitGame"
+msgid "Quit game?"
+msgstr "Ieși din joc?"
+
+#. Dialog: text
+msgctxt "lang_dialog_createMap"
+msgid "Create map"
+msgstr "Creează hartă"
+
+#. Dialog: label
+msgctxt "lang_dialog_mapName"
+msgid "Map name"
+msgstr "Numele hărții"
+
+#. Dialog: label
+msgctxt "lang_dialog_enter1664TilesFor"
+msgid "Enter 16-64 tiles for each side."
+msgstr "Introdu între 16 și 64 de pătrățele pe fiecare latură."
+
+#. Dialog: label
+msgctxt "lang_dialog_width"
+msgid "Width"
+msgstr "Lățime"
+
+#. Dialog: label
+msgctxt "lang_dialog_height"
+msgid "Height"
+msgstr "Înălțime"
+
+#. Password dialog: first line. {server} = the server's name
+msgctxt "lang_dialog_enterPassword"
+msgid "Enter the password to join {server}."
+msgstr "Introdu parola ca să intri pe {server}."
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_fracturedPorcelain"
+msgid "Fractured Porcelain"
+msgstr "Porțelan crăpat"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_redlineBrow"
+msgid "Redline Brow"
+msgstr "Sprânceană roșie"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_salvagedJaw"
+msgid "Salvaged Jaw"
+msgstr "Falcă recuperată"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_amberObsidian"
+msgid "Amber Obsidian"
+msgstr "Obsidian chihlimbariu"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_tungstenGoggles"
+msgid "Tungsten Goggles"
+msgstr "Ochelari de wolfram"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_veteranIron"
+msgid "Veteran Iron"
+msgstr "Fier veteran"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_ivorySerenity"
+msgid "Ivory Serenity"
+msgstr "Fildeș senin"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_neonTemple"
+msgid "Neon Temple"
+msgstr "Tâmplă de neon"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_tripleAperture"
+msgid "Triple Aperture"
+msgstr "Apertură triplă"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_halfLit"
+msgid "Half-Lit"
+msgstr "Semiluminat"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_furnaceFrown"
+msgid "Furnace Frown"
+msgstr "Furnal încruntat"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_pressureMask"
+msgid "Pressure Mask"
+msgstr "Mască de presiune"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_crosshairEye"
+msgid "Crosshair Eye"
+msgstr "Ochi-țintă"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_copperSmile"
+msgid "Copper Smile"
+msgstr "Zâmbet de cupru"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_twinShutters"
+msgid "Twin Shutters"
+msgstr "Obloane gemene"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_porcelainFault"
+msgid "Porcelain Fault"
+msgstr "Fisură de porțelan"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_brassMonocle"
+msgid "Brass Monocle"
+msgstr "Monoclu de alamă"
+
+#. Map editor: Map settings, map look (theme) name in a cycle field: text
+msgctxt "lang_theme_wasteland"
+msgid "Wasteland"
+msgstr "Pustiu"
+
+#. Map editor: Map settings, map look (theme) name in a cycle field: text
+msgctxt "lang_theme_foundry"
+msgid "Foundry"
+msgstr "Turnătorie"
+
+#. Map editor: Map settings, map look (theme) name in a cycle field: text
+msgctxt "lang_theme_winterComing"
+msgid "Winter Coming"
+msgstr "Vine iarna"
+
+#. Map editor: Map settings, map look (theme) name in a cycle field: text
+msgctxt "lang_theme_scrapDeck"
+msgid "Scrap Deck"
+msgstr "Puntea de fier vechi"
+
+#. Weapon or secondary ability name: HUD, in-match menu, kill feed
+msgctxt "lang_weapon_popupKnives"
+msgid "Popup Knives"
+msgstr "Lame retractabile"
+
+#. Weapon or secondary ability name: HUD, in-match menu, kill feed
+msgctxt "lang_weapon_nukeBot"
+msgid "Nuke Bot"
+msgstr "Bot nuclear"
+
+#. Weapon or secondary ability name: HUD, in-match menu, kill feed
+msgctxt "lang_weapon_photonRifle"
+msgid "Photon Rifle"
+msgstr "Pușcă fotonică"
+
+#. Weapon or secondary ability name: HUD, in-match menu, kill feed
+msgctxt "lang_weapon_flameThrower"
+msgid "Flame Thrower"
+msgstr "Aruncător de flăcări"
+
+#. Weapon or secondary ability name: HUD, in-match menu, kill feed
+msgctxt "lang_weapon_instantShield"
+msgid "Instant Shield"
+msgstr "Scut instantaneu"
+
+#. Weapon or secondary ability name: HUD, in-match menu, kill feed
+msgctxt "lang_weapon_miniBot"
+msgid "Mini Bot"
+msgstr "Minibot"
+
+#. Appearance page: label
+msgctxt "lang_appearance_chooseYourName"
+msgid "Choose your name"
+msgstr "Alege-ți numele"
+
+#. Appearance page: text
+msgctxt "lang_appearance_chooseTheNameAndSkin"
+msgid "Choose the name and skin other players see in matches."
+msgstr "Alege numele și skinul pe care le văd ceilalți jucători în meciuri."
+
+#. Appearance page: label
+msgctxt "lang_appearance_skin"
+msgid "Skin"
+msgstr "Skin"
+
+#. Appearance page: label
+msgctxt "lang_appearance_skinPreview"
+msgid "Skin preview"
+msgstr "Previzualizare skin"
+
+#. Appearance page: field under the face cards that cycles pages; {page} and {pages} are numbers
+msgctxt "lang_appearance_page"
+msgid "Page {page} of {pages}"
+msgstr "Pagina {page} din {pages}"
+
+#. In match, top right, blinking while a vote runs; {seconds} counts down. Short, all caps is fine
+msgctxt "lang_hud_voting"
+msgid "VOTING : {seconds}"
+msgstr "VOTARE : {seconds}"
+
+#. In match, top right, after you voted; {player} started it, {vote} is the console command voted on (do not translate it), {yes}/{no} are counts
+msgctxt "lang_hud_voteCast"
+msgid "{yellow}{player} casted a vote:\n{reset}\"{vote}\"\n{green}Yes: {yes}\n{red}No: {no}"
+msgstr "{yellow}{player} a inițiat un vot:\n{reset}\"{vote}\"\n{green}Da: {yes}\n{red}Nu: {no}"
+
+#. In match, top right, before you voted; {player} started it, {vote} is the console command voted on (do not translate it), {yes}/{no} are counts; keep [F1] and [F2] as they are (keyboard keys)
+msgctxt "lang_hud_voteCastKeys"
+msgid "{yellow}{player} casted a vote:\n{reset}\"{vote}\"\n{green}[F1] Yes: {yes}\n{red}[F2] No: {no}"
+msgstr "{yellow}{player} a inițiat un vot:\n{reset}\"{vote}\"\n{green}[F1] Da: {yes}\n{red}[F2] Nu: {no}"
+
+#. Options > Controls: shown in a key binding field while it waits for a key press. Short, all caps is fine
+msgctxt "lang_options_hitKey"
+msgid "{red}HIT KEY"
+msgstr "{red}APASĂ O TASTĂ"
+
+#. In match and menus, top right corner when the show-stats option is on; {fps} is frames per second
+msgctxt "lang_hud_fps"
+msgid "FPS : {fps}"
+msgstr "FPS : {fps}"
+
+#. Chat line (console and chat box in match): a message from the server itself; {text} is one of the lang_server_*
+#. texts, already translated
+msgctxt "lang_server_says"
+msgid "Server: {text}"
+msgstr "Server: {text}"
+
+#. Chat line sent by the server to one player whose ping stayed above the server's limit; the player is moved to the
+#. spectators
+msgctxt "lang_server_maxPing"
+msgid "Ping too high, moved to spectators"
+msgstr "Ping prea mare, treci la spectatori"
+
+#. Chat line to everyone: the anti-cheat kicked {player} (a player name); {reason} is the rule's English id, e.g.
+#. "speed", "flood": keep it as is
+msgctxt "lang_server_kickedAntiCheat"
+msgid "{player} was kicked by the anti-cheat ({reason})"
+msgstr "{player} a primit kick de la anti-cheat ({reason})"
+
+#. Chat line to everyone: {player} (a player name) was kicked for spawning with a weapon the server doesn't allow
+msgctxt "lang_server_kickedWeapon"
+msgid "{player} was kicked for an invalid weapon"
+msgstr "{player} a primit kick pentru o armă nepermisă"

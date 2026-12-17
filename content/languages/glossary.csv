@@ -1,63 +1,63 @@
-term,part_of_speech,do_not_translate,notes,pl
-Robo Violence 2,proper noun,yes,The game's name. Never translate or inflect it in a way that changes the spelling,Robo Violence 2
-Robo Violence,proper noun,yes,Short name of the game,Robo Violence
-robo,noun,no,"A player's character: a small round robot. Friendly, a bit silly; not a menacing machine",robot
-Babo,proper noun,yes,"The old name of the player's ball robot (BV2). Appears only in legacy texts such as ""Unnamed Babo""",Babo
-CTF,abbreviation,yes,Capture the Flag; players know the English abbreviation,CTF
-Capture the Flag,noun phrase,no,Game mode: steal the enemy flag and bring it to your base,Przejmij flagę
-TDM,abbreviation,yes,Team Deathmatch,TDM
-Team Deathmatch,noun phrase,no,"Game mode: two teams, most kills wins. Many languages keep the English term",Team Deathmatch
-FFA,abbreviation,yes,Free for All,FFA
-Free for All,noun phrase,no,"Game mode: everyone against everyone, highest score wins",Każdy na każdego
-Deathmatch,noun,no,Legacy name of Free for All; often kept in English,Deathmatch
-flag,noun,no,The object stolen in Capture the Flag,flaga
-blue team,noun phrase,no,One of the two teams; the colour is the name,niebiescy
-red team,noun phrase,no,One of the two teams; the colour is the name,czerwoni
-spectator,noun,no,A player who watches and does not play,widz
-spawn / respawn,verb,no,Come back into the match after dying,odrodzić się
-kill,noun,no,Scoreboard column and kill feed: a robot destroyed by a player,zabójstwo
-death,noun,no,Scoreboard column: times the player was destroyed,śmierć
-score,noun,no,Points in a match,wynik
-ping,noun,yes,"Network delay in milliseconds, column heading; most languages keep ""ping""",ping
-lagger,noun,no,Slang for a player with a bad connection; short and teasing,lagger
-friendly fire,noun phrase,no,Hitting a teammate; also a server setting,ogień sojuszniczy
-server,noun,no,A computer that hosts matches,serwer
-host,verb,no,Start your own server and play on it,hostuj
-join,verb,no,Enter a match on a server,dołącz
-map,noun,no,A level / arena,mapa
-map editor,noun phrase,no,The tool that builds maps,edytor map
-mod,noun,yes,A player-made content pack; keep the gamer word,mod
-skin,noun,no,"The look of a player's robot (face, colours). Gamers often say ""skin""",skórka
-theme,noun,no,"A map's look (Wasteland, Foundry, ...)",motyw
-bot,noun,no,A computer-controlled player,bot
-weapon,noun,no,,broń
-Dual Machine Gun,noun phrase,no,Weapon: two machine guns fired together; pl uses the short form to fit the HUD box (owner 2026-12-16),Karabin maszynowy
-Sub Machine Gun,noun phrase,no,Weapon,Pistolet maszynowy
-Chain Gun,noun phrase,no,"Weapon: rotary, very fast fire",Działko obrotowe
-Shotgun,noun,no,Weapon,Strzelba
-Sniper Rifle,noun phrase,no,Weapon,Karabin snajperski
-Bazooka,noun,no,Weapon: rocket launcher,Bazooka
-Grenade,noun,no,Thrown weapon with its own key,Granat
-Molotov cocktail,noun phrase,no,Thrown fire bomb with its own key,Koktajl Mołotowa
-Flame Thrower,noun phrase,no,Weapon,Miotacz ognia
-Photon Rifle,noun phrase,no,Weapon: an energy beam rifle,Karabin fotonowy
-Popup Knives,noun phrase,no,Close-range weapon: knives spring out of the robot,Wysuwane noże
-Nuke Bot,noun phrase,no,"Secondary weapon: a small robot that walks off and explodes big",Nukebot
-Mini Bot,noun phrase,no,Secondary weapon: a small helper robot,Minibot
-Instant Shield,noun phrase,no,Secondary weapon: a short shield around the robot; pl uses the short form to fit the HUD box (owner 2026-12-16),Tarcza
-Wasteland,proper noun,no,Map theme: desert junkyard,Pustkowie
-Foundry,proper noun,no,Map theme: hot industrial plant,Odlewnia
-Winter Coming,proper noun,no,Map theme: frozen base; a nod to a TV series line,Nadchodzi zima
-Scrap Deck,proper noun,no,Map theme: scrap-metal ship deck,Złomowy pokład
-Options,noun,no,Main menu tab: settings,Opcje
-Quit,verb,no,Close the game,Wyjdź
-Cancel,verb,no,Dialog button: close without doing it,Anuluj
-Apply,verb,no,Save the changed settings,Zastosuj
-Back,verb,no,Return to the previous screen,Wstecz
-Resume,verb,no,Close the in-match menu and keep playing,Wróć do gry
-Disconnect,verb,no,Leave the server,Rozłącz
-Refresh,verb,no,Reload the server list,Odśwież
-Save,verb,no,,Zapisz
-Load,verb,no,,Wczytaj
-Delete,verb,no,Destructive; the button is black,Usuń
-Esc,key name,yes,"Keyboard key names (Esc, Tab, F10, Space, Mouse1) stay as written",Esc
+term,part_of_speech,do_not_translate,notes,pl,de,es,it,fr,pt_BR,nl,sv,hu,cs,sk,ro,tr
+Robo Violence 2,proper noun,yes,The game's name. Never translate or inflect it in a way that changes the spelling,Robo Violence 2,Robo Violence 2,Robo Violence 2,Robo Violence 2,Robo Violence 2,Robo Violence 2,Robo Violence 2,Robo Violence 2,Robo Violence 2,Robo Violence 2,Robo Violence 2,Robo Violence 2,Robo Violence 2
+Robo Violence,proper noun,yes,Short name of the game,Robo Violence,Robo Violence,Robo Violence,Robo Violence,Robo Violence,Robo Violence,Robo Violence,Robo Violence,Robo Violence,Robo Violence,Robo Violence,Robo Violence,Robo Violence
+robo,noun,no,"A player's character: a small round robot. Friendly, a bit silly; not a menacing machine",robot,Roboter,robot,robot,robot,robô,robot,robot,robot,robot,robot,robot,robot
+Babo,proper noun,yes,"The old name of the player's ball robot (BV2). Appears only in legacy texts such as ""Unnamed Babo""",Babo,Babo,Babo,Babo,Babo,Babo,Babo,Babo,Babo,Babo,Babo,Babo,Babo
+CTF,abbreviation,yes,Capture the Flag; players know the English abbreviation,CTF,CTF,CTF,CTF,CTF,CTF,CTF,CTF,CTF,CTF,CTF,CTF,CTF
+Capture the Flag,noun phrase,no,Game mode: steal the enemy flag and bring it to your base,Przejmij flagę,Capture the Flag,Captura la bandera,Cattura la bandiera,Capture du drapeau,Capture a bandeira,Capture the Flag,Erövra flaggan,Zászlószerzés,Dobývání vlajky,Dobývanie vlajky,Capturează steagul,Bayrağı Kap
+TDM,abbreviation,yes,Team Deathmatch,TDM,TDM,TDM,TDM,TDM,TDM,TDM,TDM,TDM,TDM,TDM,TDM,TDM
+Team Deathmatch,noun phrase,no,"Game mode: two teams, most kills wins. Many languages keep the English term",Team Deathmatch,Team-Deathmatch,Duelo por equipos,Deathmatch a squadre,Match à mort en équipe,Mata-mata em equipe,Team Deathmatch,Team Deathmatch,Csapatos deathmatch,Týmový deathmatch,Tímový deathmatch,Deathmatch pe echipe,Takım Ölüm Maçı
+FFA,abbreviation,yes,Free for All,FFA,FFA,FFA,FFA,FFA,FFA,FFA,FFA,FFA,FFA,FFA,FFA,FFA
+Free for All,noun phrase,no,"Game mode: everyone against everyone, highest score wins",Każdy na każdego,Jeder gegen jeden,Todos contra todos,Tutti contro tutti,Chacun pour soi,Todos contra todos,Ieder voor zich,Alla mot alla,Mindenki mindenki ellen,Každý sám za sebe,Každý sám za seba,Toți contra toți,Herkes Herkese Karşı
+Deathmatch,noun,no,Legacy name of Free for All; often kept in English,Deathmatch,Deathmatch,Duelo a muerte,Deathmatch,Match à mort,Mata-mata,Deathmatch,Deathmatch,Deathmatch,Deathmatch,Deathmatch,Deathmatch,Ölüm Maçı
+flag,noun,no,The object stolen in Capture the Flag,flaga,Flagge,bandera,bandiera,drapeau,bandeira,vlag,flagga,zászló,vlajka,vlajka,steag,bayrak
+blue team,noun phrase,no,One of the two teams; the colour is the name,niebiescy,Team Blau,equipo azul,squadra blu,équipe bleue,time azul,blauw team,blått lag,kék csapat,modrý tým,modrý tím,echipa albastră,mavi takım
+red team,noun phrase,no,One of the two teams; the colour is the name,czerwoni,Team Rot,equipo rojo,squadra rossa,équipe rouge,time vermelho,rood team,rött lag,piros csapat,červený tým,červený tím,echipa roșie,kırmızı takım
+spectator,noun,no,A player who watches and does not play,widz,Zuschauer,espectador,spettatore,spectateur,espectador,toeschouwer,åskådare,néző,divák,divák,spectator,izleyici
+spawn / respawn,verb,no,Come back into the match after dying,odrodzić się,respawnen,reaparecer,rinascere,réapparaître,renascer,respawnen,respawna,újraéledni,respawnout se,respawnúť sa,a reapărea,yeniden doğmak
+kill,noun,no,Scoreboard column and kill feed: a robot destroyed by a player,zabójstwo,Kill,baja,uccisione,élimination,abate,kill,kill,ölés,zabití,zabitie,eliminare,öldürme
+death,noun,no,Scoreboard column: times the player was destroyed,śmierć,Tod,muerte,morte,mort,morte,dood,död,halál,smrt,smrť,moarte,ölüm
+score,noun,no,Points in a match,wynik,Punkte,puntuación,punteggio,score,pontuação,score,poäng,pontszám,skóre,skóre,scor,skor
+ping,noun,yes,"Network delay in milliseconds, column heading; most languages keep ""ping""",ping,ping,ping,ping,ping,ping,ping,ping,ping,ping,ping,ping,ping
+lagger,noun,no,Slang for a player with a bad connection; short and teasing,lagger,Lagger,lagger,lagger,laggeur,lagado,lagger,laggare,laggos,lagger,lagger,lagger,lagcı
+friendly fire,noun phrase,no,Hitting a teammate; also a server setting,ogień sojuszniczy,Friendly Fire,fuego amigo,fuoco amico,tir allié,fogo amigo,eigen vuur,vådabeskjutning,baráti tűz,přátelská palba,priateľská paľba,foc aliat,dost ateşi
+server,noun,no,A computer that hosts matches,serwer,Server,servidor,server,serveur,servidor,server,server,szerver,server,server,server,sunucu
+host,verb,no,Start your own server and play on it,hostuj,Hosten,Alojar,Ospitare,Héberger,Hospedar,Hosten,Hosta,Hosztolás,Hostovat,Hostovať,Găzduiește,Barındır
+join,verb,no,Enter a match on a server,dołącz,Beitreten,Unirse,Unirsi,Rejoindre,Entrar,Deelnemen,Gå med,Csatlakozás,Připojit se,Pripojiť sa,Alătură-te,Katıl
+map,noun,no,A level / arena,mapa,Karte,mapa,mappa,carte,mapa,map,karta,pálya,mapa,mapa,hartă,harita
+map editor,noun phrase,no,The tool that builds maps,edytor map,Karteneditor,editor de mapas,editor di mappe,éditeur de cartes,editor de mapas,mapeditor,kartredigerare,pályaszerkesztő,editor map,editor máp,editor de hărți,harita düzenleyici
+mod,noun,yes,A player-made content pack; keep the gamer word,mod,mod,mod,mod,mod,mod,mod,mod,mod,mod,mod,mod,mod
+skin,noun,no,"The look of a player's robot (face, colours). Gamers often say ""skin""",skórka,Skin,skin,skin,skin,skin,skin,skin,skin,skin,skin,skin,skin
+theme,noun,no,"A map's look (Wasteland, Foundry, ...)",motyw,Thema,tema,tema,thème,tema,thema,tema,téma,téma,téma,temă,tema
+bot,noun,no,A computer-controlled player,bot,Bot,bot,bot,bot,bot,bot,bot,bot,bot,bot,bot,bot
+weapon,noun,no,,broń,Waffe,arma,arma,arme,arma,wapen,vapen,fegyver,zbraň,zbraň,armă,silah
+Dual Machine Gun,noun phrase,no,Weapon: two machine guns fired together; pl uses the short form to fit the HUD box (owner 2026-12-16),Karabin maszynowy,Doppel-MG,Ametralladora doble,Mitragliatrice doppia,Mitrailleuse double,Metralhadora dupla,Dubbel machinegeweer,Dubbel kulspruta,Dupla géppuska,Dvojitý kulomet,Dvojitý guľomet,Mitralieră dublă,Çift Makineli Tüfek
+Sub Machine Gun,noun phrase,no,Weapon,Pistolet maszynowy,Maschinenpistole,Subfusil,Mitraglietta,Pistolet-mitrailleur,Submetralhadora,Machinepistool,Kulsprutepistol,Géppisztoly,Samopal,Samopal,Pistol-mitralieră,Hafif Makineli Tüfek
+Chain Gun,noun phrase,no,"Weapon: rotary, very fast fire",Działko obrotowe,Minigun,Ametralladora rotativa,Mitragliatrice rotante,Mitrailleuse rotative,Metralhadora giratória,Minigun,Minigun,Minigun,Rotační kulomet,Rotačný guľomet,Mitralieră rotativă,Minigun
+Shotgun,noun,no,Weapon,Strzelba,Schrotflinte,Escopeta,Fucile a pompa,Fusil à pompe,Escopeta,Jachtgeweer,Hagelgevär,Sörétes puska,Brokovnice,Brokovnica,Pușcă cu alice,Pompalı Tüfek
+Sniper Rifle,noun phrase,no,Weapon,Karabin snajperski,Scharfschützengewehr,Rifle de francotirador,Fucile di precisione,Fusil de précision,Rifle de precisão,Sluipschuttersgeweer,Prickskyttegevär,Mesterlövész puska,Odstřelovačská puška,Odstreľovačská puška,Pușcă cu lunetă,Keskin Nişancı Tüfeği
+Bazooka,noun,no,Weapon: rocket launcher,Bazooka,Bazooka,Bazuca,Bazooka,Bazooka,Bazuca,Bazooka,Bazooka,Bazooka,Bazuka,Bazuka,Bazooka,Bazuka
+Grenade,noun,no,Thrown weapon with its own key,Granat,Granate,Granada,Granata,Grenade,Granada,Granaat,Granat,Gránát,Granát,Granát,Grenadă,El Bombası
+Molotov cocktail,noun phrase,no,Thrown fire bomb with its own key,Koktajl Mołotowa,Molotowcocktail,Cóctel molotov,Bottiglia molotov,Cocktail Molotov,Coquetel molotov,Molotovcocktail,Molotovcocktail,Molotov-koktél,Molotovův koktejl,Molotovov koktail,Cocktail Molotov,Molotof Kokteyli
+Flame Thrower,noun phrase,no,Weapon,Miotacz ognia,Flammenwerfer,Lanzallamas,Lanciafiamme,Lance-flammes,Lança-chamas,Vlammenwerper,Eldkastare,Lángszóró,Plamenomet,Plameňomet,Aruncător de flăcări,Alev Silahı
+Photon Rifle,noun phrase,no,Weapon: an energy beam rifle,Karabin fotonowy,Photonengewehr,Rifle de fotones,Fucile fotonico,Fusil à photons,Rifle de fótons,Fotongeweer,Fotongevär,Fotonpuska,Fotonová puška,Fotónová puška,Pușcă fotonică,Foton Tüfeği
+Popup Knives,noun phrase,no,Close-range weapon: knives spring out of the robot,Wysuwane noże,Springmesser,Cuchillas retráctiles,Lame a scatto,Lames rétractables,Lâminas retráteis,Springmessen,Utfällbara knivar,Rugós kések,Vystřelovací nože,Vystreľovacie nože,Lame retractabile,Yaylı Bıçaklar
+Nuke Bot,noun phrase,no,Secondary weapon: a small robot that walks off and explodes big,Nukebot,Nuke-Bot,Bot nuclear,Bot nucleare,Bot nucléaire,Bot nuclear,Nukebot,Nukebot,Atombot,Jaderný bot,Jadrový bot,Bot nuclear,Nükleer Bot
+Mini Bot,noun phrase,no,Secondary weapon: a small helper robot,Minibot,Mini-Bot,Minibot,Minibot,Mini-bot,Minibot,Minibot,Minibot,Minibot,Minibot,Minibot,Minibot,Mini Bot
+Instant Shield,noun phrase,no,Secondary weapon: a short shield around the robot; pl uses the short form to fit the HUD box (owner 2026-12-16),Tarcza,Sofortschild,Escudo instantáneo,Scudo istantaneo,Bouclier instantané,Escudo instantâneo,Instantschild,Direktsköld,Azonnali pajzs,Okamžitý štít,Okamžitý štít,Scut instantaneu,Anında Kalkan
+Wasteland,proper noun,no,Map theme: desert junkyard,Pustkowie,Ödland,Tierra baldía,Terra desolata,Terres désolées,Terra devastada,Woestenij,Ödemark,Pusztaság,Pustina,Pustatina,Pustiu,Çorak Topraklar
+Foundry,proper noun,no,Map theme: hot industrial plant,Odlewnia,Gießerei,Fundición,Fonderia,Fonderie,Fundição,Gieterij,Gjuteri,Öntöde,Slévárna,Zlievareň,Turnătorie,Dökümhane
+Winter Coming,proper noun,no,Map theme: frozen base; a nod to a TV series line,Nadchodzi zima,Der Winter naht,Se acerca el invierno,L'inverno sta arrivando,L'hiver vient,O inverno está chegando,De winter komt,Vintern kommer,Közeleg a tél,Zima se blíží,Zima sa blíži,Vine iarna,Kış Geliyor
+Scrap Deck,proper noun,no,Map theme: scrap-metal ship deck,Złomowy pokład,Schrottdeck,Cubierta de chatarra,Ponte di rottami,Pont de ferraille,Convés de sucata,Schrootdek,Skrotdäck,Ócskavas-fedélzet,Šrotová paluba,Šrotová paluba,Puntea de fier vechi,Hurda Güvertesi
+Options,noun,no,Main menu tab: settings,Opcje,Optionen,Opciones,Opzioni,Options,Opções,Opties,Alternativ,Beállítások,Možnosti,Možnosti,Opțiuni,Seçenekler
+Quit,verb,no,Close the game,Wyjdź,Beenden,Salir,Uscire,Quitter,Sair,Afsluiten,Avsluta,Kilépés,Ukončit,Ukončiť,Ieși,Çık
+Cancel,verb,no,Dialog button: close without doing it,Anuluj,Abbrechen,Cancelar,Annullare,Annuler,Cancelar,Annuleren,Avbryt,Mégse,Zrušit,Zrušiť,Anulează,İptal
+Apply,verb,no,Save the changed settings,Zastosuj,Übernehmen,Aplicar,Applicare,Appliquer,Aplicar,Toepassen,Verkställ,Alkalmaz,Použít,Použiť,Aplică,Uygula
+Back,verb,no,Return to the previous screen,Wstecz,Zurück,Volver,Indietro,Retour,Voltar,Terug,Tillbaka,Vissza,Zpět,Späť,Înapoi,Geri
+Resume,verb,no,Close the in-match menu and keep playing,Wróć do gry,Fortsetzen,Reanudar,Riprendere,Reprendre,Continuar,Hervatten,Fortsätt,Folytatás,Pokračovat,Pokračovať,Reia,Devam Et
+Disconnect,verb,no,Leave the server,Rozłącz,Trennen,Desconectar,Disconnettersi,Se déconnecter,Desconectar,Verbreken,Koppla från,Lecsatlakozás,Odpojit,Odpojiť,Deconectează,Bağlantıyı Kes
+Refresh,verb,no,Reload the server list,Odśwież,Aktualisieren,Actualizar,Aggiornare,Actualiser,Atualizar,Vernieuwen,Uppdatera,Frissítés,Obnovit,Obnoviť,Reîmprospătează,Yenile
+Save,verb,no,,Zapisz,Speichern,Guardar,Salvare,Sauvegarder,Salvar,Opslaan,Spara,Mentés,Uložit,Uložiť,Salvează,Kaydet
+Load,verb,no,,Wczytaj,Laden,Cargar,Caricare,Charger,Carregar,Laden,Ladda,Betöltés,Načíst,Načítať,Încarcă,Yükle
+Delete,verb,no,Destructive; the button is black,Usuń,Löschen,Eliminar,Eliminare,Supprimer,Excluir,Verwijderen,Radera,Törlés,Smazat,Odstrániť,Șterge,Sil
+Esc,key name,yes,"Keyboard key names (Esc, Tab, F10, Space, Mouse1) stay as written",Esc,Esc,Esc,Esc,Esc,Esc,Esc,Esc,Esc,Esc,Esc,Esc,Esc

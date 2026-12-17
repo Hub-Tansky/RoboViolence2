@@ -1,0 +1,8 @@
+# ROBO-356: box_fit must fail an accepted entry whose text changed or that matches no overrun (tests/CMakeLists.txt)
+msgctxt "ro.po lang_editor_file"
+msgid "Fisier vechi"
+msgstr ""
+
+msgctxt "ro.po lang_nope"
+msgid "x"
+msgstr ""

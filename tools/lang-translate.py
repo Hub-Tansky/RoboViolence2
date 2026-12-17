@@ -10,8 +10,9 @@
    --box-fit, by the text-fit test (test_box_fit); without it by max-length. Failures go back with their error at most
    twice; what still fails is written "#, fuzzy" (the game shows English).
 4. A second pass back-translates every new text and flags meaning or tone drift: flagged keys are written "#, fuzzy".
-5. The report (--report) lists drift and failures. The PO gets an X-Machine-Translation header and loses X-Spot-Check:
-   tools/lang-check.py fails it until a native speaker has checked it (content/languages/README.md, Ship a language).
+5. The report (--report) lists drift and failures. The PO gets an X-Machine-Translation header and loses X-Spot-Check
+   and X-Owner-Acceptance: tools/lang-check.py fails it until a native speaker has checked it or the owner accepts it
+   (content/languages/README.md, Ship a language).
 
 --catalog installer or store translates packaging/l10n/<catalog>.pot into packaging/l10n/<ll>/<catalog>.po instead
 (no screens; max-length is a hard limit there, ADR ROBO-320).
@@ -414,7 +415,7 @@ def write_report(path, ll, sent, failed, flagged, result, english, missing):
         lines += ["", "## Screens without a screenshot", "", ", ".join(sorted(missing))
                   + ": run tools/lang-kit.py and pass its screens folder as --screens"]
     lines += ["", "## Keys sent", "", ", ".join(sent),
-              "", "Before shipping: the spot check in content/languages/README.md, Ship a language."]
+              "", "Before shipping: the spot check or owner acceptance in content/languages/README.md, Ship a language."]
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
@@ -448,7 +449,8 @@ def main(args, ask=ask_claude):
     with tempfile.TemporaryDirectory() as tmp:
         merged = merge(os.path.join(folder, source), target, o.ll, os.path.join(tmp, "merged.po"))
     header = next(e["msgstr"][0] for e in merged if "msgctxt" not in e and e.get("msgid") == "")
-    header = "\\n".join(line for line in header.split("\\n") if line and not line.startswith(("X-Spot-Check:", "X-Machine-Translation:")))
+    header = "\\n".join(line for line in header.split("\\n") if line and not line.startswith(
+        ("X-Spot-Check:", "X-Owner-Acceptance:", "X-Translation-Status:", "X-Machine-Translation:")))
     n = nplurals(header)
     todo = pending(merged, english)
     if o.dry_run:

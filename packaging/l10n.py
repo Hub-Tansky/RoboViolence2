@@ -25,6 +25,9 @@ INNO_LANGUAGES = {
     "sl": "Slovenian", "sv": "Swedish", "ta": "Tamil", "tr": "Turkish", "uk": "Ukrainian", "zh_CN": "ChineseSimplified",
 }
 
+# Romanian is an upstream unofficial translation, not bundled with Inno Setup.
+INNO_LOCAL_LANGUAGES = {"ro": PACKAGING / "windows" / "Romanian.isl"}
+
 
 @functools.lru_cache(maxsize=None)  # load tools/lang-check.py once
 def _lang_check():
@@ -78,17 +81,23 @@ def _isl(texts):
 def write_inno(out, l10n=L10N):
     """Writes <ll>.isl per language and languages.iss, the [Languages] section roboviolence2.iss includes; returns
     languages.iss. English comes first, so it is the fallback when the OS language has no entry. A language without
-    a bundled Inno Setup translation stops the build: its wizard pages would stay English."""
+    a bundled or local Inno Setup translation stops the build: its wizard pages would stay English."""
     out, source = Path(out), english("installer", l10n)
     lines = ["[Languages]"]
     for code, texts in {"en": {}, **translations("installer", l10n)}.items():
-        if code != "en" and code not in INNO_LANGUAGES:
-            sys.exit(f"packaging/l10n/{code}: Inno Setup has no bundled translation; add it to INNO_LANGUAGES or "
-                     "remove the language")
+        if code != "en" and code not in INNO_LANGUAGES and code not in INNO_LOCAL_LANGUAGES:
+            sys.exit(f"packaging/l10n/{code}: Inno Setup has no bundled or local translation; add it to "
+                     "INNO_LANGUAGES or INNO_LOCAL_LANGUAGES, or remove the language")
         isl = out / f"{code}.isl"
         isl.write_text(_isl({**source, **texts}), encoding="utf-8-sig")
-        bundled = "Default.isl" if code == "en" else f"Languages\\{INNO_LANGUAGES[code]}.isl"
-        lines.append(f'Name: "{code}"; MessagesFile: "compiler:{bundled},{isl.resolve()}"')
+        if code in INNO_LOCAL_LANGUAGES:  # committed without a BOM (check-encoding); Inno Setup reads UTF-8 only with one
+            wizard = out / f"{code}-wizard.isl"
+            wizard.write_text(INNO_LOCAL_LANGUAGES[code].read_text(encoding="utf-8"), encoding="utf-8-sig")
+            messages = str(wizard.resolve())
+        else:
+            bundled = "Default.isl" if code == "en" else f"Languages\\{INNO_LANGUAGES[code]}.isl"
+            messages = f"compiler:{bundled}"
+        lines.append(f'Name: "{code}"; MessagesFile: "{messages},{isl.resolve()}"')
     include = out / "languages.iss"
     include.write_text("\n".join(lines) + "\n", encoding="utf-8-sig")
     return include

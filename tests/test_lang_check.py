@@ -50,6 +50,9 @@ CASES = [
      "machine translation without an X-Spot-Check header"),
     ("spot-checked", MT_HEADER.replace("\\n\"\n\n", "\\n\"\n\"X-Spot-Check: Ann, 2026-12-11\\n\"\n\n")
      + ENTRY.format(key="lang_quit", text="Wyjdz"), False, "ok: translations"),
+    # ROBO-356: or after the owner's recorded acceptance
+    ("owner-accepted", MT_HEADER.replace("\\n\"\n\n", "\\n\"\n\"X-Owner-Acceptance: Piotr, 2026-12-17\\n\"\n\n")
+     + ENTRY.format(key="lang_quit", text="Wyjdz"), False, "ok: translations"),
 ]
 
 

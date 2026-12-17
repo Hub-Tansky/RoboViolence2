@@ -139,9 +139,9 @@ What we do, in one or two sentences.
 | [ROBO-315](ROBO-315-ci-checks-the-pinned-art-pack.md) | CI checks the pinned art pack, without goldens | Accepted |
 | [ROBO-317](ROBO-317-en-pot-source-plurals-placeholders-tags.md) | en.pot is the English source; plurals, named placeholders and colour tags | Accepted |
 | [ROBO-318](ROBO-318-translation-kit.md) | Translation kit: context comments, box limits from a client text trace, screens, glossary, style prompt | Accepted |
-| [ROBO-319](ROBO-319-pseudo-locale-and-label-fit.md) | Pseudo-locale, label fit rule (80 % then ellipsis) and per-box text-fit test | Accepted |
-| [ROBO-320](ROBO-320-installer-and-store-texts.md) | Installer and store texts as PO catalogs (`packaging/l10n`), Inno languages and `.desktop` comments from them | Accepted |
-| [ROBO-321](ROBO-321-machine-translation-first.md) | Machine translation first: `tools/lang-translate.py` with Claude, checks, back-translation, fuzzy until checked, spot check before shipping | Accepted (amended by ROBO-339) |
+| [ROBO-319](ROBO-319-pseudo-locale-and-label-fit.md) | Pseudo-locale, label fit rule (80 % then ellipsis) and per-box text-fit test | Accepted (accepted overruns: ROBO-356) |
+| [ROBO-320](ROBO-320-installer-and-store-texts.md) | Installer and store texts as PO catalogs (`packaging/l10n`), Inno languages and `.desktop` comments from them | Accepted (vendored Romanian wizard: ROBO-356) |
+| [ROBO-321](ROBO-321-machine-translation-first.md) | Machine translation first: `tools/lang-translate.py` with Claude, checks, back-translation, fuzzy until checked, spot check before shipping | Accepted (amended by ROBO-339, ROBO-356) |
 | [ROBO-339](ROBO-339-translate-through-claude-code.md) | `lang-translate.py --via claude-code`: the same requests through `claude -p` on a Claude subscription, no API key | Accepted |
 | [ROBO-322](ROBO-322-server-texts-as-keys.md) | Server texts players see travel as language keys with an English fallback (`NET_SVCL_TEXT`) | Accepted |
 | [ROBO-330](ROBO-330-no-generated-maps.md) | The game ships and tests only its own maps | Accepted |
@@ -149,3 +149,4 @@ What we do, in one or two sentences.
 | [ROBO-346](ROBO-346-credit-babo-without-fork-wording.md) | Credit BaboViolent 2 as "built on the GPLv3 source release", never as a fork | Accepted |
 | [ROBO-348](ROBO-348-drop-copilot-review-from-high-tier.md) | HIGH PRs no longer wait for a Copilot review | Accepted |
 | [ROBO-354](ROBO-354-playtest-agent-takes-nightly-builds.md) | The playtest agent also takes green nightly builds | Accepted |
+| [ROBO-356](ROBO-356-owner-accepted-translations.md) | Owner acceptance (`X-Owner-Acceptance`) in place of a spot check, listed accepted box overruns, vendored Romanian Inno wizard | Accepted |

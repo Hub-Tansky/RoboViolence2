@@ -5,7 +5,8 @@ en.pot is the English source. Fails when en.pot or a content/languages/*.po file
 (game/src/Lang.cpp), an en.pot key has no "#." context comment, a .po has a key en.pot doesn't have, changes a text's set of {placeholders}, changes its colour
 tags ({red}, {reset}, ...), or has plural forms that don't match its Plural-Forms header. Warns about
 characters the font lacks; reports untranslated keys per language. Skips "#, fuzzy" entries (the game shows English) and
-fails a machine translation (X-Machine-Translation header) without an X-Spot-Check header (ROBO-321).
+fails a machine translation (X-Machine-Translation header) without an X-Spot-Check header (ROBO-321) or the owner's
+recorded acceptance, X-Owner-Acceptance (ROBO-356).
 Also checks packaging/l10n: installer.pot, store.pot and <ll>/*.po the same way, plus max-length and Inno Setup codes.
 Usage: tools/lang-check.py [languages dir [packaging l10n dir]]   (default content/languages, packaging/l10n)
 Python 3, stdlib only.
@@ -161,9 +162,10 @@ def check_po(name, entries, english, source="en.pot"):
     """Prints the problems of one translation of source; returns how many fail the check. A source other than en.pot
     is a packaging catalog: no font warning, max-length enforced."""
     bad, done = 0, set()
-    if header_value(entries, "X-Machine-Translation") and not header_value(entries, "X-Spot-Check"):
-        print(f"{name}: machine translation without an X-Spot-Check header: a native speaker checks it before it "
-              "ships (content/languages/README.md, ROBO-321)")
+    if header_value(entries, "X-Machine-Translation") and not (header_value(entries, "X-Spot-Check")
+                                                               or header_value(entries, "X-Owner-Acceptance")):
+        print(f"{name}: machine translation without an X-Spot-Check header: a native speaker checks it, or the owner "
+              "accepts it (X-Owner-Acceptance), before it ships (content/languages/README.md, ROBO-321, ROBO-356)")
         bad += 1
     rule = header_value(entries, "Plural-Forms")
     nplurals = int(re.search(r"nplurals\s*=\s*(\d+)", rule)[1]) if rule and "nplurals" in rule else 2

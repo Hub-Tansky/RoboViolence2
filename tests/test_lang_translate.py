@@ -107,7 +107,7 @@ def main():
     with open(os.path.join(lang_dir, "pl.po"), "w", encoding="utf-8", newline="\n") as f:
         f.write('msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=UTF-8\\n"\n"Language: pl\\n"\n'
                 '"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\\n"\n'
-                '"X-Spot-Check: Ann, 2026-12-01\\n"\n\n'
+                '"X-Spot-Check: Ann, 2026-12-01\\n"\n"X-Owner-Acceptance: Bo, 2026-12-17\\n"\n"X-Translation-Status: accepted-final\\n"\n\n'
                 'msgctxt "lang_sniper"\nmsgid "Sniper Rifle"\nmsgstr "Karabin snajperski"\n\n'
                 'msgctxt "lang_bazooka"\nmsgid "Old Bazooka"\nmsgstr "Stara bazooka"\n\n'
                 'msgctxt "lang_gone"\nmsgid "Gone"\nmsgstr "Nie ma"\n')
@@ -163,6 +163,8 @@ def main():
     entries = check.read_po(os.path.join(lang_dir, "pl.po"))
     expect(check.header_value(entries, "X-Machine-Translation").startswith(tool.CONFIG["model"]), "no MT header")
     expect(not check.header_value(entries, "X-Spot-Check"), "the old spot check stays after new machine text")
+    expect(not check.header_value(entries, "X-Owner-Acceptance"), "the old acceptance stays after new machine text")
+    expect(not check.header_value(entries, "X-Translation-Status"), "accepted-final stays after new machine text")
     expect(any("max-length:" in f for e in entries for f in e.get("flags", [])), "en.pot's max-length flags are lost")
     # Report: drift and failed checks, each with its key
     text = open(report, encoding="utf-8").read()
