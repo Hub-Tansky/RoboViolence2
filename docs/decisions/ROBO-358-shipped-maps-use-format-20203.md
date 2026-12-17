@@ -10,7 +10,7 @@
 - v0.0.7 and older read only 20202 and share `GAME_VERSION` 22100, so they pass the version check and then disconnect on "Unknown map version".
 
 ## Decision
-- `content/maps/` holds the owner's files as the editor saved them, in 20203.
+- `content/maps/` holds the owner's files in 20203, with the wall layout of the previous set: 25 wall cells opened by mistake in the editor are walls again (owner, 2026-12-17).
 - Production gets them only once a release built after 2796f3e (v0.0.8 or later) is out. Staging follows `main` as usual.
 
 ## Consequences
