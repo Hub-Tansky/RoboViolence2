@@ -1,7 +1,7 @@
 #!/bin/bash
 # Playtest pull agent: installs successful main builds on this Mac and tests them (ADR 0017).
 # Decision: docs/decisions/0017-playtest-pull-agent.md. Setup: tools/playtest/README.md.
-# Usage: agent.sh                       local-smoke on the newest successful main build (the LaunchAgent runs this)
+# Usage: agent.sh                       local-smoke on the newest successful main build, push or nightly (the LaunchAgent runs this)
 #        agent.sh --sha <sha>           local-smoke on that main build, also after 3 failed attempts
 #        agent.sh --test staging-connect [--sha <sha>]   client from `current` (or <sha>) joins the staging server
 #        agent.sh --play local|staging  start for manual play; agent.sh --stop ends it
@@ -20,11 +20,12 @@ readonly INFRA_STAGES=" preflight select artifact download ports-busy gui-sessio
 
 # --- Helpers (tests/test_playtest_agent.sh) ---
 
-# pick_run [sha prefix]: workflow-runs JSON on stdin -> "<run id> <sha>" of the newest successful push to main of REPO.
-# head_repository excludes fork pull requests whose branch is also named main.
+# pick_run [sha prefix]: workflow-runs JSON on stdin -> "<run id> <sha>" of the newest successful push or nightly
+# (schedule) run on main of REPO. Most push runs fail outside the macOS package (Docker pulls, runner cancels), and the
+# nightly builds main's head again. head_repository excludes fork pull requests whose branch is also named main.
 pick_run() {
 	jq -r --arg repo "$REPO" --arg sha "${1:-}" '[.workflow_runs[]
-		| select(.event == "push" and .head_branch == "main" and .head_repository.full_name == $repo
+		| select((.event == "push" or .event == "schedule") and .head_branch == "main" and .head_repository.full_name == $repo
 			and .conclusion == "success" and (.head_sha | startswith($sha)))] | .[0] | select(.) | "\(.id) \(.head_sha)"'
 }
 
@@ -89,6 +90,10 @@ launch_script() {
 }
 
 [ -n "${RV2_AGENT_SOURCE_ONLY:-}" ] && return 0
+
+# The agent tests the package as shipped, without an external data root: a BV2_DATA_DIR with original BV2 data left in an old
+# plist made every build since ROBO-279 fail to join
+if [ -n "${BV2_DATA_DIR:-}" ]; then echo "ignoring BV2_DATA_DIR=$BV2_DATA_DIR (remove it from the LaunchAgent plist)" >&2; unset BV2_DATA_DIR; fi
 
 # --- Run state ---
 
@@ -155,7 +160,8 @@ preflight() { # tools and GitHub access; prints problems, true when there are no
 		command -v "$t" >/dev/null || { echo "missing tool: $t"; bad=1; }
 	done
 	gh auth token --user Hub-Tansky >/dev/null 2>&1 || { echo "gh has no token for Hub-Tansky (keychain locked?)"; bad=1; }
-	gh_api "repos/$REPO/actions/workflows/build.yml/runs?per_page=1" >/dev/null 2>&1 || { echo "GitHub API not reachable"; bad=1; }
+	# up to 60 s: a run right after wake can start before the network is back
+	[ $bad = 0 ] && ! wait_for 60 gh_api "repos/$REPO/actions/workflows/build.yml/runs?per_page=1" && { echo "GitHub API not reachable"; bad=1; }
 	map_ok "$(playtest_map)" || { echo "RV2_PLAYTEST_MAP: letters, digits, - and _ only"; bad=1; }
 	return $bad
 }
@@ -165,9 +171,9 @@ preflight() { # tools and GitHub access; prints problems, true when there are no
 select_run() {
 	stage select
 	local runs pick
-	runs=$(gh_api "repos/$REPO/actions/workflows/build.yml/runs?branch=main&event=push&status=success&per_page=50") || fail "runs query"
+	runs=$(gh_api "repos/$REPO/actions/workflows/build.yml/runs?branch=main&status=success&per_page=50") || fail "runs query"
 	pick=$(printf '%s' "$runs" | pick_run "$WANT_SHA")
-	[ -n "$pick" ] || fail "no successful main push build${WANT_SHA:+ for $WANT_SHA}"
+	[ -n "$pick" ] || fail "no successful main build${WANT_SHA:+ for $WANT_SHA}"
 	RUN_ID=${pick% *} SHA=${pick#* }
 }
 

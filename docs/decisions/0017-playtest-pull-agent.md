@@ -1,6 +1,6 @@
 # 0017: Test main builds on the owner's Mac with a pull agent
 
-- Status: Accepted
+- Status: Accepted; amended by [ROBO-354](ROBO-354-playtest-agent-takes-nightly-builds.md) (schedule runs accepted)
 - Date: 2026-10-14
 - Affects: [phase T step 1](https://github.com/Hub-Tansky/RoboViolence2/blob/58c91b2a660db2b290b0b5f504381980a6aedba2/docs/roadmap/phase-t-testing-environment/step1-mac-pull-agent.md)
 
