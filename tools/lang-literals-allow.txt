@@ -656,6 +656,7 @@ game/src/SceneNet.cpp	\x3> Shutdowning Server
 game/src/SceneNet.cpp	\x4> Error connecting to server. Verify the IP address
 game/src/SceneNet.cpp	\x4> Error connecting to server. Verify the IP adress
 game/src/SceneNet.cpp	\x4> Error creating server
+game/src/SceneNet.cpp	\x4> Error opening map - invalid file.
 game/src/Server.cpp	[Auth] %s authenticated with id %i
 game/src/Server.cpp	[Auth] %s failed authentication
 game/src/Server.cpp	[Auth] Response (%i bytes) recieved

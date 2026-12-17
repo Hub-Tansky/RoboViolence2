@@ -140,6 +140,12 @@ void Scene::edit(CString mapName, int w, int h)
 	console->add("\x3> Creating Editor");
 //	ZEVEN_SAFE_DELETE(menuManager.root);
 	editor = new Editor(mapName, font, w, h); // On connect notre jeu au client
+	if (editor->needToShutDown) // invalid map: the editor built no panel, so it must not update (ROBO-353)
+	{
+		console->add("\x4> Error opening map - invalid file.");
+		disconnect();
+		return;
+	}
 //	menu->hide();
 	menuManager.root->visible = false;
 }

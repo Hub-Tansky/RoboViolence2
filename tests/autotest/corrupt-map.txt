@@ -1,2 +1,7 @@
 # ROBO-195: a map file with an unknown version in the pref dir's maps/ doesn't stop the menu from building
 expect-scene menu
+# ROBO-353: opening it in the editor refuses it and stays in the menu; the editor used to update with no panel and crash
+edit zz-Corrupt 32 32
+expect-console Error opening map - invalid file.
+wait 0.5
+expect-scene menu
