@@ -50,7 +50,7 @@ What we do, in one or two sentences.
 | [0014](0014-libsodium-hmac-for-credentials.md) | Use libsodium for the credential HMAC and nonces | Accepted (amended by 0038) |
 | [0015](0015-admin-http-api-behind-tls-proxy.md) | Remote admin is an HTTP API behind a TLS reverse proxy | Accepted |
 | [0016](0016-player-data-lookup-and-package-content.md) | The client finds the player's BV2 data; the package supplies its own content | Accepted (amended by 0033, 0040, 0042, 0054, ROBO-279) |
-| [0017](0017-playtest-pull-agent.md) | Test main builds on the owner's Mac with a pull agent | Accepted |
+| [0017](0017-playtest-pull-agent.md) | Test main builds on the owner's Mac with a pull agent | Accepted (amended by ROBO-354) |
 | [0018](0018-staging-pull-deploy.md) | Staging deploys itself by pull, pinned to a commit, only when empty | Accepted |
 | [0019](0019-in-game-name-and-fork-credits.md) | The game shows its own name and credits the original as an unofficial fork | Accepted (fork wording dropped by ROBO-346) |
 | [0020](0020-package-and-release-format.md) | Package and release format; engine-only public releases | Accepted |
@@ -148,3 +148,4 @@ What we do, in one or two sentences.
 | [ROBO-021](ROBO-021-language-picker-and-hard-coded-text-check.md) | Language picker, every visible string in en.pot, hard-coded text check | Accepted |
 | [ROBO-346](ROBO-346-credit-babo-without-fork-wording.md) | Credit BaboViolent 2 as "built on the GPLv3 source release", never as a fork | Accepted |
 | [ROBO-348](ROBO-348-drop-copilot-review-from-high-tier.md) | HIGH PRs no longer wait for a Copilot review | Accepted |
+| [ROBO-354](ROBO-354-playtest-agent-takes-nightly-builds.md) | The playtest agent also takes green nightly builds | Accepted |
