@@ -91,7 +91,8 @@ launch_script() {
 
 [ -n "${RV2_AGENT_SOURCE_ONLY:-}" ] && return 0
 
-# Original BV2 data is unsupported (ADR ROBO-278): a BV2_DATA_DIR left in an old plist made every build since ROBO-279 fail to join
+# The agent tests the package as shipped, without an external data root: a BV2_DATA_DIR with original BV2 data left in an old
+# plist made every build since ROBO-279 fail to join
 if [ -n "${BV2_DATA_DIR:-}" ]; then echo "ignoring BV2_DATA_DIR=$BV2_DATA_DIR (remove it from the LaunchAgent plist)" >&2; unset BV2_DATA_DIR; fi
 
 # --- Run state ---
@@ -160,7 +161,7 @@ preflight() { # tools and GitHub access; prints problems, true when there are no
 	done
 	gh auth token --user Hub-Tansky >/dev/null 2>&1 || { echo "gh has no token for Hub-Tansky (keychain locked?)"; bad=1; }
 	# up to 60 s: a run right after wake can start before the network is back
-	wait_for 60 gh_api "repos/$REPO/actions/workflows/build.yml/runs?per_page=1" || { echo "GitHub API not reachable"; bad=1; }
+	[ $bad = 0 ] && ! wait_for 60 gh_api "repos/$REPO/actions/workflows/build.yml/runs?per_page=1" && { echo "GitHub API not reachable"; bad=1; }
 	map_ok "$(playtest_map)" || { echo "RV2_PLAYTEST_MAP: letters, digits, - and _ only"; bad=1; }
 	return $bad
 }
