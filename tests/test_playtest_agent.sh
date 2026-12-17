@@ -18,6 +18,8 @@ run() { # run <id> <sha> <event> <branch> <head repo> <conclusion>: one workflow
 	printf '{"id":%s,"head_sha":"%s","event":"%s","head_branch":"%s","head_repository":{"full_name":"%s"},"conclusion":"%s"}' "$@"
 }
 runs="{\"workflow_runs\":[
+$(run 8 hhhh08 schedule main someone/RoboViolence2 success),
+$(run 7 gggg07 workflow_dispatch main Hub-Tansky/RoboViolence2 success),
 $(run 6 ffff06 pull_request main someone/RoboViolence2 success),
 $(run 5 eeee05 push feature Hub-Tansky/RoboViolence2 success),
 $(run 4 dddd04 push main Hub-Tansky/RoboViolence2 failure),
@@ -27,6 +29,9 @@ $(run 2 bbbb02 push main Hub-Tansky/RoboViolence2 success)]}"
 expect "newest successful main push; fork PR, other branch and failed run skipped" "3 cccc03" "$(printf '%s' "$runs" | pick_run)"
 expect "sha prefix selects an older main build" "2 bbbb02" "$(printf '%s' "$runs" | pick_run bbbb)"
 expect "sha of a fork PR is never selected" "" "$(printf '%s' "$runs" | pick_run ffff)"
+nightly="{\"workflow_runs\":[$(run 9 iiii09 schedule main Hub-Tansky/RoboViolence2 success),${runs#*[}"
+expect "a green nightly on main is taken" "9 iiii09" "$(printf '%s' "$nightly" | pick_run)"
+expect "other events and other repos' nightlies skipped" "" "$(printf '%s' "$runs" | pick_run hhhh)$(printf '%s' "$runs" | pick_run gggg)"
 expect "no runs" "" "$(printf '{"workflow_runs":[]}' | pick_run)"
 
 printf 'package bytes' >"$scratch/pkg.zip"

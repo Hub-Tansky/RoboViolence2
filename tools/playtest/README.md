@@ -2,7 +2,7 @@
 
 Installs each successful `main` build on the owner's Mac, tests it against a disposable local server and notifies pass or failure. Scope and stages: [step 1](https://github.com/Hub-Tansky/RoboViolence2/blob/58c91b2a660db2b290b0b5f504381980a6aedba2/docs/roadmap/phase-t-testing-environment/step1-mac-pull-agent.md). Decision: [ADR 0017](../../docs/decisions/0017-playtest-pull-agent.md).
 
-Never point it at pull request builds: it accepts only successful `push` runs on `main` of `Hub-Tansky/RoboViolence2`.
+Never point it at pull request builds: it accepts only successful `push` and nightly (`schedule`) runs on `main` of `Hub-Tansky/RoboViolence2`.
 
 ## Needs
 
@@ -46,7 +46,7 @@ Upgrading from `~/RV2-playtest/bin/` (10-minute install): run the Uninstall `boo
 
 | Command | Does |
 |---|---|
-| `agent.sh` | `local-smoke` on the newest successful `main` build not yet passed or failed 3 times (what `launchd` runs). In these scheduled runs, failures before the build is tested (GitHub, download, busy port, no console session) notify once and don't count |
+| `agent.sh` | `local-smoke` on the newest successful `main` build (push or nightly) not yet passed or failed 3 times (what `launchd` runs). In these scheduled runs, failures before the build is tested (GitHub, download, busy port, no console session) notify once and don't count |
 | `agent.sh --sha <sha>` | `local-smoke` on that `main` build, ignoring the attempt limit |
 | `agent.sh --play local` | master, server and client from the last passing build, for manual play; stays up |
 | `agent.sh --play staging` | client from the last passing build, joined to `RV2_STAGING_HOST` |
