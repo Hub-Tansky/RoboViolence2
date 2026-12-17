@@ -1,0 +1,61 @@
+# Machine-translated by tools/lang-translate.py (ROBO-321); edit freely; the next run keeps every text without a fuzzy flag.
+msgid ""
+msgstr ""
+"Language: pt_BR\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Machine-Translation: claude-opus-5-5, 2026-12-16\n"
+"X-Translation-Status: accepted-final\n"
+"X-Owner-Acceptance: Piotr, 2026-12-17; all translations accepted as finished, including 21 former fuzzy entries and known width/register issues; native and runtime QA not claimed.\n"
+
+#. One-line summary under the game's name in Linux app stores (Flathub AppStream summary, GNOME Software). Max 35
+#. characters (Flathub quality guidelines); no full stop, no "free"
+#, max-length:35
+msgctxt "store_summary"
+msgid "Top-down multiplayer arena shooter"
+msgstr "Tiro em arena multijogador top-down"
+
+#. Short description: Steam's text under the header capsule (max 300 characters), itch.io short text, the website's
+#. meta description
+#, max-length:300
+msgctxt "store_short"
+msgid "Free top-down multiplayer arena shooter for Windows, macOS and Linux. No microtransactions, ads or tracking."
+msgstr "Jogo de tiro multijogador em arena com visão de cima, gratuito, para Windows, macOS e Linux. Sem microtransações, anúncios ou rastreamento."
+
+#. Long description: store page body (Steam "About this game", Microsoft Store description, max 10,000 characters).
+#. Each \n\n starts a paragraph
+#, max-length:10000
+msgctxt "store_long"
+msgid "Robo Violence 2 is a fast top-down multiplayer arena shooter. Pick a weapon, jump into a match and fight other players in short, deceptively simple rounds.\n\nPlay capture the flag, team deathmatch, free for all or champion on maps made for quick fights. Windows, macOS and Linux players share the same servers.\n\nThe game is free: no in-app purchases, ads, analytics or tracking. The code is open source, and anyone can host a server."
+msgstr "Robo Violence 2 é um jogo de tiro multijogador em arena, rápido e com visão de cima. Escolha uma arma, entre em uma partida e enfrente outros jogadores em rodadas curtas e enganosamente simples.\n\nJogue capture a bandeira, mata-mata em equipe, todos contra todos ou campeão em mapas feitos para combates rápidos. Jogadores de Windows, macOS e Linux compartilham os mesmos servidores.\n\nO jogo é gratuito: sem compras no aplicativo, anúncios, coleta de dados de uso ou rastreamento. O código é aberto, e qualquer pessoa pode hospedar um servidor."
+
+#. Feature bullet 1 of 4 (Microsoft Store "Product features", max 200 characters each; website feature list)
+#, max-length:200
+msgctxt "store_feature1"
+msgid "Capture the flag, team deathmatch, free for all and champion"
+msgstr "Capture a bandeira, mata-mata em equipe, todos contra todos e campeão"
+
+#. Feature bullet 2 of 4, see store_feature1
+#, max-length:200
+msgctxt "store_feature2"
+msgid "One game, three systems: Windows, macOS and Linux players share the same servers"
+msgstr "Um jogo, três sistemas: jogadores de Windows, macOS e Linux compartilham os mesmos servidores"
+
+#. Feature bullet 3 of 4, see store_feature1
+#, max-length:200
+msgctxt "store_feature3"
+msgid "Absolutely free: no in-app purchases, ads, analytics or tracking"
+msgstr "Totalmente gratuito: sem compras no aplicativo, anúncios, coleta de dados de uso ou rastreamento"
+
+#. Feature bullet 4 of 4, see store_feature1
+#, max-length:200
+msgctxt "store_feature4"
+msgid "Open source, and anyone can host a server"
+msgstr "Código aberto, e qualquer pessoa pode hospedar um servidor"
+
+#. Release announcement (Discord message, max 2,000 characters; store news). {version} is the release, e.g. v0.1.0;
+#. {changes} is the list of changes, filled in per release
+#, max-length:2000
+msgctxt "store_releaseNote"
+msgid "Robo Violence 2 {version} is out.\n\n{changes}\n\nDownload: https://roboviolence.com/install.html"
+msgstr "Robo Violence 2 {version} já está disponível.\n\n{changes}\n\nBaixe aqui: https://roboviolence.com/install.html"

@@ -95,6 +95,18 @@ def main():
     expect("desktop Comment[pl]", "\nComment[pl]=Strzelanka\n" in text and "Name[pl]" not in text, text)
     expect("desktop keeps English", f"\nComment={l10n.english('installer')['desktop_comment']}\n" in text, text)
 
+    # Romanian's wizard translation is vendored because Inno Setup does not bundle it.
+    os.rename(os.path.join(d, "pl"), os.path.join(d, "ro"))
+    include = l10n.write_inno(out, d)
+    languages = include.read_text(encoding="utf-8-sig")
+    romanian = os.path.join(out, "ro-wizard.isl")
+    expect("romanian wizard", f'Name: "ro"; MessagesFile: "{os.path.realpath(romanian)},' in languages, languages)
+    with open(romanian, "rb") as f:
+        expect("romanian wizard BOM", f.read(3) == b"\xef\xbb\xbf")
+    wizard = l10n.INNO_LOCAL_LANGUAGES["ro"].read_text(encoding="utf-8")
+    expect("romanian language id", "LanguageID=$0418" in wizard)
+    expect("romanian unicode", "Licenț" in wizard or "Licenţ" in wizard)
+
     # A language Inno Setup has no translation for fails the build instead of shipping English wizard pages
     d = fixture(scratch, "installer.po", PL_INSTALLER)
     os.rename(os.path.join(d, "pl"), os.path.join(d, "eo"))

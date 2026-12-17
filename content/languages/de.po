@@ -1,0 +1,2323 @@
+# Machine-translated by tools/lang-translate.py (ROBO-321); edit freely; the next run keeps every text without a fuzzy flag.
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Machine-Translation: claude-opus-5-5 + Codex, 2026-12-17\n"
+"X-Source-Review: Codex, 2026-12-17, compared 51 quota-interrupted entries with English; native spot check not performed; owner accepted translations.\n"
+"X-Fuzzy-Review: Codex, 2026-12-17, reviewed 2 flagged entries against English, glossary and measured layout; native spot check not performed; owner accepted translations.\n"
+"X-Translation-Status: accepted-final\n"
+"X-Owner-Acceptance: Piotr, 2026-12-17; all translations accepted as finished, including 21 former fuzzy entries and known width/register issues; native and runtime QA not claimed.\n"
+
+#. The game's name, window title. Never translate it (glossary: do-not-translate)
+msgctxt "lang_gameName"
+msgid "Robo Violence 2"
+msgstr "Robo Violence 2"
+
+#. Weapon name (kill feed, weapon pick-up, HUD). Keep it short; see glossary
+msgctxt "lang_dualMachineGun"
+msgid "Dual Machine Gun"
+msgstr "Doppel-MG"
+
+#. Weapon name (kill feed, weapon pick-up, HUD). See glossary
+msgctxt "lang_subMachineGun"
+msgid "Sub Machine Gun"
+msgstr "Maschinenpistole"
+
+#. Weapon name: a rotary chain gun (kill feed, HUD). See glossary
+msgctxt "lang_changGun"
+msgid "Chain Gun"
+msgstr "Minigun"
+
+#. Weapon name (kill feed, HUD). See glossary
+msgctxt "lang_shotgun"
+msgid "Shotgun"
+msgstr "Schrotflinte"
+
+#. Weapon name (kill feed, HUD). See glossary
+msgctxt "lang_sniper"
+msgid "Sniper Rifle"
+msgstr "Scharfschützengewehr"
+
+#. Weapon name: rocket launcher (kill feed, HUD). See glossary
+msgctxt "lang_bazooka"
+msgid "Bazooka"
+msgstr "Bazooka"
+
+#. Weapon name: hand grenade, thrown with its own key (kill feed, HUD). See glossary
+msgctxt "lang_grenade"
+msgid "Grenade"
+msgstr "Granate"
+
+#. Weapon name: flamethrower / fire from a molotov cocktail (kill feed). See glossary
+msgctxt "lang_flame"
+msgid "Flame"
+msgstr "Feuer"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Team choice button: the game picks the team for you
+msgctxt "lang_autoAssignTeam"
+msgid "Auto-assign Team"
+msgstr "Team automatisch wählen"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Team choice button
+msgctxt "lang_joinBlueTeam"
+msgid "Join Blue Team"
+msgstr "Team Blau beitreten"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Team choice button
+msgctxt "lang_joinRedTeam"
+msgid "Join Red Team"
+msgstr "Team Rot beitreten"
+
+#. Chat line prefix for a spectator, shown in brackets: (Spectator) Name: text
+msgctxt "lang_spectator"
+msgid "Spectator"
+msgstr "Zuschauer"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Button that returns to the main menu
+msgctxt "lang_mainMenu"
+msgid "Main Menu"
+msgstr "Hauptmenü"
+
+#. In-match menu (Esc) button: leave the server and return to the main menu
+#. box: 195 px, font 32 px title upper
+#, max-length:14, max-size:195
+msgctxt "lang_disconnect"
+msgid "Disconnect"
+msgstr "Trennen"
+
+#. Console line when the server drops the connection
+msgctxt "lang_serverDisconnected"
+msgid "Server disconnected"
+msgstr "Verbindung zum Server getrennt"
+
+#. Chat line prefix for a dead player's message, in brackets as written
+msgctxt "lang_dead"
+msgid "(Dead)"
+msgstr "(Tot)"
+
+#. Team chat prefix in brackets, (Team) Name: text, and the heading of the team picker in the in-match menu
+msgctxt "lang_team"
+msgid "Team"
+msgstr "Team"
+
+#. Event feed: a player joined the server. {player} is a name
+msgctxt "lang_joinedTheGame"
+msgid "{player}{reset} joined the game"
+msgstr "{player}{reset} ist dem Spiel beigetreten"
+
+#. Event feed: a player left the server. {player} is a name
+msgctxt "lang_playerDisconnected"
+msgid "{player}{reset} disconnected"
+msgstr "{player}{reset} hat die Verbindung getrennt"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Generic word for a player
+msgctxt "lang_player"
+msgid "Player"
+msgstr "Spieler"
+
+#. Event feed: a player renamed. {oldName} and {newName} are player names; no gendered pronoun
+msgctxt "lang_playerChangedHisNameFor"
+msgid "{oldName}{reset} is now {newName}"
+msgstr "{oldName}{reset} heißt jetzt {newName}"
+
+#. Event feed in Capture the Flag: a blue player brought the blue flag back to base. {player} is a name
+msgctxt "lang_returnBlueFlag"
+msgid "{blue}{player}{reset} returned the blue flag"
+msgstr "{blue}{player}{reset} hat die blaue Flagge zurückgebracht"
+
+#. Event feed in Capture the Flag: a red player brought the red flag back to base. {player} is a name
+msgctxt "lang_returnRedFlag"
+msgid "{red}{player}{reset} returned the red flag"
+msgstr "{red}{player}{reset} hat die rote Flagge zurückgebracht"
+
+#. Event feed in Capture the Flag: a red player picked up the enemy (blue) flag. {player} is a name
+msgctxt "lang_tookBlueFlag"
+msgid "{red}{player}{reset} took the blue flag"
+msgstr "{red}{player}{reset} hat die blaue Flagge geschnappt"
+
+#. Event feed in Capture the Flag: a blue player picked up the enemy (red) flag. {player} is a name
+msgctxt "lang_tookRedFlag"
+msgid "{blue}{player}{reset} took the red flag"
+msgstr "{blue}{player}{reset} hat die rote Flagge geschnappt"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Announcement when red captures a flag
+msgctxt "lang_redScore"
+msgid "Red team scores!"
+msgstr "Team Rot punktet!"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Announcement when blue captures a flag
+msgctxt "lang_blueScore"
+msgid "Blue team scores!"
+msgstr "Team Blau punktet!"
+
+#. Loading screen: shown alone while the game or a map loads. Shown upper-case
+msgctxt "lang_loading"
+msgid "Loading"
+msgstr "Wird geladen"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. HUD state while the weapon reloads
+msgctxt "lang_reloading"
+msgid "Reloading"
+msgstr "Nachladen"
+
+#. HUD while dead: countdown to respawn. {minutes}:{seconds} is a clock, keep the colon
+msgctxt "lang_spawnIn"
+msgid "Spawn in {minutes}:{seconds}"
+msgstr "Respawn in {minutes}:{seconds}"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. HUD while dead. {key} is a key name such as Space
+msgctxt "lang_pressToRespawn"
+msgid "Press use key [{key}] to respawn"
+msgstr "Drücke die Benutzen-Taste [{key}] zum Respawnen"
+
+#. Large centre banner at the end of a round, shown in capitals
+msgctxt "lang_blueTeamWin"
+msgid "BLUE TEAM WINS"
+msgstr "TEAM BLAU GEWINNT"
+
+#. Large centre banner at the end of a round, shown in capitals
+msgctxt "lang_redTeamWin"
+msgid "RED TEAM WINS"
+msgstr "TEAM ROT GEWINNT"
+
+#. Large centre banner when a round ends tied, shown in capitals
+msgctxt "lang_roundDraw"
+msgid "ROUND DRAW"
+msgstr "UNENTSCHIEDEN"
+
+#. Large centre banner while the server loads the next map, shown in capitals
+msgctxt "lang_changingMap"
+msgid "CHANGING MAP"
+msgstr "KARTENWECHSEL"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Mode name in capitals (Free for All). See glossary
+msgctxt "lang_deathmatchC"
+msgid "DEATHMATCH"
+msgstr "DEATHMATCH"
+
+#. Mode rules line in the in-match menu for Free for All: highest score wins
+msgctxt "lang_deathmatchD"
+msgid "The player with the highest scores wins!"
+msgstr "Wer die meisten Punkte hat, gewinnt!"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Mode name in capitals. See glossary
+msgctxt "lang_teamDeathmatchC"
+msgid "TEAM DEATHMATCH"
+msgstr "TEAM-DEATHMATCH"
+
+#. Mode rules line in the in-match menu for Team Deathmatch: the team with the most points wins
+msgctxt "lang_teamDeathmatchD"
+msgid "The team with the highest scores wins!"
+msgstr "Das Team mit den meisten Punkten gewinnt!"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Mode name in capitals. See glossary
+msgctxt "lang_captureTheFlagC"
+msgid "CAPTURE THE FLAG"
+msgstr "CAPTURE THE FLAG"
+
+#. Mode rules line in the in-match menu for Capture the Flag
+msgctxt "lang_captureTheFlagD"
+msgid "Capture the enemy's flag and return it to yours!"
+msgstr "Schnapp dir die gegnerische Flagge und bring sie zu deiner Basis!"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Name of a removed bomb mode; a pun on a famous shooter. Translate loosely or keep
+msgctxt "lang_counterBaboristC"
+msgid "COUNTER BABORIST"
+msgstr "COUNTER BABORIST"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Rules of the removed bomb mode: red plants the bomb, blue defends the site
+msgctxt "lang_counterBaboristD"
+msgid "Red : plank the explosive on the bomb site. Blue : defend the bomb site"
+msgstr "Rot: Platziere den Sprengsatz am Bombenplatz. Blau: Verteidige den Bombenplatz"
+
+#. Large centre text while joining a server, shown in capitals
+msgctxt "lang_connectingC"
+msgid "CONNECTING"
+msgstr "VERBINDEN"
+
+#. Under CONNECTING: the key that aborts joining. Keep F10
+msgctxt "lang_pressF10ToCancel"
+msgid "Press F10 to cancel"
+msgstr "Drücke F10 zum Abbrechen"
+
+#. Event feed: a player left their team to watch. {player} is a name
+msgctxt "lang_goesSpectator"
+msgid "{player}{reset} goes spectator"
+msgstr "{player}{reset} schaut jetzt zu"
+
+#. Event feed: a player joined the blue team. {player} is a name
+msgctxt "lang_joinBlueTeamP"
+msgid "{player}{blue} joins blue team"
+msgstr "{player}{blue} tritt Team Blau bei"
+
+#. Event feed: a player joined the red team. {player} is a name
+msgctxt "lang_joinRedTeamP"
+msgid "{player}{red} joins red team"
+msgstr "{player}{red} tritt Team Rot bei"
+
+#. Scoreboard (Tab) heading of the blue team block, capitals
+msgctxt "lang_blueTeamC"
+msgid "BLUE TEAM"
+msgstr "TEAM BLAU"
+
+#. Scoreboard (Tab) heading of the red team block, capitals
+msgctxt "lang_redTeamC"
+msgid "RED TEAM"
+msgstr "TEAM ROT"
+
+#. Scoreboard (Tab) heading in Free for All, capitals. {score} is the score limit
+msgctxt "lang_freeForAllC"
+msgid "FREE FOR ALL {score}"
+msgstr "JEDER GEGEN JEDEN {score}"
+
+#. Scoreboard (Tab) heading of the spectator block, capitals
+msgctxt "lang_spectatorC"
+msgid "SPECTATORS"
+msgstr "ZUSCHAUER"
+
+#. Scoreboard (Tab) column heading, capitals, narrow column
+msgctxt "lang_playerNameC"
+msgid "PLAYER NAME"
+msgstr "SPIELERNAME"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Scoreboard column heading, capitals
+msgctxt "lang_scoreC"
+msgid "SCORE"
+msgstr "PUNKTE"
+
+#. Scoreboard (Tab) column heading: network delay in ms, capitals, very narrow column. Usually kept as PING
+msgctxt "lang_pingC"
+msgid "PING"
+msgstr "PING"
+
+#. Blinks beside the name of a player with a bad connection, over their robot. Short
+msgctxt "lang_laggerC"
+msgid "*LAGGER*"
+msgstr "*LAGGER*"
+
+#. Kill feed tag when a player hits a teammate; also a server setting name. See glossary
+msgctxt "lang_friendlyFire"
+msgid "Friendly Fire"
+msgstr "Friendly Fire"
+
+#. Main menu, bottom corner: the game version. {version} is a number like 0.1.0
+msgctxt "lang_version"
+msgid "version: {version}"
+msgstr "Version: {version}"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Error after a failed direct join
+msgctxt "lang_connectionFailed"
+msgid "{red} Connection Failed! {reset} Check IP Address"
+msgstr "{red} Verbindung fehlgeschlagen! {reset} IP-Adresse prüfen"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Back button; the arrow is part of the label
+msgctxt "lang_back"
+msgid "<- Back"
+msgstr "<- Zurück"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Button that starts a hosted server
+msgctxt "lang_launch"
+msgid "Launch !"
+msgstr "Starten!"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Button that starts a dedicated (headless) server
+msgctxt "lang_dedicate"
+msgid "Dedicate"
+msgstr "Dediziert starten"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Section heading of the host settings
+msgctxt "lang_generalGameOption"
+msgid "General Game Options"
+msgstr "Allgemeine Spieloptionen"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: the server's name in the browser
+msgctxt "lang_gameNameS"
+msgid "Game Name"
+msgstr "Spielname"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: the game mode
+msgctxt "lang_gameType"
+msgid "Game Type"
+msgstr "Spielmodus"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Mode name. See glossary (FFA)
+msgctxt "lang_freeForAll"
+msgid "Free for All"
+msgstr "Jeder gegen jeden"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Mode name. See glossary (TDM)
+msgctxt "lang_teamDeathmatch"
+msgid "Team Deathmatch"
+msgstr "Team-Deathmatch"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Mode name. See glossary (CTF)
+msgctxt "lang_captureTheFlag"
+msgid "Capture the Flag"
+msgstr "Capture the Flag"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: network port number
+msgctxt "lang_TCPnUDPport"
+msgid "TCP & UDP Port"
+msgstr "TCP- & UDP-Port"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Section heading of the host settings
+msgctxt "lang_gameLimits"
+msgid "Game Limits"
+msgstr "Spiellimits"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label
+msgctxt "lang_scoreLimit"
+msgid "Score Limit (0 = Unlimited)"
+msgstr "Punktelimit (0 = unbegrenzt)"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: rounds a team must win
+msgctxt "lang_teamWinLimit"
+msgid "Team Win Limit (0 = Unlimited)"
+msgstr "Team-Siegeslimit (0 = unbegrenzt)"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: match length in seconds
+msgctxt "lang_timeLimit"
+msgid "Time Limit in Second (0 = Unlimited)"
+msgstr "Zeitlimit in Sekunden (0 = unbegrenzt)"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label
+msgctxt "lang_maxPlayer"
+msgid "Max player (1 to 32)"
+msgstr "Max. Spieler (1 bis 32)"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Section heading of the host settings
+msgctxt "lang_spawning"
+msgid "Spawning"
+msgstr "Spawnen"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: seconds a dead player waits
+msgctxt "lang_timeToSpawn"
+msgid "Time To Spawn in Second"
+msgstr "Respawnzeit in Sekunden"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label: dead players come back without pressing a key
+msgctxt "lang_forceRespawn"
+msgid "Force Respawn"
+msgstr "Respawn erzwingen"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Off value of a yes/no setting, shown red
+msgctxt "lang_no"
+msgid "{red}No"
+msgstr "{red}Nein"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. On value of a yes/no setting, shown green
+msgctxt "lang_yes"
+msgid "{green}Yes"
+msgstr "{green}Ja"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Server setting: damage to a teammate hurts the shooter instead
+msgctxt "lang_reflectDamage"
+msgid "Reflect Damage"
+msgstr "Schaden reflektieren"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Section heading: the map list
+msgctxt "lang_maps"
+msgid "Maps"
+msgstr "Karten"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. List heading: maps in the server's rotation
+msgctxt "lang_includedMaps"
+msgid "Included Maps"
+msgstr "Enthaltene Karten"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits role
+msgctxt "lang_gameDesigner"
+msgid "Game Designer"
+msgstr "Spieldesign"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits role
+msgctxt "lang_programmers"
+msgid "Programmers"
+msgstr "Programmierung"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits role
+msgctxt "lang_soundDesigners"
+msgid "Sound Designers"
+msgstr "Sounddesign"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits role: the music authors
+msgctxt "lang_musics"
+msgid "Musics"
+msgstr "Musik"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits heading
+msgctxt "lang_thanksTo"
+msgid "Thanks to"
+msgstr "Dank an"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits role
+msgctxt "lang_betaTesters"
+msgid "Beta Testers"
+msgstr "Betatests"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Credits line about a band's album; keep the album name Sacrament
+msgctxt "lang_buyAlbum"
+msgid "Check out their new album \"Sacrament\""
+msgstr "Schau dir ihr neues Album \"Sacrament\" an"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser tab: servers on the internet
+msgctxt "lang_internet"
+msgid "Internet"
+msgstr "Internet"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser tab: servers on the LAN
+msgctxt "lang_localNetwork"
+msgid "Local Network"
+msgstr "Lokales Netzwerk"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser button
+msgctxt "lang_refreshList"
+msgid "Refresh List"
+msgstr "Liste aktualisieren"
+
+#. Server browser column heading: player count such as 3/16
+msgctxt "lang_players"
+msgid "Players"
+msgstr "Spieler"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser column heading
+msgctxt "lang_mapName"
+msgid "Map Name"
+msgstr "Kartenname"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser button that joins the selected server
+msgctxt "lang_join"
+msgid "Join !"
+msgstr "Beitreten!"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Field label for a direct join by address
+msgctxt "lang_IPAdress"
+msgid "IP Adress"
+msgstr "IP-Adresse"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser: wait before refreshing again. {seconds} is a number
+msgctxt "lang_canRefreshIn"
+msgid "Can refresh in {seconds} sec"
+msgstr "Aktualisieren in {seconds} s möglich"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser progress: servers queried. {done} and {total} are numbers
+msgctxt "lang_nbGamesRefreshed"
+msgid "{done} of {total}"
+msgstr "{done} von {total}"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser: the list is empty
+msgctxt "lang_noGameFound"
+msgid "No games found. Try to refresh again."
+msgstr "Keine Spiele gefunden. Versuch es noch mal mit Aktualisieren."
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Browser error: the server list service did not answer
+msgctxt "lang_problemConnectingToMaster"
+msgid "Problem connecting to master."
+msgstr "Verbindung zum Masterserver fehlgeschlagen."
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Main menu button: back to the running match
+msgctxt "lang_resumeCurrentGame"
+msgid "Resume current game"
+msgstr "Aktuelles Spiel fortsetzen"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Main menu button: open the server browser
+msgctxt "lang_joinGame"
+msgid "Join game"
+msgstr "Spiel beitreten"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Main menu button: host a match
+msgctxt "lang_createServer"
+msgid "Create server"
+msgstr "Server erstellen"
+
+#. Main menu tab label: the settings screen, in a fixed tab
+#. box: 117 px, font 34 px title
+#, max-length:8, max-size:117
+msgctxt "lang_options"
+msgid "Options"
+msgstr "Optionen"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Main menu button: the credits screen
+msgctxt "lang_credits"
+msgid "Credits"
+msgstr "Credits"
+
+#. Main menu tab label and the quit dialog's title: close the game
+#. box: 74 px, font 34 px title
+#, max-length:5, max-size:74
+msgctxt "lang_quit"
+msgid "Quit"
+msgstr "Ende"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Message when Resume is pressed with no match
+msgctxt "lang_noGameRunning"
+msgid "There is no game currently running"
+msgstr "Es läuft gerade kein Spiel"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Host error: the map list is empty
+msgctxt "lang_selectAtLeastOneMap"
+msgid "You have to select at least one map"
+msgstr "Du musst mindestens eine Karte auswählen"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Button that saves settings; the arrow is part of the label
+msgctxt "lang_apply"
+msgid "<- Apply"
+msgstr "<- Übernehmen"
+
+#. Dialog button: close without doing anything. Shown upper-case in a fixed button
+msgctxt "lang_cancel"
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings note
+msgctxt "lang_someOptionRequireRestart"
+msgid "Some options require the game to be restarted"
+msgstr "Einige Optionen erfordern einen Neustart des Spiels"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings section heading
+msgctxt "lang_clientOptions"
+msgid "Client Options"
+msgstr "Client-Optionen"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
+msgctxt "lang_playerName"
+msgid "Player Name"
+msgstr "Spielername"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label: music during a match
+msgctxt "lang_inGameMusic"
+msgid "In Game Music"
+msgstr "Musik im Spiel"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings section heading: graphics
+msgctxt "lang_renderingOptions"
+msgid "Rendering Options"
+msgstr "Grafikoptionen"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: an overlay with frame rate and particle count
+msgctxt "lang_showStats"
+msgid "Show FPS/Particle Count"
+msgstr "FPS/Partikelanzahl anzeigen"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
+msgctxt "lang_fullscreen"
+msgid "Fullscreen"
+msgstr "Vollbild"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
+msgctxt "lang_screenResolution"
+msgid "Screen Resolution"
+msgstr "Bildschirmauflösung"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
+msgctxt "lang_colorDepth"
+msgid "Color Depth"
+msgstr "Farbtiefe"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Unit after a colour depth such as 32 bits
+msgctxt "lang_bits"
+msgid "bits"
+msgstr "Bit"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
+msgctxt "lang_wallShadowQuality"
+msgid "Wall Shadow Quality"
+msgstr "Qualität der Wandschatten"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Shadow quality value
+msgctxt "lang_noShadows"
+msgid "No Shadows"
+msgstr "Keine Schatten"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Shadow quality value: sharp shadows
+msgctxt "lang_hardEdges"
+msgid "Hard Edges"
+msgstr "Harte Kanten"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Shadow quality value: blurred shadows
+msgctxt "lang_softEdges"
+msgid "Soft Edges"
+msgstr "Weiche Kanten"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: shadows under the players (robots); Babo is the old name of the robot
+msgctxt "lang_baboShadow"
+msgid "Babo Shadow"
+msgstr "Babo-Schatten"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
+msgctxt "lang_projectileShadow"
+msgid "Projectile Shadow"
+msgstr "Projektilschatten"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
+msgctxt "lang_particleLighting"
+msgid "Particle Lighting"
+msgstr "Partikelbeleuchtung"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
+msgctxt "lang_particleSorting"
+msgid "Particle Sorting"
+msgstr "Partikelsortierung"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: blended ground textures
+msgctxt "lang_terrainSplatter"
+msgid "Terrain Splatering"
+msgstr "Bodentextur-Überblendung"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: spent bullet casings on the ground
+msgctxt "lang_showCasing"
+msgid "Show Casing"
+msgstr "Patronenhülsen anzeigen"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: scorch marks and blood decals
+msgctxt "lang_groundMarkNBlood"
+msgid "Ground Mark & Blood"
+msgstr "Bodenspuren & Blut"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings section heading
+msgctxt "lang_soundOptions"
+msgid "Sound Options"
+msgstr "Soundoptionen"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: audio sample rate
+msgctxt "lang_mixRate"
+msgid "Mix Rate"
+msgstr "Abtastrate"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Unit symbol, usually kept as Hz
+msgctxt "lang_hertz"
+msgid "Hz"
+msgstr "Hz"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field: number of sounds played at once
+msgctxt "lang_maxSoftwareChannels"
+msgid "Max Software Channels"
+msgstr "Max. Software-Kanäle"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label
+msgctxt "lang_masterVolume"
+msgid "Master Volume"
+msgstr "Gesamtlautstärke"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings section heading: controls
+msgctxt "lang_keyOptions"
+msgid "Key Options"
+msgstr "Tastenbelegung"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_moveUp"
+msgid "Move Up"
+msgstr "Nach oben"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_moveDown"
+msgid "Move Down"
+msgstr "Nach unten"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_moveRight"
+msgid "Move Right"
+msgstr "Nach rechts"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_moveLeft"
+msgid "Move Left"
+msgstr "Nach links"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_shoot"
+msgid "Shoot"
+msgstr "Schießen"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_throwGrenade"
+msgid "Throw Grenade"
+msgstr "Granate werfen"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name: throw a molotov cocktail (fire bomb)
+msgctxt "lang_throwCocktailMolotov"
+msgid "Throw Cocktail Molotov"
+msgstr "Molotowcocktail werfen"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name: pick up, respawn, interact
+msgctxt "lang_use"
+msgid "Use"
+msgstr "Benutzen"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_chatToAll"
+msgid "Chat to All"
+msgstr "Chat an alle"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_chatToTeam"
+msgid "Chat to Team"
+msgstr "Chat ans Team"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_showScoreBoard"
+msgid "Show Score Board"
+msgstr "Punktetabelle anzeigen"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Control name
+msgctxt "lang_toggleMenu"
+msgid "Toggle Menu"
+msgstr "Menü ein/aus"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Quit confirmation
+msgctxt "lang_areYouSureYouWantToQuit"
+msgid "Are you sure you want to quit?"
+msgstr "Willst du das Spiel wirklich beenden?"
+
+#. Confirmation dialog button: yes, do it. Shown upper-case in a fixed button
+msgctxt "lang_yesQ"
+msgid "Yes"
+msgstr "Ja"
+
+#. Confirmation dialog button: no, go back. Shown upper-case in a fixed button
+msgctxt "lang_noQ"
+msgid "No"
+msgstr "Nein"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Error when the server ends the connection
+msgctxt "lang_serverHasClosedTheConnection"
+msgid "The server has closed the connection"
+msgstr "Der Server hat die Verbindung getrennt"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Settings field label: the game's language
+msgctxt "lang_language"
+msgid "Language"
+msgstr "Sprache"
+
+#. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. Error for a name that is too short or the default name. Keep the line breaks; Unnamed Babo is the default name
+msgctxt "lang_incorrectName"
+msgid "Your player name must contain at least 2 characters\nand should not be \"Unnamed Babo\".\nPlease change it now."
+msgstr "Dein Spielername muss mindestens 2 Zeichen lang sein\nund darf nicht \"Unnamed Babo\" lauten.\nBitte ändere ihn jetzt."
+
+#. HUD banner in team modes: the server will move a player to even the teams in {n} seconds. Plural forms
+msgctxt "lang_autobalanceIn"
+msgid "Autobalance in {n} second"
+msgid_plural "Autobalance in {n} seconds"
+msgstr[0] "Teamausgleich in {n} Sekunde"
+msgstr[1] "Teamausgleich in {n} Sekunden"
+
+#. Options > Video & audio > Language field: this language's name in itself (Polski, Deutsch, Français), never translated into English
+msgctxt "lang_options_languageName"
+msgid "English"
+msgstr "Deutsch"
+
+#. Options > Video & audio > Display: label above the Language field, under Resolution
+msgctxt "lang_options_language"
+msgid "Language"
+msgstr "Sprache"
+
+#. Options > Video & audio > Language field: the first choice, follow the operating system's language
+#. box: 489 px, font 23 px body
+#, max-length:51, max-size:489
+msgctxt "lang_options_systemLanguage"
+msgid "System default"
+msgstr "Systemstandard"
+
+#. Options: text
+msgctxt "lang_options_desktop"
+msgid "Desktop"
+msgstr "Desktop"
+
+#. Options: text
+msgctxt "lang_options_movement"
+msgid "Movement"
+msgstr "Bewegung"
+
+#. Options: text
+msgctxt "lang_options_combat"
+msgid "Combat"
+msgstr "Kampf"
+
+#. Options: text
+msgctxt "lang_options_chat"
+msgid "Chat"
+msgstr "Chat"
+
+#. Options: text
+msgctxt "lang_options_matchShortcuts"
+msgid "Match shortcuts"
+msgstr "Match-Tastenkürzel"
+
+#. Options: text
+msgctxt "lang_options_moveUp"
+msgid "Move up"
+msgstr "Nach oben"
+
+#. Options: text
+msgctxt "lang_options_moveDown"
+msgid "Move down"
+msgstr "Nach unten"
+
+#. Options: text
+msgctxt "lang_options_moveLeft"
+msgid "Move left"
+msgstr "Nach links"
+
+#. Options: text
+msgctxt "lang_options_moveRight"
+msgid "Move right"
+msgstr "Nach rechts"
+
+#. Options: text
+msgctxt "lang_options_fireWeapon"
+msgid "Fire weapon"
+msgstr "Waffe abfeuern"
+
+#. Options: text
+msgctxt "lang_options_useSecondaryAbility"
+msgid "Use secondary ability"
+msgstr "Zweitfähigkeit nutzen"
+
+#. Options: text
+msgctxt "lang_options_throwGrenade"
+msgid "Throw grenade"
+msgstr "Granate werfen"
+
+#. Options: text
+msgctxt "lang_options_throwMolotov"
+msgid "Throw Molotov"
+msgstr "Molotow werfen"
+
+#. Options: text
+msgctxt "lang_options_pickUpWeapon"
+msgid "Pick up weapon"
+msgstr "Waffe aufheben"
+
+#. Options: text
+msgctxt "lang_options_chatToEveryone"
+msgid "Chat to everyone"
+msgstr "Chat an alle"
+
+#. Options: text
+msgctxt "lang_options_chatToTeam"
+msgid "Chat to team"
+msgstr "Chat ans Team"
+
+#. Options: text
+msgctxt "lang_options_scoreboard"
+msgid "Scoreboard"
+msgstr "Punktetabelle"
+
+#. Options: text
+msgctxt "lang_options_matchMenu"
+msgid "Match menu"
+msgstr "Matchmenü"
+
+#. Options: text
+msgctxt "lang_options_takeScreenshot"
+msgid "Take screenshot"
+msgstr "Screenshot machen"
+
+#. Options: text
+msgctxt "lang_options_exportMatchStats"
+msgid "Export match stats"
+msgstr "Matchstatistik exportieren"
+
+#. Options: text
+#. box: 489 px, font 23 px body
+#, max-length:49, max-size:489
+msgctxt "lang_options_small"
+msgid "Small"
+msgstr "Klein"
+
+#. Options: text
+msgctxt "lang_options_medium"
+msgid "Medium"
+msgstr "Mittel"
+
+#. Options: text
+msgctxt "lang_options_large"
+msgid "Large"
+msgstr "Groß"
+
+#. Options: text
+#. box: 146 px, font 32 px title
+#, max-length:10, max-size:146
+msgctxt "lang_options_controls"
+msgid "Controls"
+msgstr "Steuerung"
+
+#. Options: text
+#. box: 175 px, font 32 px title
+#, max-length:13, max-size:175
+msgctxt "lang_options_videoAudio"
+msgid "Video & audio"
+msgstr "Bild & Ton"
+
+#. Options: text
+#. box: 223 px, font 32 px title
+#, max-length:17, max-size:223
+msgctxt "lang_options_headsUpDisplay"
+msgid "Heads-up display"
+msgstr "Heads-up-Display"
+
+#. Options: text
+msgctxt "lang_options_selectABindingThenPress"
+msgid "Select a binding, then press a key or mouse button."
+msgstr "Wähle eine Belegung und drück dann eine Taste oder Maustaste."
+
+#. Options: text
+msgctxt "lang_options_chooseYourDisplayGraphicsAnd"
+msgid "Choose your display, graphics and sound settings."
+msgstr "Wähle deine Anzeige-, Grafik- und Toneinstellungen."
+
+#. Options: text
+msgctxt "lang_options_chooseHowChatMatchEvents"
+msgid "Choose how chat, match events and diagnostics appear in play."
+msgstr "Lege fest, wie Chat, Match-Ereignisse und Diagnosedaten im Spiel angezeigt werden."
+
+#. Options: button
+#. box: 254 px, font 32 px title upper
+#, max-length:19, max-size:254
+msgctxt "lang_options_resetToDefaults"
+msgid "Reset to defaults"
+msgstr "Zurücksetzen"
+
+#. Options: checkbox label
+msgctxt "lang_options_showMapSpecificEffectsSuch"
+msgid "Show map-specific effects such as snow, sandstorms and lava"
+msgstr "Karteneffekte wie Schnee, Sandstürme und Lava zeigen"
+
+#. Options: checkbox label
+msgctxt "lang_options_showBloodAndExplosionMarks"
+msgid "Show blood and explosion marks on the ground"
+msgstr "Blut- und Explosionsspuren am Boden zeigen"
+
+#. Options: checkbox label
+msgctxt "lang_options_haloOnTeammates"
+msgid "Halo on teammates"
+msgstr "Halo um Teammitglieder"
+
+#. Options: label
+msgctxt "lang_options_soundEffectsVolume"
+msgid "Sound effects volume"
+msgstr "Lautstärke der Soundeffekte"
+
+#. Options: checkbox label
+msgctxt "lang_options_playMusicInMenusAnd"
+msgid "Play music in menus and matches."
+msgstr "Musik in Menüs und Matches abspielen"
+
+#. Options: checkbox label
+msgctxt "lang_options_showEliminationsAndMatchEvents"
+msgid "Show eliminations and match events during play"
+msgstr "Kills und Match-Ereignisse im Spiel anzeigen"
+
+#. Options: checkbox label
+msgctxt "lang_options_showTheFrameRate"
+msgid "Show the frame rate"
+msgstr "Bildrate anzeigen"
+
+#. Options: checkbox label
+msgctxt "lang_options_showYourPingOverTime"
+msgid "Show your ping over time"
+msgstr "Deinen Ping-Verlauf anzeigen"
+
+#. Options: section heading
+msgctxt "lang_options_quickChat"
+msgid "Quick chat"
+msgstr "Schnellchat"
+
+#. Options: label
+msgctxt "lang_options_message"
+msgid "Message"
+msgstr "Nachricht"
+
+#. Options: label
+msgctxt "lang_options_shortcut"
+msgid "Shortcut"
+msgstr "Kürzel"
+
+#. Options: label
+msgctxt "lang_options_audience"
+msgid "Audience"
+msgstr "Empfänger"
+
+#. Options: box heading
+msgctxt "lang_options_display"
+msgid "Display"
+msgstr "Anzeige"
+
+#. Options: label
+msgctxt "lang_options_displayChangesApplyWhenYou"
+msgid "Display changes apply when you restart the game"
+msgstr "Anzeigeänderungen gelten nach einem Neustart des Spiels"
+
+#. Options: label
+msgctxt "lang_options_displayMode"
+msgid "Display mode"
+msgstr "Anzeigemodus"
+
+#. Options: label
+msgctxt "lang_options_resolution"
+msgid "Resolution"
+msgstr "Auflösung"
+
+#. Options: box heading
+msgctxt "lang_options_graphics"
+msgid "Graphics"
+msgstr "Grafik"
+
+#. Options: box heading
+msgctxt "lang_options_audio"
+msgid "Audio"
+msgstr "Audio"
+
+#. Options: box heading
+msgctxt "lang_options_inGameText"
+msgid "In-game text"
+msgstr "Text im Spiel"
+
+#. Options: label
+msgctxt "lang_options_chatTextSize"
+msgid "Chat text size"
+msgstr "Chat-Textgröße"
+
+#. Options: label
+msgctxt "lang_options_eventFeedTextSize"
+msgid "Event feed text size"
+msgstr "Textgröße der Ereignisanzeige"
+
+#. Options: box heading
+msgctxt "lang_options_diagnostics"
+msgid "Diagnostics"
+msgstr "Diagnose"
+
+#. Options: box heading
+msgctxt "lang_options_liveSample"
+msgid "Live sample"
+msgstr "Live-Vorschau"
+
+#. Options: label
+msgctxt "lang_options_matchEvents"
+msgid "Match events"
+msgstr "Match-Ereignisse"
+
+#. Options: label
+msgctxt "lang_options_lordlouTookTheRedFlag"
+msgid "Lordlou took the red flag"
+msgstr "Lordlou hat die rote Flagge geschnappt"
+
+#. Options: label
+msgctxt "lang_options_teamChat"
+msgid "Team chat"
+msgstr "Team-Chat"
+
+#. Options: label
+msgctxt "lang_options_teamTorqueHoldMid"
+msgid "[Team] Torque: Hold mid."
+msgstr "[Team] Torque: Mitte halten."
+
+#. Options: text
+msgctxt "lang_options_everyone"
+msgid "Everyone"
+msgstr "Alle"
+
+#. Options: text
+msgctxt "lang_options_fullscreenBorderless"
+msgid "Fullscreen (borderless)"
+msgstr "Vollbild (randlos)"
+
+#. Options: text
+#. box: 489 px, font 23 px body
+#, max-length:50, max-size:489
+msgctxt "lang_options_windowed"
+msgid "Windowed"
+msgstr "Fenstermodus"
+
+#. Main menu: button
+msgctxt "lang_menu_resumeGame"
+msgid "Resume game"
+msgstr "Spiel fortsetzen"
+
+#. Main menu: text
+#. box: 184 px, font 34 px title
+#, max-length:13, max-size:184
+msgctxt "lang_menu_gameBrowser"
+msgid "Game browser"
+msgstr "Serverliste"
+
+#. Main menu: text
+#. box: 160 px, font 34 px title
+#, max-length:11, max-size:160
+msgctxt "lang_menu_appearance"
+msgid "Appearance"
+msgstr "Aussehen"
+
+#. Main menu: text
+#. box: 140 px, font 34 px title
+#, max-length:10, max-size:140
+msgctxt "lang_menu_hostGame"
+msgid "Host game"
+msgstr "Hosten"
+
+#. Main menu: text
+#. box: 155 px, font 34 px title
+#, max-length:11, max-size:155
+msgctxt "lang_menu_mapEditor"
+msgid "Map editor"
+msgstr "Editor"
+
+#. Welcome page: button
+#. box: 182 px, font 32 px title upper
+#, max-length:13, max-size:182
+msgctxt "lang_welcome_startPlaying"
+msgid "Start playing"
+msgstr "Jetzt spielen"
+
+#. Welcome page: text
+msgctxt "lang_welcome_welcome"
+msgid "Welcome"
+msgstr "Willkommen"
+
+#. Welcome page: text
+msgctxt "lang_welcome_learnTheControlsAndChoose"
+msgid "Learn the controls and choose a game mode before you join a match."
+msgstr "Lerne die Steuerung kennen und wähle einen Spielmodus, bevor du einem Match beitrittst."
+
+#. Welcome page: box heading
+msgctxt "lang_welcome_howToPlay"
+msgid "How to play"
+msgstr "So spielst du"
+
+#. Welcome page: label
+msgctxt "lang_welcome_moveAndFight"
+msgid "Move and fight"
+msgstr "Bewegen und kämpfen"
+
+#. Welcome page: text
+msgctxt "lang_welcome_aimWithTheMouseYour"
+msgid "Aim with the mouse. Your Robo rolls independently of the direction you are aiming, so strafe, retreat, and lead moving targets."
+msgstr "Ziele mit der Maus. Dein Roboter rollt unabhängig von deiner Zielrichtung. Weiche also seitlich aus, zieh dich zurück und halte bei bewegten Zielen vor."
+
+#. Welcome page: text
+msgctxt "lang_welcome_move"
+msgid "Move"
+msgstr "Bewegen"
+
+#. Welcome page: text
+msgctxt "lang_welcome_arrowKeysAlsoWork"
+msgid "Arrow keys also work."
+msgstr "Pfeiltasten gehen auch."
+
+#. Welcome page: text
+msgctxt "lang_welcome_fireYourPrimaryWeaponHold"
+msgid "Fire your primary weapon. Hold for automatic weapons."
+msgstr "Feuere deine Primärwaffe ab. Bei automatischen Waffen gedrückt halten."
+
+#. Welcome page: text
+msgctxt "lang_welcome_throwAGrenadeWhenOne"
+msgid "Throw a grenade when one is available."
+msgstr "Wirf eine Granate, wenn du eine hast."
+
+#. Welcome page: text
+msgctxt "lang_welcome_throwAMolotovWhenOne"
+msgid "Throw a Molotov when one is available."
+msgstr "Wirf einen Molotowcocktail, wenn du einen hast."
+
+#. Welcome page: text
+msgctxt "lang_welcome_useKnivesShieldOrYour"
+msgid "Use knives, shield or your selected secondary ability."
+msgstr "Setze Messer, Schild oder deine gewählte Sekundärfähigkeit ein."
+
+#. Welcome page: text
+msgctxt "lang_welcome_pickUpANearbyWeapon"
+msgid "Pick up a nearby weapon from the ground."
+msgstr "Heb eine Waffe in deiner Nähe vom Boden auf."
+
+#. Welcome page: box heading
+msgctxt "lang_welcome_gameModes"
+msgid "Game modes"
+msgstr "Spielmodi"
+
+#. Welcome page: text
+msgctxt "lang_welcome_captureTheFlag"
+msgid "Capture the flag"
+msgstr "Capture the Flag"
+
+#. Welcome page: text
+msgctxt "lang_welcome_takeTheEnemyFlagBack"
+msgid "Take the enemy flag back to your own flag pod. Your own flag must be home to score."
+msgstr "Bring die gegnerische Flagge zu deinem Flaggensockel. Du punktest nur, wenn deine eigene Flagge dort steht."
+
+#. Welcome page: text
+msgctxt "lang_welcome_teamDeathmatch"
+msgid "Team deathmatch"
+msgstr "Team-Deathmatch"
+
+#. Welcome page: text
+msgctxt "lang_welcome_redAndBlueRaceTo"
+msgid "Red and blue race to the score limit. Work angles together and avoid friendly clustering."
+msgstr "Rot und Blau kämpfen ums Punktelimit. Deckt gemeinsam Winkel ab und steht nicht auf einem Haufen."
+
+#. Welcome page: text
+msgctxt "lang_welcome_freeForAll"
+msgid "Free for all"
+msgstr "Jeder gegen jeden"
+
+#. Welcome page: text
+msgctxt "lang_welcome_everyOtherPlayerIsAn"
+msgid "Every other player is an enemy. The first player to the score limit wins."
+msgstr "Alle anderen sind Gegner. Wer zuerst das Punktelimit erreicht, gewinnt."
+
+#. Game browser: button
+#. box: 118 px, font 32 px title upper
+#, max-length:8, max-size:118
+msgctxt "lang_browser_refresh"
+msgid "Refresh"
+msgstr "Erneuern"
+
+#. Game browser: label
+msgctxt "lang_browser_joinPrivateServerByEntering"
+msgid "Join private server by entering a server address and port."
+msgstr "Tritt einem privaten Server bei, indem du Serveradresse und Port eingibst."
+
+#. Game browser: label
+msgctxt "lang_browser_serverIpAddress"
+msgid "Server IP address"
+msgstr "Server-IP-Adresse"
+
+#. Game browser: text
+msgctxt "lang_browser_ex203011342"
+msgid "ex. 203.0.113.42:3333"
+msgstr "z. B. 203.0.113.42:3333"
+
+#. Game browser: label
+msgctxt "lang_browser_serverPassword"
+msgid "Server password"
+msgstr "Server-Passwort"
+
+#. Game browser: text
+msgctxt "lang_browser_optional"
+msgid "Optional"
+msgstr "Optional"
+
+#. Game browser: button
+#. box: 182 px, font 32 px title upper
+#, max-length:13, max-size:182
+msgctxt "lang_browser_join"
+msgid "Join"
+msgstr "Beitreten"
+
+#. Game browser: text
+msgctxt "lang_browser_champion"
+msgid "Champion"
+msgstr "Champion"
+
+#. Game browser: text
+msgctxt "lang_browser_selectAServerAndJoin"
+msgid "Select a server and join a match."
+msgstr "Wähle einen Server und tritt einem Match bei."
+
+#. Game browser: label
+msgctxt "lang_browser_servers"
+msgid "Servers"
+msgstr "Server"
+
+#. Game browser: text
+msgctxt "lang_browser_server"
+msgid "Server"
+msgstr "Server"
+
+#. Game browser: text
+msgctxt "lang_browser_mode"
+msgid "Mode"
+msgstr "Modus"
+
+#. Game browser: text
+msgctxt "lang_browser_ping"
+msgid "Ping"
+msgstr "Ping"
+
+#. Game browser: label
+msgctxt "lang_browser_directConnect"
+msgid "Direct connect"
+msgstr "Direktverbindung"
+
+#. Game browser: label
+msgctxt "lang_browser_loading"
+msgid "Loading"
+msgstr "Lädt"
+
+#. Game browser: label
+msgctxt "lang_browser_empty"
+msgid "Empty"
+msgstr "Leer"
+
+#. Game browser: label
+msgctxt "lang_browser_lookingForServers"
+msgid "Looking for servers..."
+msgstr "Suche nach Servern..."
+
+#. Game browser: label
+msgctxt "lang_browser_noServersFound"
+msgid "No servers found."
+msgstr "Keine Server gefunden."
+
+#. Game browser: label
+msgctxt "lang_browser_passwordRequired"
+msgid "Password required"
+msgstr "Passwort erforderlich"
+
+#. Game browser: server row, ping column. {ping} = round-trip time in milliseconds
+msgctxt "lang_browser_pingMs"
+msgid "{ping} ms"
+msgstr "{ping} ms"
+
+#. Game browser: tooltip over a server name. {map} = map name, {ip} = server address, {port} = port number
+msgctxt "lang_browser_serverTooltip"
+msgid "{orange}Map name:{reset} {map}\n{orange}IP:{reset} {ip}\n{orange}Port:{reset} {port}"
+msgstr "{orange}Kartenname:{reset} {map}\n{orange}IP:{reset} {ip}\n{orange}Port:{reset} {port}"
+
+#. Host game: text
+msgctxt "lang_host_playerScoreLimit"
+msgid "Player score limit"
+msgstr "Punktelimit pro Spieler"
+
+#. Host game: text
+msgctxt "lang_host_teamScoreLimit"
+msgid "Team score limit"
+msgstr "Team-Punktelimit"
+
+#. Host game: text
+msgctxt "lang_host_captureLimit"
+msgid "Capture limit"
+msgstr "Eroberungslimit"
+
+#. Host game: text
+msgctxt "lang_host_normal"
+msgid "Normal"
+msgstr "Normal"
+
+#. Host game: text
+msgctxt "lang_host_pro"
+msgid "Pro"
+msgstr "Pro"
+
+#. Host game: button
+#. box: 243 px, font 32 px title upper
+#, max-length:18, max-size:243
+msgctxt "lang_host_advancedSettings"
+msgid "Advanced settings"
+msgstr "Erweitert"
+
+#. Host game: checkbox label
+msgctxt "lang_host_respawnAutomaticallyWhenOffPress"
+msgid "Respawn automatically, when off press Shoot to respawn."
+msgstr "Automatisch respawnen. Wenn aus, drücke Schießen zum Respawnen."
+
+#. Host game: checkbox label
+msgctxt "lang_host_listInGameBrowser"
+msgid "List in game browser"
+msgstr "Im Spielbrowser anzeigen"
+
+#. Host game: checkbox label
+msgctxt "lang_host_hitsCanDamageTeammates"
+msgid "Hits can damage teammates"
+msgstr "Treffer schaden Teammitgliedern"
+
+#. Host game: checkbox label
+msgctxt "lang_host_youTakeDamageWhenYou"
+msgid "You take damage when you hit a teammate. This works even when friendly fire is off."
+msgstr "Du erleidest Schaden, wenn du ein Teammitglied triffst. Das gilt auch, wenn Friendly Fire aus ist."
+
+#. Host game: checkbox label
+msgctxt "lang_host_assignPlayersToTeamsAnd"
+msgid "Assign players to teams and rebalance teams that become uneven."
+msgstr "Spieler auf Teams verteilen und ungleiche Teams neu ausgleichen."
+
+#. Host game: button
+#. box: 207 px, font 32 px title upper
+#, max-length:16, max-size:207
+msgctxt "lang_host_startAndJoin"
+msgid "Start and join"
+msgstr "Hosten & spielen"
+
+#. Host game: status line over the footer
+msgctxt "lang_host_theServerStopsWhenYou"
+msgid "The server stops when you disconnect."
+msgstr "Der Server stoppt, wenn du die Verbindung trennst."
+
+#. Host game: text
+msgctxt "lang_host_setUpAMatchChoose"
+msgid "Set up a match, choose its maps and decide how players can join."
+msgstr "Richte ein Match ein, wähle die Karten und lege fest, wie man beitreten kann."
+
+#. Host game: box heading
+msgctxt "lang_host_match"
+msgid "Match"
+msgstr "Match"
+
+#. Host game: label
+msgctxt "lang_host_timeLimitMin"
+msgid "Time limit (min)"
+msgstr "Zeitlimit (Min.)"
+
+#. Host game: label
+msgctxt "lang_host_ruleset"
+msgid "Ruleset"
+msgstr "Regelwerk"
+
+#. Host game: label
+msgctxt "lang_host_fillSlotsWithBots"
+msgid "Fill slots with bots"
+msgstr "Freie Plätze mit Bots füllen"
+
+#. Host game: label
+msgctxt "lang_host_respawnDelayS"
+msgid "Respawn delay (s)"
+msgstr "Respawn-Verzögerung (s)"
+
+#. Host game: label
+msgctxt "lang_host_serverPort"
+msgid "Server port"
+msgstr "Server-Port"
+
+#. Host game: label
+msgctxt "lang_host_teamRules"
+msgid "Team rules"
+msgstr "Teamregeln"
+
+#. Host game: box heading
+msgctxt "lang_host_mapRotation"
+msgid "Map rotation"
+msgstr "Kartenrotation"
+
+#. Host game: box heading
+msgctxt "lang_host_session"
+msgid "Session"
+msgstr "Sitzung"
+
+#. Host game: label
+msgctxt "lang_host_gameName"
+msgid "Game name"
+msgstr "Spielname"
+
+#. Host game: label
+msgctxt "lang_host_maxPlayer"
+msgid "Max player"
+msgstr "Max. Spieler"
+
+#. Host game: label
+msgctxt "lang_host_password"
+msgid "Password"
+msgstr "Passwort"
+
+#. Map editor page: text
+msgctxt "lang_editor_filterByName"
+msgid "Filter by name"
+msgstr "Nach Name filtern"
+
+#. Map editor page: button
+#. box: 182 px, font 32 px title upper
+#, max-length:14, max-size:182
+msgctxt "lang_editor_openMap"
+msgid "Open map"
+msgstr "Karte öffnen"
+
+#. Map editor page: button
+#. box: 142 px, font 32 px title upper
+#, max-length:11, max-size:142
+msgctxt "lang_editor_newMap"
+msgid "New map"
+msgstr "Neue Karte"
+
+#. Map editor page: text
+msgctxt "lang_editor_createABlankMapOr"
+msgid "Create a blank map or open an installed map to edit."
+msgstr "Erstelle eine leere Karte oder öffne eine installierte Karte zum Bearbeiten."
+
+#. Map editor page: label
+msgctxt "lang_editor_installedMaps"
+msgid "Installed maps"
+msgstr "Installierte Karten"
+
+#. Map editor page: label
+msgctxt "lang_editor_mapPreview"
+msgid "Map preview"
+msgstr "Kartenvorschau"
+
+#. Map editor page: label
+msgctxt "lang_editor_author"
+msgid "Author"
+msgstr "Erstellt von"
+
+#. Map editor page: label
+msgctxt "lang_editor_unknown"
+msgid "Unknown"
+msgstr "Unbekannt"
+
+#. Map editor page: label
+msgctxt "lang_editor_size"
+msgid "Size"
+msgstr "Größe"
+
+#. Map editor page: map preview, size value. {width}, {height} = map size in tiles
+msgctxt "lang_editor_sizeTiles"
+msgid "{width} x {height} tiles"
+msgstr "{width} x {height} Kacheln"
+
+#. Map editor: button
+#. box: 63 px, font 32 px title upper
+#, max-length:4, max-size:63
+msgctxt "lang_editor_file"
+msgid "File"
+msgstr "Datei"
+
+#. Map editor: button
+#. box: 139 px, font 32 px title upper
+#, max-length:10, max-size:139
+msgctxt "lang_editor_exitEditor"
+msgid "Exit editor"
+msgstr "Verlassen"
+
+#. Map editor: button
+#. box: 119 px, font 29 px title
+#, max-length:9, max-size:119
+msgctxt "lang_editor_terrain"
+msgid "Terrain"
+msgstr "Gelände"
+
+#. Map editor: button
+#. box: 140 px, font 29 px title
+#, max-length:11, max-size:140
+msgctxt "lang_editor_gameplay"
+msgid "Gameplay"
+msgstr "Gameplay"
+
+#. Map editor: button
+#. box: 166 px, font 29 px title
+#, max-length:13, max-size:166
+msgctxt "lang_editor_mapSettings"
+msgid "Map settings"
+msgstr "Einstellungen"
+
+#. Map editor: button
+msgctxt "lang_editor_clearMap"
+msgid "Clear map"
+msgstr "Karte leeren"
+
+#. Map editor: text
+msgctxt "lang_editor_flattenToGround"
+msgid "Flatten to ground"
+msgstr "Auf Bodenhöhe einebnen"
+
+#. Map editor: text
+msgctxt "lang_editor_paintTerrainTexture"
+msgid "Paint terrain texture"
+msgstr "Geländetextur malen"
+
+#. Map editor: text
+msgctxt "lang_editor_wallHeight1"
+msgid "Wall height 1"
+msgstr "Wandhöhe 1"
+
+#. Map editor: text
+msgctxt "lang_editor_wallHeight2"
+msgid "Wall height 2"
+msgstr "Wandhöhe 2"
+
+#. Map editor: text
+msgctxt "lang_editor_wallHeight3"
+msgid "Wall height 3"
+msgstr "Wandhöhe 3"
+
+#. Map editor: text
+msgctxt "lang_editor_wallHeight4"
+msgid "Wall height 4"
+msgstr "Wandhöhe 4"
+
+#. Map editor: text
+msgctxt "lang_editor_wallHeight5"
+msgid "Wall height 5"
+msgstr "Wandhöhe 5"
+
+#. Map editor: text
+msgctxt "lang_editor_decoration"
+msgid "Decoration"
+msgstr "Dekoration"
+
+#. Map editor: text
+msgctxt "lang_editor_sharedSpawn"
+msgid "Shared spawn"
+msgstr "Gemeinsamer Spawn"
+
+#. Map editor: text
+msgctxt "lang_editor_blueSpawn"
+msgid "Blue spawn"
+msgstr "Blauer Spawn"
+
+#. Map editor: text
+msgctxt "lang_editor_redSpawn"
+msgid "Red spawn"
+msgstr "Roter Spawn"
+
+#. Map editor: text
+msgctxt "lang_editor_blueFlag"
+msgid "Blue flag"
+msgstr "Blaue Flagge"
+
+#. Map editor: text
+msgctxt "lang_editor_redFlag"
+msgid "Red flag"
+msgstr "Rote Flagge"
+
+#. Map editor: text
+msgctxt "lang_editor_bombSite1"
+msgid "Bomb site 1"
+msgstr "Bombenplatz 1"
+
+#. Map editor: text
+msgctxt "lang_editor_bombSite2"
+msgid "Bomb site 2"
+msgstr "Bombenplatz 2"
+
+#. Map editor: text
+msgctxt "lang_editor_insertARow"
+msgid "Insert a row"
+msgstr "Zeile einfügen"
+
+#. Map editor: text
+msgctxt "lang_editor_insertAColumn"
+msgid "Insert a column"
+msgstr "Spalte einfügen"
+
+#. Map editor: text
+msgctxt "lang_editor_removeARow"
+msgid "Remove a row"
+msgstr "Zeile entfernen"
+
+#. Map editor: text
+msgctxt "lang_editor_removeAColumn"
+msgid "Remove a column"
+msgstr "Spalte entfernen"
+
+#. Map editor: text
+msgctxt "lang_editor_new"
+msgid "New"
+msgstr "Neu"
+
+#. Map editor: text
+msgctxt "lang_editor_open"
+msgid "Open"
+msgstr "Öffnen"
+
+#. Map editor: text
+msgctxt "lang_editor_save"
+msgid "Save"
+msgstr "Speichern"
+
+#. Map editor: text
+msgctxt "lang_editor_saveAs"
+msgid "Save as"
+msgstr "Speichern unter"
+
+#. Map editor: label
+msgctxt "lang_editor_pan"
+msgid "Pan"
+msgstr "Schwenken"
+
+#. Map editor: text
+msgctxt "lang_editor_leftFloorPlateOrWall"
+msgid "Left: floor plate or wall top"
+msgstr "Links: Bodenplatte oder Wandoberseite"
+
+#. Map editor: text
+msgctxt "lang_editor_rightFloorDecalOrWall"
+msgid "Right: floor decal or wall side"
+msgstr "Rechts: Bodenaufkleber oder Wandseite"
+
+#. Map editor: text
+msgctxt "lang_editor_shiftLeftWallTopProp"
+msgid "Shift + left: wall-top prop"
+msgstr "Shift + links: Objekt auf der Wand"
+
+#. Map editor: text
+msgctxt "lang_editor_ctrlLeftWallSpray"
+msgid "Ctrl + left: wall spray"
+msgstr "Ctrl + links: Wand-Graffiti"
+
+#. Map editor: text
+msgctxt "lang_editor_shiftRightBackToAutomatic"
+msgid "Shift + right: back to automatic"
+msgstr "Shift + rechts: zurück auf automatisch"
+
+#. Map editor: label
+msgctxt "lang_editor_mapLook"
+msgid "Map look"
+msgstr "Kartenaussehen"
+
+#. Map editor: label
+msgctxt "lang_editor_mapSize"
+msgid "Map size"
+msgstr "Kartengröße"
+
+#. Map editor dialog: message box
+msgctxt "lang_editorDialog_invalidMapName"
+msgid "Invalid map name!"
+msgstr "Ungültiger Kartenname!"
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_115LettersDigitsOr"
+msgid "1-15 letters, digits, _ - or spaces inside."
+msgstr "1-15 Buchstaben, Ziffern, _ - oder Leerzeichen (nicht am Rand)."
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_notConPrnAuxNul"
+msgid "Not CON, PRN, AUX, NUL, COM1-9, LPT1-9."
+msgstr "Nicht CON, PRN, AUX, NUL, COM1-9, LPT1-9."
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_otherPlayersCanTDownload"
+msgid "Other players can't download other names."
+msgstr "Andere Namen kann sonst niemand herunterladen."
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_warning"
+msgid "Warning!"
+msgstr "Warnung!"
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_yourCurrentMapWasnT"
+msgid "Your current map wasn't saved yet."
+msgstr "Deine aktuelle Karte ist noch nicht gespeichert."
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_wouldYouLikeToSave"
+msgid "Would you like to save it first?"
+msgstr "Möchtest du sie zuerst speichern?"
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_mapWithThisNameAlready"
+msgid "Map with this name already exists."
+msgstr "Eine Karte mit diesem Namen existiert bereits."
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_doYouWantToOverwrite"
+msgid "Do you want to overwrite?"
+msgstr "Möchtest du sie überschreiben?"
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_createNewMap"
+msgid "Create New Map"
+msgstr "Neue Karte erstellen"
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_authorName"
+msgid "Author name:"
+msgstr "Autorenname:"
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_authorNameMaximum24Characters"
+msgid "Author name (maximum 24 characters)"
+msgstr "Autorenname (maximal 24 Zeichen)"
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_mapName"
+msgid "Map name:"
+msgstr "Kartenname:"
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_mapNameMaximum15Characters"
+msgid "Map name (maximum 15 characters). You can leave it blank and use \"Save As\" later."
+msgstr "Kartenname (maximal 15 Zeichen). Du kannst ihn leer lassen und später \"Speichern unter\" nutzen."
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_mapWidth"
+msgid "Map width:"
+msgstr "Kartenbreite:"
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_widthOfTheMap16"
+msgid "Width of the map [16; 64]. You can change the maps size later."
+msgstr "Breite der Karte [16; 64]. Du kannst die Kartengröße später ändern."
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_mapHeight"
+msgid "Map height:"
+msgstr "Kartenhöhe:"
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_heightOfTheMap16"
+msgid "Height of the map [16; 64]. You can change the maps size later."
+msgstr "Höhe der Karte [16; 64]. Du kannst die Kartengröße später ändern."
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_create"
+msgid "Create"
+msgstr "Erstellen"
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_mapWithThisNameAlready2"
+msgid "Map with this name already exists!"
+msgstr "Eine Karte mit diesem Namen existiert bereits!"
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_ifYouWantToOpen"
+msgid "If you want to open the existing map,"
+msgstr "Wenn du die vorhandene Karte öffnen willst,"
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_chooseFileOpen"
+msgid "choose File -> Open."
+msgstr "wähle Datei -> Öffnen."
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_openExistingMap"
+msgid "Open Existing Map"
+msgstr "Vorhandene Karte öffnen"
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_map"
+msgid "Map:"
+msgstr "Karte:"
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_author"
+msgid "Author: "
+msgstr "Erstellt von: "
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_size"
+msgid "Size: "
+msgstr "Größe: "
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_preview"
+msgid "Preview"
+msgstr "Vorschau"
+
+#. Map editor dialog: message box
+msgctxt "lang_editorDialog_error"
+msgid "Error!"
+msgstr "Fehler!"
+
+#. Map editor dialog: message box
+msgctxt "lang_editorDialog_thisMapFileIsInvalid"
+msgid "This map file is invalid or corrupt."
+msgstr "Diese Kartendatei ist ungültig oder beschädigt."
+
+#. Map editor dialog: text
+msgctxt "lang_editorDialog_saveMapAs"
+msgid "Save Map As"
+msgstr "Karte speichern unter"
+
+#. Map editor dialog: label
+msgctxt "lang_editorDialog_author2"
+msgid "Author:"
+msgstr "Autor:"
+
+#. Map editor dialog: message box
+msgctxt "lang_editorDialog_youForgotToEnterThe"
+msgid "You forgot to enter the file name."
+msgstr "Du hast vergessen, den Dateinamen einzugeben."
+
+#. Map editor: top left over the map. {x}, {y} = tile under the mouse
+msgctxt "lang_editor_cursorTile"
+msgid "Cursor tile {x}, {y}"
+msgstr "Cursorfeld {x}, {y}"
+
+#. Map editor dialog: Open and Save As, map details. {author} = map author name
+msgctxt "lang_editorDialog_authorValue"
+msgid "Author: {author}"
+msgstr "Autor: {author}"
+
+#. Map editor dialog: Open and Save As, map details. {width}, {height} = map size in tiles
+msgctxt "lang_editorDialog_sizeValue"
+msgid "Size: {width}x{height}"
+msgstr "Größe: {width}x{height}"
+
+#. In match: event feed line. {player} = player who captured the flag
+msgctxt "lang_hud_redTeamScores"
+msgid "{red}{player} {reset}scores for the Red team!"
+msgstr "{red}{player} {reset}punktet für Team Rot!"
+
+#. In match: event feed line. {player} = player who captured the flag
+msgctxt "lang_hud_blueTeamScores"
+msgid "{blue}{player} {reset}scores for the Blue team!"
+msgstr "{blue}{player} {reset}punktet für Team Blau!"
+
+#. In match: event feed line when a vote ends
+msgctxt "lang_hud_votePassed"
+msgid "{yellow}Vote passed"
+msgstr "{yellow}Abstimmung angenommen"
+
+#. In match: event feed line when a vote ends
+msgctxt "lang_hud_voteFailed"
+msgid "{yellow}Vote failed"
+msgstr "{yellow}Abstimmung abgelehnt"
+
+#. In-match menu: button that closes the menu, next to the menu key. Shown upper-case
+msgctxt "lang_match_resume"
+msgid "Resume"
+msgstr "Fortsetzen"
+
+#. In-match menu: button
+msgctxt "lang_match_mainMenu"
+msgid "Main menu"
+msgstr "Hauptmenü"
+
+#. In-match menu: label
+msgctxt "lang_match_joiningIsClosed"
+msgid "Joining is closed"
+msgstr "Beitritt gesperrt"
+
+#. In-match menu: label
+msgctxt "lang_match_serverAutoBalancesTeams"
+msgid "Server auto-balances teams"
+msgstr "Server gleicht Teams automatisch aus"
+
+#. In-match menu: label
+msgctxt "lang_match_primaryWeapon"
+msgid "Primary weapon"
+msgstr "Primärwaffe"
+
+#. In-match menu: label
+msgctxt "lang_match_forYourNextSpawn"
+msgid "For your next spawn"
+msgstr "Für deinen nächsten Spawn"
+
+#. In-match menu: label
+msgctxt "lang_match_secondaryAbility"
+msgid "Secondary ability"
+msgstr "Sekundärfähigkeit"
+
+#. In-match menu: text
+msgctxt "lang_match_autoAssignTeam"
+msgid "Auto assign team"
+msgstr "Team automatisch wählen"
+
+#. In-match menu: text
+msgctxt "lang_match_joinBlueTeam"
+msgid "Join blue team"
+msgstr "Team Blau beitreten"
+
+#. In-match menu: text
+msgctxt "lang_match_joinRedTeam"
+msgid "Join red team"
+msgstr "Team Rot beitreten"
+
+#. In-match menu: text
+msgctxt "lang_match_spectate"
+msgid "Spectate"
+msgstr "Zuschauen"
+
+#. In-match menu: under the mode title. {map} = map name, {author} = map author
+msgctxt "lang_match_mapBy"
+msgid "{map} by {author}"
+msgstr "{map} von {author}"
+
+#. HUD: label
+msgctxt "lang_hud_yourScore"
+msgid "Your score"
+msgstr "Deine Punkte"
+
+#. HUD: label
+msgctxt "lang_hud_health"
+msgid "Health"
+msgstr "Gesundheit"
+
+#. HUD: text
+msgctxt "lang_hud_chaingunHeat"
+msgid "Chaingun heat"
+msgstr "Minigun-Hitze"
+
+#. HUD: text
+msgctxt "lang_hud_reload"
+msgid "Reload"
+msgstr "Nachladen"
+
+#. HUD: label
+msgctxt "lang_hud_team"
+msgid "[Team] "
+msgstr "[Team] "
+
+#. HUD: label
+msgctxt "lang_hud_all"
+msgid "[All] "
+msgstr "[Alle] "
+
+#. HUD: centre line while dead. {key} = name of the Fire key, e.g. Mouse1
+msgctxt "lang_hud_pressToSpawn"
+msgid "Press {key} to spawn"
+msgstr "Drücke {key} zum Spawnen"
+
+#. HUD: score box, under the leader's score. {player} = leading player's name
+msgctxt "lang_hud_leader"
+msgid "Leader: {player}"
+msgstr "Führend: {player}"
+
+#. Scoreboard: column heading: text
+msgctxt "lang_scoreboard_kills"
+msgid "Kills"
+msgstr "Kills"
+
+#. Scoreboard: column heading: text
+msgctxt "lang_scoreboard_death"
+msgid "Death"
+msgstr "Tode"
+
+#. Scoreboard: column heading: text
+msgctxt "lang_scoreboard_damage"
+msgid "Damage"
+msgstr "Schaden"
+
+#. Scoreboard: column heading: text
+msgctxt "lang_scoreboard_retrn"
+msgid "Retrn"
+msgstr "Rückh."
+
+#. Scoreboard: column heading: text
+msgctxt "lang_scoreboard_caps"
+msgid "Caps"
+msgstr "Caps"
+
+#. Dialog: text
+msgctxt "lang_dialog_quitGame"
+msgid "Quit game?"
+msgstr "Spiel beenden?"
+
+#. Dialog: text
+msgctxt "lang_dialog_createMap"
+msgid "Create map"
+msgstr "Karte erstellen"
+
+#. Dialog: label
+msgctxt "lang_dialog_mapName"
+msgid "Map name"
+msgstr "Kartenname"
+
+#. Dialog: label
+msgctxt "lang_dialog_enter1664TilesFor"
+msgid "Enter 16-64 tiles for each side."
+msgstr "Gib für jede Seite 16-64 Kacheln ein."
+
+#. Dialog: label
+msgctxt "lang_dialog_width"
+msgid "Width"
+msgstr "Breite"
+
+#. Dialog: label
+msgctxt "lang_dialog_height"
+msgid "Height"
+msgstr "Höhe"
+
+#. Password dialog: first line. {server} = the server's name
+msgctxt "lang_dialog_enterPassword"
+msgid "Enter the password to join {server}."
+msgstr "Gib das Passwort ein, um {server} beizutreten."
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_fracturedPorcelain"
+msgid "Fractured Porcelain"
+msgstr "Rissiges Porzellan"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_redlineBrow"
+msgid "Redline Brow"
+msgstr "Redline-Stirn"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_salvagedJaw"
+msgid "Salvaged Jaw"
+msgstr "Schrottkiefer"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_amberObsidian"
+msgid "Amber Obsidian"
+msgstr "Bernstein-Obsidian"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_tungstenGoggles"
+msgid "Tungsten Goggles"
+msgstr "Wolfram-Brille"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_veteranIron"
+msgid "Veteran Iron"
+msgstr "Veteranen-Eisen"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_ivorySerenity"
+msgid "Ivory Serenity"
+msgstr "Stilles Elfenbein"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_neonTemple"
+msgid "Neon Temple"
+msgstr "Neon-Schläfen"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_tripleAperture"
+msgid "Triple Aperture"
+msgstr "Dreifachblende"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_halfLit"
+msgid "Half-Lit"
+msgstr "Halbschatten"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_furnaceFrown"
+msgid "Furnace Frown"
+msgstr "Ofengrimm"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_pressureMask"
+msgid "Pressure Mask"
+msgstr "Druckmaske"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_crosshairEye"
+msgid "Crosshair Eye"
+msgstr "Fadenkreuzauge"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_copperSmile"
+msgid "Copper Smile"
+msgstr "Kupferlächeln"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_twinShutters"
+msgid "Twin Shutters"
+msgstr "Doppelblende"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_porcelainFault"
+msgid "Porcelain Fault"
+msgstr "Porzellansprung"
+
+#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
+msgctxt "lang_skin_brassMonocle"
+msgid "Brass Monocle"
+msgstr "Messingmonokel"
+
+#. Map editor: Map settings, map look (theme) name in a cycle field: text
+msgctxt "lang_theme_wasteland"
+msgid "Wasteland"
+msgstr "Ödland"
+
+#. Map editor: Map settings, map look (theme) name in a cycle field: text
+msgctxt "lang_theme_foundry"
+msgid "Foundry"
+msgstr "Gießerei"
+
+#. Map editor: Map settings, map look (theme) name in a cycle field: text
+msgctxt "lang_theme_winterComing"
+msgid "Winter Coming"
+msgstr "Der Winter naht"
+
+#. Map editor: Map settings, map look (theme) name in a cycle field: text
+msgctxt "lang_theme_scrapDeck"
+msgid "Scrap Deck"
+msgstr "Schrottdeck"
+
+#. Weapon or secondary ability name: HUD, in-match menu, kill feed
+msgctxt "lang_weapon_popupKnives"
+msgid "Popup Knives"
+msgstr "Springmesser"
+
+#. Weapon or secondary ability name: HUD, in-match menu, kill feed
+msgctxt "lang_weapon_nukeBot"
+msgid "Nuke Bot"
+msgstr "Nuke-Bot"
+
+#. Weapon or secondary ability name: HUD, in-match menu, kill feed
+msgctxt "lang_weapon_photonRifle"
+msgid "Photon Rifle"
+msgstr "Photonengewehr"
+
+#. Weapon or secondary ability name: HUD, in-match menu, kill feed
+msgctxt "lang_weapon_flameThrower"
+msgid "Flame Thrower"
+msgstr "Flammenwerfer"
+
+#. Weapon or secondary ability name: HUD, in-match menu, kill feed
+msgctxt "lang_weapon_instantShield"
+msgid "Instant Shield"
+msgstr "Sofortschild"
+
+#. Weapon or secondary ability name: HUD, in-match menu, kill feed
+msgctxt "lang_weapon_miniBot"
+msgid "Mini Bot"
+msgstr "Mini-Bot"
+
+#. Appearance page: label
+msgctxt "lang_appearance_chooseYourName"
+msgid "Choose your name"
+msgstr "Wähle deinen Namen"
+
+#. Appearance page: text
+msgctxt "lang_appearance_chooseTheNameAndSkin"
+msgid "Choose the name and skin other players see in matches."
+msgstr "Wähle Namen und Skin, die andere in Matches sehen."
+
+#. Appearance page: label
+msgctxt "lang_appearance_skin"
+msgid "Skin"
+msgstr "Skin"
+
+#. Appearance page: label
+msgctxt "lang_appearance_skinPreview"
+msgid "Skin preview"
+msgstr "Skin-Vorschau"
+
+#. Appearance page: field under the face cards that cycles pages; {page} and {pages} are numbers
+msgctxt "lang_appearance_page"
+msgid "Page {page} of {pages}"
+msgstr "Seite {page} von {pages}"
+
+#. In match, top right, blinking while a vote runs; {seconds} counts down. Short, all caps is fine
+msgctxt "lang_hud_voting"
+msgid "VOTING : {seconds}"
+msgstr "ABSTIMMUNG : {seconds}"
+
+#. In match, top right, after you voted; {player} started it, {vote} is the console command voted on (do not translate it), {yes}/{no} are counts
+msgctxt "lang_hud_voteCast"
+msgid "{yellow}{player} casted a vote:\n{reset}\"{vote}\"\n{green}Yes: {yes}\n{red}No: {no}"
+msgstr "{yellow}{player} hat eine Abstimmung gestartet:\n{reset}\"{vote}\"\n{green}Ja: {yes}\n{red}Nein: {no}"
+
+#. In match, top right, before you voted; {player} started it, {vote} is the console command voted on (do not translate it), {yes}/{no} are counts; keep [F1] and [F2] as they are (keyboard keys)
+msgctxt "lang_hud_voteCastKeys"
+msgid "{yellow}{player} casted a vote:\n{reset}\"{vote}\"\n{green}[F1] Yes: {yes}\n{red}[F2] No: {no}"
+msgstr "{yellow}{player} hat eine Abstimmung gestartet:\n{reset}\"{vote}\"\n{green}[F1] Ja: {yes}\n{red}[F2] Nein: {no}"
+
+#. Options > Controls: shown in a key binding field while it waits for a key press. Short, all caps is fine
+msgctxt "lang_options_hitKey"
+msgid "{red}HIT KEY"
+msgstr "{red}TASTE DRÜCKEN"
+
+#. In match and menus, top right corner when the show-stats option is on; {fps} is frames per second
+msgctxt "lang_hud_fps"
+msgid "FPS : {fps}"
+msgstr "FPS : {fps}"
+
+#. Chat line (console and chat box in match): a message from the server itself; {text} is one of the lang_server_*
+#. texts, already translated
+msgctxt "lang_server_says"
+msgid "Server: {text}"
+msgstr "Server: {text}"
+
+#. Chat line sent by the server to one player whose ping stayed above the server's limit; the player is moved to the
+#. spectators
+msgctxt "lang_server_maxPing"
+msgid "Ping too high, moved to spectators"
+msgstr "Ping zu hoch, zu den Zuschauern verschoben"
+
+#. Chat line to everyone: the anti-cheat kicked {player} (a player name); {reason} is the rule's English id, e.g.
+#. "speed", "flood": keep it as is
+msgctxt "lang_server_kickedAntiCheat"
+msgid "{player} was kicked by the anti-cheat ({reason})"
+msgstr "{player} wurde vom Anti-Cheat gekickt ({reason})"
+
+#. Chat line to everyone: {player} (a player name) was kicked for spawning with a weapon the server doesn't allow
+msgctxt "lang_server_kickedWeapon"
+msgid "{player} was kicked for an invalid weapon"
+msgstr "{player} wurde wegen einer ungültigen Waffe gekickt"

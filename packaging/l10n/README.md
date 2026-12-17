@@ -8,7 +8,8 @@ English sources and translations of the texts outside the game ([ADR ROBO-320](.
 | `store.pot` | Store and website texts; `#, max-length:N` is a hard limit |
 | `<ll>/installer.po`, `<ll>/store.po` | Translations, `ll` or `ll_CC` as in `content/languages` |
 
-- A new installer language needs an Inno Setup translation: `INNO_LANGUAGES` in `packaging/l10n.py` maps the code to it; the build fails without one.
+- A new installer language needs an Inno Setup translation: `INNO_LANGUAGES` in `packaging/l10n.py` maps bundled translations, `INNO_LOCAL_LANGUAGES` maps vendored files; the build fails without one.
+- Romanian uses `packaging/windows/Romanian.isl` through `INNO_LOCAL_LANGUAGES`: the [upstream unofficial translation](https://github.com/jrsoftware/issrc/blob/main/Files/Languages/Unofficial/Romanian.isl) by Alexandru Bogdan Munteanu, converted from Windows-1250 to UTF-8, with `LanguageCodePage` removed for Unicode Inno Setup; `write_inno` copies it with the BOM Inno Setup needs. Newer wizard messages absent from this 6.1.0 translation fall back to Inno Setup's English defaults.
 - After changing `installer.pot` or an `installer.po`, run `python3 packaging/l10n.py` and commit the rewritten `packaging/linux/roboviolence2.desktop`.
 - Installer texts: no `{`, `}`, `%` or line breaks.
 - Machine translation: `tools/lang-translate.py <ll> --catalog installer` (or `store`), as for the game ([content/languages](../../content/languages/README.md#machine-translation-robo-321)). A `#, fuzzy` text ships as English.
