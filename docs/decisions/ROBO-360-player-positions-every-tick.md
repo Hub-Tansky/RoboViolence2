@@ -15,4 +15,4 @@
 
 ## Consequences
 - Position data per human: 30 × (players − 1) × 32 bytes (28-byte message, 4-byte header) on TCP, 14.4 KB/s at 16 players. Babonet sends one batch of at least 1000 bytes per client per `bb_serverUpdate`, twice per tick, so up to about 28 other players fit in the tick's closing flush; more spill into the next tick's opening flush.
-- Rollout to production waits for live measurements (arrivals, queue depth, traffic, tick time), the last ROBO-360 criterion.
+- On by default (owner decision 2026-12-19). The live measurements (arrivals, queue depth, traffic, tick time) are a post-deploy ROBO-360 criterion; `sv_positionEveryTick false` restores the BV2 schedule if they are worse.
