@@ -493,6 +493,9 @@ GameVar::GameVar()
 	sv_shottyRange = 6.75f;
 	dksvarRegister(CString("sv_shottyRange [float : 1 to 24 (default 6.75)]"), &sv_shottyRange, 1, 24,
 		LIMIT_MIN | LIMIT_MAX, true);
+	sv_shotForward = 0.4f;
+	dksvarRegister(CString("sv_shotForward [float : 0 to 0.6 (default 0.4), where direct fire starts ahead of the ball]"), &sv_shotForward, 0, 0.6f,
+				   LIMIT_MIN | LIMIT_MAX, true);
 	sv_ftMaxRange = 8.0f;
 	dksvarRegister(CString("sv_ftMaxRange [float : 1 to 24  (default 8.0)]"), &sv_ftMaxRange, 1, 24,
 		LIMIT_MIN | LIMIT_MAX, true);
@@ -845,6 +848,7 @@ void GameVar::sendSVVar(UINT4 babonetID)
 	sendOne("sv_maxPing", babonetID);
 	sendOne("sv_shottyDropRadius", babonetID);
 	sendOne("sv_shottyRange", babonetID);
+	sendOne("sv_shotForward", babonetID);
 	sendOne("sv_enableMolotov", babonetID);
 	sendOne("sv_ftMaxRange", babonetID);
 	sendOne("sv_ftMinRange", babonetID);
