@@ -483,7 +483,28 @@ void Server::sendServerInfo()
 //	}
 //}
 
-
+//
+// One player's position to one human (ROBO-360: every tick, or on the legacy schedule)
+//
+void Server::sendCoordFrame(int to, int j)
+{
+	const Player* from = game->players[j];
+	net_clsv_svcl_player_coord_frame playerCoordFrame;
+	playerCoordFrame.playerID = (char)j;
+	playerCoordFrame.babonetID = from->babonetID;
+	playerCoordFrame.frameID = from->currentCF.frameID;
+	playerCoordFrame.mousePos[0] = (short)(from->currentCF.mousePosOnMap[0] * 100);
+	playerCoordFrame.mousePos[1] = (short)(from->currentCF.mousePosOnMap[1] * 100);
+	playerCoordFrame.mousePos[2] = (short)(from->currentCF.mousePosOnMap[2] * 100);
+	playerCoordFrame.position[0] = (short)(from->currentCF.position[0] * 100);
+	playerCoordFrame.position[1] = (short)(from->currentCF.position[1] * 100);
+	playerCoordFrame.position[2] = (short)(from->currentCF.position[2] * 100);
+	playerCoordFrame.vel[0] = (char)(from->currentCF.vel[0] * 10);
+	playerCoordFrame.vel[1] = (char)(from->currentCF.vel[1] * 10);
+	playerCoordFrame.vel[2] = (char)(from->currentCF.vel[2] * 10);
+	playerCoordFrame.camPosZ = 0;
+	bb_serverSend((char*)&playerCoordFrame, sizeof(net_clsv_svcl_player_coord_frame), NET_CLSV_SVCL_PLAYER_COORD_FRAME, game->players[to]->babonetID, NET_UDP);
+}
 
 //
 // Pour l'updater
@@ -1026,8 +1047,21 @@ void Server::update(float delay)
 		// On check pour sender les coordframes des players au autres players s'il en ont le temps
 		if (game->roundState == GAME_PLAYING)
 		{
-			net_clsv_svcl_player_coord_frame playerCoordFrame;
 			net_svcl_minibot_coord_frame minibotCoordFrame;
+			// ROBO-360: each human gets every other living player's position every tick, bots included, whatever
+			// the population or its ping. The schedule below keeps minibots, ping reports and timer sync.
+			if (gameVar.sv_positionEveryTick)
+				for (int i = 0; i < MAX_PLAYER; i++)
+				{
+					Player* to = game->players[i];
+					if (!to || to->isBot) // a bot has no connection to send to
+						continue;
+					if (to->waitForPong && to->currentPingFrame > 30) // connection interrupted: no unimportant data
+						continue;
+					for (int j = 0; j < MAX_PLAYER; ++j)
+						if (j != i && game->players[j] && game->players[j]->status == PLAYER_STATUS_ALIVE)
+							sendCoordFrame(i, j);
+				}
 			for (int i=0;i<MAX_PLAYER;i++)
 			{
 				if (game->players[i] && !game->players[i]->isBot) // a bot has no connection to send to
@@ -1042,23 +1076,9 @@ void Server::update(float delay)
 						{
 							if (game->players[j])
 							{
-								if (j != i && game->players[j]->status == PLAYER_STATUS_ALIVE)
-								{
-									playerCoordFrame.playerID = (char)j;
-									playerCoordFrame.babonetID = game->players[j]->babonetID;
-									playerCoordFrame.frameID = game->players[j]->currentCF.frameID;
-									playerCoordFrame.mousePos[0] = (short)(game->players[j]->currentCF.mousePosOnMap[0] * 100);
-									playerCoordFrame.mousePos[1] = (short)(game->players[j]->currentCF.mousePosOnMap[1] * 100);
-									playerCoordFrame.mousePos[2] = (short)(game->players[j]->currentCF.mousePosOnMap[2] * 100);
-									playerCoordFrame.position[0] = (short)(game->players[j]->currentCF.position[0] * 100);
-									playerCoordFrame.position[1] = (short)(game->players[j]->currentCF.position[1] * 100);
-									playerCoordFrame.position[2] = (short)(game->players[j]->currentCF.position[2] * 100);
-									playerCoordFrame.vel[0] = (char)(game->players[j]->currentCF.vel[0] * 10);
-									playerCoordFrame.vel[1] = (char)(game->players[j]->currentCF.vel[1] * 10);
-									playerCoordFrame.vel[2] = (char)(game->players[j]->currentCF.vel[2] * 10);
-									playerCoordFrame.camPosZ = 0;
-									bb_serverSend((char*)&playerCoordFrame, sizeof(net_clsv_svcl_player_coord_frame), NET_CLSV_SVCL_PLAYER_COORD_FRAME, game->players[i]->babonetID, NET_UDP);
-								}
+								// Coord frames go every tick above (ROBO-360) unless sv_positionEveryTick is off
+								if (!gameVar.sv_positionEveryTick && j != i && game->players[j]->status == PLAYER_STATUS_ALIVE)
+									sendCoordFrame(i, j);
 
 								if (game->players[j]->status == PLAYER_STATUS_ALIVE)
 								{

@@ -88,6 +88,7 @@ public:
 	float sv_timeToSpawn;
 	bool sv_topView;
 	int sv_minSendInterval;
+	bool sv_positionEveryTick; // ROBO-360
 	bool sv_forceRespawn;
 	float sv_roundTimeLimit;
 	float sv_gameTimeLimit;

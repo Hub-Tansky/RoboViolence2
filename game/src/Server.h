@@ -179,6 +179,10 @@ public:
 
 	// Pour l'updater
 	void update(float delay);
+
+	// Player j's coord frame to the human in slot to
+	void sendCoordFrame(int to, int j);
+
 	void updateNet(float delay, bool send);
 	void updateCTF(float delay);
 	void updateSnD(float delay);
