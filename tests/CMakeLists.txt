@@ -23,6 +23,11 @@ target_include_directories(test_flag_trail PRIVATE ${CMAKE_SOURCE_DIR}/game/src)
 bv2_target_defaults(test_flag_trail)
 add_test(NAME flag_trail COMMAND test_flag_trail)
 
+add_executable(test_shot_ray test_shot_ray.cpp)
+target_include_directories(test_shot_ray PRIVATE ${CMAKE_SOURCE_DIR}/game/src)
+bv2_target_defaults(test_shot_ray)
+add_test(NAME shot_ray COMMAND test_shot_ray)
+
 # ROBO-275: the first-run splash keeps its shape and covers the window
 add_executable(test_splash_fit test_splash_fit.cpp)
 target_include_directories(test_splash_fit PRIVATE ${CMAKE_SOURCE_DIR}/game/src)

@@ -20,6 +20,7 @@
 #include "Lang.h"
 #include "AssetRegistry.h"
 #include "Game.h"
+#include "ShotRay.h"
 #include "MapThemes.h"
 #include "netPacket.h"
 #include "Console.h"
@@ -1110,12 +1111,7 @@ void Game::shoot(const CVector3f & position, const CVector3f & direction, float 
 			net_clsv_player_shoot playerShoot;
 			playerShoot.playerID = from->playerID;
 			playerShoot.nuzzleID = (char)from->weapon->firingNuzzle;
-			playerShoot.p1[0] = (short)(position[0] * 100);
-			playerShoot.p1[1] = (short)(position[1] * 100);
-			playerShoot.p1[2] = (short)(position[2] * 100);
-			playerShoot.p2[0] = (short)(direction[0] * 100);
-			playerShoot.p2[1] = (short)(direction[1] * 100);
-			playerShoot.p2[2] = (short)(direction[2] * 100);
+			shotray::encode({{position[0], position[1], position[2]}, {direction[0], direction[1], direction[2]}}, playerShoot.p1, playerShoot.p2);
 			playerShoot.weaponID = from->weapon->weaponID;
 			bb_clientSend(scene->client->uniqueClientID, (char*)&playerShoot,sizeof(net_clsv_player_shoot),NET_CLSV_PLAYER_SHOOT);
 		}
