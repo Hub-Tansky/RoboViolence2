@@ -125,6 +125,7 @@ public:
 		bool sv_enableMinibot;
 	float sv_shottyDropRadius;
 	float sv_shottyRange;
+	float sv_shotForward; // ROBO-359: map units from the ball centre to where a direct-fire shot starts
 	float sv_ftMaxRange;
 	float sv_ftMinRange;
 	float sv_photonDamageCoefficient;

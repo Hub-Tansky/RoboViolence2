@@ -169,6 +169,9 @@ public:
 	void shoot(Player * owner);
 	void shoot(net_svcl_player_shoot & playerShoot, Player * owner);
 	void shootMelee(Player * owner);
+
+	// Where the model's muzzle nuzzle is in the world, for flashes, smoke and trails only; fallback if it has none
+	CVector3f visualMuzzle(Player* owner, int nuzzle, const CVector3f& fallback) const;
 #endif
 
 	// Le server shot le player Melee

@@ -682,6 +682,9 @@ void Client::recvPacket(char * wire, int size, int typeID)
 					if (playerShoot.playerID == game->thisPlayer->playerID)
 					{
 						itsMine = true;
+						// The shot ray starts at the ball (ROBO-359); its trail starts at the model's muzzle
+						Weapon* gun = game->players[playerShoot.playerID]->weapon;
+						p1 = gun->visualMuzzle(game->players[playerShoot.playerID], playerShoot.nuzzleID, p1);
 						// On spawn la trail
 						if (game->players[playerShoot.playerID]->weapon->weaponID != WEAPON_FLAME_THROWER) game->spawnImpact(p1, p2, normal, game->players[playerShoot.playerID]->weapon, game->players[playerShoot.playerID]->weapon->damage, game->players[playerShoot.playerID]->teamID);
 						else if (game->players[playerShoot.playerID]->weapon->weaponID == WEAPON_FLAME_THROWER)
@@ -732,7 +735,8 @@ void Client::recvPacket(char * wire, int size, int typeID)
 				}
 				
 				// Sinon on c'est un autre player, on spawn la trail et le feu de son gun
-				if (!itsMine && validNuzzle(game->players[playerShoot.playerID]->weapon, playerShoot.nuzzleID))
+				// Weapon::shoot guards its model lookups, so a gun without markers still shows the shot (ROBO-359)
+				if (!itsMine && game->players[playerShoot.playerID]->weapon)
 				{
 					game->players[playerShoot.playerID]->firedShowDelay = 2;
 					game->players[playerShoot.playerID]->weapon->shoot(playerShoot, game->players[playerShoot.playerID]);

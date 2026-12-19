@@ -151,4 +151,5 @@ What we do, in one or two sentences.
 | [ROBO-354](ROBO-354-playtest-agent-takes-nightly-builds.md) | The playtest agent also takes green nightly builds | Accepted |
 | [ROBO-356](ROBO-356-owner-accepted-translations.md) | Owner acceptance (`X-Owner-Acceptance`) in place of a spot check, listed accepted box overruns, vendored Romanian Inno wizard | Accepted |
 | [ROBO-358](ROBO-358-shipped-maps-use-format-20203.md) | Ship the game's maps in format 20203, deploy them to production only after a release that reads it | Accepted |
+| [ROBO-359](ROBO-359-direct-fire-starts-at-the-ball.md) | Direct fire starts at the ball, not at the weapon model's muzzle | Accepted |
 | [ROBO-360](ROBO-360-player-positions-every-tick.md) | The server sends player positions every tick | Accepted |

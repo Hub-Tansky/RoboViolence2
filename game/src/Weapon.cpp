@@ -23,6 +23,7 @@
 #include "Map.h"
 #include "Game.h"
 #include "Scene.h"
+#include "ShotRay.h"
 
 extern Scene * scene;
 
@@ -262,6 +263,15 @@ int i;
 
 
 #ifndef CONSOLE
+CVector3f Weapon::visualMuzzle(Player* owner, int nuzzle, const CVector3f& fallback) const
+{
+	if (nuzzle < 0 || nuzzle >= (int)nuzzleFlashes.size())
+		return fallback;
+	CVector3f pos = rotateAboutAxis(nuzzleFlashes[nuzzle]->position * .005f, owner->currentCF.angle, CVector3f(0, 0, 1)) + owner->currentCF.position;
+	pos[2] -= owner->currentCF.position[2];
+	return pos;
+}
+
 //
 // On tire
 //
@@ -349,32 +359,17 @@ void Weapon::shoot(Player * owner)
 				shotInc = 0;
 		}
 
-		if (nuzzleFlashes.size() > 0)
+		// A direct-fire gun fires even if its model has no flash marker: the shot ray never reads the model (ROBO-359)
+		if (nuzzleFlashes.size() > 0 || projectileType == PROJECTILE_DIRECT)
 		{
-		/*	if (weaponID == WEAPON_FLAME_THROWER)
-			{
+			owner->currentCF.position[2] = .25f;
+			if (nuzzleFlashes.size() > 0 && weaponID != WEAPON_FLAME_THROWER)
 				nuzzleFlashes[firingNuzzle]->shoot();
-				owner->currentCF.position[2] = .25f;
-				gameVar.dkpp_firingSmoke.positionFrom = nuzzleFlashes[firingNuzzle]->position * .005f;
-				gameVar.dkpp_firingSmoke.positionFrom = rotateAboutAxis(gameVar.dkpp_firingSmoke.positionFrom, owner->currentCF.angle, CVector3f(0,0,1)) + owner->currentCF.position;
-				gameVar.dkpp_firingSmoke.positionFrom[2] -= owner->currentCF.position[2];
-				gameVar.dkpp_firingSmoke.positionTo = gameVar.dkpp_firingSmoke.positionFrom;
-				gameVar.dkpp_firingSmoke.direction.set(0,1,0);
-				gameVar.dkpp_firingSmoke.direction = rotateAboutAxis(gameVar.dkpp_firingSmoke.direction, owner->currentCF.angle, CVector3f(0,0,1));
-				gameVar.dkpp_firingSmoke.pitchTo = 45;
-			}
-			else
-			{*/
-				if (weaponID != WEAPON_FLAME_THROWER) nuzzleFlashes[firingNuzzle]->shoot();
-				owner->currentCF.position[2] = .25f;
-				gameVar.dkpp_firingSmoke.positionFrom = nuzzleFlashes[firingNuzzle]->position * .005f;
-				gameVar.dkpp_firingSmoke.positionFrom = rotateAboutAxis(gameVar.dkpp_firingSmoke.positionFrom, owner->currentCF.angle, CVector3f(0,0,1)) + owner->currentCF.position;
-				gameVar.dkpp_firingSmoke.positionFrom[2] -= owner->currentCF.position[2];
-				gameVar.dkpp_firingSmoke.positionTo = gameVar.dkpp_firingSmoke.positionFrom;
-				gameVar.dkpp_firingSmoke.direction.set(0,1,0);
-				gameVar.dkpp_firingSmoke.direction = rotateAboutAxis(gameVar.dkpp_firingSmoke.direction, owner->currentCF.angle, CVector3f(0,0,1));
-				gameVar.dkpp_firingSmoke.pitchTo = 45;
-		//	}
+			gameVar.dkpp_firingSmoke.positionFrom = visualMuzzle(owner, firingNuzzle, owner->currentCF.position);
+			gameVar.dkpp_firingSmoke.positionTo = gameVar.dkpp_firingSmoke.positionFrom;
+			gameVar.dkpp_firingSmoke.direction.set(0, 1, 0);
+			gameVar.dkpp_firingSmoke.direction = rotateAboutAxis(gameVar.dkpp_firingSmoke.direction, owner->currentCF.angle, CVector3f(0, 0, 1));
+			gameVar.dkpp_firingSmoke.pitchTo = 45;
 
 			// On subit un recul
 			owner->currentCF.vel -= gameVar.dkpp_firingSmoke.direction * reculVel;
@@ -386,15 +381,20 @@ void Weapon::shoot(Player * owner)
 				owner->fireFrameDelay = 2;
 			}
 
-			// On en shot le nb qui faut
 			owner->shootShakeDis = -gameVar.dkpp_firingSmoke.direction * reculVel * .5f;
-			//for (int i=0;i<nbShot;++i)
+			if (projectileType == PROJECTILE_DIRECT)
+			{
+				// From the ball toward the cursor, whatever the model: flashes and smoke stay at its muzzle
+				const shotray::Ray ray = shotray::directFire(owner->currentCF.position[0], owner->currentCF.position[1], owner->currentCF.position[2],
+															 owner->currentCF.mousePosOnMap[0], owner->currentCF.mousePosOnMap[1], owner->currentCF.angle, gameVar.sv_shotForward);
+				owner->game->shoot(CVector3f(ray.origin[0], ray.origin[1], ray.origin[2]), CVector3f(ray.dir[0], ray.dir[1], ray.dir[2]), 0, damage, owner, projectileType);
+			}
+			else
 			{
 				owner->game->shoot(gameVar.dkpp_firingSmoke.positionFrom, gameVar.dkpp_firingSmoke.direction, 0, damage, owner, projectileType);
-			}			
+			}
 
-
-			if (projectileType == PROJECTILE_DIRECT && weaponID != WEAPON_FLAME_THROWER && weaponID != WEAPON_PHOTON_RIFLE)
+			if (projectileType == PROJECTILE_DIRECT && weaponID != WEAPON_FLAME_THROWER && weaponID != WEAPON_PHOTON_RIFLE && firingNuzzle < (int)ejectingBrass.size())
 			{
 				CVector3f pos = rotateAboutAxis(ejectingBrass[firingNuzzle]->position * .005f, owner->currentCF.angle, CVector3f(0,0,1)) + owner->currentCF.position - CVector3f(0,0,.25f);
 				CVector3f dir = rotateAboutAxis(ejectingBrass[firingNuzzle]->matrix.getUp(), owner->currentCF.angle, CVector3f(0,0,1));
@@ -479,8 +479,9 @@ void Weapon::shoot(net_svcl_player_shoot & playerShoot, Player * owner)
 {
 	modelAnim = 0;
 
-	if (weaponID != WEAPON_FLAME_THROWER) nuzzleFlashes[playerShoot.nuzzleID]->shoot();
-/*	else
+	if (weaponID != WEAPON_FLAME_THROWER && playerShoot.nuzzleID >= 0 && playerShoot.nuzzleID < (int)nuzzleFlashes.size())
+		nuzzleFlashes[playerShoot.nuzzleID]->shoot();
+	/*	else
 	{
 		//--- Just spawn flames particule.
 		return;
@@ -498,7 +499,9 @@ void Weapon::shoot(net_svcl_player_shoot & playerShoot, Player * owner)
 	normal[0] = (float)playerShoot.normal[0] / 120.0f;
 	normal[1] = (float)playerShoot.normal[1] / 120.0f;
 	normal[2] = (float)playerShoot.normal[2] / 120.0f;
-	gameVar.dkpp_firingSmoke.positionFrom = p1;
+	// p1 is where the shot ray starts (ROBO-359); its smoke and trail start at the model's muzzle
+	CVector3f from = visualMuzzle(owner, playerShoot.nuzzleID, p1);
+	gameVar.dkpp_firingSmoke.positionFrom = from;
 	gameVar.dkpp_firingSmoke.positionTo = gameVar.dkpp_firingSmoke.positionFrom;
 	gameVar.dkpp_firingSmoke.direction.set(0,1,0);
 	gameVar.dkpp_firingSmoke.direction = rotateAboutAxis(gameVar.dkpp_firingSmoke.direction, owner->currentCF.angle, CVector3f(0,0,1));
@@ -511,7 +514,7 @@ void Weapon::shoot(net_svcl_player_shoot & playerShoot, Player * owner)
 
 	if (projectileType == PROJECTILE_DIRECT && weaponID != WEAPON_FLAME_THROWER)
 	{
-		if (weaponID != WEAPON_PHOTON_RIFLE)
+		if (weaponID != WEAPON_PHOTON_RIFLE && playerShoot.nuzzleID >= 0 && playerShoot.nuzzleID < (int)ejectingBrass.size())
 		{
 			CVector3f pos = rotateAboutAxis(ejectingBrass[playerShoot.nuzzleID]->position * .005f, owner->currentCF.angle, CVector3f(0,0,1)) + owner->currentCF.position - CVector3f(0,0,.25f);
 			CVector3f dir = rotateAboutAxis(ejectingBrass[playerShoot.nuzzleID]->matrix.getUp(), owner->currentCF.angle, CVector3f(0,0,1));
@@ -523,7 +526,7 @@ void Weapon::shoot(net_svcl_player_shoot & playerShoot, Player * owner)
 			dkpCreateParticleExP(gameVar.dkpp_firingSmoke);
 			if (gameVar.r_showCasing)  owner->game->douilles.push_back(new Douille(pos, dir*(damage+1), right));
 		}
-		owner->game->spawnImpact(p1, p2, normal, this, damage, owner->teamID);
+		owner->game->spawnImpact(from, p2, normal, this, damage, owner->teamID);
 	}
 	else if (weaponID == WEAPON_FLAME_THROWER)
 	{
@@ -532,7 +535,7 @@ void Weapon::shoot(net_svcl_player_shoot & playerShoot, Player * owner)
 		float percent = 0;
 		for (float i=0;i<=1;i+=.05f)
 		{
-			firePos = p1 + (p2 - p1) * i;
+			firePos = from + (p2 - from) * i;
 			dkpCreateParticle(	(firePos+rand(CVector3f(-i*.3f,-i*.3f,0),CVector3f(i*.3f,i*.3f,0))).s,//float *position,
 								(CVector3f(0,0,1) + normal).s,//float *vel,
 								rand(CVector4f(i,0,1-i,0.0f),CVector4f(i,i*.75f,1-i,0.0f)).s,//float *startColor,
