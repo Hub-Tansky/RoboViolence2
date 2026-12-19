@@ -332,6 +332,8 @@ GameVar::GameVar()
 	sv_minSendInterval = 2;
 	dksvarRegister(CString("sv_minSendInterval [int : (default 2)]"), &sv_minSendInterval, 0, 5,
 		LIMIT_MIN | LIMIT_MAX, true);
+	sv_positionEveryTick = true;
+	dksvarRegister(CString("sv_positionEveryTick [bool : player positions to clients every tick; false = BV2's ping and population schedule (default true)]"), &sv_positionEveryTick, true);
 	sv_forceRespawn = false;
 	dksvarRegister(CString("sv_forceRespawn [bool : (default false)]"), &sv_forceRespawn, true);
 	sv_roundTimeLimit = 3*60;
