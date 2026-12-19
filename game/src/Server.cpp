@@ -187,18 +187,15 @@ void Server::changeMap(CString & mapName)
 			{
 				mapName = queryNextMap();
 			}
-			//--- Check first is that map exist.
-			CString filename("%s", bv2::mapFileForRead(mapName.s).c_str());
-			FILE* fic = fopen(filename.s, "rb");
-			if (!fic)
+			//--- Check first is that map exist. Names match any case: map files are case-sensitive on Linux servers.
+			std::string found = bv2::findMapName(mapName.s);
+			if (found.empty())
 			{
-				console->add(CString("\x9> Warning, map not found %s", mapName.s));
+				console->add(CString("\x9> Warning, map not found %s", mapName.s), true);
 				return;
 			}
-			else
-			{
-				fclose(fic);
-			}
+			mapName = found.c_str();
+			console->add(CString("\x9> Changing map to %s", mapName.s), true);
 			clearStatsCache();
 			nextMap = mapName;
 			changeMapDelay = 10;

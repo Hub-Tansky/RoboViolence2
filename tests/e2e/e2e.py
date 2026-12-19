@@ -2,7 +2,7 @@
 """Phase T4: end-to-end scenarios: bv2dedicated with the admin API, plus bv2 autotest clients under Xvfb.
 
 Usage: e2e.py <runtime dir> <scratch dir> <scenario>
-Scenarios: join_leave, password, chat, kick, ban, master_list, browser_tab_list, ctf_capture, ctf_capture_art_pack,
+Scenarios: join_leave, password, chat, kick, ban, admin_changemap, master_list, browser_tab_list, ctf_capture, ctf_capture_art_pack,
 ctf_flag_animation, ghost, user_map, weapon_choice, grenade, rocket, flamethrower, photon_rifle, nuke.
 Each has one observable: the admin API's `GET /status` player count or score, the server's stdout, or a client's
 autotest result (ADR 0025). Linux only (Xvfb).
@@ -23,7 +23,7 @@ import flag_animation  # noqa: E402
 from autotest_client import client_command, start_xvfb  # noqa: E402
 from screenshots import compare, read_bmp  # noqa: E402
 
-ADMIN_PASS = "e2e-admin-pass"
+ADMIN_PASS = "e2e-admin-password"  # in-game admin login needs 15+ characters (Credentials.h)
 ADMIN_PORT = 18080
 JOIN_PASSWORD = "e2e-secret"
 API_INTERVAL = 1.2  # seconds between admin API probes: its budget refills one request per second (AdminApi.cpp)
@@ -443,9 +443,19 @@ def nuke(run):
     no_dropped_messages(run, client)
 
 
+def admin_changemap(run):
+    """In-game admin (ROBO-362): `admin <user> <pass>`, then `- changemap rig` changes to Rig in any case, and the admin
+    sees the server's answer"""
+    run.server(BV2_ADMIN_USER="e2e-admin")
+    client = run.client("e2e-a", JOIN + ["wait 2", f"admin e2e-admin {ADMIN_PASS}", "expect-console ACCEPTED",
+                                         "- changemap rig", "expect-console Changing map to Rig",
+                                         "expect-console Map file Exist :Rig"])
+    check(run.finished(client) == 0, "client script passed")
+
+
 SCENARIOS = {f.__name__: f for f in (join_leave, password, chat, kick, ban, master_list, browser_tab_list, ctf_capture,
                                      ctf_capture_art_pack, ctf_flag_animation, ghost,
-                                     user_map, weapon_choice, grenade, rocket, flamethrower, photon_rifle, nuke)}
+                                     user_map, weapon_choice, grenade, rocket, flamethrower, photon_rifle, nuke, admin_changemap)}
 
 if __name__ == "__main__":
     runtime, scratch, name = sys.argv[1:4]

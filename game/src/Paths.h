@@ -83,6 +83,10 @@ namespace bv2
 	// isMapName, names without extension, sorted
 	std::vector<std::string> listMapNames();
 
+	// The name of an existing map that matches `name` in any case (exact match first), or "" when there is none or
+	// `name` is not isMapName
+	std::string findMapName(const std::string& name);
+
 	// Path of a map to read: prefDir()/maps/<name>.bvm when it exists, else main/maps/<name>.bvm in the data root, else
 	// packageRoot()/main/maps/<name>.bvm when it exists there, else main/maps/<name>.bvm
 	std::string mapFileForRead(const std::string & name);

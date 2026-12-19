@@ -390,6 +390,25 @@ namespace bv2
 		return names;
 	}
 
+	std::string findMapName(const std::string& name)
+	{
+		if (!isMapName(name))
+			return std::string();
+		const std::vector<std::string> names = listMapNames();
+		if (std::find(names.begin(), names.end(), name) != names.end())
+			return name;
+		auto lower = [](std::string s)
+		{
+			std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c)
+						   { return (char)std::tolower(c); });
+			return s;
+		};
+		for (const std::string& known : names)
+			if (lower(known) == lower(name))
+				return known;
+		return std::string();
+	}
+
 	std::string mapFileForRead(const std::string & name)
 	{
 		std::string user = g_prefDir + "maps/" + name + ".bvm";

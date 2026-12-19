@@ -1681,11 +1681,11 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 		{
 			for (int i=0;i<(int)scene->server->mapList.size();++i)
 			{
-				add(scene->server->mapList[i], false);
+				add(scene->server->mapList[i], true); // true: remote admins see it too
 			}
 
 			if(scene->server->mapList.size() == 0)
-				add("\x3> No maps on list", false);
+				add("\x3> No maps on list", true);
 		}
 #ifndef CONSOLE
 		else if (scene->client)
@@ -1713,11 +1713,11 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			maps = scene->server->populateMapList(true);
 			for (int i=0;i<(int)maps.size();++i)
 			{
-				add(maps[i], false);
+				add(maps[i], true);
 			}
 
 			if(maps.size() == 0)
-				add("\x3> No maps on server", false);
+				add("\x3> No maps on server", true);
 		}
 #ifndef CONSOLE
 		else if (scene->client)

@@ -165,6 +165,10 @@ int main(int argc, char ** argv)
 	check(bv2::mapFileForRead("CTF-Both") == "main/maps/CTF-Both.bvm", "the data root wins over the package");
 	check(bv2::mapFileForRead("TEst 1") == bv2::prefDir() + "maps/TEst 1.bvm", "the pref dir wins over both");
 	check(bv2::mapFileForRead("Nope") == "main/maps/Nope.bvm", "a missing map keeps the data-root path");
+	check(bv2::findMapName("CTF-Alert") == "CTF-Alert", "findMapName: an exact name");
+	check(bv2::findMapName("ctf-alert") == "CTF-Alert", "findMapName: any case gives the file's name (ROBO-362)");
+	check(bv2::findMapName("Nope").empty(), "findMapName: a missing map");
+	check(bv2::findMapName("../CTF-A").empty(), "findMapName: never a path");
 	setEnv("BV2_DATA_DIR", "");
 	fs::current_path(pkg); // Windows can't remove the working directory
 
