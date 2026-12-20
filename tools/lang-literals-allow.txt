@@ -681,6 +681,7 @@ game/src/Server.cpp	\x4> Map is missing some entities, server can not be started
 game/src/Server.cpp	\x4> Map not loaded
 game/src/Server.cpp	\x9> %s added
 game/src/Server.cpp	\x9> %s removed
+game/src/Server.cpp	\x9> Changing map to %s
 game/src/Server.cpp	\x9> Warning, map not found %s
 game/src/Server.cpp	moveid %d %d
 game/src/Server.cpp	sayid %d 
