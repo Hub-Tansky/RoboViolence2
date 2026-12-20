@@ -181,11 +181,12 @@ void Server::changeMap(CString & mapName)
 	{
 		if (game)
 		{
-			// if map name is not given - get the next map from the servers map list
+			// if map name is not given - the next map the server already picked after the last map change, else the
+			// rotation's pick (queryNextMap again would skip that map)
 			mapName.trim(' ');
 			if(mapName == "")
 			{
-				mapName = queryNextMap();
+				mapName = nextMap != "" && nextMap != game->mapName ? nextMap : queryNextMap();
 			}
 			//--- Check first is that map exist. Names match any case: map files are case-sensitive on Linux servers.
 			std::string found = bv2::findMapName(mapName.s);

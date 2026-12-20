@@ -445,12 +445,16 @@ def nuke(run):
 
 def admin_changemap(run):
     """In-game admin (ROBO-362): `admin <user> <pass>`, then `- changemap rig` changes to Rig in any case, and the admin
-    sees the server's answer"""
+    sees the server's answer; `- changemap` alone takes the next map in the rotation"""
     run.server(BV2_ADMIN_USER="e2e-admin")
     client = run.client("e2e-a", JOIN + ["wait 2", f"admin e2e-admin {ADMIN_PASS}", "expect-console ACCEPTED",
                                          "- changemap rig", "expect-console Changing map to Rig",
-                                         "expect-console Map file Exist :Rig"])
+                                         "expect-console Map file Exist :Rig",
+                                         "wait 1", "- changemap", "expect-console Changing map to", "wait 14"], timeout=90)
     check(run.finished(client) == 0, "client script passed")
+    with open(os.path.join(run.dir, "e2e-a", "client.log"), errors="replace") as f:
+        loads = re.findall(r"Map file Exist :(\S+)", f.read())
+    check(len(loads) == 3 and loads[-1] != "Rig", f"`- changemap` alone loads the rotation's next map, not Rig: {loads}")
 
 
 SCENARIOS = {f.__name__: f for f in (join_leave, password, chat, kick, ban, master_list, browser_tab_list, ctf_capture,
