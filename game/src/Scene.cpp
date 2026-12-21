@@ -25,6 +25,7 @@
 #include "UiKit.h"
 #include "Console.h"
 #include "GameVar.h"
+#include "AudioLevels.h"
 #include "Helper.h"
 #ifndef CONSOLE
 	#include "JoinGame.h"
@@ -152,7 +153,7 @@ void Scene::update(float delay)
 		{
 			ZEVEN_SAFE_DELETE(introScreen);
 			if (gameVar.s_inGameMusic)
-				dksPlayMusic(bv2::assetPath("sounds/Menu"), -1, (int)(gameVar.s_musicVolume * 255.0f));
+				dksPlayMusic(bv2::assetPath("sounds/Menu"), -1, audio::musicVolume(gameVar.s_musicVolume));
 			createMenu();
 			menuManager.root->visible = true;
 		}

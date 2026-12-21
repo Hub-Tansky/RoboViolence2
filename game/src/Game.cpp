@@ -25,6 +25,7 @@
 #include "netPacket.h"
 #include "Console.h"
 #include "GameVar.h"
+#include "AudioLevels.h"
 #ifndef CONSOLE
 #include "Client.h"
 #endif
@@ -304,7 +305,7 @@ void Game::createMap()
 			{
 			/*	if (rand()%2 == 0)
 				{*/
-			dksPlayMusic(bv2::assetPath("sounds/Music"), -1, (int)(gameVar.s_musicVolume * 255.0f));
+			dksPlayMusic(bv2::assetPath("sounds/Music"), -1, audio::musicVolume(gameVar.s_musicVolume));
 			/*	}
 				else
 				{

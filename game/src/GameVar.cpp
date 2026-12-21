@@ -20,6 +20,7 @@
 #include "AssetRegistry.h"
 #include "Paths.h"
 #include "GameVar.h"
+#include "AudioLevels.h"
 #include "netPacket.h"
 #ifndef CONSOLE
 #include "KeyManager.h"
@@ -729,10 +730,10 @@ GameVar::GameVar()
 	s_maxSoftwareChannels = 16;
 	dksvarRegister(CString("s_maxSoftwareChannels [int : (default 16)]"), &s_maxSoftwareChannels,
 		4, 64, LIMIT_MIN | LIMIT_MAX, true);
-	s_masterVolume = 0.3f;
+	s_masterVolume = audio::kDefaultEffectsVolume;
 	dksvarRegister(CString("s_masterVolume [float : 0-1 (default 0.3)]"), &s_masterVolume, 0, 100,
 				   LIMIT_MIN | LIMIT_MAX, true);
-	s_musicVolume = 0.24f; // menu and in-game music alike (ROBO-363); 0.24 was the old fixed in-game level, 60/255
+	s_musicVolume = audio::kDefaultMusicVolume; // menu and in-game music alike (ROBO-363)
 	dksvarRegister(CString("s_musicVolume [float : 0-1 (default 0.24)]"), &s_musicVolume, 0, 1,
 				   LIMIT_MIN | LIMIT_MAX, true);
 	s_inGameMusic = true;
