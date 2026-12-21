@@ -54,7 +54,7 @@ Quit,verb,no,Close the game,Wyjdź,Beenden,Salir,Uscire,Quitter,Sair,Afsluiten,A
 Cancel,verb,no,Dialog button: close without doing it,Anuluj,Abbrechen,Cancelar,Annullare,Annuler,Cancelar,Annuleren,Avbryt,Mégse,Zrušit,Zrušiť,Anulează,İptal
 Apply,verb,no,Save the changed settings,Zastosuj,Übernehmen,Aplicar,Applicare,Appliquer,Aplicar,Toepassen,Verkställ,Alkalmaz,Použít,Použiť,Aplică,Uygula
 Back,verb,no,Return to the previous screen,Wstecz,Zurück,Volver,Indietro,Retour,Voltar,Terug,Tillbaka,Vissza,Zpět,Späť,Înapoi,Geri
-Resume,verb,no,Close the in-match menu and keep playing,Wróć do gry,Fortsetzen,Reanudar,Riprendere,Reprendre,Continuar,Hervatten,Fortsätt,Folytatás,Pokračovat,Pokračovať,Reia,Devam Et
+Resume,verb,no,Close the in-match menu and keep playing,Wznów,Fortsetzen,Reanudar,Riprendere,Reprendre,Continuar,Hervatten,Fortsätt,Folytatás,Pokračovat,Pokračovať,Reia,Devam Et
 Disconnect,verb,no,Leave the server,Rozłącz,Trennen,Desconectar,Disconnettersi,Se déconnecter,Desconectar,Verbreken,Koppla från,Lecsatlakozás,Odpojit,Odpojiť,Deconectează,Bağlantıyı Kes
 Refresh,verb,no,Reload the server list,Odśwież,Aktualisieren,Actualizar,Aggiornare,Actualiser,Atualizar,Vernieuwen,Uppdatera,Frissítés,Obnovit,Obnoviť,Reîmprospătează,Yenile
 Save,verb,no,,Zapisz,Speichern,Guardar,Salvare,Sauvegarder,Salvar,Opslaan,Spara,Mentés,Uložit,Uložiť,Salvează,Kaydet

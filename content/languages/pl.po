@@ -5,7 +5,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
 "X-Machine-Translation: claude-opus-5-5, 2026-12-15\n"
-"X-Spot-Check: Piotr, 2026-12-16, screens (art pack) and one match pass; qps by CI (ROBO-321 decision)\n"
+"X-Spot-Check: Piotr, 2026-12-21, lang_loading and lang_match_resume (Wznów) read in the thread; 2026-12-16 screens (art pack) and one match pass; qps by CI (ROBO-321 decision)\n"
 
 #. The game's name, window title. Never translate it (glossary: do-not-translate)
 msgctxt "lang_gameName"
@@ -1955,7 +1955,7 @@ msgstr "{yellow}Głosowanie odrzucone"
 #. In-match menu: button that closes the menu, next to the menu key. Shown upper-case
 msgctxt "lang_match_resume"
 msgid "Resume"
-msgstr "Wróć do gry"
+msgstr "Wznów"
 
 #. In-match menu: button
 msgctxt "lang_match_mainMenu"
