@@ -3,11 +3,14 @@
 Usage: test_client_version.py <bv2 binary> <version text>
 Python 3, stdlib only.
 """
+import re
 import sys
 
 binary, version = sys.argv[1], sys.argv[2]
-# g_releaseVersion is a NUL-terminated array; NUL on both sides, as a suffix match hits "127.0.0.1"
-if b"\0" + version.encode() + b"\0" in open(binary, "rb").read():
+# g_releaseVersion is a NUL-terminated array. The byte before it may belong to the array the linker put
+# in front (the app icon PNG on Linux, v0.0.8 tag run), so require only that it is not a digit or a dot:
+# a bare suffix match would hit "127.0.0.1".
+if re.search(rb"(?<![0-9.])" + re.escape(version.encode()) + rb"\0", open(binary, "rb").read()):
     print("ok: client_version")
     sys.exit(0)
 print(f"FAIL: {binary} does not contain {version!r}")
