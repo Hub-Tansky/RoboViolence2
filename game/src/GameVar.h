@@ -266,6 +266,7 @@ public:
 	int s_mixRate;
 	int s_maxSoftwareChannels;
 	float s_masterVolume;
+	float s_musicVolume;
 	bool s_inGameMusic;
 
 	int k_moveUp;

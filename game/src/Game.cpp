@@ -304,7 +304,7 @@ void Game::createMap()
 			{
 			/*	if (rand()%2 == 0)
 				{*/
-			dksPlayMusic(bv2::assetPath("sounds/Music"), -1, 60);
+			dksPlayMusic(bv2::assetPath("sounds/Music"), -1, (int)(gameVar.s_musicVolume * 255.0f));
 			/*	}
 				else
 				{

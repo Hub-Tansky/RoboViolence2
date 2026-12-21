@@ -152,7 +152,7 @@ void Scene::update(float delay)
 		{
 			ZEVEN_SAFE_DELETE(introScreen);
 			if (gameVar.s_inGameMusic)
-				dksPlayMusic(bv2::assetPath("sounds/Menu"), -1);
+				dksPlayMusic(bv2::assetPath("sounds/Menu"), -1, (int)(gameVar.s_musicVolume * 255.0f));
 			createMenu();
 			menuManager.root->visible = true;
 		}
