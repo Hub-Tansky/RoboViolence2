@@ -572,3 +572,8 @@ endif()
 if(TARGET bv2_placeholder_content)
   add_test(NAME base_pack COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/check-pack.py "${BV2_DATA_DIR}" --base ${CMAKE_SOURCE_DIR}/content/base-pack.tsv)
 endif()
+
+add_executable(test_audio_levels test_audio_levels.cpp)
+target_include_directories(test_audio_levels PRIVATE ${CMAKE_SOURCE_DIR}/game/src)
+bv2_target_defaults(test_audio_levels)
+add_test(NAME audio_levels COMMAND test_audio_levels)
