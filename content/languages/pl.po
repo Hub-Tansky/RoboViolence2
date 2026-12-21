@@ -152,7 +152,7 @@ msgstr "Punkt dla niebieskich!"
 #. Loading screen: shown alone while the game or a map loads. Shown upper-case
 msgctxt "lang_loading"
 msgid "Loading"
-msgstr ""
+msgstr "Ładowanie"
 
 #. Legacy BV2 text, not shown in the current menus; kept for old servers and mods. HUD state while the weapon reloads
 msgctxt "lang_reloading"
@@ -1955,7 +1955,7 @@ msgstr "{yellow}Głosowanie odrzucone"
 #. In-match menu: button that closes the menu, next to the menu key. Shown upper-case
 msgctxt "lang_match_resume"
 msgid "Resume"
-msgstr ""
+msgstr "Wróć do gry"
 
 #. In-match menu: button
 msgctxt "lang_match_mainMenu"
