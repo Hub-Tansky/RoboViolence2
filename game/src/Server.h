@@ -203,6 +203,10 @@ public:
 	// Disconnects a slot's client and frees the slot at once (no disconnect event follows, and the ping watchdog
 	// skips loading players); `reason` goes to the netlog
 	void dropSlot(int i, const char * reason);
+	// Frees slot i after its client is gone: every path that removes a player ends here
+	void freeSlot(int i);
+	// Ends a running kick or ban vote on slot i as failed, so it can't hit the slot's next player
+	void cancelVoteOn(int i);
 	// Drops the slots whose join handshake is still pending after JOIN_TIMEOUT
 	void dropStalledJoins(float delay);
 	// Pour chatter

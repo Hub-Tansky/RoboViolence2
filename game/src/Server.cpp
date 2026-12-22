@@ -407,7 +407,6 @@ void Server::updateNet(float delay, bool send)
 	}
 	else if (clientID < 0)
 	{
-		joined.erase((unsigned long)-clientID);
 		// On client a disconnect�
 		for (int i=0;i<MAX_PLAYER;++i)
 		{
@@ -418,40 +417,11 @@ void Server::updateNet(float delay, bool send)
 					// Save stats to cache
 					if (game->players[i]->timePlayedCurGame > EPSILON)
 						cacheStats(game->players[i]);
-					// On cancel le vote si on pensait le kicker!
-					if (game->voting.votingInProgress)
-					{
-						CString com = game->voting.votingWhat;
-						CString command = com.getFirstToken(' ');
-						if (command == "kick" || command == "ban")
-						{
-							if (com == textColorLess(game->players[i]->name))
-							{
-								//--- CANCEL THE VOTE!
-								net_svcl_vote_result voteResult;
-								voteResult.passed = false;
-								bb_serverSend((char*)(&voteResult), sizeof(net_svcl_vote_result), NET_SVCL_VOTE_RESULT);
-							}
-						}
-						else if (command == "kickid" || command == "banid")
-						{
-							if (com.toInt() == i)
-							{
-								//--- CANCEL THE VOTE!
-								net_svcl_vote_result voteResult;
-								voteResult.passed = false;
-								bb_serverSend((char*)(&voteResult), sizeof(net_svcl_vote_result), NET_SVCL_VOTE_RESULT);
-							}
-						}
-					}
 					// On le disconnect !!
 					console->add(CString("\x3> Player disconnected : %s ID:%i", game->players[i]->name.s, i), true);
 					if (gameVar.c_netlog)
 						console->add(CString("server> [net] TCP link lost for babonetID=%i, cleared slot %i", -clientID, i), true);
-					ZEVEN_SAFE_DELETE(game->players[i]);
-					net_svcl_player_disconnect playerDisconnect;
-					playerDisconnect.playerID = (char)i;
-					bb_serverSend((char*)&playerDisconnect,sizeof(net_svcl_player_disconnect),NET_SVCL_PLAYER_DISCONNECT,0);
+					freeSlot(i);
 					break;
 				}
 			}
@@ -1427,12 +1397,34 @@ void Server::dropSlot(int i, const char * reason)
 {
 	if (gameVar.c_netlog)
 		console->add(CString("server> [net] drop slot=%i reason=%s status=%i", i, reason, (int)game->players[i]->status), true);
-	joined.erase(game->players[i]->babonetID);
 	bb_serverDisconnectClient(game->players[i]->babonetID);
+	freeSlot(i);
+}
+
+void Server::freeSlot(int i)
+{
+	cancelVoteOn(i);
+	joined.erase(game->players[i]->babonetID);
 	ZEVEN_SAFE_DELETE(game->players[i]);
 	net_svcl_player_disconnect playerDisconnect;
 	playerDisconnect.playerID = (char)i;
 	bb_serverSend((char*)&playerDisconnect, sizeof(net_svcl_player_disconnect), NET_SVCL_PLAYER_DISCONNECT, 0);
+}
+
+void Server::cancelVoteOn(int i)
+{
+	if (!game->voting.votingInProgress)
+		return;
+	CString target = game->voting.votingWhat;
+	CString command = target.getFirstToken(' ');
+	const bool byName = command == "kick" || command == "ban";
+	const bool byID = command == "kickid" || command == "banid";
+	if (!(byName && textColorLess(target) == textColorLess(game->players[i]->name)) && !(byID && target.toInt() == i))
+		return;
+	game->voting.votingInProgress = false;
+	net_svcl_vote_result voteResult;
+	voteResult.passed = false;
+	bb_serverSend((char*)&voteResult, sizeof(net_svcl_vote_result), NET_SVCL_VOTE_RESULT);
 }
 
 // A connection that never answers the join handshake (a port scanner) would hold its slot forever: the ping

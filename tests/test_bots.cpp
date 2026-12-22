@@ -278,9 +278,19 @@ int main(int, char** argv)
 	console->sendCommand("set sv_bots 4");
 	harness::tick(1);
 	CHECK(game().countPlayers().bots == 4);
+	// A kick vote on a bot ends when that bot leaves (ROBO-108), so it can't kick the slot's next player
+	net_clsv_svcl_vote_request vote = {};
+	for (int i = 0; i < MAX_PLAYER; ++i)
+		if (game().players[i])
+			std::snprintf(vote.vote, sizeof(vote.vote), "kickid %d", i);
+	game().voting.castVote(&game(), vote);
+	game().voting.activePlayersID.assign(3, 0); // three humans still to vote
+	harness::tick(1);
+	CHECK(game().voting.votingInProgress);
 	console->sendCommand("set sv_bots 0");
 	harness::tick(1);
 	CHECK(game().countPlayers().bots == 0 && game().countPlayers().total() == 0);
+	CHECK(!game().voting.votingInProgress);
 
 	harness::stop();
 	return harness::failures();
