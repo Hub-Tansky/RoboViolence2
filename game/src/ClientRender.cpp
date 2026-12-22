@@ -129,8 +129,6 @@ void Client::render(float & alphaScope)
 			glPopAttrib();
 			ui::popOrtho();
 
-			if (gameVar.r_widescreen > 1)
-				res[0] = static_cast<int>((float)res[1] * 1.333f);
 			if (gameVar.r_showLatency)
 			{
 				dkglPushOrtho((float)res[0], (float)res[1]);

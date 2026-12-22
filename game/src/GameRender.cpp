@@ -284,10 +284,6 @@ void Game::render()
 					CVector2i res = dkwGetResolution();
 					CVector2i mousePos = dkwGetCursorPos_main();
 
-					// The cursor spans the window; the 3D view may be the 4:3 part between the bars
-					view::Rect v = view::current();
-					mousePos[0] = static_cast<int>(mousePos[0] * (float)v.w / res[0] + (res[0] - v.w) / 2.0f);
-
 					mousePos[1] = res[1] - mousePos[1];
 					CVector3f nearMouse = dkglUnProject(mousePos, 0.0f);
 					CVector3f farMouse = dkglUnProject(mousePos, 1.0f);

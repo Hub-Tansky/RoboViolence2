@@ -1,4 +1,5 @@
 # Fullscreen at the desktop size (r_resolution 0 0, ADR 0043): the frame is the harness's 1280x720 Xvfb screen
+# r_widescreen 2 is the removed Bars mode (ROBO-366): an old config with it still fills the 16:9 window
 expect-scene menu
 wait 2
 screenshot desktop

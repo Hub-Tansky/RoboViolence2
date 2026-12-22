@@ -35,7 +35,7 @@ extern Scene * scene;
 
 namespace
 {
-	// The Screen resolution rows per view mode (Standard, then both widescreen modes); 0 0 is the desktop size (ADR 0043)
+	// The Screen resolution rows per r_widescreen (0, then 1); 0 0 is the desktop size (ADR 0043)
 	struct Resolution { const char * label; int w, h; };
 	const int RESOLUTION_ROWS = 6;
 	const Resolution RESOLUTIONS_4_3[RESOLUTION_ROWS] = {

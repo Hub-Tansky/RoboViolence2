@@ -29,18 +29,14 @@ int main()
 	check(near(ui::anchorShift(ui::ANCHOR_CENTRE, w), 133.3f), "centre anchor");
 	check(near(ui::anchorShift(ui::ANCHOR_RIGHT, w), 266.7f), "right anchor");
 
-	const view::Rect full = view::rect(1920, 1080, 1);
+	const view::Rect full{1920, 1080};
 	check(near(ui::toGridX(1920, full), w) && near(ui::toGridY(1080, full), 600), "window corner is the grid corner");
 	check(near(ui::toGridX(960, full), w / 2), "window centre is the grid centre");
 	// a unit is square: 100 pixels across and down are the same number of units
 	check(near(ui::toGridX(100, full), ui::toGridY(100, full)), "units are square");
 
-	const view::Rect bars = view::rect(1920, 1080, 2);
-	check(near(ui::gridWidth(bars.w, bars.h), 800), "bars viewport is the 800 grid");
-	check(near(ui::toGridX(bars.x, bars), 0), "bars: x is counted from the viewport");
-
 	// the scissor lands where the ortho draws, also when a window narrower than 4:3 keeps the 800 grid
-	const view::Rect tall = view::rect(1280, 1024, 1);
+	const view::Rect tall{1280, 1024};
 	const ui::PixelRect r = ui::toPixels(400, 0, 100, 600, tall);
 	check(near(r.x, 640) && near(r.w, 160) && near(r.y, 0) && near(r.h, 1024), "5:4 scissor follows the 800 grid");
 	const ui::PixelRect c = ui::toPixels(0, 0, w, 600, full);

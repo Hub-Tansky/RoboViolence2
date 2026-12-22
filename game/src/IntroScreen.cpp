@@ -77,7 +77,7 @@ CVector2i IntroScreen::beginFrame()
 {
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	view::Rect v = view::current();
-	glViewport(v.x, 0, v.w, v.h);
+	glViewport(0, 0, v.w, v.h);
 	dkglSetProjection(60, 1, 50, view::aspect(v), 1);
 
 	// Per-frame default state
@@ -93,7 +93,7 @@ CVector2i IntroScreen::beginFrame()
 view::Rect view::current()
 {
 	CVector2i res = dkwGetResolution();
-	return view::rect(res[0], res[1], gameVar.r_widescreen);
+	return view::Rect{res[0], res[1]};
 }
 
 

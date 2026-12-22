@@ -213,7 +213,6 @@ void Console::render()
 	if (m_vPos > 0)
 	{
 		CVector2i res = dkwGetResolution();
-		if(gameVar.r_widescreen > 1) res[0] = static_cast<int>(res[1]*1.333f);
 
 		// on print ?l'?ran les 10 dernier messages encouru
 		dkglPushOrtho((float)res[0], (float)res[1]);
