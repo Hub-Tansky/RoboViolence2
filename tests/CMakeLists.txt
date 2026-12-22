@@ -134,6 +134,12 @@ if(TARGET bv2server_lib)
   add_test(NAME join_team COMMAND test_join_team)
   set_tests_properties(join_team PROPERTIES ENVIRONMENT "BV2_PREF_DIR=${BV2_TEST_SCRATCH}/join-team-pref")
 
+  add_executable(test_vote_target test_vote_target.cpp)
+  target_link_libraries(test_vote_target PRIVATE bv2_server_harness)
+  bv2_target_defaults(test_vote_target)
+  add_test(NAME vote_target COMMAND test_vote_target)
+  set_tests_properties(vote_target PROPERTIES ENVIRONMENT "BV2_PREF_DIR=${BV2_TEST_SCRATCH}/vote-target-pref")
+
   add_executable(test_position_rate test_position_rate.cpp)
   target_link_libraries(test_position_rate PRIVATE bv2_server_harness)
   bv2_target_defaults(test_position_rate)
