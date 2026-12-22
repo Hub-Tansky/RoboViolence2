@@ -1,6 +1,6 @@
 # ROBO-305: The interface grid is 600 units high and as wide as the screen's aspect
 
-- Status: Accepted
+- Status: Accepted; amended by [ROBO-366](ROBO-366-remove-widescreen-bars.md) (Bars removed)
 - Date: 2026-12-03
 - Affects: `game/src/UiGrid.h`, `CControl::anchor`, every 800x600 ortho in menus, in-match menu, HUD and editor overlays; `engine/zeven/src/dkf_ttf.cpp`, `CFont.cpp`; base of ROBO-262 (HUD) and ROBO-263 (menus)
 

@@ -36,10 +36,10 @@ namespace ui
 		return (gridW - LEGACY_W) / 2;
 	}
 
-	// Window pixels (origin top-left) to grid units, for a viewport v; x left of the viewport gives negative units
+	// Window pixels (origin top-left) to grid units, for a viewport v
 	inline float toGridX(int px, const view::Rect& v)
 	{
-		return v.w > 0 ? (px - v.x) * gridWidth(v.w, v.h) / v.w : 0;
+		return v.w > 0 ? px * gridWidth(v.w, v.h) / v.w : 0;
 	}
 	inline float toGridY(int py, const view::Rect& v)
 	{
@@ -55,7 +55,7 @@ namespace ui
 	{
 		const float sx = static_cast<float>(v.w) / gridWidth(v.w, v.h);
 		const float sy = static_cast<float>(v.h) / GRID_H;
-		return {static_cast<float>(v.x) + x * sx, static_cast<float>(v.h) - (y + h) * sy, w * sx, h * sy};
+		return {x * sx, static_cast<float>(v.h) - (y + h) * sy, w * sx, h * sy};
 	}
 
 	// This frame's grid (client only, UiGrid.cpp)

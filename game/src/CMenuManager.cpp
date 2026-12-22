@@ -127,7 +127,6 @@ void CMenuManager::render(CControl * toRender)
 {
 	glClear(GL_DEPTH_BUFFER_BIT);
 	CVector2i res = dkwGetResolution();
-	if(gameVar.r_widescreen > 1) res[0] = static_cast<int>(res[1]*1.333f);
 
 	ui::pushOrtho(ui::ANCHOR_LEFT); // controls carry their anchor in pos
 	glPushAttrib(GL_ENABLE_BIT);
@@ -176,7 +175,6 @@ void CMenuManager::renderDialogs()
 	{
 		glClear(GL_DEPTH_BUFFER_BIT);
 		CVector2i res = dkwGetResolution();
-		if(gameVar.r_widescreen > 1) res[0] = static_cast<int>(res[1]*1.333f);
 
 		ui::pushOrtho(ui::ANCHOR_LEFT);
 		glPushAttrib(GL_ENABLE_BIT);
