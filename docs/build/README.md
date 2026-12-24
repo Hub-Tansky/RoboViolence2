@@ -9,7 +9,7 @@ Pick your OS: [macOS](macos.md), [Linux](linux.md), [Windows](windows.md). Each 
 
 ## Local checks
 
-Run `tools/setup-dev.sh` (or `tools/setup-dev.ps1` on Windows) once to activate the repository hooks. The clang-tidy hook uses the compile database from `cmake --preset macos-arm64`. On other platforms, use `SKIP=clang-tidy` for commits that touch C++. See [ADR 0045](../decisions/0045-cpp-lint-pre-commit-on-changed-lines.md).
+Run `tools/setup-dev.sh` (or `tools/setup-dev.ps1` on Windows) once to activate the repository hooks. The clang-tidy hook uses the compile database from `cmake --preset macos-arm64`. On other platforms, use `SKIP=clang-tidy` for commits that touch C++. See [ADR 0045](../decisions/0045-cpp-lint-pre-commit-on-changed-lines.md). Commits that touch Python, shell or workflow files run ruff, shellcheck and actionlint on the changed lines ([ADR ROBO-351](../decisions/ROBO-351-lint-python-shell-workflows-on-changed-lines.md)).
 
 Warnings are errors on targets that call `bv2_target_strict` (`CMakeLists.txt:99`); add a target once it builds without warnings.
 
@@ -83,6 +83,7 @@ gh api repos/Hub-Tansky/RoboViolence2/rulesets/24412532 --jq '.rules[] | select(
 Not required:
 
 - `codeql`, `clang-tidy`.
+- `lint`: ruff, shellcheck and actionlint on the changed lines of a PR or push. Run locally with `pre-commit run lint-changed-lines --from-ref origin/main --to-ref HEAD`. The owner makes it a required check once it has been green on 5 PRs (ROBO-351).
 - `package-check`: Linux package in a clean `ubuntu:24.04`.
 - `package-smoke`: Windows and macOS packages (macOS only where `build` builds it, ADR ROBO-268): server, master, and client for 10 s; Mesa llvmpipe on Windows.
 - `containers`: server images and the compose example; pushes `:<sha>` and `:latest` to GHCR from `main`, `:<sha>` only from `release/**` ([ADR 0061](../decisions/0061-release-branch-for-production-hotfixes.md)).
