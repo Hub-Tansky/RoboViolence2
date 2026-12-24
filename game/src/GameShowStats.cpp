@@ -307,47 +307,22 @@ void Game::renderStats()
 
 			// Title [FIX]: Does not use language file
 
-
-			switch (gameType)
-			{
-         case GAME_TYPE_SND:
-			case GAME_TYPE_DM:
-				renderStatsSlice(CVector4f(0, 0, 0, .75f), gameVar.lang_playerNameC.s, (char*)lang::tr("lang_scoreboard_kills"), (char*)lang::tr("lang_scoreboard_death"), (char*)lang::tr("lang_scoreboard_damage"), "", "", gameVar.lang_pingC.s, vPos);
-				vPos += 10;
+			const bool caps = mode().flags();
+			renderStatsSlice(CVector4f(0, 0, 0, .75f), gameVar.lang_playerNameC.s, (char*)lang::tr("lang_scoreboard_kills"), (char*)lang::tr("lang_scoreboard_death"), (char*)lang::tr("lang_scoreboard_damage"), (char*)(caps ? lang::tr("lang_scoreboard_retrn") : ""), (char*)(caps ? lang::tr("lang_scoreboard_caps") : ""), gameVar.lang_pingC.s, vPos);
+			vPos += 10;
+			if (!mode().teams())
 				renderFFA(ffaTeam, vPos);
-				renderSpectator(spectatorTeam, vPos);
-				break;
-			case GAME_TYPE_TDM:
-				renderStatsSlice(CVector4f(0, 0, 0, .75f), gameVar.lang_playerNameC.s, (char*)lang::tr("lang_scoreboard_kills"), (char*)lang::tr("lang_scoreboard_death"), (char*)lang::tr("lang_scoreboard_damage"), "", "", gameVar.lang_pingC.s, vPos);
-				vPos += 10;
-				if (blueScore >= redScore) 
-				{
-					renderBlueTeam(blueTeam, vPos);
-					renderRedTeam(redTeam, vPos);
-				}
-				else
-				{
-					renderRedTeam(redTeam, vPos);
-					renderBlueTeam(blueTeam, vPos);
-				}
-				renderSpectator(spectatorTeam, vPos);
-				break;
-			case GAME_TYPE_CTF:
-				renderStatsSlice(CVector4f(0, 0, 0, .75f), gameVar.lang_playerNameC.s, (char*)lang::tr("lang_scoreboard_kills"), (char*)lang::tr("lang_scoreboard_death"), (char*)lang::tr("lang_scoreboard_damage"), (char*)lang::tr("lang_scoreboard_retrn"), (char*)lang::tr("lang_scoreboard_caps"), gameVar.lang_pingC.s, vPos);
-				vPos += 10;
-				if (blueWin >= redWin) 
-				{
-					renderBlueTeam(blueTeam, vPos);
-					renderRedTeam(redTeam, vPos);
-				}
-				else
-				{
-					renderRedTeam(redTeam, vPos);
-					renderBlueTeam(blueTeam, vPos);
-				}
-				renderSpectator(spectatorTeam, vPos);
-				break;
+			else if (mode().teamScore(*this, PLAYER_TEAM_BLUE) >= mode().teamScore(*this, PLAYER_TEAM_RED))
+			{
+				renderBlueTeam(blueTeam, vPos);
+				renderRedTeam(redTeam, vPos);
 			}
+			else
+			{
+				renderRedTeam(redTeam, vPos);
+				renderBlueTeam(blueTeam, vPos);
+			}
+			renderSpectator(spectatorTeam, vPos);
 
 			blueTeam.clear();
 			redTeam.clear();

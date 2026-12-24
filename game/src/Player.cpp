@@ -448,9 +448,7 @@ void Player::render()
 					glPopMatrix();
 				}
 			}
-			if( (game->gameType != GAME_TYPE_DM) &&	
-				(game->gameType != GAME_TYPE_SND) && 
-				(gameVar.cl_teamIndicatorType == 1 || (gameVar.cl_teamIndicatorType == 2 && teamID == game->thisPlayer->teamID) || (gameVar.cl_teamIndicatorType > 0 && game->thisPlayer->teamID == PLAYER_TEAM_SPECTATOR) ) )
+			if (game->mode().teams() && (gameVar.cl_teamIndicatorType == 1 || (gameVar.cl_teamIndicatorType == 2 && teamID == game->thisPlayer->teamID) || (gameVar.cl_teamIndicatorType > 0 && game->thisPlayer->teamID == PLAYER_TEAM_SPECTATOR)))
 			{
 				//--- Get up & right vectors
 				float modelview[16];
@@ -465,21 +463,14 @@ void Player::render()
 				c =  (right + up) * size;
 				d =  (right - up) * -size;
 				glBlendFunc(GL_SRC_ALPHA, GL_ONE);
-				if (game->gameType != GAME_TYPE_DM)
+				if (teamID == PLAYER_TEAM_RED)
 				{
-					if(teamID == PLAYER_TEAM_RED)
-					{
-						glColor3f(1, 0, 0);
-					}
-					else if(teamID == PLAYER_TEAM_BLUE)
-					{
-						glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-						glColor3f(0, 0, 1);
-					}
-					else
-					{
-						glColor3f(1, 1, 1);
-					}
+					glColor3f(1, 0, 0);
+				}
+				else if (teamID == PLAYER_TEAM_BLUE)
+				{
+					glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+					glColor3f(0, 0, 1);
 				}
 				else
 				{
@@ -608,7 +599,7 @@ void Player::renderName()
 {
 	if (gameVar.sv_showEnemyTag && game->thisPlayer)
 	{
-		if (!isThisPlayer && teamID != PLAYER_TEAM_SPECTATOR && teamID != game->thisPlayer->teamID && game->gameType != GAME_TYPE_DM && game->gameType != GAME_TYPE_SND)
+		if (!isThisPlayer && teamID != PLAYER_TEAM_SPECTATOR && teamID != game->thisPlayer->teamID && game->mode().teams())
 		{
 			//--- We don't print it !!!!!!
 			return;
@@ -639,7 +630,7 @@ void Player::renderName()
 	//--- The life of this player
 	if (game->thisPlayer && status == PLAYER_STATUS_ALIVE)
 	{
-		if ((!isThisPlayer && teamID == game->thisPlayer->teamID && game->gameType != GAME_TYPE_DM && game->gameType != GAME_TYPE_SND)  ||
+		if ((!isThisPlayer && teamID == game->thisPlayer->teamID && game->mode().teams()) ||
 			teamID == PLAYER_TEAM_SPECTATOR)
 		{
 			glColor3f(1,1,1);
@@ -698,7 +689,7 @@ void Player::updateSkin()
 	//--- A full-colour skin (ROBO-258) takes the team colour on its mask only; outside team games its mask takes the
 	//--- player's layer 1 colour.
 	CColor3f maskColour = redDecal;
-	if ((game->gameType != GAME_TYPE_DM) && (game->gameType != GAME_TYPE_SND) && gameVar.cl_teamIndicatorType == 0)
+	if (game->mode().teams() && gameVar.cl_teamIndicatorType == 0)
 	{
 		switch (teamID)
 		{
@@ -869,9 +860,9 @@ void Player::hit(Weapon * fromWeapon, Player * from, float damage)
 	if (status == PLAYER_STATUS_ALIVE)
 	{
 		// On check si c'est ff, ou reflect, etc
-		if (from->teamID == teamID && game->gameType != GAME_TYPE_DM && game->gameType != GAME_TYPE_SND)
+		if (from->teamID == teamID && game->mode().teams())
 		{
-			if (gameVar.sv_friendlyFire || from->playerID == playerID || game->gameType == GAME_TYPE_DM)
+			if (gameVar.sv_friendlyFire || from->playerID == playerID)
 			{
 				dksPlay3DSound(gameVar.sfx_hit[rand()%2], -1, 5, currentCF.position, 255);
 				game->spawnBlood(currentCF.position, cdamage);
@@ -918,34 +909,7 @@ void Player::hit(Weapon * fromWeapon, Player * from, float damage)
 					scene->client->eventMessages.push_back(TimedMessage(message));
 				}
 				kill(false);
-				if(game->gameType == GAME_TYPE_TDM)
-				{
-					if (from->teamID == PLAYER_TEAM_BLUE)
-						game->blueScore--;
-					else if(from->teamID == PLAYER_TEAM_RED)
-						game->redScore--;
-				}//If we do a friendly fire kill, reduce score
-				if ((game->gameType == GAME_TYPE_DM || game->gameType == GAME_TYPE_SND) && from != this) 
-				{
-					if (from->teamID == PLAYER_TEAM_BLUE)
-					{
-						game->blueScore++;
-					}
-					else if (from->teamID == PLAYER_TEAM_RED)
-					{
-						game->redScore++;
-					}
-					if(game->gameType != GAME_TYPE_CTF)
-						from->score++;
-					from->kills++;
-					deaths++;
-				}
-				else 
-				{
-					from->deaths++;
-					if(game->gameType != GAME_TYPE_CTF)
-						from->score--;
-				}
+				game->mode().teamKill(*game, *from);
 			}
 		}
 		else
@@ -988,30 +952,7 @@ void Player::hit(Weapon * fromWeapon, Player * from, float damage)
 					scene->client->eventMessages.push_back(TimedMessage(message));
 				}
 				kill(false);
-				if (from != this) 
-				{
-					if (from->teamID == PLAYER_TEAM_BLUE && game->gameType != GAME_TYPE_CTF)
-					{
-						game->blueScore++;
-					}
-					else if (from->teamID == PLAYER_TEAM_RED && game->gameType != GAME_TYPE_CTF)
-					{
-						game->redScore++;
-					}
-					if(game->gameType != GAME_TYPE_CTF)
-						from->score++;
-					from->kills++;
-					deaths++;
-				}
-				else 
-				{
-					from->deaths++;
-					if(game->gameType != GAME_TYPE_CTF)
-					{
-						from->kills--;
-						from->score--;
-					}
-				}
+				game->mode().kill(*game, *from, *this);
 			}
 		}
 	}
@@ -1108,9 +1049,9 @@ void Player::hitSV(Weapon * fromWeapon, Player * from, float damage)
 	if (status == PLAYER_STATUS_ALIVE)
 	{
 		// On check si c'est ff, ou reflect, etc
-		if (from->teamID == teamID && game->gameType != GAME_TYPE_DM && game->gameType != GAME_TYPE_SND)
+		if (from->teamID == teamID && game->mode().teams())
 		{
-			if (gameVar.sv_friendlyFire || from->playerID == playerID || game->gameType == GAME_TYPE_DM || game->gameType == GAME_TYPE_SND)
+			if (gameVar.sv_friendlyFire || from->playerID == playerID)
 			{
 				if (from != this)
 					from->dmg += (cdamage<life)?cdamage:life;
@@ -1223,38 +1164,7 @@ void Player::hitSV(Weapon * fromWeapon, Player * from, float damage)
 					}
 				}
 				kill(true);
-				if (game->gameType == GAME_TYPE_DM && from != this) 
-				{
-					if (from->teamID == PLAYER_TEAM_BLUE)
-					{
-						game->blueScore++;
-					}
-					else if (from->teamID == PLAYER_TEAM_RED)
-					{
-						game->redScore++;
-					}
-					if(game->gameType != GAME_TYPE_CTF)
-						from->score++;
-					from->kills++;
-					deaths++;
-				}
-				else 
-				{
-					if(game->gameType == GAME_TYPE_TDM)
-					{
-						if (from->teamID == PLAYER_TEAM_BLUE)
-						{
-							game->blueScore--;
-						}
-						else if (from->teamID == PLAYER_TEAM_RED)
-						{
-							game->redScore--;
-						}
-					}
-					from->deaths++;
-					if(game->gameType != GAME_TYPE_CTF)
-						from->score--;
-				}
+				game->mode().teamKill(*game, *from);
 			}
 		}
 		else
@@ -1365,30 +1275,7 @@ void Player::hitSV(Weapon * fromWeapon, Player * from, float damage)
 					}
 				}
 				kill(true);
-				if (from != this) 
-				{
-					if (from->teamID == PLAYER_TEAM_BLUE && game->gameType != GAME_TYPE_CTF)
-					{
-						game->blueScore++;
-					}
-					else if (from->teamID == PLAYER_TEAM_RED && game->gameType != GAME_TYPE_CTF)
-					{
-						game->redScore++;
-					}
-					if(game->gameType != GAME_TYPE_CTF)
-						from->score++;
-					from->kills++;
-					deaths++;
-				}
-				else 
-				{
-					from->deaths++;
-					if(game->gameType != GAME_TYPE_CTF)
-					{
-						from->kills--;
-						from->score--;
-					}
-				}
+				game->mode().kill(*game, *from, *this);
 			}
 		}
 	}

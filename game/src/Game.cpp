@@ -412,7 +412,7 @@ void Game::update(float delay)
 							{
 								if (j != i)
 								{
-									if (players[j]->status == PLAYER_STATUS_ALIVE && (players[j]->teamID != players[i]->teamID || gameType == GAME_TYPE_DM || gameType == GAME_TYPE_SND || gameVar.sv_friendlyFire || gameVar.sv_reflectedDamage))
+									if (players[j]->status == PLAYER_STATUS_ALIVE && (mode().canHurt(players[i]->teamID, players[j]->teamID) || gameVar.sv_friendlyFire || gameVar.sv_reflectedDamage))
 									{
 										// Ray to sphere test
 										if (segmentToSphere(players[i]->p1, p3, players[j]->currentCF.position, .35f))
@@ -1298,7 +1298,7 @@ void Game::shootMinibotSV(CMiniBot * minibot, float imp, CVector3f p1, CVector3f
 			if (i != minibot->owner->playerID)
 			{
 				if (players[i]->status == PLAYER_STATUS_ALIVE)
-           //    if (players[i]->status == PLAYER_STATUS_ALIVE && (players[i]->teamID != player->teamID || gameType == GAME_TYPE_DM || gameType == GAME_TYPE_SND || gameVar.sv_friendlyFire))
+				//    if (players[i]->status == PLAYER_STATUS_ALIVE && (mode().canHurt(player->teamID, players[i]->teamID) || gameVar.sv_friendlyFire))
 				{
 					// Ray to sphere test
 					if (segmentToSphere(p1, p2, players[i]->currentCF.position, .25f))
@@ -1473,7 +1473,7 @@ void Game::shootSV(int playerID, int nuzzleID, float imp, CVector3f p1, CVector3
 			{
 				if (i != player->playerID)
 				{
-               if (players[i]->status == PLAYER_STATUS_ALIVE && (players[i]->teamID != player->teamID || gameType == GAME_TYPE_DM || gameType == GAME_TYPE_SND || gameVar.sv_friendlyFire || gameVar.sv_reflectedDamage))
+					if (players[i]->status == PLAYER_STATUS_ALIVE && (mode().canHurt(player->teamID, players[i]->teamID) || gameVar.sv_friendlyFire || gameVar.sv_reflectedDamage))
 					{
 						// Ray to sphere test
 						if (segmentToSphere(p1, p3, players[i]->currentCF.position, (player->weapon->weaponID == WEAPON_FLAME_THROWER)?.50f:.25f))

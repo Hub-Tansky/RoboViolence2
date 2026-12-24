@@ -421,7 +421,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 				// Hum les deux sont des entities, note �moi m�e : les consid�er comme la meme chose next time
 
 				// Envoyer l'etat des flags
-				if (game->gameType == GAME_TYPE_CTF)
+				if (game->mode().flags())
 				{
 					net_svcl_flag_enum flagEnum;
 					flagEnum.flagState[0] = game->map->flagState[0];

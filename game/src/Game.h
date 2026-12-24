@@ -27,6 +27,7 @@
 #include "netPacket.h"
 #include "MemIO.h"
 #include "BotRoster.h"
+#include "GameMode.h"
 
 class Client;
 
@@ -490,8 +491,9 @@ public:
 
 	// Le type de jeu et les scores
 	int gameType;
-   int spawnType;
-   int subGameType;
+	const GameMode& mode() const { return gameMode(gameType); }
+	int spawnType;
+	int subGameType;
 	int blueScore;
 	int redScore;
 	int blueWin;

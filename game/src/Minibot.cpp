@@ -77,9 +77,7 @@ void CMiniBot::Think(float delay)
 			if (game->players[i]->status == PLAYER_STATUS_ALIVE)
 			{
 				//--- Ennemy team?
-				if (game->players[i] != owner && (
-					game->players[i]->teamID != owner->teamID || game->gameType == GAME_TYPE_DM || game->gameType == GAME_TYPE_SND)
-					)
+				if (game->players[i] != owner && game->mode().canHurt(owner->teamID, game->players[i]->teamID))
 				{
 					//--- Close enough?
 					float disWithEnnemySqr = 

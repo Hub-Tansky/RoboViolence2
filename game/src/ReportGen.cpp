@@ -98,17 +98,7 @@ void ReportGen::genInfo(TiXmlElement* element)
 
 		//store game type
 		TiXmlElement* gameMode = new TiXmlElement("gamemode");
-		TiXmlText* type = 0;
-		if (scene->server->game->gameType == GAME_TYPE_DM)
-			type = new TiXmlText("DM");
-		else if (scene->server->game->gameType == GAME_TYPE_TDM)
-			type = new TiXmlText("TDM");
-		else if (scene->server->game->gameType == GAME_TYPE_CTF)
-			type = new TiXmlText("CTF");
-		else if (scene->server->game->gameType == GAME_TYPE_SND)
-			type = new TiXmlText("SND");
-		if (type != 0)
-			gameMode->LinkEndChild(type);
+		gameMode->LinkEndChild(new TiXmlText(scene->server->game->mode().reportName));
 		gameInfo->LinkEndChild(gameMode);
 
 		//store map
@@ -138,8 +128,7 @@ void ReportGen::genInfo(TiXmlElement* element)
 
 void ReportGen::genTeams(TiXmlElement* element)
 {
-	int gt = scene->server->game->gameType;
-	if (gt == GAME_TYPE_CTF || gt == GAME_TYPE_TDM)
+	if (scene->server->game->mode().teams())
 	{
 		TiXmlElement* teams = new TiXmlElement("teams");
 

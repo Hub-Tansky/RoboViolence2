@@ -56,6 +56,7 @@ set(BV2_GAME_SOURCES
   src/EditorTools.cpp
   src/FileIO.cpp
   src/Game.cpp
+  src/GameMode.cpp
   src/GameProjectile.cpp
   src/GameRender.cpp
   src/GameShowStats.cpp
@@ -118,6 +119,7 @@ set(BV2_SERVER_SOURCES
   src/Console.cpp
   src/FileIO.cpp
   src/Game.cpp
+  src/GameMode.cpp
   src/GameProjectile.cpp
   src/GameSpawn.cpp
   src/GameVar.cpp
