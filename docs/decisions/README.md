@@ -47,7 +47,7 @@ What we do, in one or two sentences.
 | [0011](0011-gettext-po-translations.md) | Use gettext PO for translations, keep .lang loading, default to the OS language | Accepted (amended by ROBO-317) |
 | [0012](0012-windows-10-22h2-minimum.md) | Support Windows 10 22H2 and later as the minimum Windows target | Accepted |
 | [0013](0013-r3-restore-normal-and-pro-rulesets.md) | Restore the Normal and Pro rulesets (fix R3) | Accepted (amended by 0052) |
-| [0014](0014-libsodium-hmac-for-credentials.md) | Use libsodium for the credential HMAC and nonces | Accepted (amended by 0038) |
+| [0014](0014-libsodium-hmac-for-credentials.md) | Use libsodium for the credential HMAC and nonces | Accepted (amended by 0038, ROBO-379) |
 | [0015](0015-admin-http-api-behind-tls-proxy.md) | Remote admin is an HTTP API behind a TLS reverse proxy | Accepted |
 | [0016](0016-player-data-lookup-and-package-content.md) | The client finds the player's BV2 data; the package supplies its own content | Accepted (amended by 0033, 0040, 0042, 0054, ROBO-279) |
 | [0017](0017-playtest-pull-agent.md) | Test main builds on the owner's Mac with a pull agent | Accepted (amended by ROBO-354) |
@@ -159,3 +159,4 @@ What we do, in one or two sentences.
 | [ROBO-350](ROBO-350-high-prs-need-a-risk-report.md) | The review gate requires a Risk report on every HIGH PR | Accepted |
 | [ROBO-351](ROBO-351-lint-python-shell-workflows-on-changed-lines.md) | ruff, shellcheck and actionlint run on commit and in CI, on changed lines only | Accepted |
 | [ROBO-378](ROBO-378-linux-app-id-com-roboviolence.md) | Use `com.roboviolence.RoboViolence2` as the Linux app ID | Accepted |
+| [ROBO-379](ROBO-379-system-libsodium-without-vcpkg.md) | Use the system libsodium when vcpkg's package is missing | Accepted |

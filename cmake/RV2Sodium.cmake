@@ -7,6 +7,7 @@ if(NOT TARGET unofficial-sodium::sodium)
   if(NOT BV2_SODIUM_INCLUDE_DIR OR NOT BV2_SODIUM_LIBRARY)
     message(FATAL_ERROR "libsodium not found (vcpkg port libsodium, or apt install libsodium-dev)")
   endif()
+  message(STATUS "libsodium: system library ${BV2_SODIUM_LIBRARY}")
   add_library(unofficial-sodium::sodium UNKNOWN IMPORTED)
   set_target_properties(unofficial-sodium::sodium PROPERTIES
     IMPORTED_LOCATION "${BV2_SODIUM_LIBRARY}"
