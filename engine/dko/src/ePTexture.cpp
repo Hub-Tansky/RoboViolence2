@@ -164,6 +164,7 @@ void ePTexture::loadMap(FILE* ficIn)
 			{
 				char tmp[256];
 				loadString(tmp, ficIn);
+				ptrLayer = 0; // an unknown name's texture is dropped (ROBO-064)
 				if (stricmp(tmp, "basemap") == 0) ptrLayer = &baseMap;
 				if (stricmp(tmp, "detailmap") == 0) ptrLayer = &detailMap;
 				if (stricmp(tmp, "bumpmap") == 0) ptrLayer = &bumpMap;
