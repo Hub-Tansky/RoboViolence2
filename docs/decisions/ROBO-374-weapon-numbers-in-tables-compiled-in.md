@@ -5,7 +5,7 @@
 - Affects: `content/weapons.tsv`, `content/projectiles.tsv`, `game/CMakeLists.txt`, `game/src/GameData.h.in`; ROBO-374; [ADR 0062](0062-asset-packs-mode-modules-client-independent-server.md) R4
 
 ## Context
-- Weapon numbers were constructor calls written twice, for the client and the dedicated server. Projectile and pickup numbers were literals.
+- Weapon numbers were constructor calls written twice, for the client and the dedicated server (`game/src/GameVar.cpp:276`, `:291` now pick their rows). Projectile and pickup numbers were literals.
 
 ## Decision
 - One row per weapon or projectile; CMake turns each row into a constant in `GameData.h`, as [ADR 0066](0066-game-loads-assets-by-id.md) does for asset ids.
