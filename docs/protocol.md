@@ -16,9 +16,9 @@ TCP, default port 3333.
 ## Join
 
 1. The server sends `NET_SVCL_NEWPLAYER` to everyone; the one whose `baboNetID` is yours names your `playerID`. `NET_SVCL_JOIN_CHALLENGE` and `NET_SVCL_GAMEVERSION` follow. The version must equal yours: `GAME_VERSION_CL` in `game/src/Client.h`.
-2. Answer with `NET_CLSV_GAMEVERSION_ACCEPTED` within 10 seconds. `proof` is HMAC-SHA256 with the join password as key over `join`, a zero byte and the challenge nonce. A server without a password ignores it.
+2. Answer with `NET_CLSV_GAMEVERSION_ACCEPTED` within 10 seconds. `proof` is HMAC-SHA256 with the join password as key over `join`, a zero byte and the challenge nonce. A server without a password ignores it. `NET_CLSV_ADMIN_REQUEST` proves the admin name and password the same way, with the labels `admin user` and `admin password`.
 3. Send `NET_CLSV_SVCL_PLAYER_INFO` with your name.
-4. The server sends the game's state: server info, game state, `sv_` variables, players, projectiles and, in CTF, flags.
+4. The server sends the game's state: server info, game state, `sv_` variables, players, projectiles and, in CTF, flags. If you lack the map, send `NET_CLSV_MAP_REQUEST`, collect `NET_SVCL_MAP_CHUNK` until one has `size` 0, then send `NET_CLSV_GAMEVERSION_ACCEPTED` again for fresh state.
 5. Ask for a team with `NET_CLSV_SVCL_TEAM_REQUEST`, then spawn with `NET_CLSV_SPAWN_REQUEST`. `NET_SVCL_PLAYER_SPAWN` answers with the position.
 6. Answer every `NET_SVCL_PING` with `NET_CLSV_PONG`.
 
@@ -29,6 +29,8 @@ The server drops a message of the wrong size or unknown id, and replaces the `pl
 | Field | Meaning |
 |---|---|
 | `int16` positions, `p1`, `p2`, `mousePos` | map units times 100; times 10 in `NET_SVCL_PLAYER_SPAWN` and `NET_SVCL_CREATE_MINIBOT` |
+| `uint8` position in `NET_SVCL_PLAY_SOUND` | whole map units |
+| `redDecal`, `greenDecal`, `blueDecal` | the ball's three colours, each RGB from 0 to 255 |
 | `vel` | signed bytes, units per second times 10 |
 | `normal` in `NET_SVCL_PLAYER_SHOOT` | signed bytes, times 120 |
 | Teams | -1 spectator, 0 blue, 1 red, 2 auto-assign (request only); chat `teamID` -2 is everyone |
