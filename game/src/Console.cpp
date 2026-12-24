@@ -1930,7 +1930,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 	commands["blueTeamScore"] = [&]
 	{
 		int playerId = tokenize.toInt();
-		if( playerId < MAX_PLAYER )
+		if (playerId >= 0 && playerId < MAX_PLAYER)
 		{
 			if( scene->server->game->players[playerId] )
 			{
@@ -1957,7 +1957,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 	commands["redTeamScore"] = [&]
 	{
 		int playerId = tokenize.toInt();
-		if( playerId < MAX_PLAYER )
+		if (playerId >= 0 && playerId < MAX_PLAYER)
 		{
 			if( scene->server->game->players[playerId] )
 			{
@@ -1984,7 +1984,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 	commands["redFlagReturn"] = [&]
 	{
 		int playerId = tokenize.toInt();
-		if( playerId < MAX_PLAYER )
+		if (playerId >= 0 && playerId < MAX_PLAYER)
 		{
 			if( scene->server->game->players[playerId] )
 			{
@@ -2011,7 +2011,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 	commands["blueFlagReturn"] = [&]
 	{
 		int playerId = tokenize.toInt();
-		if( playerId < MAX_PLAYER )
+		if (playerId >= 0 && playerId < MAX_PLAYER)
 		{
 			if( scene->server->game->players[playerId] )
 			{
