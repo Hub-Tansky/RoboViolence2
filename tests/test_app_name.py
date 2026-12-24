@@ -38,12 +38,12 @@ for key in ("FileDescription", "ProductName"):
     check(f'VALUE "{key}", "{NAME}"' in rc, f"bv2.rc.in: {key} is not {NAME}")
 check(re.search(rf"^AppName={NAME}$", read("windows/roboviolence2.iss"), re.M), f"roboviolence2.iss: AppName is not {NAME}")
 
-desktop = read("linux/roboviolence2.desktop")
-check(re.search(rf"^Name={NAME}$", desktop, re.M), f"roboviolence2.desktop: Name is not {NAME}")
+desktop = read("linux/com.roboviolence.RoboViolence2.desktop")
+check(re.search(rf"^Name={NAME}$", desktop, re.M), f"com.roboviolence.RoboViolence2.desktop: Name is not {NAME}")
 wm_class = re.search(r"^StartupWMClass=(.+)$", desktop, re.M)
 app_id = re.search(r'SDL_SetHint\(SDL_HINT_APP_ID, "([^"]+)"\)', (root / "engine/zeven/src/dkw.cpp").read_text(encoding="utf-8"))
 check(wm_class and app_id and wm_class.group(1) == app_id.group(1),
-      "roboviolence2.desktop: StartupWMClass differs from the SDL app id in dkw.cpp")
+      "com.roboviolence.RoboViolence2.desktop: StartupWMClass differs from the SDL app id in dkw.cpp")
 
 for f in failures:
     print("FAIL", f)

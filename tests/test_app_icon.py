@@ -29,14 +29,14 @@ def png_size(data):
 
 # Linux hicolor tree (installed as is) and the client's built-in window icon: 8-bit RGBA, as large as the folder says
 hicolor = {}
-for f in sorted((icons / "hicolor").glob("*/apps/roboviolence2.png")):
+for f in sorted((icons / "hicolor").glob("*/apps/com.roboviolence.RoboViolence2.png")):
     size = int(f.parent.parent.name.split("x")[0])
     hicolor[size] = f
     check(f.parent.parent.name == f"{size}x{size}" and png_size(f.read_bytes()) == (size, size, 8, 6),
           f"{f.relative_to(root)}: not a {size} px RGBA PNG")
 check(sorted(hicolor) == [16, 24, 32, 48, 64, 128, 256, 512], f"hicolor sizes: {sorted(hicolor)}")
-check(not [p for p in (icons / "hicolor").rglob("*") if p.is_file() and p.name != "roboviolence2.png"],
-      "hicolor holds files other than roboviolence2.png")
+check(not [p for p in (icons / "hicolor").rglob("*") if p.is_file() and p.name != "com.roboviolence.RoboViolence2.png"],
+      "hicolor holds files other than com.roboviolence.RoboViolence2.png")
 
 # Windows: every size Explorer, the taskbar and the Start menu ask for, at 100-200 % scaling
 ico = (icons / "roboviolence2.ico").read_bytes()
@@ -72,8 +72,8 @@ iss = (root / "packaging/windows/roboviolence2.iss").read_text()
 setup_icon = re.search(r"^SetupIconFile=(.+)$", iss, re.M)
 check(setup_icon and (root / "packaging/windows" / setup_icon.group(1).replace("\\", "/")).resolve().is_file(),
       "roboviolence2.iss: SetupIconFile missing or names no file")
-desktop = (root / "packaging/linux/roboviolence2.desktop").read_text()
-check(re.search(r"^Icon=roboviolence2$", desktop, re.M), "roboviolence2.desktop: Icon is not roboviolence2")
+desktop = (root / "packaging/linux/com.roboviolence.RoboViolence2.desktop").read_text()
+check(re.search(r"^Icon=com.roboviolence.RoboViolence2$", desktop, re.M), "com.roboviolence.RoboViolence2.desktop: Icon is not com.roboviolence.RoboViolence2")
 
 
 # The .dmg backgrounds are drawn for the window size make-package.py opens (both read dmg-layout.json)
