@@ -327,6 +327,13 @@ bv2_target_defaults(test_babonet_ping)
 add_test(NAME babonet_ping_lan_port_taken COMMAND test_babonet_ping)
 set_tests_properties(babonet_ping_lan_port_taken PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)
 
+if(UNIX AND NOT APPLE)
+  add_executable(test_babonet_no_network test_babonet_no_network.cpp)
+  target_link_libraries(test_babonet_no_network PRIVATE babonet)
+  bv2_target_defaults(test_babonet_no_network)
+  add_test(NAME babonet_no_network COMMAND test_babonet_no_network)
+endif()
+
 add_executable(test_credentials test_credentials.cpp)
 target_link_libraries(test_credentials PRIVATE credentials)
 bv2_target_defaults(test_credentials)
