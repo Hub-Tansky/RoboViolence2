@@ -95,11 +95,15 @@ static bool autotestStart(int argc, char * argv[])
 	return true;
 }
 
-// Every init failure exit: a result line for autotest callers, then the exit code
-static int initFailed()
+// Every init failure exit: a message box, or for autotest callers stderr (a box would wait for a click) and a result
+// line; then the exit code
+static int initFailed(const char* message)
 {
 	bv2::artDownloadStop(); // the download thread must not outlive main (ROBO-260)
-	if (autotest) printf("autotest: FAIL the client failed to start\n");
+	if (autotest)
+		fprintf(stderr, "%s\n", message), printf("autotest: FAIL the client failed to start\n");
+	else
+		dkwShowMessage("Error", message);
 	return exitCode;
 }
 
@@ -582,8 +586,7 @@ int main(int argc, char* argv[])
 	// On load tout suite le language utilise par le joueur
 	if (!gameVar.reloadLanguage())
 	{
-		dkwShowMessage("Error", "Can not load language file\nTry deleting the config file.");
-		return initFailed();
+		return initFailed("Can not load language file\nTry deleting the config file.");
 	}
 
 	if (gameVar.r_bitdepth != 16 && gameVar.r_bitdepth != 32) gameVar.r_bitdepth = 32;
@@ -595,8 +598,7 @@ int main(int argc, char* argv[])
 	// The window is created at the requested pixel size on every platform (SDL3 has no title-bar offset to compensate)
 	if (!dkwInit(gameVar.r_resolution[0], gameVar.r_resolution[1], gameVar.r_bitdepth, gameVar.lang_gameName.s, &mainLoopInterface, gameVar.r_fullScreen, gameVar.r_refreshRate))
 	{
-		dkwShowMessage("Error", dkwGetLastError());
-		return initFailed();
+		return initFailed(dkwGetLastError());
 	}
 #ifdef BV2_APP_ICON_PNG
 	// Windows and macOS take the icon from the executable or the bundle (ADR 0030)
@@ -608,8 +610,7 @@ int main(int argc, char* argv[])
 	if (!dkiInit())
 	{
 		dkwShutDown();
-		dkwShowMessage("Error", "Error creating Input");
-		return initFailed();
+		return initFailed("Error creating Input");
 	}
 
 #ifdef BV2_PLATFORM_WINDOWS
@@ -625,8 +626,7 @@ int main(int argc, char* argv[])
 	{
 		dkiShutDown();
 		dkwShutDown();
-		dkwShowMessage("Error", "Error creating openGL context");
-		return initFailed();
+		return initFailed("Error creating openGL context");
 	}
 
 #ifdef BV2_PLATFORM_WINDOWS
@@ -657,8 +657,7 @@ int main(int argc, char* argv[])
 		dkiShutDown();
 		dkglShutDown();
 		dkwShutDown();
-		dkwShowMessage("Error", "Error creating the audio engine");
-		return initFailed();
+		return initFailed("Error creating the audio engine");
 	}
 
 	// On init la network
@@ -670,8 +669,7 @@ int main(int argc, char* argv[])
 		dkiShutDown();
 		dkglShutDown();
 		dkwShutDown();
-		dkwShowMessage("Error", "Error initiating baboNet");
-		return initFailed();
+		return initFailed("Error initiating baboNet");
 	}
 
 	bbNetVersion = bb_getVersion();
@@ -686,8 +684,7 @@ int main(int argc, char* argv[])
 		dkiShutDown();
 		dkglShutDown();
 		dkwShutDown();
-		dkwShowMessage("Error", "Wrong version of BaboNet\nReinstalling the game may resolve this prolem");
-		return initFailed();
+		return initFailed("Wrong version of BaboNet\nReinstalling the game may resolve this prolem");
 	}
 
 	// ROBO-260: on first run the free splash shows while the art pack downloads, then the game loads with it
