@@ -717,6 +717,7 @@ char *bb_getMyIP()
 			if (NULL == (ifc.ifc_req = (ifreq*)realloc(ifc.ifc_req, IFRSIZE)))
 			{
 				perror("Realloc buffer size");
+				CloseSocket(sockfd);
 				return loopback;
 			}
 	
@@ -724,6 +725,7 @@ char *bb_getMyIP()
 			if (ioctl(sockfd, SIOCGIFCONF, &ifc))
 			{
 				perror("ioctl SIOCFIFCONF");
+				CloseSocket(sockfd);
 				return loopback;
 			}
 		} while  (IFRSIZE <= ifc.ifc_len);
