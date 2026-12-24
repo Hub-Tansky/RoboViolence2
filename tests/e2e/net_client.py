@@ -58,15 +58,15 @@ def batch_key(number):
 class NetClient:
     """Joins as a spectator and stays connected on its own thread until close() or until the server drops it"""
 
-    def __init__(self, name, host="127.0.0.1", port=3333, password=""):
-        self.name, self.password = name, password
+    def __init__(self, name):
+        self.name = name
         self.slot = self.id = self.nonce = self.position = None  # position: [x, y, z] while alive
         self.joined = self.closed = False
         self.team, self.flags, self.shots = -1, [-2, -2], 0  # shots: ours, as the server reported them
         self.target = [0, 0]
         self.lock = threading.Lock()
         self.start = time.time()
-        self.sock = socket.create_connection((host, port), timeout=10)
+        self.sock = socket.create_connection(("127.0.0.1", 3333), timeout=10)
         counter, = struct.unpack("<33xI", self.read(37))
         self.sent = self.received = counter
         self.thread = threading.Thread(target=self.run, daemon=True)
@@ -96,7 +96,8 @@ class NetClient:
                 if time.time() >= next_tick:
                     next_tick += TICK
                     self.tick()
-        except OSError:  # dropped by the server, or close()
+        except OSError as error:  # dropped by the server, or close()
+            print(f"{self.name}: {error}")
             self.closed = True
 
     def batch(self):
@@ -118,7 +119,7 @@ class NetClient:
         elif name == "NET_SVCL_GAMEVERSION":
             if m["gameVersion"] != VERSION:
                 raise ConnectionError(f"server version {m['gameVersion']}, not {VERSION}")
-            proof = hmac.new(self.password.encode(), b"join\0" + self.nonce, hashlib.sha256).digest()
+            proof = hmac.new(b"", b"join\0" + self.nonce, hashlib.sha256).digest()
             self.send("NET_CLSV_GAMEVERSION_ACCEPTED", proof=proof)
             self.send("NET_CLSV_SVCL_PLAYER_INFO", playerName=self.name)
         elif name == "NET_SVCL_SERVER_INFO":
@@ -128,8 +129,9 @@ class NetClient:
         elif name == "NET_CLSV_SVCL_TEAM_REQUEST" and mine:
             self.team = m["teamRequested"]
         elif name == "NET_SVCL_PLAYER_SPAWN" and mine:
-            self.position = [v / 10 for v in m["position"]]
-            self.target = self.position[:2]
+            position = [v / 10 for v in m["position"]]
+            self.target = position[:2]
+            self.position = position  # last: the test sets its own target once it sees this
         elif name == "NET_SVCL_PLAYER_HIT" and mine and m["damage"] <= 0:  # damage is the life left
             self.position = None
         elif name == "NET_SVCL_PLAYER_SHOOT" and mine:
