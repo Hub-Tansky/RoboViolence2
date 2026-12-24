@@ -99,6 +99,21 @@ namespace
 		return std::hypot(a.x - b.x, a.y - b.y);
 	}
 
+	// A random spot within `lo` to `hi` of `from` on both axes
+	bots::V2 spot(std::mt19937& random, bots::V2 from, float lo, float hi)
+	{
+		bots::V2 p;
+		p.x = from.x + lo + (hi - lo) * (random() % 1000) / 1000.0f;
+		p.y = from.y + lo + (hi - lo) * (random() % 1000) / 1000.0f;
+		return p;
+	}
+
+	// A player fits there
+	bool open(bots::V2 p)
+	{
+		return apart(bots::resolveGoal(*game().map, p), p) == 0;
+	}
+
 	// Defenders and carriers get past two teammates standing beside them, from random spots of the map
 	void passTeammates(const char* name, int tries)
 	{
@@ -107,23 +122,15 @@ namespace
 		CHECK(game().map && game().map->mapName == name);
 		Map& map = *game().map;
 		std::mt19937 random(1);
-		auto in = [&](float lo, float hi)
-		{ return lo + (hi - lo) * (random() % 1000) / 1000.0f; };
-		auto open = [&](bots::V2 p)
-		{ return apart(bots::resolveGoal(map, p), p) == 0; };
 		int walks = 0, stuck = 0;
 		for (int i = 0; i < tries; ++i)
 		{
 			const int team = (int)(random() % 2);
 			const bots::Role role = random() % 2 ? bots::CARRIER : bots::DEFENDER;
-			bots::V2 from, mates[2];
-			from.x = in(1, map.size[0] - 1.0f);
-			from.y = in(1, map.size[1] - 1.0f);
+			const bots::V2 from = spot(random, {0, 0}, 1, map.size[0] - 1.0f); // the maps are square
+			bots::V2 mates[2];
 			for (bots::V2& m : mates)
-			{
-				m.x = from.x + in(-0.8f, 0.8f);
-				m.y = from.y + in(-0.8f, 0.8f);
-			}
+				m = spot(random, from, -0.8f, 0.8f);
 			const CVector3f& pod = map.flagPodPos[team == PLAYER_TEAM_BLUE ? 0 : 1];
 			if (!open(from) || !open(mates[0]) || !open(mates[1]) || apart(from, {pod[0], pod[1]}) < 7)
 				continue;
@@ -144,20 +151,12 @@ namespace
 	{
 		Map& map = *game().map;
 		std::mt19937 random(1);
-		auto in = [&](float lo, float hi)
-		{ return lo + (hi - lo) * (random() % 1000) / 1000.0f; };
-		auto open = [&](bots::V2 p)
-		{ return apart(bots::resolveGoal(map, p), p) == 0; };
 		auto sees = [&](bots::V2 a, bots::V2 b)
 		{ return bots::canSee(map, CVector3f(a.x, a.y, 0.25f), CVector3f(b.x, b.y, 0.25f), bots::tuning.aimRange); };
 		int walks = 0, seen = 0;
 		for (int i = 0; i < tries; ++i)
 		{
-			bots::V2 from, enemy;
-			from.x = in(1, map.size[0] - 1.0f);
-			from.y = in(1, map.size[1] - 1.0f);
-			enemy.x = from.x + in(-8, 8);
-			enemy.y = from.y + in(-8, 8);
+			const bots::V2 from = spot(random, {0, 0}, 1, map.size[0] - 1.0f), enemy = spot(random, from, -8, 8);
 			if (!open(from) || !open(enemy) || !sees(from, enemy))
 				continue;
 			++walks;

@@ -15,7 +15,7 @@
 - Separation adds at most `Tuning::separationShare` (0.3) of the bot's step while it is on its way.
 - A goal is kept when a player fits on it (radius 0.24: positions travel in whole centimetres), not only with 0.05 to spare.
 - Only a bot without cover in reach counts as cornered.
-- `rand()` is seeded once, when a server or the client starts. `bot_sim` with one seed then plays the same match every run of a build; compilers and platforms still differ (`rand`, float rounding).
+- A map change no longer reseeds `rand()`: the client seeds it at start and a server in `Server::host`. babonet still reseeds on each incoming connection (`engine/babonet/src/cIncConnection.cpp:148`); bots have none. `bot_sim` with one seed then plays the same match every run of a build; compilers and platforms still differ (`rand`, float rounding).
 
 ## Consequences
 - 524 one-hour matches with different seeds on all six CTF maps: none fails, the longest stand is 7 s.
