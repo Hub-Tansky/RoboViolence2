@@ -659,11 +659,14 @@ int bb_serverShutdown()
 
 char *bb_getMyIP()
 {
+	[[maybe_unused]] static char loopback[] = "127.0.0.1"; // no network: callers print and send the result, so never null (ROBO-383)
 #ifdef BV2_PLATFORM_WINDOWS
 		struct sockaddr_in ipAdress;
 		char buffer[80];
 		gethostname(buffer,sizeof(buffer));
 		hostent *phe = gethostbyname(buffer);
+		if (!phe || !phe->h_addr_list[0])
+			return loopback;
 		memcpy(&ipAdress.sin_addr, phe->h_addr_list[0], sizeof(struct in_addr));
 		//printf("%s\n",buffer);
 		return inet_ntoa(ipAdress.sin_addr);
@@ -701,7 +704,7 @@ char *bb_getMyIP()
 		if (0 > (sockfd = socket(AF_INET, SOCK_DGRAM, IPPROTO_IP)))
 		{
 			perror("Socket Creation");
-			return 0;
+			return loopback;
 		}
 		
 		ifc.ifc_len = IFRSIZE;
@@ -714,14 +717,16 @@ char *bb_getMyIP()
 			if (NULL == (ifc.ifc_req = (ifreq*)realloc(ifc.ifc_req, IFRSIZE)))
 			{
 				perror("Realloc buffer size");
-				return 0;
+				CloseSocket(sockfd);
+				return loopback;
 			}
 	
 			ifc.ifc_len = IFRSIZE;
 			if (ioctl(sockfd, SIOCGIFCONF, &ifc))
 			{
 				perror("ioctl SIOCFIFCONF");
-				return 0;
+				CloseSocket(sockfd);
+				return loopback;
 			}
 		} while  (IFRSIZE <= ifc.ifc_len);
 
@@ -748,12 +753,10 @@ char *bb_getMyIP()
 
 		}
 
-		return 0;
+		CloseSocket(sockfd);
+		return loopback;
 
-
-	#endif
-
-
+#endif
 }
 
 void bb_getMyMAC(unsigned char * AddrOut)

@@ -1015,22 +1015,34 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 		add(CString("> %s %s", tokenize.s, dksvarIsSecret(tokenize.s) ? "***" : dksvarGetValue(tokenize.s).s));
 		return;
 	}
-	// Clicks the editor's Open button, the open dialog's OK or Cancel, or picks a map in the Open list; then prints whether
+	// Clicks the editor's Open button or Gameplay tab, the open dialog's OK or Cancel, or picks a map in the Open list; then prints whether
 	// a dialog stays open and the edited map (tests/autotest/editor-open.txt, ROBO-213)
 	if (command == "editorclick")
 	{
 		CString what = tokenize.getFirstToken(' ');
-		if (what != "open" && what != "ok" && what != "cancel" && what != "pick")
+		if (what != "open" && what != "ok" && what != "cancel" && what != "pick" && what != "gameplay" && what != "corner")
 		{
-			add("\x9> usage: editorclick open|ok|cancel|pick <map>");
+			add("\x9> usage: editorclick open|ok|cancel|gameplay|corner|pick <map>");
 			return;
 		}
 		Editor2* ed = scene->editor;
 		if (!ed)
 			return;
+		if (what == "corner")
+		{
+			// from the decoration tool on the map's corner to a wall tool, before the next frame: the wall tool must be off the
+			// border (tests/autotest/editor-gameplay.txt, ROBO-337)
+			ed->Click(ed->btn_decor);
+			ed->cellCursor.set(0, 0);
+			ed->Click(ed->btn_block1);
+			add(CString("editorclick: wall tool on tile %i, %i", ed->cellCursor[0], ed->cellCursor[1]));
+			return;
+		}
 		IDialog* dialog = ed->activeDialog;
 		if (what == "open" && !dialog)
 			ed->Click(ed->btn_open);
+		else if (what == "gameplay" && !dialog)
+			ed->Click(ed->btn_objects);
 		else if ((what == "ok" || what == "cancel") && dialog)
 			dialog->ClickButton(what == "ok");
 		else if (what == "pick")

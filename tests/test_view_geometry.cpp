@@ -25,6 +25,9 @@ int main()
 	check(near(view::clampCameraX(64, 64, 1.6f), 58), "right margin");
 	check(near(view::clampCameraX(30, 64, 1.6f), 30), "inside the margins it moves freely");
 	check(near(view::clampCameraX(1, 10, 1.6f), 5), "narrow map centres the camera");
+	check(near(view::clampEditorCameraX(0, 64, 1.6f), 6), "the editor keeps the left margin");
+	check(near(view::clampEditorCameraX(70, 64, 1.6f), 64), "the editor's camera reaches the right edge, clear of its panel");
+	check(near(view::clampEditorCameraX(1, 10, 1.6f), 5), "narrow map: the editor's camera starts centred");
 	check(near(view::clampCameraY(0, 64), 4) && near(view::clampCameraY(64, 64), 60), "top and bottom margin is 4");
 	check(near(view::clampCameraY(1, 6), 3), "short map centres the camera");
 

@@ -41,6 +41,13 @@ namespace view
 		return clampAxis(x, mapWidth, CAMERA_MARGIN_X_4_3 / ASPECT_4_3 * viewAspect);
 	}
 
+	// The map editor's camera goes on to the map's right edge, so the tool panel over the right of the screen never hides
+	// the last columns (ROBO-337)
+	inline float clampEditorCameraX(float x, float mapWidth, float viewAspect)
+	{
+		return x > mapWidth / 2 ? (x < mapWidth ? x : mapWidth) : clampCameraX(x, mapWidth, viewAspect);
+	}
+
 	inline float clampCameraY(float y, float mapHeight)
 	{
 		return clampAxis(y, mapHeight, CAMERA_MARGIN_Y);

@@ -11,6 +11,7 @@ makes the game draw PNGs from a pack with its own manifest, as the art will. It 
 fonts/babo as a TTF (Teko, ROBO-271), and text_fit tests that bake.
 It also holds one full-colour skin with its team mask, skins/skin10 (ROBO-258): grey above, dark below, a red equator
 band the mask covers and a red stripe above it that the mask leaves out, so a frame shows team colour lands on the mask only.
+And the interface glyph textures/ui/dot, a white square, so a frame shows where it is drawn and in which tint (ROBO-337).
 Then it runs tools/check-pack.py --base on it; exit 0 when the pack passes.
 """
 import os
@@ -91,6 +92,9 @@ def make(base, out):
     for skin_id, file, size in full_colour_skin(out, "skin10"):
         rows.append("\t".join([skin_id, file, "texture", size, "RV2 tests", "tests/art_pack_fixture.py", "LicenseRef-RV2-Art",
                                "generated fixture"]))
+    png(os.path.join(out, "main", "textures", "ui", "dot.png"), 32, 32, [255, 255, 255, 255], True)
+    rows.append("\t".join(["textures/ui/dot", "textures/ui/dot.png", "texture", "PNG 32×32×32", "RV2 tests",
+                           "tests/art_pack_fixture.py", "LicenseRef-RV2-Art", "generated fixture"]))
     with open(os.path.join(out, "main", "pack.tsv"), "w", encoding="utf-8") as f:
         f.write("\n".join(rows) + "\n")
     return len(rows) - 2

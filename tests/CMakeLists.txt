@@ -304,6 +304,8 @@ if(TARGET bv2_app_icon)
   add_test(NAME window_icon COMMAND test_window_icon)
 endif()
 if(UNIX AND NOT APPLE)
+  add_test(NAME sodium_fallback COMMAND ${CMAKE_COMMAND} --fresh -S ${CMAKE_CURRENT_SOURCE_DIR}/sodium_fallback
+    -B ${BV2_TEST_SCRATCH}/sodium-fallback -G ${CMAKE_GENERATOR} -DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM})
   # The hicolor tree installs where desktop environments look for the .desktop file's Icon=com.roboviolence.RoboViolence2
   set(icon_prefix "${BV2_TEST_SCRATCH}/install-icons")
   add_test(NAME install_hicolor_icons COMMAND sh -c "rm -rf '${icon_prefix}' && '${CMAKE_COMMAND}' --install '${CMAKE_BINARY_DIR}' --component icons --prefix '${icon_prefix}' > /dev/null && test -f '${icon_prefix}/share/icons/hicolor/128x128/apps/com.roboviolence.RoboViolence2.png'")
@@ -326,6 +328,13 @@ target_link_libraries(test_babonet_ping PRIVATE babonet)
 bv2_target_defaults(test_babonet_ping)
 add_test(NAME babonet_ping_lan_port_taken COMMAND test_babonet_ping)
 set_tests_properties(babonet_ping_lan_port_taken PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)
+
+if(UNIX AND NOT APPLE)
+  add_executable(test_babonet_no_network test_babonet_no_network.cpp)
+  target_link_libraries(test_babonet_no_network PRIVATE babonet)
+  bv2_target_defaults(test_babonet_no_network)
+  add_test(NAME babonet_no_network COMMAND test_babonet_no_network)
+endif()
 
 add_executable(test_credentials test_credentials.cpp)
 target_link_libraries(test_credentials PRIVATE credentials)
@@ -510,6 +519,11 @@ target_include_directories(test_mouse_glyph PRIVATE ${CMAKE_SOURCE_DIR}/game/src
 bv2_target_defaults(test_mouse_glyph)
 add_test(NAME mouse_glyph COMMAND test_mouse_glyph)
 
+add_executable(test_editor_pick test_editor_pick.cpp)
+target_include_directories(test_editor_pick PRIVATE ${CMAKE_SOURCE_DIR}/game/src)
+bv2_target_defaults(test_editor_pick)
+add_test(NAME editor_pick COMMAND test_editor_pick)
+
 add_executable(test_hud_text test_hud_text.cpp)
 target_include_directories(test_hud_text PRIVATE ${CMAKE_SOURCE_DIR}/game/src)
 bv2_target_defaults(test_hud_text)
@@ -528,6 +542,10 @@ if(TARGET bv2 AND (APPLE OR ROBOVIOLENCE2_XVFB))
   # One map per look on the fixture art pack loads all its map pieces (ROBO-302)
   add_test(NAME autotest_art_pack_looks COMMAND ${ROBOVIOLENCE2_AUTOTEST} ${CMAKE_CURRENT_SOURCE_DIR}/autotest/art-pack-looks.txt 0 "autotest: PASS" --art-pack)
   add_test(NAME corrupt_map_preview COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_corrupt_map_preview.py $<TARGET_FILE:bv2> "${BV2_TEST_SCRATCH}/autotest")
+  if(NOT APPLE) # needs its own Xvfb, as the goldens
+    add_test(NAME editor_gameplay COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_editor_gameplay.py $<TARGET_FILE:bv2> "${BV2_TEST_SCRATCH}/autotest")
+    set_tests_properties(editor_gameplay PROPERTIES TIMEOUT 180 RESOURCE_LOCK bv2_server_port)
+  endif()
   set_tests_properties(autotest_menu_host autotest_fail autotest_timeout autotest_quit autotest_usage autotest_editor_open autotest_match_menu_hint autotest_art_pack_looks corrupt_map_preview PROPERTIES TIMEOUT 180 RESOURCE_LOCK bv2_server_port)
 endif()
 
