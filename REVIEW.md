@@ -65,13 +65,13 @@ In a draft or bot PR without an Allowed paths row, changes to guard files (`tool
 
 Every ready PR needs an Allowed paths row and this review; only bot-authored PRs are exempt.
 
-The tier comes from the changed paths, and `tools/review.sh` prints it:
+The docs or code tier comes from the changed paths, Risk from the merge tier. `tools/review.sh` prints both:
 
 | Tier | When | Axes |
 |---|---|---|
 | docs | every path is `docs/**` or `*.md`, none of them `REVIEW.md`, `AGENTS.md`, `.claude/**`, `.github/**` or `docs/agents/**` | none: the gate only |
 | code | anything else | Standards, Spec |
-| plus Risk | the merge tier is HIGH (`tools/merge-risk.py`, [ADR ROBO-350](docs/decisions/ROBO-350-high-prs-need-a-risk-report.md)), or the owner asks | the tier's axes, plus Risk; the `review` check fails without the report |
+| plus Risk | the merge tier is HIGH (`tools/merge-risk.py`, [ADR ROBO-350](docs/decisions/ROBO-350-high-prs-need-a-risk-report.md)), or the owner asks | the tier's axes, plus Risk; on a HIGH PR the `review` check fails without the report |
 
 1. `tools/review.sh` passes on a clean tree.
 2. Run the `rv2-code-review` workflow (`.claude/skills/rv2-code-review/SKILL.md`, the only copy). It pins the diff, resolves the spec source and runs one fresh, isolated worker per axis, one after another. No worker sees another's report or the author's context. In a tool without that skill, follow the file by hand. If workers can't run, stop and tell the owner.
