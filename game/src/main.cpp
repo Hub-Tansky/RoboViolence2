@@ -83,7 +83,7 @@ static bool autotestStart(int argc, char * argv[])
 	}
 	if (!autotest) return true;
 	setvbuf(stdout, nullptr, _IOLBF, BUFSIZ); // console lines reach CI as they happen
-	// An init failure blocks in a message box and a hung loop never reports: both end here
+	// A hung init or loop never reports: it ends here
 	float limit = autotest->timeout + 30;
 	std::thread([limit]()
 	{
