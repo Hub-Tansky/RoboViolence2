@@ -304,6 +304,8 @@ if(TARGET bv2_app_icon)
   add_test(NAME window_icon COMMAND test_window_icon)
 endif()
 if(UNIX AND NOT APPLE)
+  add_test(NAME sodium_fallback COMMAND ${CMAKE_COMMAND} --fresh -S ${CMAKE_CURRENT_SOURCE_DIR}/sodium_fallback
+    -B ${BV2_TEST_SCRATCH}/sodium-fallback -G ${CMAKE_GENERATOR} -DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM})
   # The hicolor tree installs where desktop environments look for the .desktop file's Icon=com.roboviolence.RoboViolence2
   set(icon_prefix "${BV2_TEST_SCRATCH}/install-icons")
   add_test(NAME install_hicolor_icons COMMAND sh -c "rm -rf '${icon_prefix}' && '${CMAKE_COMMAND}' --install '${CMAKE_BINARY_DIR}' --component icons --prefix '${icon_prefix}' > /dev/null && test -f '${icon_prefix}/share/icons/hicolor/128x128/apps/com.roboviolence.RoboViolence2.png'")

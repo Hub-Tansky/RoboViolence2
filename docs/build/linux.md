@@ -85,7 +85,7 @@ It installs gitleaks (pinned, checksum checked) and pre-commit, sets the Hub-Tan
 
 ## Without vcpkg (cloud sessions)
 
-When vcpkg can't download its ports (for example a proxy that blocks the gnu.org mirrors the autotools ports need), build against system packages and a hand-built SDL3. The SDL3 and miniaudio versions below are the `sdl3` and `miniaudio` ports at the `vcpkg.json` `builtin-baseline`; update them when the baseline moves. Checked on Ubuntu 24.04 at 34d73aa (2026-11-07): build plus `ctest -R screenshot_`, about 10 minutes.
+When vcpkg can't download its ports (for example a proxy that blocks the gnu.org mirrors the autotools ports need), build against system packages and a hand-built SDL3 (`cmake/RV2Sodium.cmake` takes the system libsodium). Music needs `stb_vorbis.c`, which `libstb-dev` lacks. The SDL3 and miniaudio versions below are the `sdl3` and `miniaudio` ports at the `vcpkg.json` `builtin-baseline`; update them when the baseline moves. Checked on Ubuntu 24.04 (2026-12-24, with no network after step 3: `unshare -rn`, `-DRV2_ASSETS=none`): build plus `ctest -R screenshot_`, about 10 minutes.
 
 1. Packages:
 
@@ -108,18 +108,7 @@ When vcpkg can't download its ports (for example a proxy that blocks the gnu.org
    mkdir -p /opt/rv2deps/include/miniaudio && cp miniaudio/miniaudio.h miniaudio/miniaudio.c /opt/rv2deps/include/miniaudio/
    ```
 
-4. A stand-in for vcpkg's `unofficial-sodium` package, in `/opt/rv2deps/share/unofficial-sodium/unofficial-sodiumConfig.cmake`:
-
-   ```cmake
-   find_library(SODIUM_LIB sodium REQUIRED)
-   find_path(SODIUM_INC sodium.h REQUIRED)
-   if(NOT TARGET unofficial-sodium::sodium)
-     add_library(unofficial-sodium::sodium UNKNOWN IMPORTED)
-     set_target_properties(unofficial-sodium::sodium PROPERTIES IMPORTED_LOCATION "${SODIUM_LIB}" INTERFACE_INCLUDE_DIRECTORIES "${SODIUM_INC}")
-   endif()
-   ```
-
-5. Configure without a preset, build, test:
+4. Configure without a preset, build, test:
 
    ```bash
    cmake -S . -B build/local -G Ninja -DCMAKE_PREFIX_PATH=/opt/rv2deps
