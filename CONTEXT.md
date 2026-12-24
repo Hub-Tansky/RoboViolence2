@@ -37,7 +37,7 @@ A finding that improves the code but doesn't stop a PR being ready.
 _Avoid_: Nit, non-blocker
 
 **Review tier**:
-The set of axes a PR needs, worked out from its changed paths: docs or code, with Risk added for listed paths.
+The set of axes a PR needs, worked out from its changed paths: docs or code, with Risk added when the merge tier is HIGH.
 _Avoid_: Trivial change
 
 **Review record**:
