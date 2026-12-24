@@ -1,7 +1,10 @@
 # ROBO-337: the Gameplay tab of the editor; tests/test_editor_gameplay.py checks the frame and its texts
+# `corner`: a switch from the decoration tool on a border wall to a wall tool moves off the border
 expect-scene menu
 edit KitMap 32 32
 expect-scene editor
+editorclick corner
+expect-console editorclick: wall tool on tile 1, 1
 editorclick gameplay
 wait 2
 screenshot editor-gameplay

@@ -239,7 +239,7 @@ game/src/Console.cpp	\x9> Invalid arguments
 game/src/Console.cpp	\x9> This command is reserved to the server
 game/src/Console.cpp	\x9> You are already server
 game/src/Console.cpp	\x9> You need to be admin for this command
-game/src/Console.cpp	\x9> usage: editorclick open|ok|cancel|gameplay|pick <map>
+game/src/Console.cpp	\x9> usage: editorclick open|ok|cancel|gameplay|corner|pick <map>
 game/src/Console.cpp	\x9> usage: menutab profile|browser|host|editor|options|controls|video|hud|welcome
 game/src/Console.cpp	\x9> usage: scoreboard 0|1
 game/src/Console.cpp	\x9> usage: screenshot <name> (letters, digits, - and _)
@@ -252,6 +252,7 @@ game/src/Console.cpp	blueTeamScore redTeamScore blueFlagReturn redFlagReturn
 game/src/Console.cpp	cacheunban cachelistremote cachebanremote
 game/src/Console.cpp	connect remoteAdmin host edit sayteam vote savemap savemapforce
 game/src/Console.cpp	editorclick: dialog %s, map %s
+game/src/Console.cpp	editorclick: wall tool on tile %i, %i
 game/src/Console.cpp	help ? execute admin info - set quit dedicate voteon novote
 game/src/Console.cpp	listbluespawns listredspawns
 game/src/Console.cpp	playerlist maplist addmap removemap changemap maplistall disconnect

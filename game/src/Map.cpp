@@ -1707,7 +1707,6 @@ bool IsMapValid(const Map & map, int gameType)
 	case GAME_TYPE_SND:
 		// there must be at least 1 item in blue_spawns
 		// there must be at least 1 item in red_spawns
-		// both objectives (bombs) must be set
       isGoodMap = (map.dm_spawns.size() >= 1);
 		break;
 	}
