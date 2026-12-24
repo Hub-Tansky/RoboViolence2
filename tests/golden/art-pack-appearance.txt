@@ -4,8 +4,6 @@
 expect-scene menu
 set cl_skin skin10
 set cl_redDecal 0 1 0
-set cl_greenDecal 0 0 0
-set cl_blueDecal 0 0 0
 menutab profile
 wait 2
 screenshot art-pack-appearance

@@ -3,7 +3,6 @@
 #ifndef BV2_SKINS_H
 #define BV2_SKINS_H
 
-#include <cmath>
 #include <string>
 #include <vector>
 
@@ -92,8 +91,11 @@ namespace bv2
 		const float TEAM_RED[3] = {232.0f / 255.0f, 52.0f / 255.0f, 58.0f / 255.0f};
 		const float TEAM_BLUE[3] = {47.0f / 255.0f, 123.0f / 255.0f, 255.0f / 255.0f};
 
+		// Rounds a 0..255 channel down. It went through 0..1 floats: the epsilon keeps 47/255*255 at 47, as the export's
+		// 0..255 maths
 		inline unsigned char toByte(double v)
 		{
+			v += 1e-3;
 			return (unsigned char)(v < 0.0 ? 0.0 : (v > 255.0 ? 255.0 : v));
 		}
 
@@ -117,9 +119,7 @@ namespace bv2
 				const double lum = (px[0] * 0.3 + px[1] * 0.59 + px[2] * 0.11) / paint;
 				for (int c = 0; c < 3; ++c)
 				{
-					// colour went through 0..1 floats: the epsilon keeps 47/255*255 at 47, as the export's 0..255 maths
-					const double v = std::floor(lum * colour[c] * 255.0 + 1e-3);
-					px[c] = toByte(v);
+					px[c] = toByte(lum * colour[c] * 255.0);
 				}
 			}
 			return true;
