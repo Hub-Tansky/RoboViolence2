@@ -9,15 +9,15 @@ All integers and floats are little endian, structs have no padding.
 TCP, default port 3333.
 
 1. The server sends 37 bytes: `uint32` connection id (`babonetID`), 1 byte to ignore, 28 random bytes, `uint32` packet counter. `babonetID` is the connection; `playerID` is the player slot, 0 to 31.
-2. From then on both sides send batches: `RND1`, a 4-character key, `uint8` number of messages, then the messages.
+2. From then on both sides send batches: `RND1`, a 4-character key, `uint8` number of messages (at least 1), then the messages.
 3. Each message is `uint16` payload size, `uint16` message id, payload.
 4. Each direction counts its batches, starting at the packet counter plus 1. The key is characters 1, 3, 5 and 7 (from 0) of the hex MD5 of that number written in decimal. A wrong key closes the connection.
 
 ## Join
 
 1. The server sends `NET_SVCL_NEWPLAYER` to everyone; the one whose `baboNetID` is yours names your `playerID`. `NET_SVCL_JOIN_CHALLENGE` and `NET_SVCL_GAMEVERSION` follow. The version must equal yours: `GAME_VERSION_CL` in `game/src/Client.h`.
-2. Answer with `NET_CLSV_GAMEVERSION_ACCEPTED` within 10 seconds. `proof` is HMAC-SHA256 with the join password as key over `join`, a zero byte and the challenge nonce. A server without a password ignores it. `NET_CLSV_ADMIN_REQUEST` proves the admin name and password the same way, with the labels `admin user` and `admin password`.
-3. Send `NET_CLSV_SVCL_PLAYER_INFO` with your name.
+2. Answer with `NET_CLSV_GAMEVERSION_ACCEPTED` within 10 seconds. `proof` is HMAC-SHA256 with the join password as key over `join`, a zero byte and the challenge nonce. A server without a password ignores it. Until the proof passes, the server accepts only this message, `NET_CLSV_SVCL_PLAYER_INFO` and `NET_CLSV_PONG`. After it, `NET_CLSV_ADMIN_REQUEST` proves the admin name and password the same way, with the labels `admin user` and `admin password`.
+3. Send `NET_CLSV_SVCL_PLAYER_INFO` with your name. Leave `password` zero: it travels unprotected.
 4. The server sends the game's state: server info, game state, `sv_` variables, players, projectiles and, in CTF, flags. If you lack the map, send `NET_CLSV_MAP_REQUEST`, collect `NET_SVCL_MAP_CHUNK` until one has `size` 0, then send `NET_CLSV_GAMEVERSION_ACCEPTED` again for fresh state.
 5. Ask for a team with `NET_CLSV_SVCL_TEAM_REQUEST`, then spawn with `NET_CLSV_SPAWN_REQUEST`. `NET_SVCL_PLAYER_SPAWN` answers with the position.
 6. Answer every `NET_SVCL_PING` with `NET_CLSV_PONG`.
@@ -31,6 +31,7 @@ The server drops a message of the wrong size or unknown id, and replaces the `pl
 | `int16` positions, `p1`, `p2`, `mousePos` | map units times 100; times 10 in `NET_SVCL_PLAYER_SPAWN` and `NET_SVCL_CREATE_MINIBOT` |
 | `uint8` position in `NET_SVCL_PLAY_SOUND` | whole map units |
 | `redDecal`, `greenDecal`, `blueDecal` | the ball's three colours, each RGB from 0 to 255 |
+| `camPosZ` | camera height in whole map units, normally 7; the server may kick for 9 or more without a sniper rifle |
 | `vel` | signed bytes, units per second times 10 |
 | `normal` in `NET_SVCL_PLAYER_SHOOT` | signed bytes, times 120 |
 | Teams | -1 spectator, 0 blue, 1 red, 2 auto-assign (request only); chat `teamID` -2 is everyone |
