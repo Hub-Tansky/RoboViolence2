@@ -3,7 +3,7 @@
 
 Each case copies review.sh into a fresh git repo, commits the case's files on top of a base commit and runs
 review.sh against that base with the case's PR description. The other checks fail there (their scripts are
-missing), so only the diff-rules block is read.
+missing), so only the diff-rules block is read. The LOOKUPS cases pass no description and search the whole output.
 """
 import json
 import os
@@ -96,6 +96,7 @@ NO_BODY = "NOTE no PR description read: "
 # (case, the stub gh's stdout, stderr and exit code, detached HEAD, text the output must hold)
 LOOKUPS = [
     ("open PR", PR, "", 0, False, ["INFO PR description: o/r#7 (draft: true)", "scope: a.txt is outside the PR's Allowed paths"]),
+    ("gh warns beside its answer", PR, "gh: warning", 0, False, ["INFO PR description: o/r#7 (draft: true)"]),
     ("gh only warns", "", "gh: warning", 0, False, [NO_BODY + "could not parse the gh api answer"]),
     ("gh fails", "", "HTTP 403", 1, False, [NO_BODY + "gh api repos/o/r/pulls failed: HTTP 403"]),
     ("no open PR", "[]", "", 0, False, [NO_BODY + "o/r has no open PR from its branch work"]),
