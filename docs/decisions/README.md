@@ -41,7 +41,7 @@ What we do, in one or two sentences.
 | [0005](0005-runtime-main-data-root.md) | Keep the `main/` data root; the runtime dir assembles it | Accepted (amended by 0016) |
 | [0006](0006-sdl3-miniaudio-glad-platform-layer.md) | SDL3, miniaudio and glad behind the unchanged dk* APIs | Accepted |
 | [0007](0007-data-root-pref-dir-config-layers.md) | Data root, per-user pref dir and layered config | Accepted (amended by 0016, 0028, ROBO-281) |
-| [0008](0008-display-name-robo-violence-2.md) | Spell the display name "Robo Violence 2" | Accepted (identifier timing amended by 0009; in-game name by 0017; fork wording dropped by ROBO-346) |
+| [0008](0008-display-name-robo-violence-2.md) | Spell the display name "Robo Violence 2" | Accepted (identifier timing amended by 0009; Linux app ID by ROBO-378; in-game name by 0017; fork wording dropped by ROBO-346) |
 | [0009](0009-rename-internal-identifiers-continuously.md) | Rename internal identifiers continuously; interface names wait for §H | Accepted (refactor items only since 0058; prefix and timing amended by ROBO-278) |
 | [0010](0010-bv2-asset-compat-and-gui-freeze.md) | Keep BV2 asset compatibility and the BV2 interface until replacement assets ship | Superseded for assets by ROBO-278; GUI freeze kept (amended by 0019, 0038, 0046) |
 | [0011](0011-gettext-po-translations.md) | Use gettext PO for translations, keep .lang loading, default to the OS language | Accepted (amended by ROBO-317) |
@@ -63,7 +63,7 @@ What we do, in one or two sentences.
 | [0027](0027-several-game-servers-per-host.md) | Several game servers on one host share one image, one env file and one admin proxy | Accepted |
 | [0028](0028-built-in-public-master.md) | The client and server ship with the public master built in | Accepted |
 | [0029](https://github.com/Hub-Tansky/rv2-website/blob/main/docs/decisions/0029-static-website-on-github-pages.md) | The website is static HTML on GitHub Pages; downloads come from the GitHub releases API | Moved to rv2-website (0036) |
-| [0030](0030-app-icon-and-dmg-layout.md) | One committed application icon for every OS; the .dmg shows only the app and Applications | Accepted |
+| [0030](0030-app-icon-and-dmg-layout.md) | One committed application icon for every OS; the .dmg shows only the app and Applications | Accepted (Linux icon names by ROBO-378) |
 | [0031](0031-linux-deb-package.md) | A .deb with the client and bv2dedicated beside the Linux .tar.gz | Accepted |
 | [0032](0032-discord-release-post.md) | The release job posts each release to Discord through a webhook | Accepted |
 | [0033](0033-first-run-dialog-recommends-bv2-zip.md) | The first-run data dialog recommends the original BV2 zip and can open it | Superseded by 0040 (removed by ROBO-279) |
@@ -80,7 +80,7 @@ What we do, in one or two sentences.
 | [0044](0044-backlog-in-the-rv2-docs-vault.md) | The backlog is one Markdown file per scope item in the private rv2-docs vault | Accepted |
 | [0045](0045-cpp-lint-pre-commit-on-changed-lines.md) | clang-format and clang-tidy run on commit through pre-commit, on changed lines only; clang-format also in CI | Accepted |
 | [0046](0046-main-menu-shows-release-version-from-tag.md) | The main menu shows the release version from the tag, not the protocol number | Accepted |
-| [0047](0047-two-axis-review-replaces-thermo-nuclear.md) | PR review runs isolated Standards and Spec workers from a vendored skill | Accepted (amended by 0057, 0059) |
+| [0047](0047-two-axis-review-replaces-thermo-nuclear.md) | PR review runs isolated Standards and Spec workers from a vendored skill | Accepted (amended by 0057, 0059, ROBO-350) |
 | [0048](0048-client-crash-report-in-pref-dir.md) | Write client crash reports as a text file in the pref dir | Accepted |
 | [0049](0049-server-side-bots-for-empty-servers.md) | Server-side bots fill empty servers to a target population | Accepted |
 | [0050](0050-client-frame-pacing-and-sleep.md) | Client frame pacing follows vsync and window state; the display sleeps outside play | Accepted |
@@ -92,8 +92,8 @@ What we do, in one or two sentences.
 | [0056](0056-main-ci-runs-finish-notify-nightly-fuzz.md) | Main CI runs finish, a red main notifies the owner, fuzz runs nightly | Accepted |
 | [0057](0057-review-record-keyed-to-patch-id-post-deploy-criteria.md) | The review record is keyed to the diff's patch-id; post-deploy criteria don't block | Accepted |
 | [0058](0058-agent-rule-order-ground-rules-3-4-refactor-only.md) | Agent rules have an order; ground rules 3 and 4 apply only in refactor items | Accepted (rule 3 amended by ROBO-278) |
-| [0059](0059-slim-review-docs-gate-only-incremental-rounds.md) | Docs PRs get no review worker; later rounds review only the new commits | Accepted |
-| [0060](0060-merge-by-risk-tier-with-owner-brief.md) | Merge by risk tier; MEDIUM and HIGH PRs carry an owner brief | Accepted (amended by ROBO-250, ROBO-348) |
+| [0059](0059-slim-review-docs-gate-only-incremental-rounds.md) | Docs PRs get no review worker; later rounds review only the new commits | Accepted (amended by ROBO-350) |
+| [0060](0060-merge-by-risk-tier-with-owner-brief.md) | Merge by risk tier; MEDIUM and HIGH PRs carry an owner brief | Accepted (amended by ROBO-250, ROBO-348, ROBO-349) |
 | [0061](0061-release-branch-for-production-hotfixes.md) | Refactor on main; production hotfixes on a release branch | Accepted |
 | [0062](0062-asset-packs-mode-modules-client-independent-server.md) | Asset packs, mode modules and a client-independent server are the long-term direction | Accepted (R6 superseded by ROBO-278) |
 | [0063](0063-architecture-lists-modules-not-files.md) | ARCHITECTURE.md lists module directories, not files | Accepted |
@@ -155,3 +155,7 @@ What we do, in one or two sentences.
 | [ROBO-359](ROBO-359-direct-fire-starts-at-the-ball.md) | Direct fire starts at the ball, not at the weapon model's muzzle | Accepted |
 | [ROBO-360](ROBO-360-player-positions-every-tick.md) | The server sends player positions every tick | Accepted |
 | [ROBO-366](ROBO-366-remove-widescreen-bars.md) | Remove the "Widescreen (Bars)" 4:3 mode; the view always fills the window | Accepted |
+| [ROBO-349](ROBO-349-high-prs-are-playtested-on-the-mac.md) | A HIGH PR that changes the game is playtested as a Mac build of its branch, not on staging | Accepted |
+| [ROBO-350](ROBO-350-high-prs-need-a-risk-report.md) | The review gate requires a Risk report on every HIGH PR | Accepted |
+| [ROBO-351](ROBO-351-lint-python-shell-workflows-on-changed-lines.md) | ruff, shellcheck and actionlint run on commit and in CI, on changed lines only | Accepted |
+| [ROBO-378](ROBO-378-linux-app-id-com-roboviolence.md) | Use `com.roboviolence.RoboViolence2` as the Linux app ID | Accepted |

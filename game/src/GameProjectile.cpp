@@ -258,8 +258,8 @@ void Projectile::update(float delay, Map* map)
 			float colorArg1 = 1.0;
 			float colorArg2 = 1.0;
 			float colorArg3 = 1.0;
-			if((scene->client->game->gameType == 1 || scene->client->game->gameType == 2) && scene->client->game->players[fromID])
-				//If we're CTF or TDM, our zooka trails should be coloured
+			if (scene->client->game->mode().teams() && scene->client->game->players[fromID])
+			//If we're CTF or TDM, our zooka trails should be coloured
 			{
 				if(scene->client->game->players[fromID]->teamID == PLAYER_TEAM_BLUE)
 				{
@@ -308,7 +308,7 @@ void Projectile::update(float delay, Map* map)
 		if (projectileType == PROJECTILE_GRENADE)
 		{
 			//--- Depending of the team, the color change
-			if ((scene->client->game->gameType == GAME_TYPE_DM) || (scene->client->game->gameType == GAME_TYPE_SND))
+			if (!scene->client->game->mode().teams())
 			{
 				// On spawn des particules dans son cul (une par frame)
 				dkpCreateParticle(	currentCF.position.s,//float *position,

@@ -1846,7 +1846,7 @@ void Map::renderFlag(int i)
 void Map::renderMisc()
 {
 	int i;
-	if (game && (game->gameType != GAME_TYPE_CTF))
+	if (game && !game->mode().flags())
 		return;
 
 	glPushMatrix();
@@ -1892,7 +1892,7 @@ void Map::renderMisc()
 		}
 	}
 
-	if (((game) && (game->gameType == GAME_TYPE_CTF)) || isEditor)
+	if (((game) && game->mode().flags()) || isEditor)
 	{
 		float redAnim = flagAnim + 5.0f;
 		while (redAnim >= 10)

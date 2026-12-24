@@ -69,21 +69,21 @@ void Client::renderHud()
 	//--- Scores top-left: the time left, then the teams with the player's own first
 	const float sx = 55 * R, sy = 48 * R;
 	digits(CString("%01i:%02i", (int)((game->gameTimeLeft + 1) / 60), (int)(game->gameTimeLeft + 1) % 60).s, sx, sy, 56 * R);
-	if (game->gameType == GAME_TYPE_CTF || game->gameType == GAME_TYPE_TDM)
+	const GameMode& mode = game->mode();
+	if (mode.teams())
 	{
-		const bool ctf = game->gameType == GAME_TYPE_CTF;
-		const int limit = ctf ? gameVar.sv_winLimit : gameVar.sv_scoreLimit;
-		const int blue = ctf ? game->blueWin : game->blueScore, red = ctf ? game->redWin : game->redScore;
 		const bool redFirst = p && p->teamID == PLAYER_TEAM_RED;
 		for (int row = 0; row < 2; ++row)
 		{
 			const bool isRed = (row == 0) == redFirst;
 			const float y = sy + (65.f + (float)row * 48) * R;
 			k::image(isRed ? tex_redFlag : tex_blueFlag, sx, y, 37 * R, 37 * R);
-			digits(CString("%i / %i", isRed ? red : blue, limit).s, sx + 53 * R, y - 6 * R, 43 * R);
+			digits(CString("%i / %i", mode.teamScore(*game, isRed ? PLAYER_TEAM_RED : PLAYER_TEAM_BLUE), mode.scoreLimit()).s, sx + 53 * R, y - 6 * R, 43 * R);
 		}
 	}
-	else if (game->gameType == GAME_TYPE_DM && p)
+	else if (mode.roundClock())
+		digits(CString("%01i:%02i", (int)((game->roundTimeLeft + 1) / 60), (int)(game->roundTimeLeft + 1) % 60).s, sx, sy + 58 * R, 45 * R);
+	else if (p)
 	{
 		Player* leader = p;
 		for (int i = 0; i < MAX_PLAYER; ++i)
@@ -94,8 +94,6 @@ void Client::renderHud()
 		digits(CString("%i", leader->score).s, sx, sy + 106 * R, 45 * R);
 		k::text(lang::format(lang::tr("lang_hud_leader"), {{"player", leader->name.s}}).c_str(), sx + 65 * R, sy + 114 * R, 24 * R, k::BODY, k::INK, k::LEFT, true);
 	}
-	else if (game->gameType == GAME_TYPE_SND)
-		digits(CString("%01i:%02i", (int)((game->roundTimeLeft + 1) / 60), (int)(game->roundTimeLeft + 1) % 60).s, sx, sy + 58 * R, 45 * R);
 
 	//--- The match menu hint top-right, until the first match ends
 	const float right = W - 56 * R;

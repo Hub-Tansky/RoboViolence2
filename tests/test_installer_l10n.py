@@ -61,7 +61,7 @@ def main():
     # The repo's catalogs pass, and the committed .desktop file matches them
     r = check(scratch, L10N)
     expect("repo catalogs", r.returncode == 0, r.stdout)
-    with open(os.path.join(ROOT, "packaging", "linux", "roboviolence2.desktop"), encoding="utf-8") as f:
+    with open(os.path.join(ROOT, "packaging", "linux", "com.roboviolence.RoboViolence2.desktop"), encoding="utf-8") as f:
         desktop = f.read()
     expect("desktop up to date", l10n.desktop_text(desktop) == desktop, "run python3 packaging/l10n.py")
     # Every {cm:...} / CustomMessage(...) in the .iss is an installer.pot key or one of Inno's own messages

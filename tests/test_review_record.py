@@ -64,8 +64,6 @@ CASES = [
     ("docs tier needs review.sh", body(standards="none", spec="none").replace("### review.sh", "review.sh"), DOCS, "lacks '### review.sh'"),
     ("docs tier needs Not done", body(standards="none", spec="none").replace("### Not done / unsure", "Not done"), DOCS, "lacks '### Not done / unsure'"),
     ("docs tier needs Allowed paths", body(standards="none", spec="none", head="| Item | ROBO-181 |\n"), DOCS, "Allowed paths row"),
-    ("risk path needs Risk", body(), RISKY, "'### Risk' needs its raw report"),
-    ("risk path with Risk", body(risk=report()), RISKY, None),
     ("spec not assessable", body(spec=report("no matrix")), CODE, "not assessable"),
     ("spec fail", body(spec=report(MATRIX.replace("pass", "fail"))), CODE, "Spec says 'fail'"),
     ("spec partial alone", body(spec=report(MATRIX.replace("pass", "partial"))), CODE, "partial criterion"),
@@ -99,6 +97,22 @@ CASES = [
 failed = 0
 for name, text, changed, expected in CASES:
     problems = gate.check_record(text, changed, HEAD, PROTOCOL)
+    good = not problems if expected is None else len(problems) == 1 and expected in problems[0]
+    if not good:
+        failed += 1
+        print(f"FAIL {name}: {problems}")
+
+# ROBO-350: merge tier HIGH needs a Risk report in every review tier; in the docs tier it is the only report.
+for name, text, changed, high, expected in [
+    ("HIGH code without Risk", body(), CODE, True, "'### Risk' needs its raw report"),
+    ("HIGH code with Risk", body(risk=report()), CODE, True, None),
+    ("MEDIUM code without Risk", body(), CODE, False, None),
+    ("HIGH docs without Risk", body(standards="none", spec="none"), DOCS, True, "'### Risk' needs its raw report"),
+    ("HIGH docs with Risk only", body(standards="none", spec="none", risk=report(), source=""), DOCS, True, None),
+    ("HIGH docs, Risk blocker not in Outcomes", body(standards="none", spec="none", risk=report("## Blockers\n1. `a.md:1` bad\n")), DOCS, True,
+     "the Risk report has 1 blockers"),
+]:
+    problems = gate.check_record(text, changed, HEAD, PROTOCOL, high=high)
     good = not problems if expected is None else len(problems) == 1 and expected in problems[0]
     if not good:
         failed += 1
@@ -172,8 +186,8 @@ def git(cwd, *args):
     subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args], cwd=cwd, check=True, capture_output=True)
 
 
-def run_script(cwd, base, draft, bot):
-    env = dict(os.environ, REVIEW_BASE=base, REVIEW_HEAD=HEAD, REVIEW_BODY="", REVIEW_DRAFT=draft, REVIEW_BOT=bot)
+def run_script(cwd, base, draft, bot, head=HEAD, text=""):
+    env = dict(os.environ, REVIEW_BASE=base, REVIEW_HEAD=head, REVIEW_BODY=text, REVIEW_DRAFT=draft, REVIEW_BOT=bot)
     script = os.path.join(ROOT, "tools", "check-review-record.py")
     return subprocess.run([sys.executable, "-B", script], cwd=cwd, env=env, capture_output=True, text=True)
 
@@ -201,6 +215,31 @@ try:
         if result.returncode != code or expected not in result.stdout:
             failed += 1
             print(f"FAIL script draft={draft} bot={bot}: {result.returncode} {result.stdout} {result.stderr}")
+
+    # A non-ASCII path is read unquoted, so docs stay in the docs tier (ROBO-370).
+    with open(os.path.join(repo, "docs", "\u00e9.md"), "w", encoding="utf-8") as f:
+        f.write("a\n")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "non-ASCII name")
+    result = run_script(repo, base, "true", "false")
+    if "review tier: docs" not in result.stdout:
+        failed += 1
+        print(f"FAIL script non-ASCII docs path: {result.stdout} {result.stderr}")
+
+    # The script passes merge-risk.py's tier on: a guard file is HIGH, other tooling is LOW (ROBO-350).
+    docs_commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
+    os.makedirs(os.path.join(repo, "tools"))
+    for path, risk_text, missing in [("tools/x.py", "", False), ("tools/check-x.py", "", True), ("tools/check-x.py", report(), False)]:
+        with open(os.path.join(repo, path), "w", encoding="utf-8") as f:
+            f.write(f"# {risk_text}\n")
+        git(repo, "add", "-A")
+        git(repo, "commit", "-q", "-m", path)
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
+        result = run_script(repo, base, "false", "false", head, body(risk=risk_text))
+        if ("'### Risk' needs its raw report" in result.stdout) != missing or result.stderr:
+            failed += 1
+            print(f"FAIL script {path}, Risk report {bool(risk_text)}: {result.stdout} {result.stderr}")
+    git(repo, "checkout", "-q", docs_commit)
 
     # patch_id(): a merge from main that leaves the PR's change alone keeps it; a new change to the PR alters it.
     def rev(ref):

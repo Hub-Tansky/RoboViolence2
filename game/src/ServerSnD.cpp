@@ -23,5 +23,29 @@
 
 void Server::updateSnD(float delay)
 {
+	// Every minute, new spawn-slots and respawn everyone
+	if (game->roundTimeLeft != 0)
+		return;
+	game->roundTimeLeft = gameVar.sv_roundTimeLimit;
+
+	for (int i = 0; i < MAX_PLAYER; ++i)
+		if (game->players[i])
+			game->players[i]->spawnSlot = -1;
+
+	for (int i = 0; i < MAX_PLAYER; ++i)
+	{
+		const Player* player = game->players[i];
+		if (!player || (player->teamID != PLAYER_TEAM_BLUE && player->teamID != PLAYER_TEAM_RED))
+			continue;
+		net_svcl_player_hit playerHit;
+		playerHit.damage = -100;
+		playerHit.playerID = player->playerID;
+		playerHit.fromID = (char)player->playerID;
+		playerHit.weaponID = 0;
+		playerHit.vel[0] = 0;
+		playerHit.vel[1] = 0;
+		playerHit.vel[2] = 1;
+		bb_serverSend((char*)&playerHit, sizeof(net_svcl_player_hit), NET_SVCL_PLAYER_HIT, 0);
+	}
 }
 

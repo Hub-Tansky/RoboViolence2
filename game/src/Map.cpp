@@ -1688,27 +1688,5 @@ bool GetMapData(CString name, unsigned int & texture, CVector2i & textureSize, C
 
 bool IsMapValid(const Map & map, int gameType)
 {
-	bool isGoodMap = true;
-	//--- game type specific map-check
-	switch(gameType)
-	{
-	case GAME_TYPE_DM: 
-	case GAME_TYPE_TDM:
-		// there must be at least 1 item in dm_spawns
-		isGoodMap = (map.dm_spawns.size() >= 1);
-		break;
-	case GAME_TYPE_CTF:
-		// there must be at least 1 item in dm_spawns,
-		// both flags must be set
-		isGoodMap = (map.dm_spawns.size() >= 1)
-			&& (map.flagPodPos[0] != CVector3f(0.0f, 0.0f, 0.0f))
-			&& (map.flagPodPos[1] != CVector3f(0.0f, 0.0f, 0.0f));
-		break;
-	case GAME_TYPE_SND:
-		// there must be at least 1 item in blue_spawns
-		// there must be at least 1 item in red_spawns
-      isGoodMap = (map.dm_spawns.size() >= 1);
-		break;
-	}
-	return isGoodMap;
+	return gameMode(gameType).mapValid(map);
 }

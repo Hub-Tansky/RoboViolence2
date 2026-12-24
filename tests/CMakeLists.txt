@@ -304,9 +304,9 @@ if(TARGET bv2_app_icon)
   add_test(NAME window_icon COMMAND test_window_icon)
 endif()
 if(UNIX AND NOT APPLE)
-  # The hicolor tree installs where desktop environments look for the .desktop file's Icon=roboviolence2
+  # The hicolor tree installs where desktop environments look for the .desktop file's Icon=com.roboviolence.RoboViolence2
   set(icon_prefix "${BV2_TEST_SCRATCH}/install-icons")
-  add_test(NAME install_hicolor_icons COMMAND sh -c "rm -rf '${icon_prefix}' && '${CMAKE_COMMAND}' --install '${CMAKE_BINARY_DIR}' --component icons --prefix '${icon_prefix}' > /dev/null && test -f '${icon_prefix}/share/icons/hicolor/128x128/apps/roboviolence2.png'")
+  add_test(NAME install_hicolor_icons COMMAND sh -c "rm -rf '${icon_prefix}' && '${CMAKE_COMMAND}' --install '${CMAKE_BINARY_DIR}' --component icons --prefix '${icon_prefix}' > /dev/null && test -f '${icon_prefix}/share/icons/hicolor/128x128/apps/com.roboviolence.RoboViolence2.png'")
 endif()
 
 add_executable(test_babonet test_babonet.cpp)
@@ -456,6 +456,9 @@ add_test(NAME ci_test_summary COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_S
 # Nightly flake watch: one issue per flaky test (tools/flake-issues.py, ROBO-237)
 add_test(NAME flake_issues COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_flake_issues.py)
 add_test(NAME merge_risk COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_merge_risk.py)
+# docs/protocol.md matches netPacket.h and PacketCheck.cpp (ROBO-371)
+add_test(NAME protocol_doc COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_SOURCE_DIR}/tools/protocol-doc.py --check)
+add_test(NAME lint_changed COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_lint_changed.py)
 add_test(NAME docs_only COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_docs_only.py)
 add_test(NAME backlog_move COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_backlog_move.py)
 add_test(NAME dependabot_automerge COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_dependabot_automerge.py)

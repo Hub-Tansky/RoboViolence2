@@ -411,7 +411,8 @@ void CHost::Click(CControl * control)
 
 void CHost::showModeFields()
 {
-	const bool ctf = gameVar.sv_gameType == GAME_TYPE_CTF, teams = gameVar.sv_gameType != GAME_TYPE_DM;
+	const GameMode& mode = gameMode(gameVar.sv_gameType);
+	const bool ctf = mode.flags(), teams = mode.hostsTeamRules();
 	spn_scoreLimit->visible = !ctf;
 	spn_winLimit->visible = ctf;
 	chk_ff->visible = chk_ffReflect->visible = chk_autoBalance->visible = teams;
@@ -445,7 +446,7 @@ void CHost::Paint(CControl* control)
 			k::text(lang::tr("lang_host_fillSlotsWithBots"), vx, ly + 98 * R, 22 * R);
 			k::text(lang::tr("lang_host_respawnDelayS"), vx, ly + 196 * R, 22 * R);
 			k::text(lang::tr("lang_host_serverPort"), c2, ly, 22 * R);
-			if (gameVar.sv_gameType != GAME_TYPE_DM)
+			if (gameMode(gameVar.sv_gameType).hostsTeamRules())
 				k::text(lang::tr("lang_host_teamRules"), vx, ly + 356 * R, 22 * R);
 		}
 		else

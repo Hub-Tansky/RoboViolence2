@@ -14,7 +14,7 @@ from pathlib import Path
 
 PACKAGING = Path(__file__).resolve().parent
 L10N = PACKAGING / "l10n"
-DESKTOP = PACKAGING / "linux" / "roboviolence2.desktop"
+DESKTOP = PACKAGING / "linux" / "com.roboviolence.RoboViolence2.desktop"
 
 # PO language code -> Inno Setup 6's bundled translation, compiler:Languages\<name>.isl (jrsoftware/issrc Files/Languages)
 INNO_LANGUAGES = {

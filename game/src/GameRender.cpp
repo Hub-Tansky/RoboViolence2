@@ -686,8 +686,8 @@ void Game::renderMiniMap()
 
 	if (thisPlayer)
 	{
-		const bool teams = gameType != GAME_TYPE_SND && gameType != GAME_TYPE_DM;
-		if (gameType == GAME_TYPE_CTF)
+		const bool teams = mode().teams();
+		if (mode().flags())
 		{
 			// the empty pods, then the flags
 			for (int t = 0; t < 2; ++t)

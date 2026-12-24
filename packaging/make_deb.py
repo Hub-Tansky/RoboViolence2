@@ -18,6 +18,7 @@ from l10n import deb_summary
 
 PACKAGING = Path(__file__).resolve().parent
 PACKAGE = "roboviolence2"
+APP_ID = "com.roboviolence.RoboViolence2"  # names the .desktop file and icons (ADR ROBO-378)
 MAINTAINER = "Robo Violence 2 contributors <337104978+Hub-Tansky@users.noreply.github.com>"
 REPO = "https://github.com/Hub-Tansky/RoboViolence2"
 BINARIES = ("bv2", "bv2dedicated")
@@ -116,7 +117,7 @@ def build_deb(build, licences, deb, version):
     usr = root / "usr"
     (usr / "bin").rename(usr / "games")  # Debian policy: games in /usr/games; the game finds ../share/bv2 from either
     binaries = [usr / "games" / b for b in BINARIES]
-    point_launcher_at_games(usr / "share" / "applications" / f"{PACKAGE}.desktop")
+    point_launcher_at_games(usr / "share" / "applications" / f"{APP_ID}.desktop")
     doc = usr / "share" / "doc" / PACKAGE
     shutil.copytree(licences, doc / "licenses")
     (doc / "copyright").write_text(COPYRIGHT, encoding="utf-8")

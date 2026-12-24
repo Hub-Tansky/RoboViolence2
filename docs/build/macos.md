@@ -23,7 +23,16 @@ The package's own `main/` copies (one in `Robo Violence 2.app/Contents/Resources
 
 ## Test a pull request's build
 
-Each `build` run uploads `roboviolence2-macos-arm64.dmg` and `.zip` as artifacts. `gh run download` can't fetch them (they are uploaded unzipped, `archive: false`); fetch one through the API instead:
+CI builds no macOS package for a PR ([ADR ROBO-268](../decisions/ROBO-268-macos-builds-on-main-and-nightly.md)). Build the branch in its own worktree, from an existing clone that is set up as in [Build from source](#build-from-source):
+
+```bash
+git fetch origin <branch>
+git worktree add --detach ../rv2-pr<N> FETCH_HEAD && cd ../rv2-pr<N>
+cmake --preset macos-arm64-release && cmake --build --preset macos-arm64-release
+build/macos-arm64-release/runtime/bv2.app/Contents/MacOS/bv2
+```
+
+`build` runs on `main`, `release/**`, tags and nightly upload `roboviolence2-macos-arm64.dmg` and `.zip` as artifacts. `gh run download` can't fetch them (they are uploaded unzipped, `archive: false`); fetch one through the API instead:
 
 ```bash
 gh api repos/Hub-Tansky/RoboViolence2/actions/runs/<run id>/artifacts --jq '.artifacts[] | "\(.id) \(.name)"'

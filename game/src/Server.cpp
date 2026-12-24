@@ -706,145 +706,8 @@ void Server::update(float delay)
 		// On check si on a pas fini un round ou une game
 		if (game->roundState == GAME_PLAYING)
 		{
-			bool changeRoundState = false;
-
-			// � c le plus simple
-			if (game->gameType == GAME_TYPE_DM)
-			{
-				if (game->gameTimeLeft == 0 && gameVar.sv_gameTimeLimit > 0)
-				{
-					game->roundState = GAME_DONT_SHOW;
-					changeRoundState = true;
-				} // Sinon c'est temps illimit�
-
-				// On check si un joueur atteint pas le score max
-				for (int i=0;i<MAX_PLAYER;++i)
-				{
-					if (game->players[i])
-					{
-						if (game->players[i]->score >= gameVar.sv_scoreLimit && gameVar.sv_scoreLimit > 0)
-						{
-							game->roundState = GAME_DONT_SHOW;
-							changeRoundState = true;
-							break;
-						}
-					}
-				}
-			}
-
-			// TDM
-			if (game->gameType == GAME_TYPE_TDM)
-			{
-				// On check si on attein pas les max de score
-				if (game->blueScore == game->redScore && game->redScore >= gameVar.sv_scoreLimit && gameVar.sv_scoreLimit > 0)
-				{
-					game->roundState = GAME_DRAW;
-					changeRoundState = true;
-				}
-				else if (game->blueScore >= gameVar.sv_scoreLimit && gameVar.sv_scoreLimit > 0)
-				{
-					game->roundState = GAME_BLUE_WIN;
-					changeRoundState = true;
-				}
-				else if (game->redScore >= gameVar.sv_scoreLimit && gameVar.sv_scoreLimit > 0)
-				{
-					game->roundState = GAME_RED_WIN;
-					changeRoundState = true;
-				}
-
-				if (game->gameTimeLeft == 0 && gameVar.sv_gameTimeLimit > 0)
-				{
-					game->roundState = GAME_DONT_SHOW;
-					changeRoundState = true;
-				}
-			}
-
-			// Le mode CTF, assez simple aussi
-			if (game->gameType == GAME_TYPE_CTF)
-			{
-				// On check si on attein pas les max de score
-				if (game->blueWin == game->redWin && game->redWin >= gameVar.sv_winLimit && gameVar.sv_winLimit > 0)
-				{
-					game->roundState = GAME_DRAW;
-					changeRoundState = true;
-				}
-				else if (game->blueWin >= gameVar.sv_winLimit && gameVar.sv_winLimit > 0)
-				{
-					game->roundState = GAME_BLUE_WIN;
-					changeRoundState = true;
-				}
-				else if (game->redWin >= gameVar.sv_winLimit && gameVar.sv_winLimit > 0)
-				{
-					game->roundState = GAME_RED_WIN;
-					changeRoundState = true;
-				}
-
-				// On check si le temps est �oul�
-				if (game->gameTimeLeft == 0 && gameVar.sv_gameTimeLimit > 0)
-				{
-					if (game->blueWin == game->redWin)
-					{
-						game->roundState = GAME_DRAW;
-						changeRoundState = true;
-					}
-					else if (game->blueWin > game->redWin)
-					{
-						game->roundState = GAME_BLUE_WIN;
-						changeRoundState = true;
-					}
-					else
-					{
-						game->roundState = GAME_RED_WIN;
-						changeRoundState = true;
-					}
-				}
-			}
-
-			// Search and Destroy, le plus toff de tous (vu que les round sont entre coup�de petit round :S)
-			if (game->gameType == GAME_TYPE_SND)
-			{
-				// On check si on attein pas les max de score
-				if (game->blueWin == game->redWin && game->redWin >= gameVar.sv_winLimit && gameVar.sv_winLimit > 0)
-				{
-					game->roundState = GAME_DRAW;
-					changeRoundState = true;
-				}
-				else if (game->blueWin >= gameVar.sv_winLimit && gameVar.sv_winLimit > 0)
-				{
-					game->roundState = GAME_BLUE_WIN;
-					changeRoundState = true;
-				}
-				else if (game->redWin >= gameVar.sv_winLimit && gameVar.sv_winLimit > 0)
-				{
-					game->roundState = GAME_RED_WIN;
-					changeRoundState = true;
-				}
-
-				// On check si le temps est �oul�(de la partie complete)
-				if (game->gameTimeLeft == 0 && gameVar.sv_gameTimeLimit > 0)
-				{
-					if (game->blueWin == game->redWin)
-					{
-						game->roundState = GAME_DRAW;
-						changeRoundState = true;
-					}
-					else if (game->blueWin > game->redWin)
-					{
-						game->roundState = GAME_BLUE_WIN;
-						changeRoundState = true;
-					}
-					else
-					{
-						game->roundState = GAME_RED_WIN;
-						changeRoundState = true;
-					}
-				}
-
-				// On check si la bomb n'explose pas!
-
-			}
-
-			if (changeRoundState)
+			game->roundState = game->mode().result(*game);
+			if (game->roundState != GAME_PLAYING)
 			{
 				if (gameVar.sv_report && (game->roundState == GAME_RED_WIN ||
 					game->roundState == GAME_BLUE_WIN || game->roundState == GAME_DRAW))
@@ -1117,8 +980,7 @@ void Server::update(float delay)
 			if (game)
 			{
 				//--- Run the auto balance au 2mins
-				if ((game->gameType == GAME_TYPE_TDM || game->gameType == GAME_TYPE_CTF) &&
-					gameVar.sv_autoBalance)
+				if (game->mode().teams() && gameVar.sv_autoBalance)
 				{
 					if (autoBalanceTimer == 0)
 					{
@@ -1168,53 +1030,8 @@ void Server::update(float delay)
 				}
 
 				//--- Run game type specific update
-				if (game->map && game->gameType == GAME_TYPE_DM)
-				{
-					//...
-				}
-				else if (game->map && game->gameType == GAME_TYPE_TDM)
-				{
-					//...
-				}
-				else if (game->map && game->gameType == GAME_TYPE_CTF)
-				{
-					updateCTF(delay);
-				}
-				else if (game->map && game->gameType == GAME_TYPE_SND)
-				{
-               // Every minute, new spawn-slots and respawn everyone
-               if (game->roundTimeLeft == 0)
-               {
-
-                  game->roundTimeLeft = gameVar.sv_roundTimeLimit;
-
-                  // Reset all spawn slots
-                  for (int j=0;j<MAX_PLAYER;++j)
-						{
-                     if (game->players[j])
-                        {
-                        game->players[j]->spawnSlot = -1;
-                        }
-                  }
-
-            // Reset all spawn slots
-                  for (int j=0;j<MAX_PLAYER;++j)
-						{
-                     if ( (game->players[j]) && (game->players[j]->teamID == PLAYER_TEAM_BLUE || game->players[j]->teamID == PLAYER_TEAM_RED))
-                        {
-                        net_svcl_player_hit playerHit;
-				            playerHit.damage = -100;
-                        playerHit.playerID = game->players[j]->playerID;
-				            playerHit.fromID = (char)game->players[j]->playerID;
-				            playerHit.weaponID = 0;
-				            playerHit.vel[0] = 0;
-				            playerHit.vel[1] = 0;
-				            playerHit.vel[2] = 1;
-				            bb_serverSend((char*)&playerHit,sizeof(net_svcl_player_hit),NET_SVCL_PLAYER_HIT,0);
-                        }                        
-                  }
-               }               
-				}
+				if (game->map)
+					game->mode().update(*this, delay);
 			}
 		}
 

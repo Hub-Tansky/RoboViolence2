@@ -3,7 +3,7 @@
 The game: client, listen server, dedicated server and map editor from one codebase. `CONSOLE` selects the headless server (`bv2dedicated`); `bv2` is the client.
 
 - **Entry:** `src/main.cpp`; top-level loop in `src/Scene.cpp`, hosting in `src/SceneNet.cpp`.
-- **Simulation:** `Game.cpp` (shared state), `Server*.cpp` (authoritative), `Client*.cpp`, `Player*.cpp`, `Map*.cpp`, `Weapon.cpp`.
+- **Simulation:** `Game.cpp` (shared state), `GameMode.cpp` (the rules of each mode), `Server*.cpp` (authoritative), `Client*.cpp`, `Player*.cpp`, `Map*.cpp`, `Weapon.cpp`.
 - **Wire format:** See [Protocol](#protocol).
 - **Variables:** `GameVar.cpp` registers `sv_*` and `cl_*` variables via `dksvarRegister`. Server variables are sent to clients.
 - **Depends on:** `babonet`, `dko`, `zeven_core` (`zeven_client` for `bv2`), SQLite, libcurl (`BV2_WITH_HTTP`).
@@ -26,7 +26,7 @@ The game: client, listen server, dedicated server and map editor from one codeba
 
 ## Protocol
 
-- Legacy messages use raw structs from `src/netPacket.h`. Positions use `short` scaled by 100 and velocities use `char` scaled by 10. Bump `GAME_VERSION_SV/CL` in `Server.h` and `Client.h` when a struct layout changes. Keep retired message IDs reserved.
+- Legacy messages use raw structs from `src/netPacket.h`. Value scales: [docs/protocol.md](../docs/protocol.md#values). Bump `GAME_VERSION_SV/CL` in `Server.h` and `Client.h` when a struct layout changes. Keep retired message IDs reserved.
 - Validate new message types in `Server::checkPacket` (`ServerRecv.cpp`) and `checkServerPacket` (`ClientRecv.cpp`) before dispatch; each new message type needs an entry in `clientRules` or `serverRules` (`src/PacketCheck.cpp`). Check exact message size (text: at least one byte), sender slot, index ranges and string termination. Pass wire text as data to `CString`, for example `CString("%s", text)`. [ADR 0021](../docs/decisions/0021-cstring-one-argument-is-text.md)
-- For each new or changed message, add field-by-field reading and writing, a sample in `tests/corpus/` and a line in the Network row of [ARCHITECTURE.md](../ARCHITECTURE.md). Send IDs in place of file names or paths. [ADR 0062](../docs/decisions/0062-asset-packs-mode-modules-client-independent-server.md)
+- For each new or changed message, add field-by-field reading and writing, a sample in `tests/corpus/`, and run `python3 tools/protocol-doc.py` to update [docs/protocol.md](../docs/protocol.md). Send IDs in place of file names or paths. [ADR 0062](../docs/decisions/0062-asset-packs-mode-modules-client-independent-server.md)
 - `playerID` is a slot (0–31). Pass the connection's `babonetID` to `bb_serverSend`. A destination of 0 broadcasts.

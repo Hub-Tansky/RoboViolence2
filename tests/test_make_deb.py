@@ -53,8 +53,8 @@ for line in dpkg_deb("-c", deb).splitlines():  # "-rwxr-xr-x root/root 1234 2026
     entries[fields[5].removeprefix(".")] = (fields[0], fields[1])
 for path, mode in (("/usr/games/bv2", "-rwxr-xr-x"), ("/usr/games/bv2dedicated", "-rwxr-xr-x"),
                    ("/usr/share/bv2/main/LaunchScript/CTF.cfg", "-rw-r--r--"),
-                   ("/usr/share/applications/roboviolence2.desktop", "-rw-r--r--"),
-                   ("/usr/share/icons/hicolor/128x128/apps/roboviolence2.png", "-rw-r--r--"),
+                   ("/usr/share/applications/com.roboviolence.RoboViolence2.desktop", "-rw-r--r--"),
+                   ("/usr/share/icons/hicolor/128x128/apps/com.roboviolence.RoboViolence2.png", "-rw-r--r--"),
                    ("/usr/share/doc/roboviolence2/copyright", "-rw-r--r--"),
                    ("/usr/share/doc/roboviolence2/NOTICE.txt", "-rw-r--r--"),
                    ("/usr/share/doc/roboviolence2/LICENSE.txt", "-rw-r--r--"),
@@ -83,7 +83,7 @@ check(all(p in depends for p in ("libc6", "libgl1", "curl")) and "unzip" not in 
 
 unpacked = scratch / "unpacked"
 dpkg_deb("-x", deb, unpacked)
-desktop = (unpacked / "usr/share/applications/roboviolence2.desktop").read_text()
+desktop = (unpacked / "usr/share/applications/com.roboviolence.RoboViolence2.desktop").read_text()
 check("\nExec=/usr/games/bv2\n" in desktop, ".desktop does not start /usr/games/bv2")
 
 if failures:

@@ -216,7 +216,7 @@ namespace bots
 
 		bool canDamage(int gameType, int shooterTeam, int targetTeam)
 		{
-			if (gameType == GAME_TYPE_DM || gameType == GAME_TYPE_SND)
+			if (!gameMode(gameType).teams())
 				return true;
 			return shooterTeam != targetTeam && (shooterTeam == PLAYER_TEAM_BLUE || shooterTeam == PLAYER_TEAM_RED);
 		}
@@ -799,7 +799,7 @@ namespace bots
 		}
 		if (!w.map)
 			return w;
-		w.ctf = game.gameType == GAME_TYPE_CTF && w.map->flagPodPos[0] != w.map->flagPodPos[1];
+		w.ctf = game.mode().flags() && w.map->flagPodPos[0] != w.map->flagPodPos[1];
 		for (int f = 0; f < 2; ++f)
 		{
 			w.flagState[f] = w.map->flagState[f];
