@@ -438,7 +438,7 @@ public:
 	unsigned int font;
 
 	// Les textures pour dessiner sur la minimap
-	
+
 	// Render stats
 	bool showStats;
 	bool forceStats; // scoreboard console command
