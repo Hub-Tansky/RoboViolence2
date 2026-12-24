@@ -438,8 +438,6 @@ public:
 	unsigned int font;
 
 	// Les textures pour dessiner sur la minimap
-	unsigned int tex_miniMapAllied;
-	unsigned int tex_miniMapEnemy;
 	
 	// Render stats
 	bool showStats;

@@ -30,15 +30,12 @@ models/Sniper	models/Sniper.DKO	model	DKO v2, 1 mesh, 1 material	Robo Violence 2
 textures/BaboHalo	textures/BaboHalo.tga	texture	TGA 128×128×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
 textures/BaboShadow	textures/BaboShadow.tga	texture	TGA 32×32×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
 textures/BlueFlag	textures/BlueFlag.tga	texture	TGA 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/BombMark	textures/BombMark.tga	texture	TGA 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
 textures/CartridgeIcon	textures/CartridgeIcon.tga	texture	TGA 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
 textures/Cross01	textures/Cross01.tga	texture	TGA 32×32×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
 textures/CrossHit	textures/CrossHit.tga	texture	TGA 32×32×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
 textures/ExplosionMark	textures/ExplosionMark.tga	texture	TGA 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
 textures/GrenadeIcon	textures/GrenadeIcon.tga	texture	TGA 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
 textures/MenuCursor	textures/MenuCursor.tga	texture	TGA 32×32×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/MiniMapAllied	textures/MiniMapAllied.tga	texture	TGA 16×16×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/MiniMapEnemy	textures/MiniMapEnemy.tga	texture	TGA 16×16×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
 textures/RedFlag	textures/RedFlag.tga	texture	TGA 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
 textures/Smoke1	textures/Smoke1.tga	texture	TGA 128×128×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
 textures/Smoke2	textures/Smoke2.tga	texture	TGA 128×128×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder

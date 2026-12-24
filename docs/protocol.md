@@ -31,7 +31,7 @@ The server drops a message of the wrong size or unknown id, and replaces the `pl
 | `int16` positions, `p1`, `p2`, `mousePos` | map units times 100, except `p2` below; times 10 in `NET_SVCL_PLAYER_SPAWN` and `NET_SVCL_CREATE_MINIBOT` |
 | `p2` in `NET_CLSV_PLAYER_SHOOT` | unit direction of the shot times 100; in `NET_SVCL_PLAYER_SHOOT` it is the end point |
 | `uint8` position in `NET_SVCL_PLAY_SOUND` | whole map units |
-| `redDecal`, `greenDecal`, `blueDecal` | the ball's three colours, each RGB from 0 to 255 |
+| `redDecal`, `greenDecal`, `blueDecal` | the player's three colours, each RGB from 0 to 255; the ball shows only `redDecal` (ADR ROBO-285) |
 | `camPosZ` | camera height in whole map units, normally 7; the server may kick for 9 or more without a sniper rifle |
 | `vel` | signed bytes, units per second times 10. For a rocket, grenade or molotov in `NET_CLSV_SVCL_PLAYER_PROJECTILE`, the launch direction times 10; the receiver multiplies it by 2.5, 5 or 6, then adds 5 (grenade) or 2 (molotov) upwards. Projectiles sent at join carry their current velocity |
 | `projectileType` | `PROJECTILE_*` in `game/src/Weapon.h`; it identifies the projectile |
