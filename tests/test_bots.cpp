@@ -13,7 +13,9 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <fstream>
+#include <random>
 #include <vector>
 #include <string>
 
@@ -37,6 +39,143 @@ namespace
 			if (game().players[i] && game().players[i]->isBot && game().players[i]->teamID == team)
 				++n;
 		return n;
+	}
+
+	// Where a bot of `team` is after 5 s from `from`, moved as Bot::update moves it, while others stand still: two
+	// teammates at `mates`, or an enemy at `enemy`, which a hurt bot runs from
+	bots::V2 walk(int team, bots::Role role, bots::V2 from, const bots::V2* mates, const bots::V2* enemy = 0)
+	{
+		bots::World w = bots::buildWorld(game());
+		const int own = team == PLAYER_TEAM_BLUE ? 0 : 1;
+		auto place = [&](int i, bots::V2 p)
+		{ w.pos[i].set(p.x, p.y, 0.25f); };
+		int slot = -1, matesLeft = mates ? 2 : 0, enemiesLeft = enemy ? 1 : 0;
+		for (int i = 0; i < MAX_PLAYER; ++i)
+		{
+			w.alive[i] = false;
+			if (!w.isBot[i])
+				continue;
+			if (w.team[i] == team && slot < 0)
+				slot = i;
+			else if (w.team[i] == team && matesLeft > 0)
+				place(i, mates[--matesLeft]);
+			else if (w.team[i] != team && enemiesLeft > 0)
+				place(i, enemy[--enemiesLeft]);
+			else
+				continue;
+			w.alive[i] = true;
+		}
+		CHECK(slot >= 0 && matesLeft == 0 && enemiesLeft == 0);
+		if (slot < 0)
+			return from;
+		w.flagState[own] = -2;
+		w.flagState[1 - own] = role == bots::CARRIER ? slot : -2;
+		w.roles[own][slot] = role;
+		w.defendPressure[own] = false;
+		Player& self = *game().players[slot];
+		const float life = self.life;
+		self.life = enemy ? 0.2f : 1.0f;
+		bots::Brain brain;
+		CoordFrame cf;
+		cf.position.set(from.x, from.y, 0.25f);
+		const float dt = 1 / 30.0f;
+		for (int frame = 0; frame < 5 * 30; ++frame)
+		{
+			w.pos[slot] = cf.position;
+			const bots::Action act = bots::think(brain, w, slot, cf.position, self, dt);
+			CoordFrame last;
+			last = cf;
+			cf.vel.set(act.velocity.x, act.velocity.y, 0);
+			cf.position += cf.vel * dt;
+			game().map->performCollision(last, cf, 0.25f);
+			game().map->collisionClip(cf, 0.25f);
+		}
+		self.life = life;
+		return {cf.position[0], cf.position[1]};
+	}
+
+	float apart(bots::V2 a, bots::V2 b)
+	{
+		return std::hypot(a.x - b.x, a.y - b.y);
+	}
+
+	// Defenders and carriers get past two teammates standing beside them, from random spots of the map
+	void passTeammates(const char* name, int tries)
+	{
+		console->sendCommand(CString("changemap %s", name));
+		harness::tick(30 * 12); // the server changes map 10 s after the command
+		CHECK(game().map && game().map->mapName == name);
+		Map& map = *game().map;
+		std::mt19937 random(1);
+		auto in = [&](float lo, float hi)
+		{ return lo + (hi - lo) * (random() % 1000) / 1000.0f; };
+		auto open = [&](bots::V2 p)
+		{ return apart(bots::resolveGoal(map, p), p) == 0; };
+		int walks = 0, stuck = 0;
+		for (int i = 0; i < tries; ++i)
+		{
+			const int team = (int)(random() % 2);
+			const bots::Role role = random() % 2 ? bots::CARRIER : bots::DEFENDER;
+			bots::V2 from, mates[2];
+			from.x = in(1, map.size[0] - 1.0f);
+			from.y = in(1, map.size[1] - 1.0f);
+			for (bots::V2& m : mates)
+			{
+				m.x = from.x + in(-0.8f, 0.8f);
+				m.y = from.y + in(-0.8f, 0.8f);
+			}
+			const CVector3f& pod = map.flagPodPos[team == PLAYER_TEAM_BLUE ? 0 : 1];
+			if (!open(from) || !open(mates[0]) || !open(mates[1]) || apart(from, {pod[0], pod[1]}) < 7)
+				continue;
+			++walks;
+			if (apart(walk(team, role, from, mates), from) < 1)
+			{
+				++stuck;
+				std::printf("stuck: %s team %d %s at %.2f,%.2f teammates %.2f,%.2f %.2f,%.2f\n", name, team, bots::roleName(role), from.x, from.y,
+							mates[0].x, mates[0].y, mates[1].x, mates[1].y);
+			}
+		}
+		std::printf("%s: %d of %d bots stuck beside teammates\n", name, stuck, walks);
+		CHECK(walks > tries / 4 && stuck <= walks / 500); // 1 in 3300 of 26,506 spots, 1 in 46 without the cap
+	}
+
+	// A hurt bot that sees an enemy goes out of its sight, from random spots of the current map
+	void takeCover(int tries)
+	{
+		Map& map = *game().map;
+		std::mt19937 random(1);
+		auto in = [&](float lo, float hi)
+		{ return lo + (hi - lo) * (random() % 1000) / 1000.0f; };
+		auto open = [&](bots::V2 p)
+		{ return apart(bots::resolveGoal(map, p), p) == 0; };
+		auto sees = [&](bots::V2 a, bots::V2 b)
+		{ return bots::canSee(map, CVector3f(a.x, a.y, 0.25f), CVector3f(b.x, b.y, 0.25f), bots::tuning.aimRange); };
+		int walks = 0, seen = 0;
+		for (int i = 0; i < tries; ++i)
+		{
+			bots::V2 from, enemy;
+			from.x = in(1, map.size[0] - 1.0f);
+			from.y = in(1, map.size[1] - 1.0f);
+			enemy.x = from.x + in(-8, 8);
+			enemy.y = from.y + in(-8, 8);
+			if (!open(from) || !open(enemy) || !sees(from, enemy))
+				continue;
+			++walks;
+			seen += sees(walk(PLAYER_TEAM_RED, bots::DEFENDER, from, 0, &enemy), enemy);
+		}
+		std::printf("%d of %d hurt bots still in the enemy's sight\n", seen, walks);
+		CHECK(walks > tries / 10 && seen < walks / 2); // 36%, or 82% when a bot flips between cover and fighting
+	}
+
+	// Bots stood still for up to 331 s in bot_sim matches (ROBO-338)
+	void movesOn()
+	{
+		passTeammates("RuinDome", 3000);
+		// A flag dropped against a wall: a bot goes to it, not to the tile's centre, which is out of the 0.25 return radius
+		const bots::V2 flag{20.31f, 14.29f}; // 14.30 is as close as a player gets, sent in whole centimetres
+		CHECK(apart(bots::navigateToward(*game().map, {20.5f, 14.5f}, flag), flag) == 0);
+		passTeammates("ThunderWorld", 3000);
+		takeCover(3000);
 	}
 
 	void rosterRules()
@@ -233,6 +372,16 @@ int main(int, char** argv)
 	for (int i = 0; i < MAX_PLAYER; ++i)
 		if (Player* p = game().players[i])
 			CHECK(p->userID == 0);
+
+	movesOn();
+
+	// A new map keeps the random sequence: seeding from the clock there made bot_sim differ from run to run (ROBO-338)
+	std::srand(1);
+	game().createMap();
+	const int first = std::rand();
+	std::srand(2);
+	game().createMap();
+	CHECK(std::rand() != first);
 
 	// Bots stay through a map change, and play deathmatch (the server rebalances them into one team)
 	console->sendCommand("set sv_gameType 0");

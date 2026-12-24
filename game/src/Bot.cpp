@@ -21,6 +21,8 @@ namespace bots
 	namespace
 	{
 		const float PLAYER_RADIUS = 0.25f;
+		// A goal fits a player when this does: positions travel in whole centimetres, so one against a wall reads 0.01 closer
+		const float GOAL_RADIUS = PLAYER_RADIUS - 0.01f;
 		const float PI_F = 3.14159265f;
 
 		float len(float x, float y)
@@ -698,10 +700,11 @@ namespace bots
 		return dist(rayEnd(map, a, b), a) + 1e-3f >= d;
 	}
 
-	// A goal on a wall moves to the nearest tile centre a player fits on
+	// A goal on a wall moves to the nearest tile centre a player fits on. A flag dropped against a wall stays the goal: its
+	// tile's centre can be out of the 0.25 return radius, and the recoverers waited there for good (ROBO-338, RuinDome)
 	V2 resolveGoal(Map& map, V2 goal)
 	{
-		if (hasClearance(map, goal, 0.30f))
+		if (hasClearance(map, goal, GOAL_RADIUS))
 			return goal;
 		const int gx = (int)std::floor(goal.x), gy = (int)std::floor(goal.y);
 		const int maxR = std::max(map.size[0], map.size[1]);
@@ -939,11 +942,14 @@ namespace bots
 				{
 					const CVector3f& t = w.pos[combat];
 					if (!findCoverGoal(map, myPos, t, b.goal))
+					{
 						b.goal = {myPos[0] * 2 - t[0], myPos[1] * 2 - t[1]};
-					// Cornered (the escape lands on this spot): fight back instead of standing still. Not in bots.rs,
-					// whose maps rarely corner a bot; the walled placeholder arenas do.
-					if (dist(resolveGoal(map, b.goal), xy(myPos)) < 1.0f)
-						b.goal = flankGoal(slot, myPos, t, weaponID);
+						// Cornered (the escape lands on this spot): fight back instead of standing still. Not in bots.rs,
+						// whose maps rarely corner a bot; the walled placeholder arenas do. Cover close by is no corner: a bot
+						// 1 tile from it took cover and fought back in turn, on one spot (ROBO-338, ThunderWorld)
+						if (dist(resolveGoal(map, b.goal), xy(myPos)) < 1.0f)
+							b.goal = flankGoal(slot, myPos, t, weaponID);
+					}
 				}
 				else
 					b.goal = wanderGoal(b.wanderAngle + PI_F, myPos);
@@ -1026,7 +1032,7 @@ namespace bots
 		// A goal on a wall resolves to the nearest open tile; two tiles on opposite sides of the wall can tie, and a goal
 		// that moves a little swaps them every frame (ROBO-332, DirtyTroll). Keep the last one while it is nearly as close.
 		if (b.hasNavGoal && dist(navGoal, b.goal) > 0.001f && dist(b.navGoal, b.goal) <= dist(navGoal, b.goal) + tuning.resolvedGoalSlack &&
-			hasClearance(map, b.navGoal, 0.30f))
+			hasClearance(map, b.navGoal, GOAL_RADIUS))
 			navGoal = b.navGoal;
 		const V2 me = xy(myPos);
 		b.navWaypointTime = std::max(0.0f, b.navWaypointTime - dt);
@@ -1148,6 +1154,14 @@ namespace bots
 			sepWeight = 0; // reach the flag
 		if (carrying)
 			sepWeight = dist(me, w.flagPod[own]) <= tuning.carrierDirectCapture ? 0 : 1.8f;
+		// Players don't collide, so a push may bend the way but not cancel it. An uncapped one held a carrier behind its own
+		// escorts (ThunderWorld, 76 s) and a defender on a wall corner beside waiting teammates (RuinDome, 331 s; ROBO-338)
+		if (!atGoal)
+		{
+			const float push = len(sep.x, sep.y) * sepWeight, most = len(dx, dy) * tuning.separationShare;
+			if (push > most)
+				sepWeight *= most / push;
+		}
 		dx += sep.x * sepWeight;
 		dy += sep.y * sepWeight;
 		if (combat >= 0 && !carrying && !escorting)
