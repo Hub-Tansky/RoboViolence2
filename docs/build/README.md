@@ -83,7 +83,7 @@ gh api repos/Hub-Tansky/RoboViolence2/rulesets/24412532 --jq '.rules[] | select(
 Not required:
 
 - `codeql`, `clang-tidy`.
-- `lint`: ruff, shellcheck and actionlint on the changed lines of a PR or push. Run locally with `pre-commit run lint-changed-lines --from-ref origin/main --to-ref HEAD`. The owner makes it a required check once it has been green on 5 PRs (ROBO-351).
+- `lint`: ruff, shellcheck and actionlint on the changed lines of a PR or push. Run locally with `pre-commit run lint-changed-lines --from-ref origin/main --to-ref HEAD`. Required since 2026-12-24 (ROBO-351).
 - `package-check`: Linux package in a clean `ubuntu:24.04`.
 - `package-smoke`: Windows and macOS packages (macOS only where `build` builds it, ADR ROBO-268): server, master, and client for 10 s; Mesa llvmpipe on Windows.
 - `containers`: server images and the compose example; pushes `:<sha>` and `:latest` to GHCR from `main`, `:<sha>` only from `release/**` ([ADR 0061](../decisions/0061-release-branch-for-production-hotfixes.md)).
