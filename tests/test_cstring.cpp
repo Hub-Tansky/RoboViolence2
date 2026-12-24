@@ -20,6 +20,9 @@ int main()
 	check(std::strcmp(CString(ptr).s, "%s%n%x") == 0, "char*, direct");
 	check(std::strcmp(CString("100%").s, "100%") == 0, "literal");
 	check(std::strcmp(CString((const char *)0).s, "") == 0, "null is empty");
+	CString assigned("x");
+	assigned = (const char*)0;
+	check(std::strcmp(assigned.s, "") == 0, "assigned null is empty");
 	check(std::strcmp(CString("%i-%s", 7, "x").s, "7-x") == 0, "two or more arguments format");
 	check(std::strcmp(CString("%s", wire).s, "%s%n%x") == 0, "%s keeps the text");
 
