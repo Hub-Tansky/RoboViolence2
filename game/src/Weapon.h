@@ -43,6 +43,16 @@ class Player;
 #define PROJECTILE_NONE 10
 #define PROJECTILE_PHOTON 11
 
+// A row of content/weapons.tsv, its columns in this order
+struct WeaponData
+{
+	int weaponID;
+	float fireDelay, damage, spread;
+	int shots;
+	float recoil, startSpread;
+	int projectileType;
+};
+
 #ifndef CONSOLE
 struct NuzzleFlash
 {
@@ -156,7 +166,7 @@ public:
 
 public:
 	// Constructeur
-	Weapon(CString pDkoId, CString pSoundId, float pFireDelay, CString pWeaponName, float pDamage, float pImp, int pNbShot, float pReculVel, float pStartImp, int pWeaponID, int pProjectileType);
+	Weapon(CString pDkoId, CString pSoundId, CString pWeaponName, const WeaponData& data);
 	Weapon(Weapon * pWeapon);
 
 	// Destructeur

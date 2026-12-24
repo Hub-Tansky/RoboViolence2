@@ -16,6 +16,7 @@
 	BaboViolent 2 source code. If not, see http://www.gnu.org/licenses/.
 */
 
+#include "GameData.h"
 #include "AssetRegistry.h"
 #include "Lang.h"
 #include "ServerText.h"
@@ -1173,8 +1174,9 @@ void Client::recvPacket(char * wire, int size, int typeID)
 				switch (pickupItem.itemType)
 				{
 				case ITEM_LIFE_PACK:
-					game->players[pickupItem.playerID]->life += .5f;
-					if (game->players[pickupItem.playerID]->life > 1) game->players[pickupItem.playerID]->life = 1;
+					game->players[pickupItem.playerID]->life += projectileData::LIFE_PACK.gives;
+					if (game->players[pickupItem.playerID]->life > projectileData::LIFE_PACK.most)
+						game->players[pickupItem.playerID]->life = projectileData::LIFE_PACK.most;
 					if (game->players[pickupItem.playerID] == game->thisPlayer)
 					{
 						dksPlaySound(gameVar.sfx_lifePack, -1, 255);
@@ -1188,8 +1190,9 @@ void Client::recvPacket(char * wire, int size, int typeID)
 					}
 					break;
 				case ITEM_GRENADE:
-					game->players[pickupItem.playerID]->nbGrenadeLeft++;
-					if (game->players[pickupItem.playerID]->nbGrenadeLeft > 3) game->players[pickupItem.playerID]->nbGrenadeLeft = 3;
+					game->players[pickupItem.playerID]->nbGrenadeLeft += (int)projectileData::DROPED_GRENADE.gives;
+					if (game->players[pickupItem.playerID]->nbGrenadeLeft > projectileData::DROPED_GRENADE.most)
+						game->players[pickupItem.playerID]->nbGrenadeLeft = (int)projectileData::DROPED_GRENADE.most;
 					if (game->players[pickupItem.playerID] == game->thisPlayer)
 					{
 						dksPlaySound(gameVar.sfx_equip, -1, 255);

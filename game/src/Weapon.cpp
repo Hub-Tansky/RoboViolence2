@@ -32,7 +32,7 @@ extern Scene * scene;
 //
 // Constructeur
 //
-Weapon::Weapon(CString pDkoId, CString pSoundId, float pFireDelay, CString pWeaponName, float pDamage, float pImp, int pNbShot, float pReculVel, float pStartImp, int pWeaponID, int pProjectileType)
+Weapon::Weapon(CString pDkoId, CString pSoundId, CString pWeaponName, const WeaponData& data)
 {
 	currentFireDelay = 0;
 	charge = 0;
@@ -47,20 +47,20 @@ Weapon::Weapon(CString pDkoId, CString pSoundId, float pFireDelay, CString pWeap
 	fullReload = true;
 	weaponName = pWeaponName;
 
-	fireDelay = pFireDelay;
+	fireDelay = data.fireDelay;
 	currentFireDelay = 0; // On est ready à tirer au début
 
 #ifndef CONSOLE
 	dkoId = pDkoId;
 	soundId = pSoundId;
 #endif
-	damage = pDamage;
-	impressision = pImp;
-	nbShot = pNbShot;
-	reculVel = pReculVel;
-	startImp = pStartImp;
-	weaponID = pWeaponID;
-	projectileType = pProjectileType;
+	damage = data.damage;
+	impressision = data.spread;
+	nbShot = data.shots;
+	reculVel = data.recoil;
+	startImp = data.startSpread;
+	weaponID = data.weaponID;
+	projectileType = data.projectileType;
 
 	/* Maybe PM/cnik can do this later, current problems are:
 		- doesn't work for projectile weps like zook

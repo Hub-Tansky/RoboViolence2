@@ -17,6 +17,7 @@
 */
 
 #include "Game.h"
+#include "GameData.h"
 #include "Scene.h"
 #include "Console.h"
 
@@ -73,7 +74,7 @@ Projectile::Projectile(CVector3f & position, CVector3f & vel, char pFromID, int 
 #ifndef CONSOLE
 			rotateVel = 360;
 #endif
-			duration = 10; // 10 sec
+			duration = projectileData::ROCKET.duration;
 			// On calcul l'angle que la rocket devrait avoir (dépendanment de sa vel, qui est l'Orientation)
 			CVector3f dirVect = vel;
 			dirVect[2] = 0; // L'orientation est juste en Z
@@ -83,7 +84,7 @@ Projectile::Projectile(CVector3f & position, CVector3f & vel, char pFromID, int 
 			currentCF.angle = acosf(dotWithY)*TO_DEGREE;
 			if (dotWithX > 0) currentCF.angle = -currentCF.angle;
 			// La rocket démarre plus vite
-			currentCF.vel *= 2.5f;
+			currentCF.vel *= projectileData::ROCKET.speed;
 #ifndef CONSOLE
 			if (remoteEntity)
 			{
@@ -161,10 +162,10 @@ Projectile::Projectile(CVector3f & position, CVector3f & vel, char pFromID, int 
 #ifndef CONSOLE
 			rotateVel = 360;
 #endif
-			duration = 2;
+			duration = projectileData::GRENADE.duration;
 			// La grenade démarre plus vite
-			currentCF.vel *= 5;
-			currentCF.vel[2] += 5; // Pas trop apique, on veut pogner les murs
+			currentCF.vel *= projectileData::GRENADE.speed;
+			currentCF.vel[2] += projectileData::GRENADE.lift; // Pas trop apique, on veut pogner les murs
 			break;
 		}
 	case PROJECTILE_COCKTAIL_MOLOTOV:
@@ -172,9 +173,9 @@ Projectile::Projectile(CVector3f & position, CVector3f & vel, char pFromID, int 
 #ifndef CONSOLE
 			rotateVel = 360;
 #endif
-			duration = 10;
-			currentCF.vel *= 6;
-			currentCF.vel[2] += 2;
+			duration = projectileData::COCKTAIL_MOLOTOV.duration;
+			currentCF.vel *= projectileData::COCKTAIL_MOLOTOV.speed;
+			currentCF.vel[2] += projectileData::COCKTAIL_MOLOTOV.lift;
 			break;
 		}
 	case PROJECTILE_LIFE_PACK:
@@ -185,7 +186,7 @@ Projectile::Projectile(CVector3f & position, CVector3f & vel, char pFromID, int 
 		//	currentCF.vel.set(0,0,1);
 		//	currentCF.vel = rotateAboutAxis(currentCF.vel, rand(-45.0f, 45.0f), CVector3f(1,0,0));
 		//	currentCF.vel = rotateAboutAxis(currentCF.vel, rand(-0.0f, 360.0f), CVector3f(0,0,1)) * 3;
-			duration = 20;
+			duration = projectileData::LIFE_PACK.duration;
 			break;
 		}
 	case PROJECTILE_DROPED_WEAPON:
@@ -196,7 +197,7 @@ Projectile::Projectile(CVector3f & position, CVector3f & vel, char pFromID, int 
 		//	currentCF.vel.set(0,0,1);
 		//	currentCF.vel = rotateAboutAxis(currentCF.vel, rand(-45.0f, 45.0f), CVector3f(1,0,0));
 		//	currentCF.vel = rotateAboutAxis(currentCF.vel, rand(-0.0f, 360.0f), CVector3f(0,0,1)) * 3;
-			duration = 30;
+			duration = projectileData::DROPED_WEAPON.duration;
 			break;
 		}
 	case PROJECTILE_DROPED_GRENADE:
@@ -207,7 +208,7 @@ Projectile::Projectile(CVector3f & position, CVector3f & vel, char pFromID, int 
 		//	currentCF.vel.set(0,0,1);
 		//	currentCF.vel = rotateAboutAxis(currentCF.vel, rand(-45.0f, 45.0f), CVector3f(1,0,0));
 		//	currentCF.vel = rotateAboutAxis(currentCF.vel, rand(-0.0f, 360.0f), CVector3f(0,0,1)) * 3;
-			duration = 25;
+			duration = projectileData::DROPED_GRENADE.duration;
 			break;
 		}
 	case PROJECTILE_FLAME:
@@ -215,7 +216,7 @@ Projectile::Projectile(CVector3f & position, CVector3f & vel, char pFromID, int 
 #ifndef CONSOLE
 			rotateVel = 0;
 #endif
-			duration = 10;
+			duration = projectileData::FLAME.duration;
 			break;
 		}
 	case PROJECTILE_GIB:
@@ -550,7 +551,7 @@ void Projectile::update(float delay, Map* map)
 					damageTime = 0;
 					if (scene->server) 
 					{
-						scene->server->game->radiusHit(currentCF.position, .5f, fromID, WEAPON_COCKTAIL_MOLOTOV);
+						scene->server->game->radiusHit(currentCF.position, projectileData::FLAME.radius, fromID, WEAPON_COCKTAIL_MOLOTOV);
 					}
 				}
 			}
@@ -664,7 +665,8 @@ void Projectile::update(float delay, Map* map)
 					explosion.normal[2] = 1;
 					explosion.radius = 1.5f;
 					bb_serverSend((char*)&explosion, sizeof(net_svcl_explosion), NET_SVCL_EXPLOSION, 0);
-					if (scene->server) scene->server->game->radiusHit(currentCF.position, 3, fromID, WEAPON_GRENADE);
+					if (scene->server)
+						scene->server->game->radiusHit(currentCF.position, projectileData::GRENADE.radius, fromID, WEAPON_GRENADE);
 
 					// On spawn du feu
 				/*	net_clsv_svcl_player_projectile playerProjectile;
@@ -708,7 +710,7 @@ void Projectile::update(float delay, Map* map)
 		}
 
 		// On check les collisions
-		float zookaRadius = 3.0;
+		float zookaRadius = projectileData::ROCKET.radius;
 		if (gameVar.sv_zookaRemoteDet && gameVar.sv_serverType == SERVER_TYPE_PRO)
 			zookaRadius = gameVar.sv_zookaRadius;
 		if (gameVar.sv_serverType == SERVER_TYPE_PRO) // R3: was an assignment that switched every game to Pro (ADR 0013)
@@ -717,7 +719,7 @@ void Projectile::update(float delay, Map* map)
 		}
 		else
 		{
-			gameVar.weapons[WEAPON_BAZOOKA]->damage = 0.75f;
+			gameVar.weapons[WEAPON_BAZOOKA]->damage = weaponData::BAZOOKA.damage;
 		}
 		if (map && projectileType == PROJECTILE_ROCKET && !remoteEntity && !needToBeDeleted)
 		{
@@ -928,8 +930,9 @@ void Projectile::update(float delay, Map* map)
 			if (playerInRadius)
 			{
 				// On lui donne de la vie yééé
-				playerInRadius->life += .5f;
-				if (playerInRadius->life > 1) playerInRadius->life = 1;
+				playerInRadius->life += projectileData::LIFE_PACK.gives;
+				if (playerInRadius->life > projectileData::LIFE_PACK.most)
+					playerInRadius->life = projectileData::LIFE_PACK.most;
 				needToBeDeleted = true;
 				net_svcl_pickup_item pickupItem;
 				pickupItem.playerID = playerInRadius->playerID;
@@ -948,8 +951,9 @@ void Projectile::update(float delay, Map* map)
 			if (playerInRadius)
 			{
 				// On lui donne la grenade
-				playerInRadius->nbGrenadeLeft += 1;
-				if (playerInRadius->nbGrenadeLeft > 3) playerInRadius->nbGrenadeLeft = 3;
+				playerInRadius->nbGrenadeLeft += (int)projectileData::DROPED_GRENADE.gives;
+				if (playerInRadius->nbGrenadeLeft > projectileData::DROPED_GRENADE.most)
+					playerInRadius->nbGrenadeLeft = (int)projectileData::DROPED_GRENADE.most;
 				needToBeDeleted = true;
 				net_svcl_pickup_item pickupItem;
 				pickupItem.playerID = playerInRadius->playerID;
