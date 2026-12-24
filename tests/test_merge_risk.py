@@ -83,8 +83,8 @@ try:
     open(os.path.join(repo, "packaging", "\u00e9.txt"), "w").write("a\n")
     git("add", "-A"); git("commit", "-q", "-m", "non-ASCII name")
     got = risk.tier_line("main", "pr2", "", cwd=repo)
-    if not got.startswith("Tier: HIGH (packaging/"):
-        print(f"FAIL non-ASCII risk path: expected HIGH, got {ascii(got)}")
+    if not got.startswith("Tier: HIGH (packaging/") or not got.isascii():
+        print(f"FAIL non-ASCII risk path: expected HIGH in ASCII, got {ascii(got)}")
         failures += 1
 finally:
     shutil.rmtree(repo, ignore_errors=True)

@@ -72,7 +72,8 @@ def tier_line(base, head="HEAD", body="", cwd=None):
         tier, reason = classify(changed, added, diff_text, body)
     except Exception as e:  # noqa: BLE001: any failure is HIGH by rule
         tier, reason = "HIGH", f"merge-risk error: {type(e).__name__}"
-    return f"Tier: {tier} ({reason})"
+    # ASCII on one line, whatever a file name holds: every console can print it, and the Owner brief quotes it
+    return f"Tier: {tier} ({reason.encode('unicode_escape').decode('ascii')})"
 
 
 def main(argv):
