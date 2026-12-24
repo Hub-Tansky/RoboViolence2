@@ -161,3 +161,4 @@ What we do, in one or two sentences.
 | [ROBO-378](ROBO-378-linux-app-id-com-roboviolence.md) | Use `com.roboviolence.RoboViolence2` as the Linux app ID | Accepted |
 | [ROBO-374](ROBO-374-weapon-numbers-in-tables-compiled-in.md) | Weapon, projectile and pickup numbers live in two tables, compiled in | Accepted |
 | [ROBO-379](ROBO-379-system-libsodium-without-vcpkg.md) | Use the system libsodium when vcpkg's package is missing | Accepted |
+| [ROBO-193](ROBO-193-osv-ignore-list.md) | osv-vcpkg skips reviewed findings until a review date | Accepted |
