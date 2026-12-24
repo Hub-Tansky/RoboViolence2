@@ -33,13 +33,14 @@ The server drops a message of the wrong size or unknown id, and replaces the `pl
 | `uint8` position in `NET_SVCL_PLAY_SOUND` | whole map units |
 | `redDecal`, `greenDecal`, `blueDecal` | the ball's three colours, each RGB from 0 to 255 |
 | `camPosZ` | camera height in whole map units, normally 7; the server may kick for 9 or more without a sniper rifle |
-| `vel` | signed bytes, units per second times 10. For a rocket, grenade or molotov in `NET_CLSV_SVCL_PLAYER_PROJECTILE`, the launch direction times 10: the receiver adds the speed |
-| `damage` in `NET_SVCL_PLAYER_HIT` | the player's remaining life, 0 or less is dead |
+| `vel` | signed bytes, units per second times 10. For a rocket, grenade or molotov in `NET_CLSV_SVCL_PLAYER_PROJECTILE`, the launch direction times 10; the receiver multiplies it by 2.5, 5 or 6, then adds 5 (grenade) or 2 (molotov) upwards. Projectiles sent at join carry their current velocity |
+| `projectileType` | `PROJECTILE_*` in `game/src/Weapon.h`; it identifies the projectile |
+| `life`, and `damage` in `NET_SVCL_PLAYER_HIT` | remaining life: 1 is full, 0 or less is dead |
 | `normal` in `NET_SVCL_PLAYER_SHOOT` | signed bytes, times 120 |
 | Teams | -1 spectator, 0 blue, 1 red, 2 auto-assign (request only); chat `teamID` -2 is everyone |
 | `gameType` | 0 deathmatch, 1 team deathmatch, 2 capture the flag, 3 `GAME_TYPE_SND` |
 | Player `status` | 0 alive, 1 dead, 2 loading |
-| `weaponID`, `meleeID` | `WEAPON_*` in `game/src/GameVar.h`; in `NET_CLSV_SVCL_PLAYER_PROJECTILE` also -2 flame, -1 life pack or dropped item |
+| `weaponID`, `meleeID` | `WEAPON_*` in `game/src/GameVar.h`; projectiles sent at join also use -2 flame, -1 life pack or dropped item |
 | `newState` in `NET_SVCL_GAME_STATE` | -1 playing; the others are in `game/src/Game.h` |
 | Flags | `flagID` 0 blue, 1 red; state -3 admin score (followed by -2), -2 at its base, -1 dropped, otherwise the carrier's `playerID` |
 
