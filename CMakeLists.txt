@@ -287,5 +287,6 @@ install(CODE "
   message(STATUS \"No original BV2 files in the install (ROBO-261)\")")
 if(UNIX AND NOT APPLE)
   install(FILES packaging/linux/com.roboviolence.RoboViolence2.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+  install(FILES packaging/linux/com.roboviolence.RoboViolence2.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
   install(DIRECTORY packaging/icons/hicolor DESTINATION ${CMAKE_INSTALL_DATADIR}/icons COMPONENT icons)
 endif()

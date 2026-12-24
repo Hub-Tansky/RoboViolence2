@@ -54,6 +54,7 @@ for line in dpkg_deb("-c", deb).splitlines():  # "-rwxr-xr-x root/root 1234 2026
 for path, mode in (("/usr/games/bv2", "-rwxr-xr-x"), ("/usr/games/bv2dedicated", "-rwxr-xr-x"),
                    ("/usr/share/bv2/main/LaunchScript/CTF.cfg", "-rw-r--r--"),
                    ("/usr/share/applications/com.roboviolence.RoboViolence2.desktop", "-rw-r--r--"),
+                   ("/usr/share/metainfo/com.roboviolence.RoboViolence2.metainfo.xml", "-rw-r--r--"),
                    ("/usr/share/icons/hicolor/128x128/apps/com.roboviolence.RoboViolence2.png", "-rw-r--r--"),
                    ("/usr/share/doc/roboviolence2/copyright", "-rw-r--r--"),
                    ("/usr/share/doc/roboviolence2/NOTICE.txt", "-rw-r--r--"),

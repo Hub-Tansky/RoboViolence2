@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """ROBO-320: packaging/l10n.py turns packaging/l10n/<ll>/installer.po into Inno Setup languages and .desktop comments,
-and tools/lang-check.py checks installer.pot, store.pot and their translations.
+and store.po into the MetaInfo file (ROBO-381); tools/lang-check.py checks installer.pot, store.pot and their translations.
 
 Usage: test_installer_l10n.py <scratch dir>
 """
@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import sys
+from xml.etree import ElementTree
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHECK = os.path.join(ROOT, "tools", "lang-check.py")
@@ -64,6 +65,8 @@ def main():
     with open(os.path.join(ROOT, "packaging", "linux", "com.roboviolence.RoboViolence2.desktop"), encoding="utf-8") as f:
         desktop = f.read()
     expect("desktop up to date", l10n.desktop_text(desktop) == desktop, "run python3 packaging/l10n.py")
+    metainfo = l10n.METAINFO.read_text(encoding="utf-8")
+    expect("metainfo up to date", l10n.metainfo_text(metainfo) == metainfo, "run python3 packaging/l10n.py")
     # Every {cm:...} / CustomMessage(...) in the .iss is an installer.pot key or one of Inno's own messages
     with open(os.path.join(ROOT, "packaging", "windows", "roboviolence2.iss"), encoding="utf-8") as f:
         iss = f.read()
@@ -131,6 +134,17 @@ def main():
         isl = f.read().replace("\r\n", "\n")
     policy = l10n.english("installer")["inno_privacyPolicy"]
     expect("fuzzy ships English", "{app}" not in isl and f"inno_privacyPolicy={policy}\n" in isl, isl)
+
+    # ROBO-381: MetaInfo texts, escaped; a long text split into other paragraphs than the English stays out
+    d = fixture(scratch, "store.po", 'msgid ""\nmsgstr "Language: pl\\n"\n\n'
+                'msgctxt "store_summary"\nmsgid "x"\nmsgstr "Broń & kule"\n\n'
+                'msgctxt "store_long"\nmsgid "x"\nmsgstr "Jeden akapit"\n\n'
+                'msgctxt "store_feature2"\nmsgid "x"\nmsgstr "Dwa"\n')
+    text = l10n.metainfo_text(metainfo, d)
+    expect("metainfo summary", '</summary>\n  <summary xml:lang="pl">Broń &amp; kule</summary>\n  <description>' in text, text)
+    expect("metainfo paragraphs", "Jeden akapit" not in text, text)
+    expect("metainfo feature", '</li>\n      <li xml:lang="pl">Dwa</li>\n' in text and 'xml:lang="de"' not in text, text)
+    expect("metainfo is XML", ElementTree.fromstring(text.encode()).findtext("id") == "com.roboviolence.RoboViolence2")
 
     # lang-check on the packaging catalogs
     cases = [
