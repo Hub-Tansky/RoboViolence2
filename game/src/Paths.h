@@ -106,7 +106,7 @@ namespace bv2
 	// The user's saved config file (prefDir()/roboviolence.cfg)
 	std::string configFile();
 
-	// Opens prefDir()/roboviolence.db, creating the tables on first use (content-seed/bv2.sql). Close with sqlite3_close.
+	// Opens prefDir()/roboviolence.db, creating the tables on first use. Close with sqlite3_close.
 	sqlite3 * openClientDb();
 
 	// "host:port" entries from cl_masterServers (comma or space separated); port defaults to 11112; a "none" entry is skipped, so "none" alone means no master
