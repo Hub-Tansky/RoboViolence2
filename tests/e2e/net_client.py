@@ -77,7 +77,7 @@ class NetClient:
         while len(data) < size:
             part = self.sock.recv(size - len(data))
             if not part:
-                raise ConnectionError("server closed the connection")
+                raise ConnectionError("connection closed")
             data += part
         return data
 
