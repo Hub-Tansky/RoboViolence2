@@ -242,6 +242,7 @@ namespace
 			w.alive[i] = i < 2;
 		w.team[0] = PLAYER_TEAM_BLUE, w.team[1] = PLAYER_TEAM_RED;
 		w.pos[0] = CVector3f(me.x, me.y, 0), w.pos[1] = CVector3f(enemy.x, enemy.y, 0);
+		game().players[0]->mfElapsedSinceLastShot = 100; // think() doesn't advance it: a shot just before would block all of them
 		bots::Brain brain;
 		for (int t = 0; t < 60; ++t)
 			bots::think(brain, w, 0, w.pos[0], *game().players[0], 1 / 30.0f);
@@ -361,9 +362,13 @@ int main(int, char** argv)
 
 	// A flag carrier is the last bot of its team to leave, though the newest one alive goes first
 	int carrier = -1;
-	for (int i = 0; i < MAX_PLAYER && carrier < 0; ++i)
-		if (game().players[i] && game().players[i]->teamID == PLAYER_TEAM_BLUE && game().players[i]->status == PLAYER_STATUS_ALIVE)
-			carrier = i;
+	for (int frame = 0; frame < 30 * 30 && carrier < 0; ++frame)
+	{
+		harness::tick(1);
+		for (int i = 0; i < MAX_PLAYER && carrier < 0; ++i)
+			if (game().players[i] && game().players[i]->teamID == PLAYER_TEAM_BLUE && game().players[i]->status == PLAYER_STATUS_ALIVE)
+				carrier = i;
+	}
 	CHECK(carrier >= 0);
 	const Player* carrying = carrier >= 0 ? game().players[carrier] : 0;
 	for (int i = 0; i < MAX_PLAYER; ++i)
