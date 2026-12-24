@@ -405,8 +405,10 @@ namespace bv2
 
 	bool mapExists(const std::string& name)
 	{
-		std::error_code ec;
-		return fs::is_regular_file(mapFileForRead(name), ec);
+		FILE* file = fopen(mapFileForRead(name).c_str(), "rb");
+		if (file)
+			fclose(file);
+		return file != 0;
 	}
 
 	std::string mapFileForWrite(const std::string & name)

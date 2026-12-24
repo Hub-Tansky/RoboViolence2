@@ -87,7 +87,7 @@ namespace bv2
 	// packageRoot()/main/maps/<name>.bvm when it exists there, else main/maps/<name>.bvm
 	std::string mapFileForRead(const std::string & name);
 
-	// True when mapFileForRead(name) is there
+	// True when mapFileForRead(name) can be opened
 	bool mapExists(const std::string& name);
 
 	// Path to write a map to: prefDir()/maps/<name>.bvm
