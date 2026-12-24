@@ -14,8 +14,9 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# Docs a skipped job reads: package-check greps docs/build/linux.md for the runtime packages (tools/setup-dev.sh)
-CHECKED_DOCS = {"docs/build/linux.md"}
+# Docs a skipped job reads: package-check greps docs/build/linux.md for the runtime packages (tools/setup-dev.sh),
+# ctest protocol_doc checks docs/protocol.md
+CHECKED_DOCS = {"docs/build/linux.md", "docs/protocol.md"}
 
 
 def review_tier(changed):

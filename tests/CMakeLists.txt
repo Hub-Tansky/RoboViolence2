@@ -456,6 +456,8 @@ add_test(NAME ci_test_summary COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_S
 # Nightly flake watch: one issue per flaky test (tools/flake-issues.py, ROBO-237)
 add_test(NAME flake_issues COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_flake_issues.py)
 add_test(NAME merge_risk COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_merge_risk.py)
+# docs/protocol.md matches netPacket.h and PacketCheck.cpp (ROBO-371)
+add_test(NAME protocol_doc COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_SOURCE_DIR}/tools/protocol-doc.py --check)
 add_test(NAME lint_changed COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_lint_changed.py)
 add_test(NAME docs_only COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_docs_only.py)
 add_test(NAME backlog_move COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_backlog_move.py)
