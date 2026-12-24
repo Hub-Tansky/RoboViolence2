@@ -128,7 +128,7 @@ jobs:
           archive: false
   # A tag's release needs the macOS files in this run; every other macOS build is macos.yml's own run (ROBO-388)
   macos:
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' || github.event_name == 'pull_request'
     uses: ./.github/workflows/macos.yml
     secrets:
       SYMBOLS_TOKEN: ${{ secrets.SYMBOLS_TOKEN }}
@@ -158,7 +158,7 @@ jobs:
       - name: Release files are all there
         shell: bash
         env:
-          TAG: ${{ github.ref_type == 'tag' }}
+          TAG: true
         run: |
           files=$RELEASE_FILES
           [ "$TAG" = true ] || files=$(tr ' ' '\n' <<< "$files" | grep -v macos-arm64)  # only a tag's run builds macOS (ROBO-388)
