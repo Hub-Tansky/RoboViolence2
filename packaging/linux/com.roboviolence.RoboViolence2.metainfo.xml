@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- summary and description come from packaging/l10n/store.pot: run python3 packaging/l10n.py -->
+<component type="desktop-application">
+  <id>com.roboviolence.RoboViolence2</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later AND LicenseRef-proprietary=https://github.com/Hub-Tansky/rv2-art/blob/main/LICENSE-ART.txt AND OFL-1.1 AND CC0-1.0 AND CC-BY-3.0 AND CC-BY-4.0 AND CC-BY-SA-3.0</project_license>
+  <name>Robo Violence 2</name>
+  <summary>Top-down multiplayer arena shooter</summary>
+  <summary xml:lang="cs">Online arénová střílečka shora</summary>
+  <summary xml:lang="de">Top-down-Multiplayer-Arenashooter</summary>
+  <summary xml:lang="es">Arena shooter cenital multijugador</summary>
+  <summary xml:lang="fr">Shooter d'arène multi vu de dessus</summary>
+  <summary xml:lang="hu">Felülnézetes online arénalövölde</summary>
+  <summary xml:lang="it">Sparatutto multiplayer dall'alto</summary>
+  <summary xml:lang="nl">Top-down multiplayer-arenashooter</summary>
+  <summary xml:lang="pl">Wieloosobowa strzelanka top-down</summary>
+  <summary xml:lang="pt_BR">Tiro em arena multijogador top-down</summary>
+  <summary xml:lang="ro">Shooter top-down de arenă online</summary>
+  <summary xml:lang="sk">Online arénová strieľačka zhora</summary>
+  <summary xml:lang="sv">Multiplayer-arenashooter ovanifrån</summary>
+  <summary xml:lang="tr">Kuşbakışı çok oyunculu atış oyunu</summary>
+  <description>
+    <p>Robo Violence 2 is a fast top-down multiplayer arena shooter. Pick a weapon, jump into a match and fight other players in short, deceptively simple rounds.</p>
+    <p xml:lang="cs">Robo Violence 2 je rychlá multiplayerová arénová střílečka shora. Vyber si zbraň, skoč do zápasu a bojuj s ostatními hráči v krátkých, zdánlivě jednoduchých kolech.</p>
+    <p xml:lang="de">Robo Violence 2 ist ein schneller Top-down-Multiplayer-Arenashooter. Wähl eine Waffe, spring in ein Match und tritt in kurzen, täuschend einfachen Runden gegen andere an.</p>
+    <p xml:lang="es">Robo Violence 2 es un arena shooter cenital multijugador y rápido. Elige un arma, únete a una partida y lucha contra otras personas en rondas cortas y engañosamente sencillas.</p>
+    <p xml:lang="fr">Robo Violence 2 est un jeu de tir multijoueur en arène, nerveux et vu de dessus. Choisis une arme, lance-toi dans un match et affronte d'autres joueurs dans des manches courtes et faussement simples.</p>
+    <p xml:lang="hu">A Robo Violence 2 egy pörgős, felülnézetes többjátékos arénalövölde. Válassz fegyvert, ugorj be egy meccsbe, és küzdj meg más játékosokkal rövid, csak első ránézésre egyszerű körökben.</p>
+    <p xml:lang="it">Robo Violence 2 è uno sparatutto multiplayer in arena, veloce e con visuale dall'alto. Scegli un'arma, entra in una partita e sfida altre persone in round brevi e solo in apparenza semplici.</p>
+    <p xml:lang="nl">Robo Violence 2 is een snelle top-down multiplayer-arenashooter. Kies een wapen, spring in een potje en vecht tegen andere spelers in korte, bedrieglijk eenvoudige rondes.</p>
+    <p xml:lang="pl">Robo Violence 2 to szybka wieloosobowa strzelanka arenowa z widokiem z góry. Wybierz broń, wskocz do meczu i walcz z innymi graczami w krótkich, pozornie prostych rundach.</p>
+    <p xml:lang="pt_BR">Robo Violence 2 é um jogo de tiro multijogador em arena, rápido e com visão de cima. Escolha uma arma, entre em uma partida e enfrente outros jogadores em rodadas curtas e enganosamente simples.</p>
+    <p xml:lang="ro">Robo Violence 2 este un shooter de arenă multiplayer rapid, cu vedere de sus. Alege o armă, intră într-un meci și luptă cu alți jucători în runde scurte, înșelător de simple.</p>
+    <p xml:lang="sk">Robo Violence 2 je rýchla multiplayerová arénová strieľačka s pohľadom zhora. Vyber si zbraň, skoč do zápasu a bojuj s ostatnými hráčmi v krátkych, zdanlivo jednoduchých kolách.</p>
+    <p xml:lang="sv">Robo Violence 2 är en snabb multiplayer-arenashooter ovanifrån. Välj ett vapen, hoppa in i en match och slåss mot andra spelare i korta rundor som bara ser enkla ut.</p>
+    <p xml:lang="tr">Robo Violence 2, hızlı tempolu, kuşbakışı çok oyunculu bir arena nişancı oyunudur. Silahını seç, maça atla ve ilk bakışta basit görünen kısa raundlarda diğer oyuncularla savaş.</p>
+    <p>Play capture the flag, team deathmatch, free for all or champion on maps made for quick fights. Windows, macOS and Linux players share the same servers.</p>
+    <p xml:lang="cs">Hraj režimy dobývání vlajky, týmový deathmatch, každý sám za sebe nebo šampion na mapách stvořených pro rychlé souboje. Hráči na Windows, macOS a Linuxu sdílejí stejné servery.</p>
+    <p xml:lang="de">Spiel Capture the Flag, Team-Deathmatch, Jeder gegen jeden oder Champion auf Karten, die für schnelle Kämpfe gemacht sind. Wer unter Windows, macOS oder Linux spielt, landet auf denselben Servern.</p>
+    <p xml:lang="es">Juega a captura la bandera, duelo por equipos, todos contra todos o campeón en mapas pensados para combates rápidos. Quienes juegan en Windows, macOS y Linux comparten los mismos servidores.</p>
+    <p xml:lang="fr">Joue en capture du drapeau, en match à mort en équipe, en chacun pour soi ou en champion sur des cartes conçues pour des combats rapides. Les joueurs Windows, macOS et Linux partagent les mêmes serveurs.</p>
+    <p xml:lang="hu">Játssz zászlószerzés, csapatos deathmatch, mindenki mindenki ellen vagy bajnok módban, gyors csatákra tervezett pályákon. A windowsos, macOS-es és linuxos játékosok ugyanazokon a szervereken játszanak.</p>
+    <p xml:lang="it">Gioca a cattura la bandiera, deathmatch a squadre, tutti contro tutti o campione su mappe pensate per scontri rapidi. Chi gioca su Windows, macOS e Linux condivide gli stessi server.</p>
+    <p xml:lang="nl">Speel Capture the Flag, Team Deathmatch, Ieder voor zich of Champion op maps die gemaakt zijn voor snelle gevechten. Spelers op Windows, macOS en Linux delen dezelfde servers.</p>
+    <p xml:lang="pl">Graj w trybie Przejmij flagę, Team Deathmatch, Każdy na każdego lub Mistrz na mapach stworzonych do szybkich starć. Gracze z Windowsa, macOS i Linuksa grają na tych samych serwerach.</p>
+    <p xml:lang="pt_BR">Jogue capture a bandeira, mata-mata em equipe, todos contra todos ou campeão em mapas feitos para combates rápidos. Jogadores de Windows, macOS e Linux compartilham os mesmos servidores.</p>
+    <p xml:lang="ro">Joacă Capturează steagul, Deathmatch pe echipe, Toți contra toți sau Campion pe hărți create pentru lupte rapide. Jucătorii de pe Windows, macOS și Linux folosesc aceleași servere.</p>
+    <p xml:lang="sk">Hraj dobývanie vlajky, tímový deathmatch, každý sám za seba alebo šampióna na mapách stvorených na rýchle súboje. Hráči na Windows, macOS a Linuxe hrajú na rovnakých serveroch.</p>
+    <p xml:lang="sv">Spela erövra flaggan, team deathmatch, alla mot alla eller champion på kartor gjorda för snabba strider. Spelare på Windows, macOS och Linux delar samma servrar.</p>
+    <p xml:lang="tr">Hızlı çatışmalar için tasarlanmış haritalarda Bayrağı Kap, Takım Ölüm Maçı, Herkes Herkese Karşı ya da Şampiyon modlarını oyna. Windows, macOS ve Linux oyuncuları aynı sunucularda buluşur.</p>
+    <p>The game is free: no in-app purchases, ads, analytics or tracking. The code is open source, and anyone can host a server.</p>
+    <p xml:lang="cs">Hra je zdarma: žádné nákupy ve hře, reklamy, analytika ani sledování. Kód je open source a server může hostovat kdokoli.</p>
+    <p xml:lang="de">Das Spiel ist kostenlos: keine In-App-Käufe, keine Werbung, keine Analysen, kein Tracking. Der Code ist Open Source, und alle können einen Server hosten.</p>
+    <p xml:lang="es">El juego es gratis: sin compras integradas, anuncios, analíticas ni rastreo. El código es abierto y cualquiera puede alojar un servidor.</p>
+    <p xml:lang="fr">Le jeu est gratuit : aucun achat intégré, aucune publicité, aucune statistique d'usage, aucun pistage. Le code est open source et tout le monde peut héberger un serveur.</p>
+    <p xml:lang="hu">A játék ingyenes: nincs benne alkalmazáson belüli vásárlás, reklám, analitika vagy követés. A forráskód nyílt, és bárki hosztolhat szervert.</p>
+    <p xml:lang="it">Il gioco è gratuito: niente acquisti in-app, pubblicità, analisi dei dati o tracciamento. Il codice è open source e chiunque può ospitare un server.</p>
+    <p xml:lang="nl">De game is gratis: geen in-app-aankopen, advertenties, analytics of tracking. De code is open source en iedereen kan een server hosten.</p>
+    <p xml:lang="pl">Gra jest darmowa: bez zakupów w aplikacji, reklam, analityki i śledzenia. Kod źródłowy jest otwarty, a każdy może hostować własny serwer.</p>
+    <p xml:lang="pt_BR">O jogo é gratuito: sem compras no aplicativo, anúncios, coleta de dados de uso ou rastreamento. O código é aberto, e qualquer pessoa pode hospedar um servidor.</p>
+    <p xml:lang="ro">Jocul este gratuit: fără achiziții în aplicație, reclame, telemetrie sau urmărire. Codul este open source și oricine poate găzdui un server.</p>
+    <p xml:lang="sk">Hra je zadarmo: žiadne nákupy v aplikácii, reklamy, analytika ani sledovanie. Kód je open source a server si môže hostovať ktokoľvek.</p>
+    <p xml:lang="sv">Spelet är gratis: inga köp i appen, annonser, analysverktyg eller spårning. Källkoden är öppen, och vem som helst kan hosta en server.</p>
+    <p xml:lang="tr">Oyun ücretsiz: uygulama içi satın alma, reklam, analiz veya takip yok. Kodu açık kaynak ve herkes sunucu barındırabilir.</p>
+    <ul>
+      <li>Capture the flag, team deathmatch, free for all and champion</li>
+      <li xml:lang="cs">Dobývání vlajky, týmový deathmatch, každý sám za sebe a šampion</li>
+      <li xml:lang="de">Capture the Flag, Team-Deathmatch, Jeder gegen jeden und Champion</li>
+      <li xml:lang="es">Captura la bandera, duelo por equipos, todos contra todos y campeón</li>
+      <li xml:lang="fr">Capture du drapeau, match à mort en équipe, chacun pour soi et champion</li>
+      <li xml:lang="hu">Zászlószerzés, csapatos deathmatch, mindenki mindenki ellen és bajnok mód</li>
+      <li xml:lang="it">Cattura la bandiera, deathmatch a squadre, tutti contro tutti e campione</li>
+      <li xml:lang="nl">Capture the Flag, Team Deathmatch, Ieder voor zich en Champion</li>
+      <li xml:lang="pl">Tryby Przejmij flagę, Team Deathmatch, Każdy na każdego i Mistrz</li>
+      <li xml:lang="pt_BR">Capture a bandeira, mata-mata em equipe, todos contra todos e campeão</li>
+      <li xml:lang="ro">Capturează steagul, Deathmatch pe echipe, Toți contra toți și Campion</li>
+      <li xml:lang="sk">Dobývanie vlajky, tímový deathmatch, každý sám za seba a šampión</li>
+      <li xml:lang="sv">Erövra flaggan, team deathmatch, alla mot alla och champion</li>
+      <li xml:lang="tr">Bayrağı Kap, Takım Ölüm Maçı, Herkes Herkese Karşı ve Şampiyon</li>
+      <li>One game, three systems: Windows, macOS and Linux players share the same servers</li>
+      <li xml:lang="cs">Jedna hra, tři systémy: hráči na Windows, macOS a Linuxu sdílejí stejné servery</li>
+      <li xml:lang="de">Ein Spiel, drei Systeme: Wer unter Windows, macOS oder Linux spielt, nutzt dieselben Server</li>
+      <li xml:lang="es">Un juego, tres sistemas: quienes juegan en Windows, macOS y Linux comparten los mismos servidores</li>
+      <li xml:lang="fr">Un jeu, trois systèmes : les joueurs Windows, macOS et Linux partagent les mêmes serveurs</li>
+      <li xml:lang="hu">Egy játék, három rendszer: a windowsos, macOS-es és linuxos játékosok ugyanazokon a szervereken játszanak</li>
+      <li xml:lang="it">Un gioco, tre sistemi: chi gioca su Windows, macOS e Linux condivide gli stessi server</li>
+      <li xml:lang="nl">Eén game, drie systemen: spelers op Windows, macOS en Linux delen dezelfde servers</li>
+      <li xml:lang="pl">Jedna gra, trzy systemy: gracze z Windowsa, macOS i Linuksa grają na tych samych serwerach</li>
+      <li xml:lang="pt_BR">Um jogo, três sistemas: jogadores de Windows, macOS e Linux compartilham os mesmos servidores</li>
+      <li xml:lang="ro">Un joc, trei sisteme: jucătorii de pe Windows, macOS și Linux folosesc aceleași servere</li>
+      <li xml:lang="sk">Jedna hra, tri systémy: hráči na Windows, macOS a Linuxe hrajú na rovnakých serveroch</li>
+      <li xml:lang="sv">Ett spel, tre system: spelare på Windows, macOS och Linux delar samma servrar</li>
+      <li xml:lang="tr">Tek oyun, üç sistem: Windows, macOS ve Linux oyuncuları aynı sunucularda buluşur</li>
+      <li>Absolutely free: no in-app purchases, ads, analytics or tracking</li>
+      <li xml:lang="cs">Zcela zdarma: žádné nákupy ve hře, reklamy, analytika ani sledování</li>
+      <li xml:lang="de">Komplett kostenlos: keine In-App-Käufe, keine Werbung, keine Analysen, kein Tracking</li>
+      <li xml:lang="es">Totalmente gratis: sin compras integradas, anuncios, analíticas ni rastreo</li>
+      <li xml:lang="fr">Entièrement gratuit : aucun achat intégré, aucune publicité, aucune statistique d'usage, aucun pistage</li>
+      <li xml:lang="hu">Teljesen ingyenes: nincs benne alkalmazáson belüli vásárlás, reklám, analitika vagy követés</li>
+      <li xml:lang="it">Completamente gratuito: niente acquisti in-app, pubblicità, analisi dei dati o tracciamento</li>
+      <li xml:lang="nl">Helemaal gratis: geen in-app-aankopen, advertenties, analytics of tracking</li>
+      <li xml:lang="pl">Całkowicie za darmo: bez zakupów w grze, reklam, analityki i śledzenia</li>
+      <li xml:lang="pt_BR">Totalmente gratuito: sem compras no aplicativo, anúncios, coleta de dados de uso ou rastreamento</li>
+      <li xml:lang="ro">Complet gratuit: fără achiziții în aplicație, reclame, telemetrie sau urmărire</li>
+      <li xml:lang="sk">Úplne zadarmo: žiadne nákupy v aplikácii, reklamy, analytika ani sledovanie</li>
+      <li xml:lang="sv">Helt gratis: inga köp i appen, annonser, analysverktyg eller spårning</li>
+      <li xml:lang="tr">Tamamen ücretsiz: uygulama içi satın alma, reklam, analiz veya takip yok</li>
+      <li>Open source, and anyone can host a server</li>
+      <li xml:lang="cs">Open source a server může hostovat kdokoli</li>
+      <li xml:lang="de">Open Source, und alle können einen Server hosten</li>
+      <li xml:lang="es">Código abierto, y cualquiera puede alojar un servidor</li>
+      <li xml:lang="fr">Open source, et tout le monde peut héberger un serveur</li>
+      <li xml:lang="hu">Nyílt forráskódú, és bárki hosztolhat szervert</li>
+      <li xml:lang="it">Open source: chiunque può ospitare un server</li>
+      <li xml:lang="nl">Open source en iedereen kan een server hosten</li>
+      <li xml:lang="pl">Otwarty kod źródłowy, a każdy może hostować serwer</li>
+      <li xml:lang="pt_BR">Código aberto, e qualquer pessoa pode hospedar um servidor</li>
+      <li xml:lang="ro">Open source, iar oricine poate găzdui un server</li>
+      <li xml:lang="sk">Open source a server si môže hostovať ktokoľvek</li>
+      <li xml:lang="sv">Öppen källkod, och vem som helst kan hosta en server</li>
+      <li xml:lang="tr">Açık kaynak ve herkes sunucu barındırabilir</li>
+    </ul>
+  </description>
+  <developer id="com.roboviolence">
+    <name>Hub-Tansky</name>
+  </developer>
+  <launchable type="desktop-id">com.roboviolence.RoboViolence2.desktop</launchable>
+  <url type="homepage">https://roboviolence.com</url>
+  <url type="bugtracker">https://github.com/Hub-Tansky/RoboViolence2/issues</url>
+  <url type="help">https://roboviolence.com/docs.html</url>
+  <url type="contact">https://discord.gg/gRehxx43z</url>
+  <url type="vcs-browser">https://github.com/Hub-Tansky/RoboViolence2</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Team deathmatch: a flame thrower against popup knives</caption>
+      <image type="source" width="1400" height="960">https://roboviolence.com/img/art/store/linux-1-team-deathmatch.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Capture the flag: a fight at the red flag</caption>
+      <image type="source" width="1400" height="960">https://roboviolence.com/img/art/store/linux-2-capture-the-flag.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>A flame thrower on a snowy map</caption>
+      <image type="source" width="1400" height="960">https://roboviolence.com/img/art/store/linux-3-winter-map.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Cornered between the walls in team deathmatch</caption>
+      <image type="source" width="1400" height="960">https://roboviolence.com/img/art/store/linux-4-flame-thrower.png</image>
+    </screenshot>
+  </screenshots>
+  <categories>
+    <category>Game</category>
+    <category>ActionGame</category>
+  </categories>
+  <branding>
+    <color type="primary" scheme_preference="light">#ffc266</color>
+    <color type="primary" scheme_preference="dark">#8a4b00</color>
+  </branding>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <requires>
+    <internet>first-run</internet>
+  </requires>
+  <content_rating type="oars-1.1">
+    <content_attribute id="violence-cartoon">intense</content_attribute>
+    <content_attribute id="violence-bloodshed">mild</content_attribute>
+    <content_attribute id="social-chat">intense</content_attribute>
+    <content_attribute id="social-info">mild</content_attribute>
+  </content_rating>
+  <releases>
+    <release version="0.0.8" date="2026-12-21" type="development">
+      <url type="details">https://github.com/Hub-Tansky/RoboViolence2/releases/tag/v0.0.8</url>
+      <description>
+        <ul>
+          <li>Language picker in Settings: English and 13 translations</li>
+          <li>Moving targets are easier to hit: positions arrive every server tick</li>
+          <li>Match and menu music, and new flag and equip sounds</li>
+          <li>All ten maps re-edited, with decorations, weather and wall sprays</li>
+          <li>Capture the flag bots capture on Rig and Relay</li>
+        </ul>
+      </description>
+    </release>
+  </releases>
+</component>

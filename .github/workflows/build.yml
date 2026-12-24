@@ -254,12 +254,13 @@ jobs:
         run: |
           set -euo pipefail
           apt-get -o Acquire::Retries=3 update
-          apt-get -o Acquire::Retries=3 install -y --no-install-recommends ./roboviolence2-linux-x64.deb
+          apt-get -o Acquire::Retries=3 install -y --no-install-recommends ./roboviolence2-linux-x64.deb appstream
           if ldd /usr/games/bv2 /usr/games/bv2dedicated | grep "not found"; then exit 1; fi
           # Only copyright from /usr/share/doc: the Docker images tell dpkg to skip the rest (ctest make_deb checks it)
           ls /usr/lib/x86_64-linux-gnu/libGL.so.1 /usr/share/bv2/main/LaunchScript/CTF.cfg \
             /usr/share/applications/com.roboviolence.RoboViolence2.desktop /usr/share/icons/hicolor/128x128/apps/com.roboviolence.RoboViolence2.png \
             /usr/share/doc/roboviolence2/copyright > /dev/null
+          appstreamcli validate --no-net --strict /usr/share/metainfo/com.roboviolence.RoboViolence2.metainfo.xml
           useradd -m player
           printf 'quit\n' | runuser -u player -- /usr/games/bv2dedicated CTF > server.log 2>&1
           grep "Server Created on port 3333" server.log
