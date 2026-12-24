@@ -1,4 +1,4 @@
-# C/C++ lint hooks (cpp-linter-hooks). Runs from .githooks/pre-commit, because core.hooksPath is set
+# Lint hooks: C/C++ (cpp-linter-hooks, ADR 0045); Python, shell and workflows (ADR ROBO-351). Runs from .githooks/pre-commit, because core.hooksPath is set
 # and `pre-commit install` refuses to run then. One-time setup: `brew install pre-commit` (or
 # `pipx install pre-commit`), then `tools/setup-dev.sh`. Run by hand: `pre-commit run`.
 # Most legacy files do not match .clang-format, so commits format only the lines they change (AGENTS.md).
@@ -31,4 +31,13 @@ repos:
         entry: git-clang-format HEAD --style=file --
         types_or: [c++, c]
         # git-clang-format uses one fixed temporary index; parallel batches fail on its lock.
+        require_serial: true
+      # ruff, shellcheck and actionlint on the changed lines of staged files. CI's `lint` job runs this hook, so these pins are
+      # the only ones. `.*` is the PyPI packaging revision; four numbers would trip gitleaks' public-ipv4 rule.
+      - id: lint-changed-lines
+        name: ruff, shellcheck, actionlint (changed lines)
+        language: python
+        additional_dependencies: [ruff==0.17.8, 'shellcheck-py==0.11.0.*', 'actionlint-py==1.7.12.*']
+        entry: python tools/lint-changed.py
+        files: (\.py|\.sh)$|^\.githooks/|^\.github/workflows/[^/]+\.ya?ml$
         require_serial: true

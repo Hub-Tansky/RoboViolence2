@@ -1,6 +1,6 @@
 #!/bin/sh
 # RoboViolence2 pre-commit: identity, secrets, original assets, encoding. Never bypass with --no-verify.
-# Then C/C++ lint: pre-commit run (.pre-commit-config.yaml, ADR 0045).
+# Then lint: pre-commit run (.pre-commit-config.yaml, ADR 0045, ADR ROBO-351).
 set -e
 root=$(git rev-parse --show-toplevel)
 cd "$root"

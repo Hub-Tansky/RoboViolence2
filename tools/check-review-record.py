@@ -60,6 +60,7 @@ def review_tier(changed):
 
 
 def risk_required(changed):
+    """A path that always makes the merge tier HIGH (tools/merge-risk.py), and so needs a Risk report."""
     return any(RISK_PATHS.match(f) for f in changed)
 
 
@@ -156,8 +157,9 @@ def check_owner_brief(body, tier_line):
     return []
 
 
-def check_record(body, changed, head, protocol, current_patch_id=None):
+def check_record(body, changed, head, protocol, current_patch_id=None, high=False):
     """Problems of a ready PR's description; an empty list means it may be ready.
+    high: the merge tier is HIGH, which requires a Risk report in every review tier (ADR ROBO-350).
     current_patch_id: patch_id() of the PR's diff now, compared with the record's Patch-id when the head moved."""
     item = ITEM_ROW.search(body)
     if not re.search(r"^\|\s*Allowed paths\s*\|", body, re.M):
@@ -167,9 +169,12 @@ def check_record(body, changed, head, protocol, current_patch_id=None):
         return ["review gate: the PR is ready but its description has no '## Review record'"]
     record = body[start.end():]
     problems = []
-    if review_tier(changed) == "docs":
+    parts = sections(record)
+    required = [] if review_tier(changed) == "docs" else ["Standards", "Spec"]
+    if high or (required and "Risk" in parts):
+        required.append("Risk")
+    if not required:
         # Docs tier runs no worker (REVIEW.md section 5): the gate and the author's notes are the review.
-        parts = sections(record)
         return [f"review gate: the record lacks '### {name}'" for name in ("review.sh", "Not done / unsure") if name not in parts]
 
     diff = DIFF.search(record)
@@ -181,22 +186,19 @@ def check_record(body, changed, head, protocol, current_patch_id=None):
             problems.append(f"review gate: the record's Diff ends in {diff.group(1)}, but the PR head is {head} and the diff's "
                             "Patch-id changed (or the record has none); review the new commits")
 
-    spec_source = SPEC_SOURCE.search(record)
-    if not spec_source:
-        problems.append("review gate: the record lacks 'Spec source: ROBO-NNN rv2-docs@<sha> blob:<12 hex>'")
-    elif not item or spec_source.group(1) not in item.group(1):
-        problems.append(f"review gate: Spec source {spec_source.group(1)} isn't in the PR's Item row")
+    if "Spec" in required:
+        spec_source = SPEC_SOURCE.search(record)
+        if not spec_source:
+            problems.append("review gate: the record lacks 'Spec source: ROBO-NNN rv2-docs@<sha> blob:<12 hex>'")
+        elif not item or spec_source.group(1) not in item.group(1):
+            problems.append(f"review gate: Spec source {spec_source.group(1)} isn't in the PR's Item row")
 
-    parts = sections(record)
     for name in ("review.sh", "Outcomes", "Fix proof", "Not done / unsure"):
         if name not in parts:
             problems.append(f"review gate: the record lacks '### {name}'")
     outcome_problems, outcomes = check_outcomes(parts.get("Outcomes", ""))
     problems += outcome_problems
 
-    required = ["Standards", "Spec"]
-    if risk_required(changed) or "Risk" in parts:
-        required.append("Risk")
     for axis in required:
         report = raw_report(parts[axis]) if axis in parts else None
         if report is None:
@@ -221,17 +223,20 @@ def main():
     changed = subprocess.run(["git", "diff", "--name-only", "--no-renames", f"{base}...HEAD"],
                              capture_output=True, text=True, check=True).stdout.splitlines()
 
+    risk = importlib.util.spec_from_file_location("merge_risk", os.path.join(os.path.dirname(os.path.abspath(__file__)), "merge-risk.py"))
+    merge_risk = importlib.util.module_from_spec(risk)
+    risk.loader.exec_module(merge_risk)
+    tier_line = merge_risk.tier_line(base, head, body)
+    high = tier_line.startswith("Tier: HIGH ")
+
     problems = []
     if protocol not in skill.splitlines():
         problems.append(f"protocol: the skill's Protocol line is stale; set it to '{protocol}'")
     if os.environ.get("REVIEW_DRAFT") != "true" and os.environ.get("REVIEW_BOT") != "true":
-        problems += check_record(body, changed, head, protocol, patch_id(base, head))
-        risk = importlib.util.spec_from_file_location("merge_risk", os.path.join(os.path.dirname(os.path.abspath(__file__)), "merge-risk.py"))
-        merge_risk = importlib.util.module_from_spec(risk)
-        risk.loader.exec_module(merge_risk)
-        problems += check_owner_brief(body, merge_risk.tier_line(base, head, body))
+        problems += check_record(body, changed, head, protocol, patch_id(base, head), high)
+        problems += check_owner_brief(body, tier_line)
 
-    print(f"NOTE review tier: {review_tier(changed)}; Risk report required: {'yes' if risk_required(changed) else 'no'}")
+    print(f"NOTE review tier: {review_tier(changed)}; Risk report required: {'yes' if high else 'no'}")
     for p in problems:
         print(p)
     return 1 if problems else 0
