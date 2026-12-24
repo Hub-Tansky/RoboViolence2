@@ -5,7 +5,7 @@ description: Robo Violence 2's PR review workflow (REVIEW.md section 5). Pins th
 
 # rv2-code-review
 
-Protocol: rv2-code-review 619537b58e95
+Protocol: rv2-code-review 30bbdc095775
 
 Adapted from `skills/engineering/code-review` in [mattpocock/skills](https://github.com/mattpocock/skills) at `4ae2317ddb22b046e26455e4f9c9b3aaaf62212d` (MIT; notice in `UPSTREAM-LICENSE`). Changes: a missing spec blocks instead of skipping the axis, no smell baseline, a matrix for Spec, a Risk worker, and the record in REVIEW.md. Upgrade only by a reviewed PR that updates this SHA.
 
@@ -14,7 +14,7 @@ Adapted from `skills/engineering/code-review` in [mattpocock/skills](https://git
 You are the parent. You pin, launch and aggregate. You don't review, filter or re-rank.
 
 1. **Pin.** `mb=$(git merge-base origin/main HEAD)`, `head=$(git rev-parse HEAD)`. Stop if `git diff --text $mb...$head` is empty or the tree is dirty. Write `Patch-id: $(git -c diff.noprefix=false -c diff.mnemonicPrefix=false -c diff.renames=true diff --text --no-ext-diff --no-color --no-textconv $mb...$head | git patch-id --verbatim | cut -d' ' -f1)` under the record's `Diff:` line (the same command as `PATCH_DIFF` in `tools/check-review-record.py`), then `Rounds: <n>`.
-2. **Run** `tools/review.sh`. Its NOTE gives the tier and whether Risk is required. Stop on a failure. In the docs tier stop here: no worker runs, and the record holds only `### review.sh` and `### Not done / unsure` (REVIEW.md section 5).
+2. **Run** `tools/review.sh`. Its NOTE gives the tier and whether Risk is required. Stop on a failure. In the docs tier without a required Risk report stop here: no worker runs, and the record holds only `### review.sh` and `### Not done / unsure` (REVIEW.md section 5).
 3. **Resolve the spec source.** Take `ROBO-NNN` from the PR's Item row. Read `40-backlog/*/ROBO-NNN *.md` in the local vault (`~/Dev/RoboViolence2/Robo2-docs`) first, since it can be ahead of GitHub; without a local vault, use `gh api repos/Hub-Tansky/rv2-docs/contents/<path>`. Never commit or move changes you didn't make.
    - `Spec source: ROBO-NNN rv2-docs@<vault HEAD> blob:<first 12 hex of git hash-object FILE>`
    - Append ` (uncommitted)` when `git status --porcelain -- FILE` in the vault lists the item.
@@ -25,7 +25,7 @@ You are the parent. You pin, launch and aggregate. You don't review, filter or r
    |---|---|
    | docs | none (the gate only) |
    | code | Standards, Spec |
-   | Risk required, or the owner asked | those, plus Risk |
+   | Risk required (merge tier HIGH), or the owner asked | the tier's workers, plus Risk |
 
    Each prompt is: "Read `.claude/skills/rv2-code-review/SKILL.md` and follow only its sections `<Worker> worker` and `Rules for every worker`", then that section's inputs. Add earlier outcomes of the same axis in a later round. Never give a worker another worker's report or your own opinion.
 5. **Aggregate.** Paste each report unedited into its section of the record (REVIEW.md template). Write a one-line summary per axis, naming the axis's worst finding. Don't pick a winner across axes, and don't change a severity.

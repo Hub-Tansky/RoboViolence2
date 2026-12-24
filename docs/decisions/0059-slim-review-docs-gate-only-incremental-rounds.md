@@ -1,6 +1,6 @@
 # 0059: Docs PRs get no review worker; later rounds review only the new commits
 
-- Status: Accepted
+- Status: Accepted; amended by [ROBO-350](ROBO-350-high-prs-need-a-risk-report.md) (HIGH docs PRs get the Risk worker)
 - Date: 2026-11-17
 - Affects: [REVIEW.md](../../REVIEW.md) sections 3 and 5 and the record template, `.claude/skills/rv2-code-review/SKILL.md`, `tools/check-review-record.py`, `tests/test_review_record.py`; amends [ADR 0047](0047-two-axis-review-replaces-thermo-nuclear.md); ROBO-227 (workflow audit WP-06, owner approved 2026-11-11)
 
