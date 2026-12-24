@@ -3,18 +3,20 @@
 
 installer.pot is the English; <ll>/installer.po the translations (tools/lang-check.py checks them). make-package.py
 calls write_inno for the Windows installer, make_deb.py takes deb_summary. The .desktop file is committed with its
-Comment[ll]= lines; after a change to installer.pot or an installer.po, run `python3 packaging/l10n.py` to rewrite it
-(test installer_l10n fails until then).
+Comment[ll]= lines, the MetaInfo file with its store.pot texts; after a change to a .pot or .po, run
+`python3 packaging/l10n.py` to rewrite both (test installer_l10n fails until then).
 """
 import functools
 import importlib.util
 import re
 import sys
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 PACKAGING = Path(__file__).resolve().parent
 L10N = PACKAGING / "l10n"
 DESKTOP = PACKAGING / "linux" / "com.roboviolence.RoboViolence2.desktop"
+METAINFO = DESKTOP.with_suffix(".metainfo.xml")
 
 # PO language code -> Inno Setup 6's bundled translation, compiler:Languages\<name>.isl (jrsoftware/issrc Files/Languages)
 INNO_LANGUAGES = {
@@ -113,6 +115,36 @@ def desktop_text(text, l10n=L10N):
     return "\n".join(lines[:at] + comments + lines[at:]) + "\n"
 
 
+def metainfo_text(text, l10n=L10N):
+    """The MetaInfo file text with <summary> and <description> from store.pot and its translations (ADR ROBO-381):
+    the paragraphs of store_long, then store_feature1 to 4 as a list, each English text followed by its translations"""
+    source, translated = english("store", l10n), translations("store", l10n)
+
+    def elements(tag, indent, pick):
+        lines = [f"{indent}<{tag}>{escape(pick(source))}</{tag}>"]
+        return lines + [f'{indent}<{tag} xml:lang="{code}">{escape(found)}</{tag}>'
+                        for code, texts in translated.items() if (found := pick(texts))]
+
+    def paragraph(n):
+        def pick(texts):
+            parts = texts.get("store_long", "").split("\n\n")
+            return parts[n] if len(parts) == len(paragraphs) else ""  # a different split can't be matched to English
+        return pick
+
+    paragraphs = source["store_long"].split("\n\n")
+    lines = elements("summary", "  ", lambda texts: texts.get("store_summary", "")) + ["  <description>"]
+    for n in range(len(paragraphs)):
+        lines += elements("p", "    ", paragraph(n))
+    lines.append("    <ul>")
+    for n in range(1, 5):
+        lines += elements("li", "      ", lambda texts, key=f"store_feature{n}": texts.get(key, ""))
+    lines += ["    </ul>", "  </description>"]
+    kept = re.sub(r"(?ms)^  <summary.*?^  </description>\n", "", text)
+    head, name, rest = kept.partition("  <name>Robo Violence 2</name>\n")
+    return head + name + "\n".join(lines) + "\n" + rest
+
+
 if __name__ == "__main__":
     DESKTOP.write_text(desktop_text(DESKTOP.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
-    print(DESKTOP)
+    METAINFO.write_text(metainfo_text(METAINFO.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
+    print(DESKTOP, METAINFO, sep="\n")

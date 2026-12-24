@@ -6,6 +6,7 @@ Usage: test_lang_kit.py <scratch dir>   (the client run itself is tools/lang-kit
 """
 import importlib.util
 import os
+import shutil
 import sys
 
 sys.dont_write_bytecode = True
@@ -53,6 +54,7 @@ msgstr ""
 
 def main():
     scratch = os.path.join(sys.argv[1], "lang-kit")
+    shutil.rmtree(scratch, ignore_errors=True)  # an earlier run's pictures (ROBO-384)
     os.makedirs(scratch, exist_ok=True)
     pot = os.path.join(scratch, "en.pot")
     with open(pot, "w", encoding="utf-8", newline="\n") as f:

@@ -1,6 +1,6 @@
 # ROBO-260: The proprietary art pack downloads in the background and stacks over the base pack
 
-- Status: Accepted; install folder amended by [ROBO-281](ROBO-281-user-folder-roboviolence.md) (`assets/` in the user folder)
+- Status: Accepted; install folder amended by [ROBO-281](ROBO-281-user-folder-roboviolence.md) (`assets/` in the user folder); packages may hold the pack ([ROBO-380](ROBO-380-package-can-hold-the-art-pack.md))
 - Date: 2026-11-24
 - Affects: `game/src/ArtPack.cpp`, `game/src/ArtDownloader.cpp`, `bv2::artPackDir` in `game/src/Paths.cpp`, `bv2::setAssetPacks` in `game/src/AssetRegistry.cpp`, `game/src/main.cpp`, `content/base-pack.tsv` (`textures/splash`); ROBO-260 (owner decisions 2026-11-24); amends [0069](0069-asset-packs-stack-over-the-base-pack.md)
 
