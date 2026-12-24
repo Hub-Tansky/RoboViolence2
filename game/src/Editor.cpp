@@ -184,6 +184,8 @@ void Editor2::ActivateTool(std::vector< ITool* >::size_type tool)
 			tools[active]->NotifyActivate(false);
 		}
 		active = tool;
+		if (active != TOOL_DECOR) // it may have left the cursor on a border wall, which the other tools must not change
+			tools[active]->ValidateCursor(cellCursor, map->size);
 		tools[active]->NotifyActivate(true);
 	}
 }
