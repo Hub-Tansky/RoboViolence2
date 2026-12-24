@@ -247,22 +247,10 @@ game/src/Console.cpp	\x9[Server Info] Game Type: %d - Port: %d - Name: %s
 game/src/Console.cpp	admin ***
 game/src/Console.cpp	admin password
 game/src/Console.cpp	admin user
-game/src/Console.cpp	banlist ban banid banip unban approveall approveplayer rejectplayer
-game/src/Console.cpp	blueTeamScore redTeamScore blueFlagReturn redFlagReturn
-game/src/Console.cpp	cacheunban cachelistremote cachebanremote
-game/src/Console.cpp	connect remoteAdmin host edit sayteam vote savemap savemapforce
 game/src/Console.cpp	editorclick: dialog %s, map %s
 game/src/Console.cpp	editorclick: wall tool on tile %i, %i
-game/src/Console.cpp	help ? execute admin info - set quit dedicate voteon novote
-game/src/Console.cpp	listbluespawns listredspawns
-game/src/Console.cpp	playerlist maplist addmap removemap changemap maplistall disconnect
-game/src/Console.cpp	rebuildmap refreshgames menutab scoreboard screenshot editorclick getvar
-game/src/Console.cpp	rejectallplayers listapprovedplayers addreporturl removereporturl
-game/src/Console.cpp	removeallreporturls listreporturls cachelist cacheban cachebanned
 game/src/Console.cpp	req from %lu 
 game/src/Console.cpp	savemap %s
-game/src/Console.cpp	sayall restart kick kickid move moveid allwatch nuke nukeid nukeall
-game/src/Console.cpp	sayid playerinfo playersinfo forceplayerspawn mapinfos
 game/src/Console.cpp	set 
 game/src/Console.cpp	set %s ***
 game/src/Console.cpp	set sv_password 
