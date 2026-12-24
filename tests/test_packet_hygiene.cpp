@@ -219,6 +219,11 @@ int main(int, char ** argv)
 		}
 	CHECK(explosions > 0);
 
+	// ROBO-200: a negative player id is ignored, not read before the player table
+	harness::sent().clear();
+	console->sendCommand("blueTeamScore -1");
+	CHECK(harness::sent().empty());
+
 	// ROBO-198: the admin score commands send flag state -3, then -2, so clients count the capture; the client
 	// dropped the -3 and the score never showed
 	for (const char* command : {"blueTeamScore", "redTeamScore"})
