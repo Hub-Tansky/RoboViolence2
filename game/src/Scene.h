@@ -92,6 +92,9 @@ public:
 	// Renderer
 	void render();
 
+	// Clears the screen and sets the viewport, projection and default GL state of every frame; returns the window resolution
+	static CVector2i beginFrame();
+
 	// Creating menu
 	void createMenu();
 	// languageFile when the menus were built: when it changes (the Language picker, `set languageFile`), update()
