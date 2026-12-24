@@ -108,6 +108,15 @@ try:
     os.environ.update(PRE_COMMIT_FROM_REF=base, PRE_COMMIT_TO_REF="HEAD")
     check("range")
 
+    # actionlint reports an empty workflow at line 1, which it doesn't have.
+    write({WORKFLOW: ""})
+    lint.run_json = lambda args: action(1, kind="syntax-check")
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        if lint.main([WORKFLOW]) != 1:
+            failed += 1
+            print("FAIL an empty workflow must be reported")
+    git("reset", "-q", "--hard")
+
     # A moved file counts only the lines the move edits.
     git("mv", "s.sh", "moved.sh")
     git("commit", "-q", "-m", "move")

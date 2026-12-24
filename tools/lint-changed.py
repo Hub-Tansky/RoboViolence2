@@ -81,7 +81,7 @@ def actionlint(files):
         line = last = f["line"]
         broken = f["kind"] == "syntax-check"
         with open(f["filepath"], encoding="utf-8") as workflow:
-            text = workflow.read().splitlines()
+            text = workflow.read().splitlines() or [""]  # an empty workflow is reported at line 1
         inner = SHELL_IN_RUN.search(f["message"]) if f["kind"] == "shellcheck" else None
         if inner:
             broken = shell_parse_error(inner.group(1), inner.group(2))
