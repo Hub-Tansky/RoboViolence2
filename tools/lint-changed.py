@@ -23,14 +23,14 @@ SHELL_IN_RUN = re.compile(r"SC(\d+):(\w+):(\d+):\d+:")
 
 def renamed(diff_args):
     """{new path: old path}, so a moved file counts only the lines the move edits."""
-    out = subprocess.run(["git", "diff", "-M", "--diff-filter=R", "--name-status", "-z", *diff_args],
+    out = subprocess.run(["git", "--literal-pathspecs", "diff", "-M", "--diff-filter=R", "--name-status", "-z", *diff_args],
                          capture_output=True, check=True).stdout.decode("utf-8", "replace").split("\0")
     return dict(zip(out[2::3], out[1::3]))
 
 
 def changed_lines(path, old, diff_args):
     """Line numbers of `path` (named `old` before the change) that the diff adds or edits."""
-    diff = subprocess.run(["git", "diff", "-M", "--text", "-U0", "--no-color", "--no-ext-diff", *diff_args, "--", old, path],
+    diff = subprocess.run(["git", "--literal-pathspecs", "diff", "-M", "--text", "-U0", "--no-color", "--no-ext-diff", *diff_args, "--", old, path],
                           capture_output=True, check=True).stdout.decode("utf-8", "replace")
     lines = set()
     for start, count in HUNK.findall(diff):
@@ -66,22 +66,29 @@ def shellcheck(files):
         yield f["file"], f["line"], f["endLine"], f"SC{f['code']} {f['message']}", shell_parse_error(f["code"], f["level"])
 
 
+def block_end(text, line):
+    """Last line of the block scalar or folded text whose key is on `line`; `line` itself for a one-line value."""
+    indent = re.match(r"[\s-]*", text[line - 1]).end()  # the key's column, past a list item's dash
+    end = line
+    while end < len(text) and (not text[end].strip() or len(text[end]) - len(text[end].lstrip()) > indent):
+        end += 1
+    return end
+
+
 def actionlint(files):
+    """actionlint reports a finding in a script at its `run:` key: map it to the script line, or to the whole script."""
     for f in run_json(["actionlint", "-pyflakes=", "-format", "{{json .}}", *files]):
         line = last = f["line"]
         broken = f["kind"] == "syntax-check"
+        with open(f["filepath"], encoding="utf-8") as workflow:
+            text = workflow.read().splitlines()
         inner = SHELL_IN_RUN.search(f["message"]) if f["kind"] == "shellcheck" else None
-        if inner:  # reported at the `run:` key, with the line inside the script
-            code, level, script_line = inner.groups()
-            broken = shell_parse_error(code, level)
-            with open(f["filepath"], encoding="utf-8") as workflow:
-                text = workflow.read().splitlines()
-            if re.search(r"\brun:\s*\|", text[line - 1]):
-                line = last = line + int(script_line)
-            else:  # one line, or folded lines that don't map to script lines: the whole script counts
-                key = text[line - 1].index("run:")
-                while last < len(text) and (not text[last].strip() or len(text[last]) - len(text[last].lstrip()) > key):
-                    last += 1
+        if inner:
+            broken = shell_parse_error(inner.group(1), inner.group(2))
+        if inner and re.search(r"\brun:\s*\|", text[line - 1]):
+            line = last = line + int(inner.group(3))
+        elif inner or re.search(r":\s*[|>]", text[line - 1]):
+            last = block_end(text, line)
         yield f["filepath"], line, last, f"{f['kind']}: {f['message']}", broken
 
 

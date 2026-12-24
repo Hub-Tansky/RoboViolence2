@@ -14,7 +14,7 @@ The pre-commit hook `lint-changed-lines` runs `tools/lint-changed.py`, which run
 ## Consequences
 - Rules are limited to likely bugs: ruff `E9`, `F` and `PLE`; shellcheck severity `warning` and up. No style rules.
 - An error that stops a file from parsing counts on any line of a changed file. In shellcheck that is an error-level SC1xxx.
-- A finding in a folded (`run: >`) workflow script counts when any line of that script changed, since its lines can't be mapped.
+- In a workflow script, a finding that actionlint gives no script line for (an untrusted `${{ }}` expression, or anything in a folded `run: >`) counts when any line of that script changed.
 - A finding that a change causes on a line it doesn't touch is missed, e.g. an import left unused after its last use is deleted.
 - shellcheck and actionlint come from the `shellcheck-py` and `actionlint-py` PyPI packages, which carry the upstream binaries. Their fourth version number, the packaging revision, floats: written out, gitleaks takes the version for a public IPv4 address, and loosening the secret scan for it isn't worth it. The linter versions themselves are fixed. Dependabot doesn't update these pins.
 - Rejected: whole changed files (a one-line edit would have to fix old findings); three separate upstream hooks (they check whole files, and CI would need its own pins).

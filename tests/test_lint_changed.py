@@ -20,12 +20,12 @@ WORKFLOW = ".github/workflows/w.yml"
 BASE = {
     "a.py": "import os\nx = 1\ny = 2\n",
     "s.sh": "#!/bin/sh\na=1\nb=2\n",
-    WORKFLOW: "jobs:\n  j:\n    steps:\n      - run: |\n          a=1\n          b=2\n      - run: c=3\n      - run: >\n          d=1\n          e=2\n",
+    WORKFLOW: "jobs:\n  j:\n    steps:\n      - run: |\n          a=1\n          b=2\n      - run: c=3\n      - run: >\n          d=1\n          e=2\n      - run: |\n          f=1\n",
 }
 EDIT = {  # line 3 of a.py and s.sh; line 6 (script line 2) and 7 (one-line script) and 10 (folded script)
     "a.py": "import os\nx = 1\ny = 3\n",
     "s.sh": "#!/bin/sh\na=1\nb=3\n",
-    WORKFLOW: "jobs:\n  j:\n    steps:\n      - run: |\n          a=1\n          b=3\n      - run: c=4\n      - run: >\n          d=1\n          e=3\n",
+    WORKFLOW: "jobs:\n  j:\n    steps:\n      - run: |\n          a=1\n          b=3\n      - run: c=4\n      - run: >\n          d=1\n          e=3\n      - run: |\n          f=1\n",
 }
 
 
@@ -57,6 +57,8 @@ CASES = [
     ("actionlint: one-line script", WORKFLOW, action(7, 1), 1, f"{WORKFLOW}:7: shellcheck"),
     ("actionlint: folded script", WORKFLOW, action(8, 1), 1, f"{WORKFLOW}:8: shellcheck"),
     ("actionlint: script that doesn't parse", WORKFLOW, action(4, 1, sc="SC1073:error"), 1, f"{WORKFLOW}:5: shellcheck"),
+    ("actionlint: expression in a script, reported at run:", WORKFLOW, action(4, kind="expression"), 1, f"{WORKFLOW}:4: expression"),
+    ("actionlint: expression in an unchanged script", WORKFLOW, action(11, kind="expression"), 0, ""),
     ("actionlint: unchanged key", WORKFLOW, action(2, kind="expression"), 0, ""),
     ("actionlint: syntax error on an unchanged line", WORKFLOW, action(2, kind="syntax-check"), 1, f"{WORKFLOW}:2: syntax-check: m"),
 ]
