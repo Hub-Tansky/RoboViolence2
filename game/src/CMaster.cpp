@@ -318,10 +318,7 @@ void CMaster::ReceivePeersPacket()
 
 					SBrowsableGame* browsableGame = new SBrowsableGame();
 					//--- Add that BV2 to the GUIs
-					browsableGame->bv2Row = new stBV2row();
-
-					
-					memcpy(browsableGame->bv2Row, &(lanGame.GameInfo) , sizeof(stBV2row));
+					browsableGame->bv2Row = receivedRow(&lanGame.GameInfo);
 					browsableGame->ping = 0;
 			
 					#ifndef CONSOLE
@@ -424,9 +421,7 @@ void CMaster::recvPacket(const char * buffer, int typeID)
 		}
 	case BV2_ROW:
 		{
-			stBV2row* bv2Row = new stBV2row();
-			memcpy(bv2Row, buffer, sizeof(stBV2row));
-			m_games.push_back(bv2Row);
+			m_games.push_back(receivedRow(buffer));
 
 			//--- On check si on a pas fini
 			//if ((int)m_games.size() >= m_nbGameFound)
