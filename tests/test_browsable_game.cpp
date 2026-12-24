@@ -23,6 +23,18 @@ int main()
 		std::printf("FAIL the browser row lost its game when the lobby freed it\n");
 		return 1;
 	}
+
+	// ROBO-307: a received row whose texts fill their fields is cut, not read past its end
+	stBV2row wire;
+	memset(&wire, 'A', sizeof(wire));
+	stBV2row* received = receivedRow(&wire);
+	const bool cut = strlen(received->map) == 16 && strlen(received->serverName) == 63 && strlen(received->password) == 15 && strlen(received->ip) == 15 && strlen(received->Version) == 4;
+	delete received;
+	if (!cut)
+	{
+		std::printf("FAIL a received row keeps an unterminated text\n");
+		return 1;
+	}
 	std::printf("ok: browser rows own their game\n");
 	return 0;
 }

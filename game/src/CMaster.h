@@ -58,6 +58,19 @@ struct SMasterMessage
 	}
 };
 
+// A server list row as received (the master, a LAN broadcast): its texts may come without their '\0' (ROBO-307)
+inline stBV2row* receivedRow(const void* wire)
+{
+	stBV2row* row = new stBV2row();
+	memcpy(row, wire, sizeof(stBV2row));
+	row->map[sizeof(row->map) - 1] = '\0';
+	row->serverName[sizeof(row->serverName) - 1] = '\0';
+	row->password[sizeof(row->password) - 1] = '\0';
+	row->ip[sizeof(row->ip) - 1] = '\0';
+	row->Version[sizeof(row->Version) - 1] = '\0';
+	return row;
+}
+
 struct SBrowsableGame
 {
 	int ping;
