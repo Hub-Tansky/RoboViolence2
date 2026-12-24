@@ -236,6 +236,6 @@ const GameMode& gameMode(int gameType)
 	static const CaptureTheFlag captureTheFlag;
 	static const Champion champion;
 	static const GameMode* const modes[GAME_TYPE_COUNT] = {&deathmatch, &teamDeathmatch, &captureTheFlag, &champion};
-	// a server's packet can hold any number
+	// A server's packet can hold any number. An unknown mode is a team mode: teammates aren't hit, no flags to draw
 	return *modes[gameType >= 0 && gameType < GAME_TYPE_COUNT ? gameType : GAME_TYPE_TDM];
 }

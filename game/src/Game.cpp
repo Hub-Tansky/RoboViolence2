@@ -1298,7 +1298,7 @@ void Game::shootMinibotSV(CMiniBot * minibot, float imp, CVector3f p1, CVector3f
 			if (i != minibot->owner->playerID)
 			{
 				if (players[i]->status == PLAYER_STATUS_ALIVE)
-				//    if (players[i]->status == PLAYER_STATUS_ALIVE && (mode().canHurt(player->teamID, players[i]->teamID) || gameVar.sv_friendlyFire))
+				//    if (players[i]->status == PLAYER_STATUS_ALIVE && (players[i]->teamID != player->teamID || gameType == GAME_TYPE_DM || gameType == GAME_TYPE_SND || gameVar.sv_friendlyFire))
 				{
 					// Ray to sphere test
 					if (segmentToSphere(p1, p2, players[i]->currentCF.position, .25f))

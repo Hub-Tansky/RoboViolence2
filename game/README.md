@@ -3,7 +3,7 @@
 The game: client, listen server, dedicated server and map editor from one codebase. `CONSOLE` selects the headless server (`bv2dedicated`); `bv2` is the client.
 
 - **Entry:** `src/main.cpp`; top-level loop in `src/Scene.cpp`, hosting in `src/SceneNet.cpp`.
-- **Simulation:** `Game.cpp` (shared state), `Server*.cpp` (authoritative), `Client*.cpp`, `Player*.cpp`, `Map*.cpp`, `Weapon.cpp`.
+- **Simulation:** `Game.cpp` (shared state), `GameMode.cpp` (the rules of each mode), `Server*.cpp` (authoritative), `Client*.cpp`, `Player*.cpp`, `Map*.cpp`, `Weapon.cpp`.
 - **Wire format:** See [Protocol](#protocol).
 - **Variables:** `GameVar.cpp` registers `sv_*` and `cl_*` variables via `dksvarRegister`. Server variables are sent to clients.
 - **Depends on:** `babonet`, `dko`, `zeven_core` (`zeven_client` for `bv2`), SQLite, libcurl (`BV2_WITH_HTTP`).
