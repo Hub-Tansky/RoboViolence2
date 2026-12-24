@@ -216,6 +216,16 @@ try:
             failed += 1
             print(f"FAIL script draft={draft} bot={bot}: {result.returncode} {result.stdout} {result.stderr}")
 
+    # A non-ASCII path is read unquoted, so docs stay in the docs tier (ROBO-370).
+    with open(os.path.join(repo, "docs", "\u00e9.md"), "w", encoding="utf-8") as f:
+        f.write("a\n")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "non-ASCII name")
+    result = run_script(repo, base, "true", "false")
+    if "review tier: docs" not in result.stdout:
+        failed += 1
+        print(f"FAIL script non-ASCII docs path: {result.stdout} {result.stderr}")
+
     # The script passes merge-risk.py's tier on: a guard file is HIGH, other tooling is LOW (ROBO-350).
     docs_commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
     os.makedirs(os.path.join(repo, "tools"))

@@ -77,6 +77,15 @@ try:
         if got != expected:
             print(f"FAIL {name}: expected '{expected}', got '{got}'")
             failures += 1
+    # git quotes a non-ASCII path unless told not to; the path rules must still match it (ROBO-370)
+    git("checkout", "-q", "-b", "pr2", "main")
+    os.makedirs(os.path.join(repo, "packaging"))
+    open(os.path.join(repo, "packaging", "\u00e9.txt"), "w").write("a\n")
+    git("add", "-A"); git("commit", "-q", "-m", "non-ASCII name")
+    got = risk.tier_line("main", "pr2", "", cwd=repo)
+    if not got.startswith("Tier: HIGH (packaging/"):
+        print(f"FAIL non-ASCII risk path: expected HIGH, got {ascii(got)}")
+        failures += 1
 finally:
     shutil.rmtree(repo, ignore_errors=True)
 
