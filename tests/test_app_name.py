@@ -3,7 +3,7 @@
 macOS: Info.plist.in (menu bar) and the bundle name in the package and .dmg (Finder, Launchpad, Dock), which
 run-client.sh must start. Windows: the exe's FileDescription/ProductName (Task Manager, jump list) and the
 installer's AppName (Start menu, Apps list). Linux: the .desktop Name, matched to the window by StartupWMClass,
-which must equal the SDL app id (X11 WM_CLASS, Wayland app id).
+which must equal the SDL app id (X11 WM_CLASS, Wayland app id), as must Icon= and the file's own name.
 Python 3, stdlib only.
 """
 import pathlib

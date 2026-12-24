@@ -2,7 +2,7 @@
 
 Checks the committed art from tools/gen-app-icon.py (the .ico and .icns hold every size each OS asks for, the Linux
 hicolor tree holds the sizes its folders name) and the wiring: the Windows resource and installer, the macOS
-Info.plist, the Linux .desktop file, and the .dmg backgrounds drawn for dmg-layout.json's window size.
+Info.plist, and the .dmg backgrounds drawn for dmg-layout.json's window size.
 Python 3, stdlib only.
 """
 import json
