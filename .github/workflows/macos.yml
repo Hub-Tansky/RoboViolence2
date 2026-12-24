@@ -61,10 +61,12 @@ jobs:
         with:
           path: out/roboviolence2-macos-arm64.zip
           archive: false
+          if-no-files-found: error
       - uses: actions/upload-artifact@v7
         with:
           path: out/roboviolence2-macos-arm64.dmg
           archive: false
+          if-no-files-found: error
       # The package must start without the build tree beside it: a library still linked from build/ fails here
       - name: Extract the package, move the build tree away
         run: |

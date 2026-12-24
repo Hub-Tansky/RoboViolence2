@@ -13,7 +13,7 @@
 ## Decision
 - `macos.yml` builds, tests, packages and start-checks macOS in one job, on pushes to `main` and `release/**` and nightly. `build.yml` has no macOS job, except that a `v*` tag calls `macos.yml`, since the release needs its files in the same run.
 - The start check runs on the build's runner with the build tree moved away, so a library still linked from `build/` fails.
-- `ci-retry` re-runs a runner-less `macos` run after 45 min, up to 8 attempts, while its commit is the branch head and has no green macOS run. A tag's `build` run is re-run at once, up to 8 attempts.
+- `ci-retry` re-runs a runner-less `macos` run after 45 min, up to 8 attempts, while its commit is the branch head and has no green macOS run. `build` runs, a tag's included, are still re-run at once, up to 3 attempts.
 - The playtest agent takes successful `macos` runs.
 
 ## Consequences

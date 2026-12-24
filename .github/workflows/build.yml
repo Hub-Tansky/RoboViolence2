@@ -154,7 +154,7 @@ jobs:
           pattern: roboviolence2-*
           merge-multiple: true
           skip-decompress: true  # the macOS .zip is a release file: keep it, don't extract it into dist/
-      # Every run checks the files a tag would publish, so a broken list shows up on main, not after the tag
+      # Every run checks the Windows and Linux files a tag would publish, so a broken list shows up on main, not after the tag (macOS: macos.yml's uploads)
       - name: Release files are all there
         shell: bash
         env:

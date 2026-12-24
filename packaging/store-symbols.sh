@@ -3,6 +3,7 @@
 # Usage: SYMBOLS_TOKEN=... packaging/store-symbols.sh <preset>   (token: fine-grained, Contents write on Hub-Tansky/rv2-docs only)
 set -eo pipefail
 preset=${1:?preset}
+trap 'rm -rf "$RUNNER_TEMP/rv2-docs"' EXIT # its .git/config holds the token
 git clone --depth 1 "https://x-access-token:${SYMBOLS_TOKEN}@github.com/Hub-Tansky/rv2-docs.git" "$RUNNER_TEMP/rv2-docs"
 cd "$RUNNER_TEMP/rv2-docs"
 mkdir -p "30-dev/crash-debug/$GITHUB_REF_NAME"

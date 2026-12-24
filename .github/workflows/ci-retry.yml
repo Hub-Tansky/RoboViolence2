@@ -1,8 +1,8 @@
 name: ci-retry
 # A hosted job GitHub never gives a runner is cancelled after about 15 min with the annotation below (macOS arm64
-# capacity, ADR 0041). Re-run such a run's failed jobs, up to 8 attempts (ROBO-388):
-# - macos: 45 min later, so about hourly, and only while the commit is its branch's latest and has no green macOS run yet;
-# - build: at once. A PR run only while it is still its branch's latest commit, a main or tag run always (ADR 0056).
+# capacity, ADR 0041). Re-run such a run's failed jobs (ROBO-388):
+# - macos: 45 min later, so about hourly, up to 8 attempts, and only while the commit is its branch's latest and has no green macOS run yet;
+# - build: at once, up to 3 attempts. A PR run only while it is still its branch's latest commit, a main or tag run always (ADR 0056).
 on:
   workflow_run:
     workflows: [build, macos]
@@ -15,7 +15,7 @@ jobs:
   rerun:
     if: >-
       contains(fromJSON('["cancelled", "failure"]'), github.event.workflow_run.conclusion) &&
-      github.event.workflow_run.run_attempt < 8 &&
+      github.event.workflow_run.run_attempt < (github.event.workflow_run.name == 'macos' && 8 || 3) &&
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-24.04
     steps:
@@ -51,6 +51,8 @@ jobs:
                 echo "job $job never got a runner: waiting 45 min"
                 sleep 2700
                 stop_if_superseded
+                now=$(gh api "repos/$GH_REPO/actions/runs/$RUN" -q '"\(.run_attempt) \(.status)"')
+                [ "$now" = "$ATTEMPT completed" ] || { echo "someone re-ran it meanwhile"; exit 0; }
               fi
               echo "job $job never got a runner: re-running the failed jobs of run $RUN"
               gh run rerun "$RUN" --failed
