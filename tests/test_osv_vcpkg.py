@@ -79,6 +79,7 @@ if tree:
         ("OSV unreachable", unreachable, [], 2, "NOT CHECKED"),
         ("finding", lambda sha: ["CVE-1"], [], 1, "CVE-1"),
         ("ignored finding is still printed", lambda sha: ["CVE-1"], [entry], 0, "CVE-1 (not compiled)"),
+        ("ignored findings are counted", lambda sha: ["CVE-1"], [entry], 0, "ok (1 ignored)"),
         ("new finding next to an ignored one", lambda sha: ["CVE-1", "CVE-2"], [entry], 1, " CVE-2\n"),
         ("entry of another port", lambda sha: ["CVE-1"], [dict(entry, port="expat")], 1, "CVE-1"),
         ("expired entry", lambda sha: ["CVE-1"], [expired], 1, "expired"),

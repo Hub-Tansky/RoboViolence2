@@ -101,7 +101,8 @@ def main():
             unchecked = True
             continue
         new = [v for v in vulns if (port, v) not in skip]
-        print("%-12s %s@%s %s %s" % (port, src[0], src[1], sha[:12], ", ".join(new) if new else "ok"))
+        status = ", ".join(new) or ("ok (%d ignored)" % len(vulns) if vulns else "ok")
+        print("%-12s %s@%s %s %s" % (port, src[0], src[1], sha[:12], status))
         for v in vulns:
             if v not in new:
                 e = skip[port, v]
