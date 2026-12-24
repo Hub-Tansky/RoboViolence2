@@ -40,7 +40,7 @@ The server drops a message of the wrong size or unknown id, and replaces the `pl
 | Teams | -1 spectator, 0 blue, 1 red, 2 auto-assign (request only); chat `teamID` -2 is everyone |
 | `gameType` | 0 deathmatch, 1 team deathmatch, 2 capture the flag, 3 `GAME_TYPE_SND` |
 | Player `status` | 0 alive, 1 dead, 2 loading |
-| `weaponID`, `meleeID` | `WEAPON_*` in `game/src/GameVar.h`; projectiles sent at join also use -2 flame, -1 life pack or dropped item |
+| `weaponID`, `meleeID` | `WEAPON_*` in `game/src/GameVar.h`; projectiles sent at join also use -2 flame, -1 life pack or dropped item; a dropped weapon then has its weapon id in `playerID` |
 | `newState` in `NET_SVCL_GAME_STATE` | -1 playing; the others are in `game/src/Game.h` |
 | Flags | `flagID` 0 blue, 1 red; state -3 admin score (followed by -2), -2 at its base, -1 dropped, otherwise the carrier's `playerID` |
 

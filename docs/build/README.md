@@ -62,7 +62,7 @@ ctest --test-dir build/<preset> --output-on-failure
 
 Workflows are in `.github/workflows/`. Run them locally with `tools/review.sh` (`--full <preset>` adds build and ctest).
 
-A PR that changes only docs-tier paths (the review gate's docs tier, REVIEW.md section 5, except `docs/build/linux.md`, which `package-check` reads) skips the build steps of `build`, `smoke`, `tidy` and `images`; the jobs still report success. Push to `main`, `release/*` and tags always runs everything ([ADR 0068](../decisions/0068-docs-only-prs-skip-the-build.md)). A new step in those jobs needs `if: env.DOCS_ONLY != 'true'` (ctest `docs_only` checks).
+A PR that changes only docs-tier paths (the review gate's docs tier, REVIEW.md section 5, except `docs/build/linux.md` and `docs/protocol.md`, which `package-check` reads) skips the build steps of `build`, `smoke`, `tidy` and `images`; the jobs still report success. Push to `main`, `release/*` and tags always runs everything ([ADR 0068](../decisions/0068-docs-only-prs-skip-the-build.md)). A new step in those jobs needs `if: env.DOCS_ONLY != 'true'` (ctest `docs_only` checks).
 
 The repository's **main protection** ruleset requires these checks.
 
