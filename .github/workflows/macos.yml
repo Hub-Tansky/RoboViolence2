@@ -3,7 +3,7 @@ name: macos
 # a run of its own keeps that out of `build` (ROBO-388). Not on PRs (ROBO-268). ci-retry.yml re-runs a job without a runner.
 on:
   push:
-    branches: [main, 'release/**', tansky/project-thread-o8jqgk]
+    branches: [main, 'release/**']
   schedule:
     - cron: '23 1 * * *'  # nightly on main
   workflow_call:  # build.yml on a v* tag: the release job needs these packages in its own run
