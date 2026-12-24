@@ -38,12 +38,14 @@ for key in ("FileDescription", "ProductName"):
     check(f'VALUE "{key}", "{NAME}"' in rc, f"bv2.rc.in: {key} is not {NAME}")
 check(re.search(rf"^AppName={NAME}$", read("windows/roboviolence2.iss"), re.M), f"roboviolence2.iss: AppName is not {NAME}")
 
-desktop = read("linux/com.roboviolence.RoboViolence2.desktop")
-check(re.search(rf"^Name={NAME}$", desktop, re.M), f"com.roboviolence.RoboViolence2.desktop: Name is not {NAME}")
-wm_class = re.search(r"^StartupWMClass=(.+)$", desktop, re.M)
-app_id = re.search(r'SDL_SetHint\(SDL_HINT_APP_ID, "([^"]+)"\)', (root / "engine/zeven/src/dkw.cpp").read_text(encoding="utf-8"))
-check(wm_class and app_id and wm_class.group(1) == app_id.group(1),
-      "com.roboviolence.RoboViolence2.desktop: StartupWMClass differs from the SDL app id in dkw.cpp")
+APP_ID = "com.roboviolence.RoboViolence2"  # permanent once on Flathub (ADR ROBO-378)
+entries = sorted(p.name for p in (root / "packaging/linux").glob("*.desktop"))
+check(entries == [f"{APP_ID}.desktop"], f"packaging/linux holds {entries}, not only {APP_ID}.desktop")
+desktop = read(f"linux/{APP_ID}.desktop").splitlines()
+for line in (f"Name={NAME}", f"Icon={APP_ID}", f"StartupWMClass={APP_ID}"):
+    check(line in desktop, f"{APP_ID}.desktop: no line {line}")
+dkw = (root / "engine/zeven/src/dkw.cpp").read_text(encoding="utf-8")
+check(f'SDL_SetHint(SDL_HINT_APP_ID, "{APP_ID}")' in dkw, f"dkw.cpp: the SDL app id is not {APP_ID}")
 
 for f in failures:
     print("FAIL", f)

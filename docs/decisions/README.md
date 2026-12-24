@@ -41,7 +41,7 @@ What we do, in one or two sentences.
 | [0005](0005-runtime-main-data-root.md) | Keep the `main/` data root; the runtime dir assembles it | Accepted (amended by 0016) |
 | [0006](0006-sdl3-miniaudio-glad-platform-layer.md) | SDL3, miniaudio and glad behind the unchanged dk* APIs | Accepted |
 | [0007](0007-data-root-pref-dir-config-layers.md) | Data root, per-user pref dir and layered config | Accepted (amended by 0016, 0028, ROBO-281) |
-| [0008](0008-display-name-robo-violence-2.md) | Spell the display name "Robo Violence 2" | Accepted (identifier timing amended by 0009; in-game name by 0017; fork wording dropped by ROBO-346) |
+| [0008](0008-display-name-robo-violence-2.md) | Spell the display name "Robo Violence 2" | Accepted (identifier timing amended by 0009; Linux app ID by ROBO-378; in-game name by 0017; fork wording dropped by ROBO-346) |
 | [0009](0009-rename-internal-identifiers-continuously.md) | Rename internal identifiers continuously; interface names wait for §H | Accepted (refactor items only since 0058; prefix and timing amended by ROBO-278) |
 | [0010](0010-bv2-asset-compat-and-gui-freeze.md) | Keep BV2 asset compatibility and the BV2 interface until replacement assets ship | Superseded for assets by ROBO-278; GUI freeze kept (amended by 0019, 0038, 0046) |
 | [0011](0011-gettext-po-translations.md) | Use gettext PO for translations, keep .lang loading, default to the OS language | Accepted (amended by ROBO-317) |
@@ -63,7 +63,7 @@ What we do, in one or two sentences.
 | [0027](0027-several-game-servers-per-host.md) | Several game servers on one host share one image, one env file and one admin proxy | Accepted |
 | [0028](0028-built-in-public-master.md) | The client and server ship with the public master built in | Accepted |
 | [0029](https://github.com/Hub-Tansky/rv2-website/blob/main/docs/decisions/0029-static-website-on-github-pages.md) | The website is static HTML on GitHub Pages; downloads come from the GitHub releases API | Moved to rv2-website (0036) |
-| [0030](0030-app-icon-and-dmg-layout.md) | One committed application icon for every OS; the .dmg shows only the app and Applications | Accepted |
+| [0030](0030-app-icon-and-dmg-layout.md) | One committed application icon for every OS; the .dmg shows only the app and Applications | Accepted (Linux icon names by ROBO-378) |
 | [0031](0031-linux-deb-package.md) | A .deb with the client and bv2dedicated beside the Linux .tar.gz | Accepted |
 | [0032](0032-discord-release-post.md) | The release job posts each release to Discord through a webhook | Accepted |
 | [0033](0033-first-run-dialog-recommends-bv2-zip.md) | The first-run data dialog recommends the original BV2 zip and can open it | Superseded by 0040 (removed by ROBO-279) |
@@ -157,3 +157,4 @@ What we do, in one or two sentences.
 | [ROBO-349](ROBO-349-high-prs-are-playtested-on-the-mac.md) | A HIGH PR that changes the game is playtested as a Mac build of its branch, not on staging | Accepted |
 | [ROBO-350](ROBO-350-high-prs-need-a-risk-report.md) | The review gate requires a Risk report on every HIGH PR | Accepted |
 | [ROBO-351](ROBO-351-lint-python-shell-workflows-on-changed-lines.md) | ruff, shellcheck and actionlint run on commit and in CI, on changed lines only | Accepted |
+| [ROBO-378](ROBO-378-linux-app-id-com-roboviolence.md) | Use `com.roboviolence.RoboViolence2` as the Linux app ID | Accepted |

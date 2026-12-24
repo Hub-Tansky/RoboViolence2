@@ -415,7 +415,7 @@ int dkwInit(int width, int height, int colorDepth, char* mTitle, CMainLoopInterf
 	memset(g_buttonsPressed, 0, sizeof(g_buttonsPressed));
 	memset(&g_mouse, 0, sizeof(g_mouse));
 
-	SDL_SetHint(SDL_HINT_APP_ID, "org.roboviolence.bv2"); // Wayland app id, matches the .desktop file
+	SDL_SetHint(SDL_HINT_APP_ID, "com.roboviolence.RoboViolence2"); // Wayland app id and X11 WM_CLASS, names the .desktop file (ADR ROBO-378)
 	if (!SDL_Init(SDL_INIT_VIDEO))
 	{
 		setError(SDL_GetError());

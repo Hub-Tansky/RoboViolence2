@@ -1,6 +1,6 @@
 # 0008: Spell the display name "Robo Violence 2"
 
-- Status: Accepted; code-identifier timing amended by [0009](0009-rename-internal-identifiers-continuously.md); in-game name and credits done in [0019](0019-in-game-name-and-fork-credits.md); "unofficial fork" wording dropped by [ROBO-346](ROBO-346-credit-babo-without-fork-wording.md)
+- Status: Accepted; code-identifier timing amended by [0009](0009-rename-internal-identifiers-continuously.md); in-game name and credits done in [0019](0019-in-game-name-and-fork-credits.md); "unofficial fork" wording dropped by [ROBO-346](ROBO-346-credit-babo-without-fork-wording.md); Linux app ID changed by [ROBO-378](ROBO-378-linux-app-id-com-roboviolence.md)
 - Date: 2026-10-04
 - Affects: [step0 §0.2](https://github.com/Hub-Tansky/RoboViolence2/blob/58c91b2a660db2b290b0b5f504381980a6aedba2/docs/roadmap/phase-a-modern-portable-build/step0-fork-rename-and-asset-removal.md); supersedes [0004](0004-project-name-roboviolence2.md)
 

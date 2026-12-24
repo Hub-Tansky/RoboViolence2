@@ -72,8 +72,6 @@ iss = (root / "packaging/windows/roboviolence2.iss").read_text()
 setup_icon = re.search(r"^SetupIconFile=(.+)$", iss, re.M)
 check(setup_icon and (root / "packaging/windows" / setup_icon.group(1).replace("\\", "/")).resolve().is_file(),
       "roboviolence2.iss: SetupIconFile missing or names no file")
-desktop = (root / "packaging/linux/com.roboviolence.RoboViolence2.desktop").read_text()
-check(re.search(r"^Icon=com.roboviolence.RoboViolence2$", desktop, re.M), "com.roboviolence.RoboViolence2.desktop: Icon is not com.roboviolence.RoboViolence2")
 
 
 # The .dmg backgrounds are drawn for the window size make-package.py opens (both read dmg-layout.json)
