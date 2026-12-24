@@ -1,5 +1,6 @@
 # Weapon numbers (ROBO-374), compiled into client and dedicated server. Columns separated by one TAB. damage: life taken per
 # shot (1 is a full life); fireDelay: seconds; spread, startSpread: degrees at most and at first; recoil: push on the shooter.
+# FLAME_THROWER_DEDICATED is the dedicated server's flame thrower: its spread has always differed from the client's.
 name	weapon	fireDelay	damage	spread	shots	recoil	startSpread	projectile
 DUAL_MACHINE_GUN	WEAPON_DUAL_MACHINE_GUN	0.1	0.13	10	1	0.8	2	PROJECTILE_DIRECT
 SMG	WEAPON_SMG	0.1	0.1	8	1	0.5	1	PROJECTILE_DIRECT
