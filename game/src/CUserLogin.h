@@ -23,7 +23,6 @@
 
 #include "CPanel.h"
 
-
 class CUserLogin : public CPanel
 {
 public:

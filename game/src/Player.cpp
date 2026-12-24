@@ -694,15 +694,15 @@ void Player::updateSkin()
 		switch (teamID)
 		{
 		case PLAYER_TEAM_RED:
-			{
-				maskColour.set(bv2::skins::TEAM_RED[0], bv2::skins::TEAM_RED[1], bv2::skins::TEAM_RED[2]);
-				break;
-			}
+		{
+			maskColour.set(bv2::skins::TEAM_RED[0], bv2::skins::TEAM_RED[1], bv2::skins::TEAM_RED[2]);
+			break;
+		}
 		case PLAYER_TEAM_BLUE:
-			{
-				maskColour.set(bv2::skins::TEAM_BLUE[0], bv2::skins::TEAM_BLUE[1], bv2::skins::TEAM_BLUE[2]);
-				break;
-			}
+		{
+			maskColour.set(bv2::skins::TEAM_BLUE[0], bv2::skins::TEAM_BLUE[1], bv2::skins::TEAM_BLUE[2]);
+			break;
+		}
 		}
 	}
 

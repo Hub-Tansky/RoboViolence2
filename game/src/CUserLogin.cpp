@@ -110,7 +110,7 @@ CUserLogin::~CUserLogin()
 
 void CUserLogin::updateSkin()
 {
-/*	for (i=0;i<11;++i)
+	/*	for (i=0;i<11;++i)
 	{
 		if (!(1 << i & m_medals))
 		{
@@ -120,7 +120,7 @@ void CUserLogin::updateSkin()
 	}*/
 
 	//--- Les stats
-/*	lbl_honor->text = CString("") + (int)gameVar.scl_honor;
+	/*	lbl_honor->text = CString("") + (int)gameVar.scl_honor;
 	lbl_xp->text = CString("") + (int)gameVar.scl_xp;
 	lbl_leftToNextLevel->text = CString("") + (int)gameVar.scl_leftToNextLevel;
 	lbl_totalKill->text = CString("") + (int)gameVar.scl_totalKill;
@@ -140,8 +140,6 @@ void CUserLogin::updateSkin()
 	//--- The preview has no team: a full-colour skin's mask shows layer 1, as in a deathmatch (ROBO-258)
 	bv2::paintSkinTexture(&tex_skin, gameVar.cl_skin, gameVar.cl_redDecal);
 }
-
-
 
 void CUserLogin::MouseEnter(CControl * control)
 {

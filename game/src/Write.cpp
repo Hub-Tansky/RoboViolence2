@@ -147,10 +147,10 @@ void Write::render()
 {
 	glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT);
 		// Le contour
-		glEnable(GL_TEXTURE_2D);
-		float offset = 0;
-		switch (m_state)
-		{
+	glDisable(GL_TEXTURE_2D);
+	float offset = 0;
+	switch (m_state)
+	{
 		case CONTROL_DOWN: 
 		case CONTROL_NOTHING: 
 			glColor3f(.5f,1,0);
@@ -159,7 +159,7 @@ void Write::render()
 			glColor3f(0,1,.5f); 
 			offset = 8;
 			break;
-		}
+	}
 		glBegin(GL_QUAD_STRIP);
 			glTexCoord2f(0,1);
 			glVertex2f(m_rect[0]+m_leftOffset-m_textSize*.5f-offset,m_rect[1]);

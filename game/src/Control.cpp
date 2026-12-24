@@ -126,10 +126,10 @@ void Control::render()
 {
 	glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT);
 		// Le contour
-		glEnable(GL_TEXTURE_2D);
-		float offset = 0;
-		switch (m_state)
-		{
+	glDisable(GL_TEXTURE_2D);
+	float offset = 0;
+	switch (m_state)
+	{
 		case CONTROL_DOWN: 
 		case CONTROL_NOTHING: 
 			glColor3f(.95f,.3f,.25f);
@@ -138,7 +138,7 @@ void Control::render()
 			glColor3f(.95f,1,.25f); 
 			offset = 8;
 			break;
-		}
+	}
 		glBegin(GL_QUAD_STRIP);
 			glColor3f(sinf(anim)*.25f + .75f, .5f, .5f);
 			glTexCoord2f(0,1);
