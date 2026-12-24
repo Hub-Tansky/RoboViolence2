@@ -73,6 +73,18 @@ namespace bv2
 			float scale = 1;
 		};
 
+		// Runs and their caps are drawn up to their cells' left and right edges, where a filtered sample blends in the
+		// neighbouring atlas cell: a thin line beside the joint that flickers as the camera moves (ROBO-399). So they sample
+		// half a texel of the smallest mipmap level in use inside the edge.
+		const int PROPS_MAX_LEVEL = 2;
+		const float RUN_INSET = 0.5f * (1 << PROPS_MAX_LEVEL) / 256; // cells are 256 px
+
+		// Where across its atlas cell the art is sampled for a point u (0..1) along the quad
+		inline float artU(int cell, float u)
+		{
+			return cell < PC_LOOSE_FIRST ? RUN_INSET + u * (1 - 2 * RUN_INSET) : u;
+		}
+
 		// Alpha (0-255) of pixel (x, y) of an atlas cell, x left to right, y bottom to top, both 0..cellPx-1
 		using AlphaAt = std::function<int(int cell, int x, int y)>;
 

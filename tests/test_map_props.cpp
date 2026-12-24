@@ -163,6 +163,18 @@ int main()
 		check(fit[PC_PIPE_END].offset == 0 && fit[PC_PIPE_END].scale == 1, "art with nothing to measure is left as drawn");
 	}
 
+	// ROBO-399: a run or cap never samples the atlas cell next to it, at any mipmap level in use
+	{
+		for (int cell = 0; cell < PC_LOOSE_FIRST; ++cell)
+			for (int level = 0; level <= PROPS_MAX_LEVEL; ++level)
+			{
+				const float half = 0.5f / (256 >> level); // a filtered sample reaches half a texel to each side
+				check(artU(cell, 0) >= half && artU(cell, 1) <= 1 - half, "a run samples only its own atlas cell");
+			}
+		check(artU(PC_CABLE_RUN, 0.5f) == 0.5f, "a run's art stays centred");
+		check(artU(PC_LOOSE_FIRST, 0) == 0 && artU(PC_LOOSE_FIRST, 1) == 1, "loose props use their whole cell");
+	}
+
 	// ROBO-311: Scrap Deck's exhaust pipe smokes, nothing else does; the loop runs 16 fps over 32 frames of an 8 x 4 atlas
 	{
 		Prop P;

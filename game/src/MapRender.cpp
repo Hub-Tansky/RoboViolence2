@@ -413,6 +413,7 @@ void Map::loadMapPieces(const char* lookFolder)
 		}
 		tex_props = dktCreateTextureFromFile(propsPath, DKT_FILTER_BILINEAR);
 		glBindTexture(GL_TEXTURE_2D, tex_props);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, bv2::props::PROPS_MAX_LEVEL);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 	}
@@ -999,7 +1000,7 @@ void Map::renderProps()
 			// a corner of the art, placed in the art's frame across the run by its fit, then mirrored along the art's
 			// left-right (the run's direction) and turned back from the art's frame into the map's
 			float uv[2], u = corner[k][0], v = fit.offset + corner[k][1] * fit.scale;
-			atlasUV(P.cell, 0, corner[k][0], corner[k][1], uv);
+			atlasUV(P.cell, 0, bv2::props::artU(P.cell, corner[k][0]), corner[k][1], uv);
 			if (P.mirror)
 				u = 1 - u;
 			bv2::decor::rotateUV(u, v, (4 - P.rot) & 3);
