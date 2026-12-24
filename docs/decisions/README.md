@@ -92,7 +92,7 @@ What we do, in one or two sentences.
 | [0056](0056-main-ci-runs-finish-notify-nightly-fuzz.md) | Main CI runs finish, a red main notifies the owner, fuzz runs nightly | Accepted |
 | [0057](0057-review-record-keyed-to-patch-id-post-deploy-criteria.md) | The review record is keyed to the diff's patch-id; post-deploy criteria don't block | Accepted |
 | [0058](0058-agent-rule-order-ground-rules-3-4-refactor-only.md) | Agent rules have an order; ground rules 3 and 4 apply only in refactor items | Accepted (rule 3 amended by ROBO-278) |
-| [0059](0059-slim-review-docs-gate-only-incremental-rounds.md) | Docs PRs get no review worker; later rounds review only the new commits | Accepted |
+| [0059](0059-slim-review-docs-gate-only-incremental-rounds.md) | Docs PRs get no review worker; later rounds review only the new commits | Accepted (amended by ROBO-350) |
 | [0060](0060-merge-by-risk-tier-with-owner-brief.md) | Merge by risk tier; MEDIUM and HIGH PRs carry an owner brief | Accepted (amended by ROBO-250, ROBO-348) |
 | [0061](0061-release-branch-for-production-hotfixes.md) | Refactor on main; production hotfixes on a release branch | Accepted |
 | [0062](0062-asset-packs-mode-modules-client-independent-server.md) | Asset packs, mode modules and a client-independent server are the long-term direction | Accepted (R6 superseded by ROBO-278) |
@@ -154,3 +154,4 @@ What we do, in one or two sentences.
 | [ROBO-359](ROBO-359-direct-fire-starts-at-the-ball.md) | Direct fire starts at the ball, not at the weapon model's muzzle | Accepted |
 | [ROBO-360](ROBO-360-player-positions-every-tick.md) | The server sends player positions every tick | Accepted |
 | [ROBO-366](ROBO-366-remove-widescreen-bars.md) | Remove the "Widescreen (Bars)" 4:3 mode; the view always fills the window | Accepted |
+| [ROBO-350](ROBO-350-high-prs-need-a-risk-report.md) | The review gate requires a Risk report on every HIGH PR | Accepted |

@@ -71,7 +71,7 @@ The tier comes from the changed paths, and `tools/review.sh` prints it:
 |---|---|---|
 | docs | every path is `docs/**` or `*.md`, none of them `REVIEW.md`, `AGENTS.md`, `.claude/**`, `.github/**` or `docs/agents/**` | none: the gate only |
 | code | anything else | Standards, Spec |
-| plus Risk | a path is `game/src/netPacket.h`, `game/src/ServerRecv.cpp`, `game/src/ClientRecv.cpp`, `engine/babonet/**` or `engine/credentials/**`, or the owner asks | those, plus Risk |
+| plus Risk | the merge tier is HIGH (`tools/merge-risk.py`, [ADR ROBO-350](docs/decisions/ROBO-350-high-prs-need-a-risk-report.md)), or the owner asks | the tier's axes, plus Risk; the `review` check fails without the report |
 
 1. `tools/review.sh` passes on a clean tree.
 2. Run the `rv2-code-review` workflow (`.claude/skills/rv2-code-review/SKILL.md`, the only copy). It pins the diff, resolves the spec source and runs one fresh, isolated worker per axis, one after another. No worker sees another's report or the author's context. In a tool without that skill, follow the file by hand. If workers can't run, stop and tell the owner.
@@ -91,7 +91,7 @@ The tier comes from the changed paths, and `tools/review.sh` prints it:
 
 ## Review record template
 
-Keep only each axis's latest raw report, one `<details>` block per axis, its `<details>` and `</details>` lines at the start of the line. Findings from every round stay in Outcomes. In the docs tier the record is `## Review record` with `### review.sh` and `### Not done / unsure` only.
+Keep only each axis's latest raw report, one `<details>` block per axis, its `<details>` and `</details>` lines at the start of the line. Findings from every round stay in Outcomes. In the docs tier the record is `## Review record` with `### review.sh` and `### Not done / unsure` only; a HIGH docs PR leaves out only `Spec source:`, `### Standards` and `### Spec`.
 
 ```markdown
 ## Review record
