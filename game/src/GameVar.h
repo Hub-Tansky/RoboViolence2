@@ -331,7 +331,6 @@ public:
 	unsigned int tex_blood[10];
 	unsigned int tex_explosionMark;
 	unsigned int tex_sniperScope;
-	unsigned int tex_medals[32];
 	unsigned int tex_drip;
 	unsigned int tex_sky;
 	unsigned int tex_glowTrail;

@@ -41,7 +41,6 @@ Control::Control(CVector2i screenPosition, CString caption, unsigned int font, f
 	anim = 0;
 	changeCaption(caption);
 	m_sfxOver = dksCreateSoundFromFile(bv2::assetPath("sounds/ControlOver"), false);
-	tex_menu = dktCreateTextureFromFile(bv2::assetPath("textures/Menu"), DKT_FILTER_LINEAR);
 }
 
 
@@ -52,7 +51,6 @@ Control::Control(CVector2i screenPosition, CString caption, unsigned int font, f
 Control::~Control()
 {
 	dksDeleteSound(m_sfxOver);
-	dktDeleteTexture(&tex_menu);
 }
 
 
@@ -129,7 +127,6 @@ void Control::render()
 	glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT);
 		// Le contour
 		glEnable(GL_TEXTURE_2D);
-		glBindTexture(GL_TEXTURE_2D, tex_menu);
 		float offset = 0;
 		switch (m_state)
 		{

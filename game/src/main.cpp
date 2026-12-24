@@ -33,7 +33,6 @@
 #include "ArtDownloader.h"
 #ifndef CONSOLE
 #	include "ArtPack.h"
-#	include "SkinTexture.h"
 #	include "Skins.h"
 #	include "CrashReport.h"
 #	include "ReleaseVersion.h"
@@ -570,9 +569,9 @@ int main(int argc, char* argv[])
 	dksvarInit(&stringInterface);
 	std::string configPath = bv2::loadConfigLayers(argc, (const char* const*)argv);
 	gameVar.k_menuAccess = bv2::menuKeyOrEscape(gameVar.k_menuAccess); // ROBO-304
-	// ROBO-279: a BV2 skin name from v0.0.6 or older becomes the default face once the art pack's faces are installed
+	// ROBO-279: a saved name that is no face (a BV2 skin from v0.0.6 or older) becomes the default face
 	const std::string oldSkin = gameVar.cl_skin.s ? gameVar.cl_skin.s : "";
-	const std::string keptSkin = bv2::skins::savedSkin(oldSkin, bv2::fullColourSkinsInstalled());
+	const std::string keptSkin = bv2::skins::drawnName(oldSkin);
 	if (keptSkin != oldSkin)
 		gameVar.cl_skin = CString("%s", keptSkin.c_str());
 	roboviolence2ApplyNetlogFromEnv();

@@ -148,7 +148,6 @@ void Write::render()
 	glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT);
 		// Le contour
 		glEnable(GL_TEXTURE_2D);
-		glBindTexture(GL_TEXTURE_2D, tex_menu);
 		float offset = 0;
 		switch (m_state)
 		{

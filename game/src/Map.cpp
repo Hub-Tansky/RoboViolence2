@@ -113,10 +113,8 @@ Map::Map(CString mapFilename, Game* _game, unsigned int font, bool editor, int s
 	{
 		qObj = gluNewQuadric();
 
-		// Les textures
-		tex_grass = dktCreateTextureFromFile(bv2::assetPath("textures/grass"), DKT_FILTER_BILINEAR);
-		tex_dirt = dktCreateTextureFromFile(bv2::assetPath("textures/dirt1"), DKT_FILTER_BILINEAR);
-		tex_wall = dktCreateTextureFromFile(bv2::assetPath("textures/dirt2"), DKT_FILTER_BILINEAR);
+		// reloadTheme loads the look's textures
+		tex_grass = tex_dirt = tex_wall = 0;
 
 		// Les models
 		dko_flag[0] = dkoLoadFile(bv2::assetPath("models/BlueFlag"));
@@ -953,21 +951,13 @@ void Map::reloadTheme()
 
 	static_assert(bv2::THEME_NAME_COUNT == THEME_END - THEME_START + 1, "MapThemes.h names every theme");
 	// ROBO-259: the theme id is an alias for one of four looks; the map keeps its id. cl_grassTextureForAllMaps shows
-	// grass's look on every map without changing the map's id. When the look's file fails to load, the map's old theme
-	// folder is used.
+	// grass's look on every map without changing the map's id.
 	const int shownTheme = gameVar.cl_grassTextureForAllMaps ? THEME_GRASS : theme;
 	const char* lookFolder = bv2::LOOK_FOLDERS[bv2::themeLook(shownTheme)];
-	const char* oldFolder = shownTheme >= THEME_START && shownTheme <= THEME_END ? bv2::THEME_NAMES[shownTheme - THEME_START]
-																				 : bv2::THEME_NAMES[bv2::LOOK_THEME_IDS[bv2::LOOK_FALLBACK]];
 	unsigned int* textures[] = {&tex_grass, &tex_dirt, &tex_wall};
 	for (int i = 0; i < 3; ++i)
-	{
 		*textures[i] = dktCreateTextureFromFile(bv2::assetPath(bv2::themeTextureId(lookFolder, bv2::THEME_TEXTURES[i]).c_str()),
 												DKT_FILTER_BILINEAR);
-		if (*textures[i] == 0)
-			*textures[i] = dktCreateTextureFromFile(
-				bv2::assetPath(bv2::themeTextureId(oldFolder, bv2::THEME_TEXTURES[i]).c_str()), DKT_FILTER_BILINEAR);
-	}
 	loadMapPieces(lookFolder);
 	buildAll();
 }

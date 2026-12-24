@@ -65,7 +65,6 @@ CFriends::CFriends(CControl * in_parent, CControl * in_alignTo)
 	btn_refresh->toolTips = "Refresh the friends";
 
 	lst_browseList = new CControl(instance, CVector2i(0,0), CVector2i(716,460), "", this, "LISTBOX", label_pw, CONTROL_SNAP_BOTTOM, 5);
-	lst_browseList->texture = dktCreateTextureFromFile(bv2::assetPath("textures/Menu2Back"), DKT_FILTER_LINEAR);
 
 	instance->backColor.set(0,.3f,.7f);
 	instance->imgColor = instance->backColor;

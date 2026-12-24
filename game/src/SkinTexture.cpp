@@ -1,5 +1,5 @@
-// ROBO-258: full-colour skins with a team mask beside the BV2 colour-mask skins. Images are decoded on the CPU
-// (dkt_image), not read back from OpenGL, so the same code serves any GL flavour.
+// ROBO-258: full-colour skins with a team mask. Images are decoded on the CPU (dkt_image), not read back from OpenGL,
+// so the same code serves any GL flavour.
 #include "SkinTexture.h"
 
 #include "AssetRegistry.h"
@@ -52,45 +52,24 @@ namespace
 
 namespace bv2
 {
-	void paintSkinTexture(unsigned int* texture, const CString& name, const CColor3f& maskColour, const CColor3f& red,
-						  const CColor3f& green, const CColor3f& blue)
+	void paintSkinTexture(unsigned int* texture, const CString& name, const CColor3f& maskColour)
 	{
-		const std::string wanted = name.s ? name.s : "";
-		const std::string valid = skins::drawnName(wanted, fullColourSkinsInstalled());
-		const FullSkin& full = fullSkin(valid);
+		float colour[3];
+		toFloats(maskColour, colour);
+		const FullSkin& full = fullSkin(skins::drawnName(name.s ? name.s : ""));
 		if (full.ok)
 		{
 			std::vector<unsigned char> pixels = full.colour.pixels;
-			float colour[3];
-			toFloats(maskColour, colour);
 			skins::paintMask(pixels, full.colour.bytesPerPixel, full.mask.pixels, full.mask.bytesPerPixel, full.colour.width,
 							 full.colour.height, colour);
 			dktCreateTextureFromBuffer(texture, pixels.data(), full.colour.width, full.colour.height, full.colour.bytesPerPixel,
 									   DKT_FILTER_BILINEAR);
 			return;
 		}
-		DecodedImage legacy;
-		std::string id = skins::legacyId(skins::legacyName(valid));
-		if (!assetKnown(id.c_str())) // a valid name that isn't a BV2 skin either
-			id = skins::legacyId(skins::DEFAULT_SKIN);
-		if (!decodeImageFile(assetPath(id.c_str()), legacy) || legacy.width <= 0 || legacy.height <= 0 || legacy.bytesPerPixel < 3)
-		{
-			legacy.width = 64;
-			legacy.height = 32;
-			legacy.bytesPerPixel = 3;
-			legacy.pixels.assign(size_t(64) * 32 * 3, 0);
-		}
-		float r[3], g[3], b[3];
-		toFloats(red, r);
-		toFloats(green, g);
-		toFloats(blue, b);
-		skins::paintLayers(legacy.pixels, legacy.bytesPerPixel, r, g, b);
-		dktCreateTextureFromBuffer(texture, legacy.pixels.data(), legacy.width, legacy.height, legacy.bytesPerPixel,
-								   DKT_FILTER_BILINEAR);
-	}
-
-	bool fullColourSkinsInstalled()
-	{
-		return fullSkin(skins::FACES[0]).ok;
+		const int width = 64, height = 32;
+		std::vector<unsigned char> plain((size_t)width * height * 3);
+		for (size_t k = 0; k < plain.size(); ++k)
+			plain[k] = skins::toByte(colour[k % 3] * 255.0f);
+		dktCreateTextureFromBuffer(texture, plain.data(), width, height, 3, DKT_FILTER_BILINEAR);
 	}
 }

@@ -695,24 +695,18 @@ void Player::updateSkin()
 		{
 		case PLAYER_TEAM_RED:
 			{
-				redDecalT.set(1,.5f,.5f);
-				greenDecalT.set(1,.0f,.0f);
-				blueDecalT.set(.5f,0,0);
 				maskColour.set(bv2::skins::TEAM_RED[0], bv2::skins::TEAM_RED[1], bv2::skins::TEAM_RED[2]);
 				break;
 			}
 		case PLAYER_TEAM_BLUE:
 			{
-				redDecalT.set(.5f,.5f,1);
-				greenDecalT.set(0,0,1);
-				blueDecalT.set(0,0,.5f);
 				maskColour.set(bv2::skins::TEAM_BLUE[0], bv2::skins::TEAM_BLUE[1], bv2::skins::TEAM_BLUE[2]);
 				break;
 			}
 		}
 	}
 
-	bv2::paintSkinTexture(&tex_skin, skin, maskColour, redDecalT, greenDecalT, blueDecalT);
+	bv2::paintSkinTexture(&tex_skin, skin, maskColour);
 }
 #endif
 

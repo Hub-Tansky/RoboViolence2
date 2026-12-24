@@ -70,9 +70,6 @@ protected:
 	// On ne gère pas les clic sur lui
 	bool m_isMouseHandle;
 
-	// La texture
-	unsigned int tex_menu;
-
 public:
 	// Son RECT (avec la caption)
 	CVector4f m_rect;

@@ -34,19 +34,6 @@
 #	include "CStatus.h"
 #	include "UiGrid.h"
 
-namespace
-{
-	// The skins the page offers: the art pack's faces, or the BV2 skins without it (ROBO-258, ROBO-278)
-	std::vector<std::string> pickable()
-	{
-		const bool faces = bv2::fullColourSkinsInstalled();
-		std::vector<std::string> list = bv2::skins::choices(faces);
-		if (faces)
-			list.resize(bv2::skins::FACE_COUNT);
-		return list;
-	}
-}
-
 CUserLogin::CUserLogin(CControl * in_parent, CControl * in_alignTo)
 {
 	m_sfxClic = dksCreateSoundFromFile(bv2::assetPath("sounds/Button"), false);
@@ -81,9 +68,6 @@ CUserLogin::CUserLogin(CControl * in_parent, CControl * in_alignTo)
 	const int px = u(990);
 	pic_babo = new CControl(instance, CVector2i(px + u(12), u(229)), CVector2i(w - px - u(24), u(382)), "", this, "FRAME");
 	pic_babo->noFill = true;
-
-	//--- ROBO-258: the art pack's faces first, then the BV2 skins
-	skinChoices = pickable();
 
 	lbl_killWeapon[8] = 0;
 	lbl_killWeapon[9] = 0;
@@ -126,10 +110,6 @@ CUserLogin::~CUserLogin()
 
 void CUserLogin::updateSkin()
 {
-	CColor3f redDecalT;
-	CColor3f greenDecalT;
-	CColor3f blueDecalT;
-
 /*	for (i=0;i<11;++i)
 	{
 		if (!(1 << i & m_medals))
@@ -153,24 +133,12 @@ void CUserLogin::updateSkin()
 	}
 	if (gameVar.weapons[gameVar.scl_weaponOfChoice]) lbl_weaponOfChoice->text = gameVar.weapons[gameVar.scl_weaponOfChoice]->weaponName;
 */
-	//--- Ici c'est nowhere on update les couleurs lol
-	//--- Si ça changé on update ça au autres joueur!
-	redDecalT = gameVar.cl_redDecal;
-	greenDecalT = gameVar.cl_greenDecal;
-	blueDecalT = gameVar.cl_blueDecal;
-
-	//--- The art pack can finish after the menu is built: list its faces once they load (ROBO-258)
-	if (bv2::fullColourSkinsInstalled() != (skinChoices.size() == (size_t)bv2::skins::FACE_COUNT))
-	{
-		skinChoices = pickable();
-	}
-
 	//--- The name may change from the console too
 	if (!txt_playerName->haveFocus())
 		txt_playerName->text = gameVar.cl_playerName;
 
 	//--- The preview has no team: a full-colour skin's mask shows layer 1, as in a deathmatch (ROBO-258)
-	bv2::paintSkinTexture(&tex_skin, gameVar.cl_skin, redDecalT, redDecalT, greenDecalT, blueDecalT);
+	bv2::paintSkinTexture(&tex_skin, gameVar.cl_skin, gameVar.cl_redDecal);
 }
 
 
@@ -201,11 +169,11 @@ void CUserLogin::Click(CControl * control)
 		dksPlaySound(m_sfxClic, -1, 200);
 	}
 	for (int i = 0; i < CARDS; ++i)
-		if (control == cards[i] && page * CARDS + i < (int)skinChoices.size())
-			gameVar.cl_skin = skinChoices[page * CARDS + i].c_str();
+		if (control == cards[i] && page * CARDS + i < bv2::skins::FACE_COUNT)
+			gameVar.cl_skin = bv2::skins::FACES[page * CARDS + i];
 	if (control == fld_page)
 	{
-		const int pages = ((int)skinChoices.size() + CARDS - 1) / CARDS;
+		const int pages = (bv2::skins::FACE_COUNT + CARDS - 1) / CARDS;
 		page = pages > 0 ? (page + 1) % pages : 0;
 	}
 	if (control == btn_login)
@@ -275,24 +243,23 @@ void CUserLogin::Paint(CControl* control)
 		if (control == cards[i])
 		{
 			const int index = page * CARDS + i;
-			control->visible = index < (int)skinChoices.size();
+			control->visible = index < bv2::skins::FACE_COUNT;
 			if (!control->visible)
 				return;
-			const std::string& name = skinChoices[index];
+			const std::string name = bv2::skins::FACES[index];
 			const bool selected = name == gameVar.cl_skin.s;
 			k::optionRow(x, y, w, h, selected ? k::ACTIVE : hot ? k::HOVER
 																: k::NORMAL);
 			if (selected)
 				k::flat(x, y, 4 * R, h, k::AMBER);
-			const bool faces = bv2::fullColourSkinsInstalled();
-			const unsigned int tex = k::texture((faces ? bv2::skins::colourId(name) : bv2::skins::legacyId(bv2::skins::legacyName(name))).c_str());
+			const unsigned int tex = k::texture(bv2::skins::colourId(name).c_str());
 			k::imagePart(tex, x + (w - 84 * R) / 2, y + 7 * R, 84 * R, 86 * R, FACE_U0, FACE_V0, FACE_U1, FACE_V1);
 			k::text(lang::tr(bv2::skins::displayName(name).c_str()), x + w / 2, y + 98 * R, 22 * R, k::BODY_STRONG, selected ? k::AMBER : k::INK, k::CENTRE);
 			return;
 		}
 	if (control == fld_page)
 	{
-		const int pages = std::max(1, ((int)skinChoices.size() + CARDS - 1) / CARDS);
+		const int pages = std::max(1, (bv2::skins::FACE_COUNT + CARDS - 1) / CARDS);
 		k::field(lang::format(lang::tr("lang_appearance_page"), {{"page", std::to_string(page + 1)}, {"pages", std::to_string(pages)}}).c_str(), x, y, w, h, hot ? k::HOVER : k::NORMAL, k::FIELD_CYCLE);
 		return;
 	}

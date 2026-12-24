@@ -126,7 +126,7 @@ python3 -B tests/screenshots.py "$PWD/build/local/runtime/bv2" "$PWD/build/local
 
 Without a Linux build, run the `goldens` workflow on the branch (`gh workflow run goldens.yml --ref <branch> -f names=<name>`; empty names: all): it regenerates in the `smoke` job's configuration, compares each new golden 3 times, shows before, after and diff in the run summary, and leaves the PNGs in the artifact `goldens` to commit ([ADR ROBO-254](../decisions/ROBO-254-regenerate-goldens-in-ci.md)). A new golden also needs its name in the `screenshot_` list in `tests/CMakeLists.txt`.
 
-Locally, run `ctest --test-dir build/local -R screenshot_<name>` about 10 times: a golden that differs between runs fails CI at random. A frame that shows the Appearance ball sets `cl_redDecal`, `cl_greenDecal` and `cl_blueDecal` in its script, as `tests/golden/appearance.txt` does, so it doesn't depend on the saved colours. Cvars in these scripts need the `set` prefix.
+Locally, run `ctest --test-dir build/local -R screenshot_<name>` about 10 times: a golden that differs between runs fails CI at random. A frame that shows the Appearance ball sets `cl_redDecal` in its script, as `tests/golden/appearance.txt` does, so it doesn't depend on the saved colour. Cvars in these scripts need the `set` prefix.
 
 ## Output and run
 
