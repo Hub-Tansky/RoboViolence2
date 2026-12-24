@@ -245,8 +245,9 @@ namespace
 		game().players[0]->mfElapsedSinceLastShot = 100; // think() doesn't advance it: a shot just before would block all of them
 		bots::Brain brain;
 		for (int t = 0; t < 60; ++t)
-			bots::think(brain, w, 0, w.pos[0], *game().players[0], 1 / 30.0f);
-		return brain.shotsFired > 0;
+			if (bots::think(brain, w, 0, w.pos[0], *game().players[0], 1 / 30.0f).fire != bots::Action::NONE)
+				return true;
+		return false;
 	}
 
 	// ROBO-212: with friendly fire on in a team mode, bots don't hit their own team
@@ -361,15 +362,16 @@ int main(int, char** argv)
 	CHECK(server().bans.entries().size() == bans && botsOn(PLAYER_TEAM_BLUE) == 4 && botsOn(PLAYER_TEAM_RED) == 4);
 
 	// A flag carrier is the last bot of its team to leave, though the newest one alive goes first
-	int carrier = -1;
-	for (int frame = 0; frame < 30 * 30 && carrier < 0; ++frame)
+	int carrier = -1, blueAlive = 0;
+	for (int frame = 0; frame < 30 * 60 && blueAlive < 2; ++frame)
 	{
 		harness::tick(1);
-		for (int i = 0; i < MAX_PLAYER && carrier < 0; ++i)
+		blueAlive = 0;
+		for (int i = 0; i < MAX_PLAYER; ++i)
 			if (game().players[i] && game().players[i]->teamID == PLAYER_TEAM_BLUE && game().players[i]->status == PLAYER_STATUS_ALIVE)
-				carrier = i;
+				++blueAlive, carrier = i;
 	}
-	CHECK(carrier >= 0);
+	CHECK(blueAlive >= 2);
 	const Player* carrying = carrier >= 0 ? game().players[carrier] : 0;
 	for (int i = 0; i < MAX_PLAYER; ++i)
 		if (game().players[i])
