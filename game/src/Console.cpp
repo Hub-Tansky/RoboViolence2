@@ -38,6 +38,8 @@ extern roboviolence2::Autotest * autotest; // main.cpp: the running --autotest, 
 #endif
 #include <algorithm>
 #include <ctime>
+#include <functional>
+#include <map>
 #include <string>
 
 
@@ -683,29 +685,27 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 	// On va chercher le premier token, ? va nous donner la commande
 	CString command = tokenize.getFirstToken(' ');
 
-	// On fait un if sur toute les commandes possibles
-	if (command == "help" || command == "?")
+	// Every console command (ROBO-158); an #ifdef around one says which build has it. A handler may use up `tokenize`.
+	auto before = [](const std::string& a, const std::string& b)
+	{ return stricmp(a.c_str(), b.c_str()) < 0; }; // `Kick` is `kick`
+	std::map<std::string, std::function<void()>, decltype(before)> commands(before);
+	commands["help"] = commands["?"] = [&]
 	{
-		add("help ? execute admin info - set quit dedicate voteon novote");
-		add("playerlist maplist addmap removemap changemap maplistall disconnect");
-		add("sayall restart kick kickid move moveid allwatch nuke nukeid nukeall");
-		add("banlist ban banid banip unban approveall approveplayer rejectplayer");
-		add("rejectallplayers listapprovedplayers addreporturl removereporturl");
-		add("removeallreporturls listreporturls cachelist cacheban cachebanned");
-		add("cacheunban cachelistremote cachebanremote");
-#ifdef CONSOLE
-		add("sayid playerinfo playersinfo forceplayerspawn mapinfos");
-		add("blueTeamScore redTeamScore blueFlagReturn redFlagReturn");
-		add("listbluespawns listredspawns");
-#else
-		add("connect remoteAdmin host edit sayteam vote savemap savemapforce");
-		add("rebuildmap refreshgames menutab scoreboard screenshot editorclick getvar");
-#endif
-		return;
-	}
+		std::string line;
+		for (const auto& c : commands)
+		{
+			if (line.size() + c.first.size() > 70)
+			{
+				add(line.c_str());
+				line.clear();
+			}
+			line += (line.empty() ? "" : " ") + c.first;
+		}
+		add(line.c_str());
+	};
 
 	// File script
-	if (command == "execute")
+	commands["execute"] = [&]
 	{
 		int i;
 		std::string script = bv2::contentFile(std::string("main/LaunchScript/") + tokenize.s + ".cfg");
@@ -735,15 +735,33 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 						int number = line[i+1] - '0';
 						switch(number)
 						{
-						case 1:newText += "\x1";break;
-						case 2:newText += "\x2";break;
-						case 3:newText += "\x3";break;
-						case 4:newText += "\x4";break;
-						case 5:newText += "\x5";break;
-						case 6:newText += "\x6";break;
-						case 7:newText += "\x7";break;
-						case 8:newText += "\x8";break;
-						case 9:newText += "\x9";break;
+							case 1:
+								newText += "\x1";
+								break;
+							case 2:
+								newText += "\x2";
+								break;
+							case 3:
+								newText += "\x3";
+								break;
+							case 4:
+								newText += "\x4";
+								break;
+							case 5:
+								newText += "\x5";
+								break;
+							case 6:
+								newText += "\x6";
+								break;
+							case 7:
+								newText += "\x7";
+								break;
+							case 8:
+								newText += "\x8";
+								break;
+							case 9:
+								newText += "\x9";
+								break;
 						}
 						++i;
 					}
@@ -756,13 +774,15 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 
 				for (;;)
 				{
-					if (strnicmp("//", line.s, 2) == 0) break;
-					if (line.s[0] == ' ' || line.s[0] == '\0' || line.s[0] == '\n') break;
+					if (strnicmp("//", line.s, 2) == 0)
+						break;
+					if (line.s[0] == ' ' || line.s[0] == '\0' || line.s[0] == '\n')
+						break;
 
 					//--- Send to consoles
 					if(line.len() > 0)
 					{
-					sendCommand(line);
+						sendCommand(line);
 					}
 					break;
 				}
@@ -775,11 +795,10 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				line.trim('\r');
 			}
 		}
-		return;
-	}
+	};
 
 	// Admin request
-	if (command == "admin")
+	commands["admin"] = [&]
 	{
 		if (scene->server)
 		{
@@ -806,36 +825,34 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			}
 		}
 #endif
-		return;
-	}
+	};
 
-	if (command == "info")
+	commands["info"] = [&]
 	{
 		if(scene->server && scene->server->game)
 		{
 			add(CString("\x9[Server Info] Game Type: %d - Port: %d - Name: %s", gameVar.sv_gameType, gameVar.sv_port, gameVar.sv_gameName.s), true);
 		}
-		return;
-	}
+	};
 
 	// Remote admin request
-	if (command == "remoteAdmin")
+	commands["remoteAdmin"] = [&]
 	{
 		// On join une game en cours y??!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 		CString IPAddress = tokenize.getFirstToken(' ');
 		int port = tokenize.getFirstToken(' ').toInt();
-		if (port == 0) port = 3333; // Try on the regular port
+		if (port == 0)
+			port = 3333; // Try on the regular port
 
 #ifndef CONSOLE
 		//--- The rest of the token is the user + pass :)
 		scene->join(IPAddress, port/*, tokenize*/);
 		m_isActive = false;
 #endif
-		return;
-	}
+	};
 
 	// On envoit un message console au server
-	if (command == "-")
+	commands["-"] = [&]
 	{
 #ifndef CONSOLE
 		if (scene->client)
@@ -850,11 +867,10 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			}
 		}
 #endif
-		return;
-	}
+	};
 
 	// Le set
-	if (command == "set")
+	commands["set"] = [&]
 	{
 		command = tokenize.getFirstToken(' ');
 
@@ -888,11 +904,11 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				// A launch script sets sv_* variables before `dedicate` creates the server.
 				if (scene && scene->server)
 #endif
-				scene->server->sendSVChange(commandLine);
+					scene->server->sendSVChange(commandLine);
 
 				if (command == "set sv_port")
 				{
-				//	bb_serverChangePort(gameVar.sv_port);
+					//	bb_serverChangePort(gameVar.sv_port);
 				}
 #ifndef CONSOLE
 			}
@@ -919,7 +935,8 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 		// On donne la job ?dksvar pour ?
 		CMD_RET cr = dksvarCommand(commandLine.s);
 		// The server checks fire rates too: apply the ruleset's weapon table here, as clients do on SV_CHANGE (ADR 0013)
-		if (command == "sv_serverType" && scene && scene->server && scene->server->game) scene->server->game->UpdateProSettings();
+		if (command == "sv_serverType" && scene && scene->server && scene->server->game)
+			scene->server->game->UpdateProSettings();
 		if (cr == CR_NOSUCHVAR)
 			add(CString("\x4> Unknown variable"));
 		else if (cr == CR_INVALIDARGS)
@@ -943,39 +960,37 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				}
 			}
 #ifndef CONSOLE
-		} else if (reloadWeather && scene && scene->client && scene->client->game && scene->client->game->map) {
+		}
+		else if (reloadWeather && scene && scene->client && scene->client->game && scene->client->game->map)
+		{
 			scene->client->game->map->reloadWeather();
 #endif
 		}
-
-		return;
-	}
+	};
 
 	// Le quit
-	if (command == "quit")
+	commands["quit"] = [&]
 	{
 		// On quit le jeu de force !!
 		dkwForceQuit();
 		add(CString("\x3> Quitting application..."));
-		return;
-	}
+	};
 #ifndef CONSOLE
 	// Pour hoster une game
-	if (command == "host")
+	commands["host"] = [&]
 	{
 		// On cr?le server
 		scene->host(tokenize);
 		m_isActive = false;
-		return;
-	}
+	};
 	// Asks the master for the game list, like the browser's refresh button (tests/e2e master_list)
-	if (command == "refreshgames")
+	commands["refreshgames"] = [&]
 	{
-		if (master) master->requestGames();
-		return;
-	}
+		if (master)
+			master->requestGames();
+	};
 	// Opens a main menu tab, as its button does (tests/screenshots)
-	if (command == "menutab")
+	commands["menutab"] = [&]
 	{
 		if (!scene->mainTab)
 			return;
@@ -1007,17 +1022,15 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				return;
 			}
 		add("\x9> usage: menutab profile|browser|host|editor|options|controls|video|hud|welcome");
-		return;
-	}
+	};
 	// Prints a variable's value, for autotest expects (secret ones as ***)
-	if (command == "getvar")
+	commands["getvar"] = [&]
 	{
 		add(CString("> %s %s", tokenize.s, dksvarIsSecret(tokenize.s) ? "***" : dksvarGetValue(tokenize.s).s));
-		return;
-	}
+	};
 	// Clicks the editor's Open button or Gameplay tab, the open dialog's OK or Cancel, or picks a map in the Open list; then prints whether
 	// a dialog stays open and the edited map (tests/autotest/editor-open.txt, ROBO-213)
-	if (command == "editorclick")
+	commands["editorclick"] = [&]
 	{
 		CString what = tokenize.getFirstToken(' ');
 		if (what != "open" && what != "ok" && what != "cancel" && what != "pick" && what != "gameplay" && what != "corner")
@@ -1062,10 +1075,9 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 		}
 		dialog = ed->activeDialog;
 		add(CString("editorclick: dialog %s, map %s", dialog && dialog->state == StateNothing ? "open" : "closed", ed->map ? ed->map->mapName.s : "none"));
-		return;
-	}
+	};
 	// Holds the scoreboard and hides the in-game menu, as Esc then Tab do (tests/screenshots)
-	if (command == "scoreboard")
+	commands["scoreboard"] = [&]
 	{
 		if (tokenize != "0" && tokenize != "1")
 		{
@@ -1077,10 +1089,9 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 		scene->client->game->forceStats = tokenize == "1";
 		if (scene->client->game->forceStats)
 			scene->client->showMenu = false;
-		return;
-	}
+	};
 	// Saves the next frame to <pref dir>/screenshots/<name>.bmp (tests/screenshots.py goldens)
-	if (command == "screenshot")
+	commands["screenshot"] = [&]
 	{
 		std::string name = tokenize.s;
 		if (name.empty() || name.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_") != std::string::npos)
@@ -1089,22 +1100,20 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			return;
 		}
 		RequestScreenGrab(bv2::userFile("screenshots/" + name + ".bmp"), true);
-		return;
-	}
+	};
 #endif
 	// Pour hoster une game
-	if (command == "dedicate")
+	commands["dedicate"] = [&]
 	{
 		// If already running, only change map, since if the server recieves an 
 		if(scene->server && scene->server->isRunning)
-			 scene->server->changeMap(tokenize);
+			scene->server->changeMap(tokenize);
 		else
 			scene->dedicate(tokenize);
-		return;
-	}
+	};
 
 	// Allow command to be voted on
-	if (command == "voteon")
+	commands["voteon"] = [&]
 	{
 		// Not case sensitive
 		CString command("%s", tokenize.getFirstToken(' ').s);
@@ -1115,12 +1124,10 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			scene->server->voteList.push_back(command);
 			add(CString("\x3> %s can now be voted on", command.s), true);
 		}
-
-		return;
-	}
+	};
 
 	// Remove all commands from vote list
-	if (command == "novote")
+	commands["novote"] = [&]
 	{
 		if(scene->server) 
 		{
@@ -1130,18 +1137,17 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 
 			add("\x3> All commands are no longer votable", true);
 		}
-		return;
-	}
+	};
 
 	// Pour ajouter une map ?la queue
-	if (command == "addmap")
+	commands["addmap"] = [&]
 	{
-		if (scene->server) scene->server->addmap(tokenize);
-		return;
-	}
+		if (scene->server)
+			scene->server->addmap(tokenize);
+	};
 
 	// Lister les player et leur IP !
-	if (command == "playerlist")
+	commands["playerlist"] = [&]
 	{
 		if (scene->server)
 		{
@@ -1176,11 +1182,10 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			}
 		}
 #endif
-		return;
-	}
+	};
 
 	// Put player on a specified team
-	if (command == "move")
+	commands["move"] = [&]
 	{
 		if (scene->server)
 		{
@@ -1217,11 +1222,10 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				}
 			}
 		}
-		return;
-	}
+	};
 
 	// Put player on a specified team
-	if (command == "moveid")
+	commands["moveid"] = [&]
 	{
 		if (scene->server)
 		{
@@ -1295,18 +1299,16 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				}
 			}
 		}
-		return;
-	}
+	};
 
-	if (command == "nukeall")
+	commands["nukeall"] = [&]
 	{
 		if(scene->server)
 			if(scene->server->game)
 				scene->server->nukeAll();
-		return;
-	}
+	};
 
-	if (command == "nuke")
+	commands["nuke"] = [&]
 	{
 		if(scene->server)
 			if(scene->server->game)
@@ -1329,10 +1331,9 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 					scene->server->nukePlayer(playerID);
 				}
 			}
-		return;
-	}
+	};
 
-	if (command == "nukeid")
+	commands["nukeid"] = [&]
 	{
 		if(scene->server)
 			if(scene->server->game)
@@ -1354,12 +1355,10 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 					}
 				}
 			}
-
-		return;
-	}
+	};
 
 	// Everyone spec!
-	if (command == "allwatch")
+	commands["allwatch"] = [&]
 	{
 		if (scene->server)
 		{
@@ -1378,10 +1377,9 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				}
 			}
 		}
-		return;
-	}
+	};
 
-	if (command == "addreporturl")
+	commands["addreporturl"] = [&]
 	{
 		if (scene->server)
 		{
@@ -1404,10 +1402,9 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				}
 			}
 		}
-		return;
-	}
+	};
 
-	if (command == "removereporturl")
+	commands["removereporturl"] = [&]
 	{
 		if (scene->server)
 		{
@@ -1422,20 +1419,18 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				add("\x3> Invalid URL id", true);
 			}
 		}
-		return;
-	}
+	};
 
-	if (command == "removeallreporturls")
+	commands["removeallreporturls"] = [&]
 	{
 		if (scene->server)
 		{
 			scene->server->reportUploadURLs.clear();
 			add("\x3> All report URLs removed", true);
 		}
-		return;
-	}
+	};
 
-	if (command == "listreporturls")
+	commands["listreporturls"] = [&]
 	{
 		if (scene->server)
 		{
@@ -1447,11 +1442,10 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				add(str1, true);
 			}
 		}
-		return;
-	}
+	};
 
 	// approve players to join selected or all teams
-	if (command == "approveall")
+	commands["approveall"] = [&]
 	{
 		if (scene->server)
 		{
@@ -1468,10 +1462,9 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 					scene->server->game->approveAll();
 			}
 		}
-		return;
-	}
+	};
 
-	if (command == "approveplayer")
+	commands["approveplayer"] = [&]
 	{
 		if (scene->server)
 		{
@@ -1492,12 +1485,11 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 					add("\x3> Invalid arguments, usage: approveplayer userid team", true);
 			}
 		}
-		return;
-	}
+	};
 
 	// removes player from the list of approved players (of all teams or selected)
 	// only works if player was approved to some team before
-	if (command == "rejectplayer")
+	commands["rejectplayer"] = [&]
 	{
 		if (scene->server)
 		{
@@ -1516,11 +1508,10 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 					add("\x3> Invalid arguments, usage: rejectplayer userid [teamid]", true);
 			}
 		}
-		return;
-	}
+	};
 
 	// rejects all players from joining a team
-	if (command == "rejectallplayers")
+	commands["rejectallplayers"] = [&]
 	{
 		if (scene->server)
 			if (scene->server->game)
@@ -1528,11 +1519,10 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				scene->server->game->rejectAllPlayers();
 				sendCommand("allwatch", true);
 			}
-		return;
-	}
+	};
 
 	// printout of approved players
-	if (command == "listapprovedplayers")
+	commands["listapprovedplayers"] = [&]
 	{
 		if (scene->server)
 		{
@@ -1560,10 +1550,9 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				}
 			}
 		}
-		return;
-	}
+	};
 
-	if (command == "savemap")
+	commands["savemap"] = [&]
 	{
 #ifndef CONSOLE
 		if (scene->client)
@@ -1623,10 +1612,9 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			}
 		}
 #endif
-		return;
-	}
+	};
 
-	if (command == "savemapforce")
+	commands["savemapforce"] = [&]
 	{
 #ifndef CONSOLE
 		if (scene->client)
@@ -1659,11 +1647,10 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			}
 		}
 #endif
-		return;
-	}
+	};
 
 	// Pour lancer un vote (? c hot)
-	if (command == "vote")
+	commands["vote"] = [&]
 	{
 #ifndef CONSOLE
 		if (scene->client)
@@ -1673,7 +1660,8 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				if (scene->client->game->thisPlayer)
 				{
 					//--- On send le token au server pour lancer le vote
-					if (tokenize.len() > 79) tokenize.resize(79);
+					if (tokenize.len() > 79)
+						tokenize.resize(79);
 					net_clsv_svcl_vote_request voteRequest;
 					snprintf(voteRequest.vote, sizeof(voteRequest.vote), "%s", tokenize.s);
 					voteRequest.playerID = scene->client->game->thisPlayer->playerID;
@@ -1682,11 +1670,10 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			}
 		}
 #endif
-		return;
-	}
+	};
 
 	// Pour voir la queue des map
-	if (command == "maplist")
+	commands["maplist"] = [&]
 	{
 		if (scene->server)
 		{
@@ -1713,10 +1700,9 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			}
 		}
 #endif
-		return;
-	}
+	};
 
-	if (command == "maplistall")
+	commands["maplistall"] = [&]
 	{
 		if (scene->server)
 		{
@@ -1745,54 +1731,51 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			}
 		}
 #endif
-		return;
-	}
+	};
 
 	// Pour enlever une map du queue
-	if (command == "removemap")
+	commands["removemap"] = [&]
 	{
-		if (scene->server) scene->server->removemap(tokenize);
-		return;
-	}
+		if (scene->server)
+			scene->server->removemap(tokenize);
+	};
 
 	// Pour changer la map, si on est server
-	if (command == "changemap")
+	commands["changemap"] = [&]
 	{
-		if (scene->server) scene->server->changeMap(tokenize);
-		return;
-	}
+		if (scene->server)
+			scene->server->changeMap(tokenize);
+	};
 #ifndef CONSOLE
 	// Pour rejoindre une game
-	if (command == "connect")
+	commands["connect"] = [&]
 	{
 		// On join une game en cours y??!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 		CString IPAddress = tokenize.getFirstToken(' ');
 		int port = tokenize.getFirstToken(' ').toInt();
 		CString password = tokenize;
-		if (port == 0) port = 3333; // Try on the regular port
+		if (port == 0)
+			port = 3333; // Try on the regular port
 		scene->join(IPAddress, port, password);
 		m_isActive = false;
-		return;
-	}
+	};
 #endif
 	// Le quit
-	if (command == "disconnect")
+	commands["disconnect"] = [&]
 	{
 		// On disconnect si c'est bien le cas
 		scene->disconnect();
-		return;
-	}
+	};
 
 	// Pour chatter
-	if (command == "sayall")
+	commands["sayall"] = [&]
 	{
 		scene->sayall(tokenize);
-		return;
-	}
+	};
 
 #ifdef CONSOLE
 	// Say to only one person (Console only)
-	if (command == "sayid")
+	commands["sayid"] = [&]
 	{
 		if (scene->server)
 		{
@@ -1816,34 +1799,31 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				}
 			}
 		}
-		return;
-	}
+	};
 #endif
 
 #ifndef CONSOLE
 	// Pour chatter
-	if (command == "sayteam")
+	commands["sayteam"] = [&]
 	{
 		scene->sayteam(tokenize);
-		return;
-	}
+	};
 	// Pour modifier ou cr?r une map
-	if (command == "edit") // edit <map name without spaces> [width height]; the Editor tab passes names with spaces directly
+	commands["edit"] = [&] // edit <map name without spaces> [width height]; the Editor tab passes names with spaces directly
 	{
 		CString mapName = tokenize.getFirstToken(' ');
 		CString w = tokenize.getFirstToken(' ');
 		CString h = tokenize.getFirstToken(' ');
 		scene->edit(mapName, w.isNull() ? 0 : w.toInt(), h.isNull() ? 0 : h.toInt());
 		m_isActive = false;
-		return;
-	}
+	};
 #endif
 
 
 #ifdef CONSOLE
 
 	// output to console infos about a player
-	if (command == "playerinfo")
+	commands["playerinfo"] = [&]
 	{
 		int playerId = tokenize.toInt();
 		if( playerId < MAX_PLAYER )
@@ -1873,11 +1853,10 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 		{
 			add("that player id is not valid");
 		}
-		return;
-	}
+	};
 
 	// output to console infos about a player
-	if (command == "playersinfo")
+	commands["playersinfo"] = [&]
 	{
 		for( int i=0; i<MAX_PLAYER; i++ )
 		{
@@ -1898,10 +1877,9 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				add( strInfo );
 			}
 		}
-		return;
-	}
+	};
 
-	if (command == "forceplayerspawn")
+	commands["forceplayerspawn"] = [&]
 	{
 		CString strID = tokenize.getFirstToken(' ');
 		int playerid = strID.toInt();
@@ -1947,10 +1925,9 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				bb_serverSend((char*)&playerSpawn, sizeof(net_svcl_player_spawn), NET_SVCL_PLAYER_SPAWN, 0);
 			}
 		}
-		return;
-	}
+	};
 
-	if( command == "blueTeamScore" )
+	commands["blueTeamScore"] = [&]
 	{
 		int playerId = tokenize.toInt();
 		if( playerId < MAX_PLAYER )
@@ -1975,10 +1952,9 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				scene->server->game->blueScore = scene->server->game->blueWin;
 			}
 		}
-		return;
-	}
+	};
 
-	if( command == "redTeamScore" )
+	commands["redTeamScore"] = [&]
 	{
 		int playerId = tokenize.toInt();
 		if( playerId < MAX_PLAYER )
@@ -2003,10 +1979,9 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				scene->server->game->redScore = scene->server->game->redWin;
 			}
 		}
-		return;
-	}
+	};
 
-	if( command == "redFlagReturn" )
+	commands["redFlagReturn"] = [&]
 	{
 		int playerId = tokenize.toInt();
 		if( playerId < MAX_PLAYER )
@@ -2031,10 +2006,9 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				//scene->server->game->redScore = scene->server->game->blueWin;
 			}
 		}
-		return;
-	}
+	};
 
-	if( command == "blueFlagReturn" )
+	commands["blueFlagReturn"] = [&]
 	{
 		int playerId = tokenize.toInt();
 		if( playerId < MAX_PLAYER )
@@ -2059,15 +2033,18 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				//scene->server->game->redScore = scene->server->game->blueWin;
 			}
 		}
-		return;
-	}
+	};
 
-	if( command == "mapinfos" )
+	commands["mapinfos"] = [&]
 	{
-		if( !scene ) return;
-		if( !scene->server ) return;
-		if( !scene->server->game ) return;
-		if( !scene->server->game->map ) return;
+		if (!scene)
+			return;
+		if (!scene->server)
+			return;
+		if (!scene->server->game)
+			return;
+		if (!scene->server->game->map)
+			return;
 
 		// list all map infos we have
 		CString str = "Map Infos, name:";
@@ -2092,17 +2069,18 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			str += scene->server->game->map->dm_spawns[i].y();
 			add( str );
 		}
+	};
 
-		
-		return;
-	}
-
-	if( command == "listbluespawns" )
+	commands["listbluespawns"] = [&]
 	{
-		if( !scene ) return;
-		if( !scene->server ) return;
-		if( !scene->server->game ) return;
-		if( !scene->server->game->map ) return;
+		if (!scene)
+			return;
+		if (!scene->server)
+			return;
+		if (!scene->server->game)
+			return;
+		if (!scene->server->game->map)
+			return;
 
 		// list all map infos we have
 		CString str;
@@ -2118,15 +2096,18 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			str += scene->server->game->map->blue_spawns[i].y();
 			add( str );
 		}
-		return;
-	}
+	};
 
-	if( command == "listredspawns" )
+	commands["listredspawns"] = [&]
 	{
-		if( !scene ) return;
-		if( !scene->server ) return;
-		if( !scene->server->game ) return;
-		if( !scene->server->game->map ) return;
+		if (!scene)
+			return;
+		if (!scene->server)
+			return;
+		if (!scene->server->game)
+			return;
+		if (!scene->server->game->map)
+			return;
 
 		// list all map infos we have
 		CString str;
@@ -2142,51 +2123,46 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			str += scene->server->game->map->red_spawns[i].y();
 			add( str );
 		}
-		return;
-	}
+	};
 
 #endif
 
 
 #ifndef CONSOLE
-	if(command == "rebuildmap")
+	commands["rebuildmap"] = [&]
 	{
 		if(scene && scene->client && scene->client->game && scene->client->game->map)
 		{
 			scene->client->game->map->buildAll();
 		}
-		return;
-	}
+	};
 #endif
 
 	// Pour carr?ent restarter toute la patente
-	if (command == "restart")
+	commands["restart"] = [&]
 	{
 		ZEVEN_SAFE_DELETE(scene);
 		scene = new Scene();
-		return;
-	}
+	};
 
 	// KICK UN CRISS DE CHEATEUX ?MARDE
-	if (command == "kick")
+	commands["kick"] = [&]
 	{
 		scene->kick(tokenize);
-		return;
-	}
+	};
 
 	// KICK LE CHEATER PAR PLAYER ID
-	if (command == "kickid")
+	commands["kickid"] = [&]
 	{
 		int playerID = tokenize.toInt();
 		if (playerID >= 0 && playerID < MAX_PLAYER)
 		{
 			scene->kick(playerID);
 		}
-		return;
-	}
+	};
 
 	// List bans
-	if (command == "banlist")
+	commands["banlist"] = [&]
 	{
 		if (scene->server)
 		{
@@ -2197,46 +2173,43 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 					scene->server->bans.entries()[i].ip.c_str()), true);
 			}
 		}
-		return;
-	}
+	};
 
 	// Ban by name
-	if (command == "ban")
+	commands["ban"] = [&]
 	{
 		scene->ban(tokenize);
-		return;
-	}
+	};
 
 	// Ban by IP
-	if (command == "banip")
+	commands["banip"] = [&]
 	{
 		scene->banIP(tokenize);
-		return;
-	}
+	};
 
 	// Ban by player ID
-	if (command == "banid")
+	commands["banid"] = [&]
 	{
 		int playerID = tokenize.toInt();
 		if (playerID >= 0 && playerID < MAX_PLAYER)
 		{
 			scene->ban(playerID);
 		}
-		return;
-	}
+	};
 
 	// Unban
-	if(command == "unban") {
+	commands["unban"] = [&]
+	{
 		unsigned int banID = tokenize.toInt();
-		if(scene->server) {
+		if (scene->server)
+		{
 			if(banID >= 0 && banID < scene->server->bans.entries().size())
 				scene->unban(banID);
 		}
-		return;
-	}
+	};
 
 	// List Cached players
-	if (command == "cachelist")
+	commands["cachelist"] = [&]
 	{
 		if (scene->server)
 		{
@@ -2276,12 +2249,11 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				}
 			}
 		}
-		return;
-	}
+	};
 
 	// ban a cached player
 	// parameter are : password Id DurationInDays( 0 = unlimited ban )
-	if (command == "cacheban")
+	commands["cacheban"] = [&]
 	{
 		if (scene->server)
 		{
@@ -2303,7 +2275,8 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			if( strDuration != "" )
 			{
 				duration = strDuration.toInt();
-				if( duration < 0 ) duration = 1;
+				if (duration < 0)
+					duration = 1;
 			}
 
 			stCacheBan cb = {};
@@ -2317,13 +2290,11 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			master->sendPacket( (char*)&cb , sizeof(stCacheBan) , CACHE_BAN );
 
 		}
-
-		return;
-	}
+	};
 
 	// see who was cachebanned by the master server
 	// parameter is a filter if we want to only list those containing some characters in the nick name
-	if (command == "cachebanned")
+	commands["cachebanned"] = [&]
 	{
 		if (scene->server)
 		{
@@ -2335,14 +2306,11 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			master->sendPacket( (char*)&cl , sizeof(stCacheList) , CACHE_BAN_LIST );
 
 		}
-
-		return;
-	}
-
+	};
 
 	// unban someone from master server
 	// parameter is the pass + ID of the guy
-	if (command == "cacheunban")
+	commands["cacheunban"] = [&]
 	{
 		if (scene->server)
 		{
@@ -2367,12 +2335,10 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			master->sendPacket( (char*)&cu , sizeof(stCacheUnban) , CACHE_UNBAN );
 
 		}
-
-		return;
-	}
+	};
 
 	// tell master to send us cache list of remote server (no need to have admin on that server)
-	if (command == "cachelistremote")
+	commands["cachelistremote"] = [&]
 	{
 		if (scene->server && bbnetID != -1)
 		{
@@ -2383,22 +2349,21 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			master->requestRemoteCacheList(strFilter, serverIP, serverPort, bbnetID);
 			return;
 		}
-
-		//return;
-		// "Unkown command" ;)
-	}
+	};
 
 	// ban remotely cached player (id from the result of last cachelistremote call)
 	// parameter are : password Id DurationInDays( 0 = unlimited ban )
-	if (command == "cachebanremote")
+	commands["cachebanremote"] = [&]
 	{
 		if (scene->server)
 		{
 			CString strPass = tokenize.getFirstToken(' ');
-			if( strPass == "" ) return;
+			if (strPass == "")
+				return;
 
 			CString strID = tokenize.getFirstToken(' ');
-			if( strID == "" ) return;
+			if (strID == "")
+				return;
 			int ID = strID.toInt();
 			if( ID >= 50 || ID < 0 || !master->CachedPlayersRemote[ID].Valid )
 			{
@@ -2411,7 +2376,8 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			if( strDuration != "" )
 			{
 				duration = strDuration.toInt();
-				if( duration < 0 ) duration = 1;
+				if (duration < 0)
+					duration = 1;
 			}
 
 			stCacheBan cb = {};
@@ -2425,29 +2391,33 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			master->sendPacket( (char*)&cb , sizeof(stCacheBan) , CACHE_BAN );
 			return;
 		}
-	}
+	};
 
 #if !defined(NDEBUG) && !defined(CONSOLE)
 	// Debug build only: crashes the client so it leaves a crash report in the pref dir (ROBO-186, ADR 0048)
-	if (command == "crash")
+	commands["crash"] = [&]
 	{
 		crashreport::forceCrash();
-		return;
-	}
+	};
 #endif
 
 #ifdef _DEBUG
 #ifndef CONSOLE
-	if (command == "status")
+	commands["status"] = [&]
 	{
 		int i = tokenize.getFirstToken(' ').toInt();
 		if(i >= 0 && i <= 3)
 			status->set(i);
-		return;
-	}
-#endif
+	};
+#	endif
 #endif
 
+	auto found = commands.find(command.s);
+	if (found != commands.end())
+	{
+		found->second();
+		return;
+	}
 
 	add(CString("\x3> Unkown command : \"%s\"", command.s));
 	add(CString("\x3> Type \"?\" for commands list", command.s));
