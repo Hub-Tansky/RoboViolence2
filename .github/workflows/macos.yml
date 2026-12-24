@@ -1,0 +1,92 @@
+name: macos
+# The macOS arm64 build, tests, packages and package start check, in one job: hosted arm64 runners often never start, and
+# a run of its own keeps that out of `build` (ROBO-388). Not on PRs (ROBO-268). ci-retry.yml re-runs a job without a runner.
+on:
+  push:
+    branches: [main, 'release/**']
+  schedule:
+    - cron: '23 1 * * *'  # nightly on main
+  workflow_call:  # build.yml on a v* tag: the release job needs these packages in its own run
+    secrets:
+      SYMBOLS_TOKEN:
+        required: false
+      NTFY_TOPIC:
+        required: false
+permissions:
+  contents: read
+jobs:
+  build:
+    name: build (macos-arm64)
+    runs-on: macos-15
+    # The release version: menu text, its check and the package (ADR 0046)
+    env:
+      BV2_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '0.0.0-dev' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-vcpkg
+        with:
+          cache-key: macos-15-macos-arm64  # image in the key, as in build.yml
+      - name: Configure
+        run: cmake --preset macos-arm64
+      - name: Build (keep going, so one run lists every failure)
+        run: cmake --build --preset macos-arm64 -- -k 0
+      - name: Test
+        run: ctest --test-dir build/macos-arm64 --output-on-failure
+      - name: Configure, build and test Release
+        run: |
+          cmake --preset macos-arm64-release
+          cmake --build --preset macos-arm64-release -- -k 0
+          ctest --test-dir build/macos-arm64-release --output-on-failure
+      - name: Failed tests in the job summary
+        if: failure()
+        run: python3 tools/ci-test-summary.py build/macos-arm64 build/macos-arm64-release
+      - name: The release binary holds this run's version
+        run: python3 tests/test_client_version.py build/macos-arm64-release/runtime/bv2.app/Contents/MacOS/bv2 "${BV2_VERSION#v}"
+      # dmgbuild lays out the disk image window (ADR 0030); a venv, since the runner's Python is externally managed
+      - name: dmgbuild
+        run: |
+          python3 -m venv "$RUNNER_TEMP/dmgbuild"
+          "$RUNNER_TEMP/dmgbuild/bin/pip" install --quiet --require-hashes -r packaging/macos/requirements.txt
+          echo "$RUNNER_TEMP/dmgbuild/bin" >> "$GITHUB_PATH"
+      - name: Split debug symbols
+        run: python3 packaging/split-symbols.py build/macos-arm64-release/runtime macos-arm64 symbols "$BV2_VERSION"
+      - name: Store symbols privately
+        if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+        env:
+          SYMBOLS_TOKEN: ${{ secrets.SYMBOLS_TOKEN }}
+        run: bash packaging/store-symbols.sh macos-arm64
+      - name: Package
+        run: python3 packaging/make-package.py build/macos-arm64-release/runtime macos-arm64 out "$BV2_VERSION"
+      - uses: actions/upload-artifact@v7
+        with:
+          path: out/roboviolence2-macos-arm64.zip
+          archive: false
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          path: out/roboviolence2-macos-arm64.dmg
+          archive: false
+          if-no-files-found: error
+      # The package must start without the build tree beside it: a library still linked from build/ fails here
+      - name: Extract the package, move the build tree away
+        run: |
+          mv build "$RUNNER_TEMP/build-away"
+          ditto -x -k out/roboviolence2-macos-arm64.zip smoke
+      - uses: ./.github/actions/package-smoke
+        with:
+          package: smoke/roboviolence2-macos-arm64
+  # As build.yml's notify. A job that never got a runner is `cancelled`, not `failure`, and pings nobody
+  notify:
+    name: notify (macOS build failed)
+    needs: build
+    if: ${{ !cancelled() && github.ref_type == 'branch' && needs.build.result == 'failure' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          if [ -z "$NTFY_TOPIC" ]; then echo "No NTFY_TOPIC secret: no notification"; exit 0; fi
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          printf 'url = "https://ntfy.sh/%s"\n' "$NTFY_TOPIC" |
+            curl -fsS --max-time 10 -K - -H "Title: RV2 macOS build failed on $GITHUB_REF_NAME" -H "Click: $url" \
+              -d "${GITHUB_SHA::7} failed: build (macos-arm64). $url" > /dev/null
