@@ -19,24 +19,3 @@ jobs:
         run: cmake --preset linux-x64
       - name: Query OSV
         run: python3 tools/osv-vcpkg.py build/linux-x64/vcpkg_installed
-      - name: TEMP probe (reverted before the PR)
-        if: always()
-        run: |
-          for p in dbus gperf libcap libmount expat stb; do echo "== $p"; grep -h downloadLocation build/linux-x64/vcpkg_installed/*/share/$p/vcpkg.spdx.json; done
-          git ls-remote https://git.savannah.gnu.org/git/gperf.git 'refs/tags/*' | tail -6 || true
-          git ls-remote https://git.kernel.org/pub/scm/libs/libcap/libcap.git 'refs/tags/*2.78*' || true
-          git ls-remote https://gitlab.freedesktop.org/dbus/dbus 'refs/tags/dbus-1.16*' || true
-          git ls-remote https://github.com/util-linux/util-linux 'refs/tags/v2.42*' || true
-          cmake --preset linux-x64-release > /dev/null
-          cmake --build --preset linux-x64-release --target bv2 bv2dedicated bv2master | tail -3
-          cd build/linux-x64-release
-          for t in bv2 bv2dedicated bv2master; do
-            ninja -t commands $t | grep -E -- " -o runtime/$t( |$)" | tail -1 | sed "s# -o runtime/$t# -Wl,-Map=/tmp/$t.map -o /tmp/$t.bin#" > /tmp/$t.sh
-            bash /tmp/$t.sh || true
-            echo "== $t"; readelf -d runtime/$t | grep NEEDED
-            wc -l /tmp/$t.map
-            echo "archives:"; grep -oE '[^ (]*lib[a-zA-Z0-9_+.-]+[.](a|so)' /tmp/$t.map | sort | uniq -c
-            echo "expat/dbus/systemd in map: $(grep -ciE 'expat|XML_Parse|libdbus|libsystemd|libmount|libcap|hexwave' /tmp/$t.map || true)"
-            echo "strings: $(strings runtime/$t | grep -iE 'expat|hexwave|libdbus' | head -5 | tr '\n' ' ')"
-            echo "nm: $(nm runtime/$t | grep -iE 'XML_|hexwave|stbi_load_from|stb_vorbis_open' | head -8 | tr '\n' ' ')"
-          done
