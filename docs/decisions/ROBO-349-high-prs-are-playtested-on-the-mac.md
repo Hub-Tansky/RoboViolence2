@@ -10,7 +10,7 @@
 - Many HIGH PRs touch only guard files (CI, hooks, review tools). They have nothing to play.
 
 ## Decision
-A HIGH PR still waits for the owner's "merge". If players can see the change, the agent first gives the owner the exact commands to build and run the branch on the Mac (`docs/build/macos.md`, "Test a pull request's build").
+A HIGH PR still waits for the owner's "merge". If it changes the game or its servers (visible or not, so also protocol and credentials), the agent first gives the owner the exact commands to build and run the branch on the Mac (`docs/build/macos.md`, "Test a pull request's build").
 
 ## Consequences
 - A check that only staging can do (several players, public servers) becomes a `(post-deploy)` criterion and is ticked after the merge.

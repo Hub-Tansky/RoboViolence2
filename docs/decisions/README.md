@@ -154,4 +154,4 @@ What we do, in one or two sentences.
 | [ROBO-359](ROBO-359-direct-fire-starts-at-the-ball.md) | Direct fire starts at the ball, not at the weapon model's muzzle | Accepted |
 | [ROBO-360](ROBO-360-player-positions-every-tick.md) | The server sends player positions every tick | Accepted |
 | [ROBO-366](ROBO-366-remove-widescreen-bars.md) | Remove the "Widescreen (Bars)" 4:3 mode; the view always fills the window | Accepted |
-| [ROBO-349](ROBO-349-high-prs-are-playtested-on-the-mac.md) | A HIGH PR players can see is playtested as a Mac build of its branch, not on staging | Accepted |
+| [ROBO-349](ROBO-349-high-prs-are-playtested-on-the-mac.md) | A HIGH PR that changes the game is playtested as a Mac build of its branch, not on staging | Accepted |
