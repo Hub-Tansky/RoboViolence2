@@ -67,7 +67,7 @@ The original BaboViolent 2 assets, maps and config. Unsupported (ADR ROBO-278): 
 _Avoid_: Original data (as something the game uses), game assets
 
 **Mode**:
-A rule set for a match (`GAME_TYPE_*` in `game/src/Game.h`), selected by `sv_gameType`.
+A rule set for a match (`GAME_TYPE_*` in `game/src/Game.h`), selected by `sv_gameType`. Its rules are a class in `game/src/GameMode.cpp`.
 _Avoid_: Game type (in prose); ruleset means `sv_serverType` (Normal, Pro)
 
 **Mini game**:
