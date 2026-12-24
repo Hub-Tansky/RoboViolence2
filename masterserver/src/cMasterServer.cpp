@@ -386,7 +386,7 @@ int cMasterServer::UpdateGame(stBV2row *row,UINT4 fromID)
 	// A server behind NAT or Docker advertises its public address; trusted only from a private or loopback source
 	// (PNS-44, ADR 0022)
 	row->ip[sizeof(row->ip) - 1] = '\0';
-	row->Priority = 0; // master use only: a client-set priority would bypass the address rule
+	row->Priority = 0; // unused, kept in the packet layout
 	char * ip = (row->ip[0] && IsPrivateAddress(c->IP)) ? row->ip : c->IP;
 	int gameID = CreateGame(new cBV2game(ip,*row,fromID));
 	return gameID;
@@ -394,81 +394,34 @@ int cMasterServer::UpdateGame(stBV2row *row,UINT4 fromID)
 
 int cMasterServer::CreateGame(cBV2game* newGame)
 {
-	cBV2game *lastHighPriority=0; //keep the last high priority game encountered
-
-
-	if(Games)
+	cBV2game* last = 0;
+	for (cBV2game* G = Games; G; G = G->Next)
 	{
-		//on va a la fin dla liste
-		cBV2game *G = 0;
-		for(G = Games;G->Next;G=G->Next)
-		{
-			if(G->GameInfos.Priority == 0) lastHighPriority = G;
-
-			//on check si la game existe deja
-			if(!stricmp(G->GameInfos.ip,newGame->GameInfos.ip))
-			{
-				if(G->GameInfos.port==newGame->GameInfos.port)
-				{
-					//printf("UPDATED Game with ID: %i IP : %s port : %i",G->ID,newGame->IP,newGame->Port);
-					G->LastCheck = 0;
-					//la game existe deja on update,delete et on sort
-					memcpy(&(G->GameInfos),&(newGame->GameInfos),sizeof(stBV2row));
-					G->BaboID = newGame->BaboID; // the connection that sent this heartbeat (KILL_SERV)
-
-					WriteWebGame(G->GameInfos, false);
-
-					delete newGame;
-					return 0;
-				}
-			}
-		}
+		last = G;
 		//on check si la game existe deja
-		if(!stricmp(G->GameInfos.ip,newGame->GameInfos.ip))
+		if (!stricmp(G->GameInfos.ip, newGame->GameInfos.ip) && G->GameInfos.port == newGame->GameInfos.port)
 		{
-			if(G->GameInfos.Priority == 0) lastHighPriority = G;
+			//la game existe deja on update,delete et on sort
+			G->LastCheck = 0;
+			memcpy(&(G->GameInfos), &(newGame->GameInfos), sizeof(stBV2row));
+			G->BaboID = newGame->BaboID; // the connection that sent this heartbeat (KILL_SERV)
 
-			if(G->GameInfos.port==newGame->GameInfos.port)
-			{
-				//printf("UPDATED Game with ID: %i IP : %s port : %i",G->ID,newGame->IP,newGame->Port);
+			WriteWebGame(G->GameInfos, false);
 
-				//la game existe deja on update, delete et on sort
-				G->LastCheck = 0;
-				memcpy(&(G->GameInfos),&(newGame->GameInfos),sizeof(stBV2row));
-				G->BaboID = newGame->BaboID; // the connection that sent this heartbeat (KILL_SERV)
-
-				WriteWebGame(G->GameInfos, false);
-
-				delete newGame;
-				return 0;
-			}
+			delete newGame;
+			return 0;
 		}
+	}
 
-		if(newGame->GameInfos.Priority == 0 && lastHighPriority)
-		{
-			if(lastHighPriority->Next)	lastHighPriority->Next->Previous = newGame;
-			newGame->Next = lastHighPriority->Next;
-			newGame->Previous = lastHighPriority;
-			lastHighPriority->Next = newGame;
-		}
-		else
-		{
-			G->Next = newGame;
-			newGame->Previous = G;
-		}
-
-		//on va attribuer un nouveau ID
-		//newGame->ID = ++LastBV2id;
-
+	if (last)
+	{
+		last->Next = newGame;
+		newGame->Previous = last;
 	}
 	else
 	{
-		Games	= newGame;
-		//newGame->ID = ++LastBV2id;
+		Games = newGame;
 	}
-
-	//printf("CREATED Game with IP : %s port : %i\n",newGame->GameInfos.ip ,newGame->GameInfos.port);
-	//*exist = false;
 
 	WriteWebGame(newGame->GameInfos, true);
 
