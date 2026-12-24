@@ -1,6 +1,6 @@
 # 0030: One committed application icon for every OS; the .dmg shows only the app and Applications
 
-- Status: Accepted
+- Status: Accepted; Linux icon file names changed by [ROBO-378](ROBO-378-linux-app-id-com-roboviolence.md)
 - Date: 2026-10-22
 - Affects: `packaging/icons/`, `packaging/macos/`, `packaging/windows/`, `packaging/make-package.py`, `game/CMakeLists.txt`, `engine/zeven` (`dkwSetWindowIcon`), `tools/gen-app-icon.py`, `.github/workflows/build.yml`
 

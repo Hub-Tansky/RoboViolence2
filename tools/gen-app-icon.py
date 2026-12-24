@@ -9,7 +9,7 @@ shading and the tracers so they stay sharp.
 Writes, relative to the repository root:
   packaging/icons/roboviolence2.icns          macOS: Apple's grid (824 px squircle in 1024) with its drop shadow
   packaging/icons/roboviolence2.ico           Windows: 16-256 px, near full bleed, no baked shadow
-  packaging/icons/hicolor/<n>x<n>/apps/roboviolence2.png
+  packaging/icons/hicolor/<n>x<n>/apps/com.roboviolence.RoboViolence2.png
                                               Linux hicolor tree (installed as is); 128 px is the client's
                                               window icon (same art as the .ico)
   packaging/macos/dmg-background(@2x).png     the .dmg window: arrow from the app to Applications, laid out by
@@ -257,7 +257,7 @@ def main():
     for s in PNG_SIZES:
         apps = os.path.join(ICONS, "hicolor", f"{s}x{s}", "apps")
         os.makedirs(apps, exist_ok=True)
-        icons[s].save(os.path.join(apps, "roboviolence2.png"), optimize=True)
+        icons[s].save(os.path.join(apps, "com.roboviolence.RoboViolence2.png"), optimize=True)
     icons[256].save(os.path.join(ICONS, "roboviolence2.ico"), sizes=[(s, s) for s in ICO_SIZES],
                     append_images=[icons[s] for s in ICO_SIZES[1:]])
 
