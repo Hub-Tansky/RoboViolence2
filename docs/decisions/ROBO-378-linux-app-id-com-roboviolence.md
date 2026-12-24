@@ -10,7 +10,7 @@
 - An app ID can't be renamed on Flathub without publishing a second app and moving players to it.
 
 ## Decision
-- The ID is `com.roboviolence.RoboViolence2`. The `.desktop` file, its `Icon=` and `StartupWMClass=`, the hicolor icons and the SDL app ID all use it, in every Linux package. `tests/test_app_name.py` fails when they differ.
+- The ID is `com.roboviolence.RoboViolence2`. The `.desktop` file, its `Icon=` and `StartupWMClass=`, the hicolor icons and the SDL app ID all use it, in every Linux package. `tests/test_app_name.py` and `tests/test_app_icon.py` (icon files) fail when they differ.
 - The macOS bundle ID stays `org.roboviolence.bv2`: macOS keys saved permissions to it, and no store checks it today.
 - The Debian package name, the binaries and the Windows and macOS icon files keep their names.
 
