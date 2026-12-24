@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-24
-- Affects: `CMakeLists.txt`, `cmake/RV2Assets.cmake`, `NOTICE.txt`; ROBO-380, ROBO-052 (Flathub); amends [ADR ROBO-260](ROBO-260-art-pack-downloads-beside-the-gpl-game.md) and [ADR ROBO-261](ROBO-261-build-option-fetches-game-assets.md)
+- Affects: `CMakeLists.txt`, `cmake/RV2Assets.cmake`, `NOTICE.txt`; ROBO-380, ROBO-052 (Flathub); amends ADRs [ROBO-260](ROBO-260-art-pack-downloads-beside-the-gpl-game.md), [ROBO-261](ROBO-261-build-option-fetches-game-assets.md) and [ROBO-266](ROBO-266-packages-ship-the-art-licence-texts.md)
 
 ## Context
 - A Flatpak is built offline from listed sources. Downloading 63 MB on first start would need `curl` and `tar` in the sandbox and repeat for every user of the computer.
