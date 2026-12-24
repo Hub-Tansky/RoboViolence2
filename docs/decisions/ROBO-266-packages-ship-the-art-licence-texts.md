@@ -1,6 +1,6 @@
 # ROBO-266: Packages ship the art licence texts and a NOTICE; the art stays downloaded
 
-- Status: Accepted
+- Status: Accepted; amended by [ROBO-380](ROBO-380-package-can-hold-the-art-pack.md)
 - Date: 2026-11-26
 - Affects: ROBO-266, `NOTICE.txt`, `packaging/legal/`, `packaging/make-package.py` (`stage_licences`, `installer_text`), `packaging/make_deb.py` (`COPYRIGHT`), `README.md`; follows [ADR ROBO-260](ROBO-260-art-pack-downloads-beside-the-gpl-game.md)
 

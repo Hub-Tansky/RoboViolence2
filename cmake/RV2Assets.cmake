@@ -252,6 +252,25 @@ function(rv2_fetch_assets)
   endif()
 endfunction()
 
+# RV2_INSTALL_ART_PACK (ADR ROBO-380): unpacks a local copy of the pinned art pack into dest, for the install rules. Unlike
+# RV2_ASSETS nothing is downloaded and every problem stops CMake: a package must not silently lack its art.
+function(rv2_prepare_art_install archive dest sha256 version)
+  if(NOT EXISTS "${archive}" OR IS_DIRECTORY "${archive}")
+    message(FATAL_ERROR "RV2_INSTALL_ART_PACK: no file ${archive}")
+  endif()
+  file(SHA256 "${archive}" have)
+  if(NOT sha256 OR NOT have STREQUAL sha256)
+    message(FATAL_ERROR "RV2_INSTALL_ART_PACK: ${archive} has SHA-256 ${have}, this version needs art pack ${version}, ${sha256}")
+  endif()
+  rv2_extract("${archive}" "${dest}" unpacked)
+  foreach(f main/pack.tsv main/sounds/CREDITS.txt LICENSE-ART.txt NOTICE.txt TRADEMARKS.md)
+    if(NOT unpacked OR NOT EXISTS "${dest}/${f}")
+      message(FATAL_ERROR "RV2_INSTALL_ART_PACK: ${archive} does not unpack to an art pack with ${f}")
+    endif()
+  endforeach()
+  file(WRITE "${dest}/VERSION" "${version}\n") # what artPackInstalled() compares with the pin
+endfunction()
+
 # Default download cache, outside any build tree (a clean build does not download again)
 function(rv2_default_assets_cache out)
   if(WIN32 AND DEFINED ENV{LOCALAPPDATA})
