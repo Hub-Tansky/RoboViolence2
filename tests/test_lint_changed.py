@@ -20,12 +20,12 @@ WORKFLOW = ".github/workflows/w.yml"
 BASE = {
     "a.py": "import os\nx = 1\ny = 2\n",
     "s.sh": "#!/bin/sh\na=1\nb=2\n",
-    WORKFLOW: "jobs:\n  j:\n    steps:\n      - run: |\n          a=1\n          b=2\n      - run: c=3\n",
+    WORKFLOW: "jobs:\n  j:\n    steps:\n      - run: |\n          a=1\n          b=2\n      - run: c=3\n      - run: >\n          d=1\n          e=2\n",
 }
-EDIT = {  # line 3 of a.py and s.sh; line 6 (script line 2) and line 7 (one-line script) of the workflow
+EDIT = {  # line 3 of a.py and s.sh; line 6 (script line 2) and 7 (one-line script) and 10 (folded script)
     "a.py": "import os\nx = 1\ny = 3\n",
     "s.sh": "#!/bin/sh\na=1\nb=3\n",
-    WORKFLOW: "jobs:\n  j:\n    steps:\n      - run: |\n          a=1\n          b=3\n      - run: c=4\n",
+    WORKFLOW: "jobs:\n  j:\n    steps:\n      - run: |\n          a=1\n          b=3\n      - run: c=4\n      - run: >\n          d=1\n          e=3\n",
 }
 
 
@@ -33,12 +33,12 @@ def ruff(row, code="F401", end=None):
     return [{"filename": "a.py", "code": code, "message": "m", "location": {"row": row}, "end_location": {"row": end or row}}]
 
 
-def shell(line, level="warning"):
-    return [{"file": "s.sh", "line": line, "endLine": line, "code": 2034, "level": level, "message": "m"}]
+def shell(line, level="warning", code=2034):
+    return [{"file": "s.sh", "line": line, "endLine": line, "code": code, "level": level, "message": "m"}]
 
 
-def action(line, inner=None, kind="shellcheck"):
-    message = f"shellcheck reported issue in this script: SC2034:warning:{inner}:1: m" if inner else "m"
+def action(line, inner=None, kind="shellcheck", sc="SC2034:warning"):
+    message = f"shellcheck reported issue in this script: {sc}:{inner}:1: m" if inner else "m"
     return [{"filepath": WORKFLOW, "line": line, "kind": kind, "message": message}]
 
 
@@ -50,10 +50,13 @@ CASES = [
     ("ruff: syntax error on an unchanged line", "a.py", ruff(1, code=None), 1, "a.py:1: invalid-syntax m"),
     ("shellcheck: unchanged line", "s.sh", shell(2), 0, ""),
     ("shellcheck: changed line", "s.sh", shell(3), 1, "s.sh:3: SC2034 m"),
-    ("shellcheck: parse error on an unchanged line", "s.sh", shell(2, "error"), 1, "s.sh:2: SC2034 m"),
+    ("shellcheck: parse error on an unchanged line", "s.sh", shell(2, "error", 1073), 1, "s.sh:2: SC1073 m"),
+    ("shellcheck: error-level finding on an unchanged line", "s.sh", shell(2, "error", 2068), 0, ""),
     ("actionlint: unchanged script line", WORKFLOW, action(4, 1), 0, ""),
     ("actionlint: changed script line, reported at run:", WORKFLOW, action(4, 2), 1, f"{WORKFLOW}:6: shellcheck"),
     ("actionlint: one-line script", WORKFLOW, action(7, 1), 1, f"{WORKFLOW}:7: shellcheck"),
+    ("actionlint: folded script", WORKFLOW, action(8, 1), 1, f"{WORKFLOW}:8: shellcheck"),
+    ("actionlint: script that doesn't parse", WORKFLOW, action(4, 1, sc="SC1073:error"), 1, f"{WORKFLOW}:5: shellcheck"),
     ("actionlint: unchanged key", WORKFLOW, action(2, kind="expression"), 0, ""),
     ("actionlint: syntax error on an unchanged line", WORKFLOW, action(2, kind="syntax-check"), 1, f"{WORKFLOW}:2: syntax-check: m"),
 ]
@@ -102,6 +105,16 @@ try:
     git("commit", "-q", "-m", "edit")
     os.environ.update(PRE_COMMIT_FROM_REF=base, PRE_COMMIT_TO_REF="HEAD")
     check("range")
+
+    # A moved file counts only the lines the move edits.
+    git("mv", "s.sh", "moved.sh")
+    git("commit", "-q", "-m", "move")
+    os.environ.update(PRE_COMMIT_FROM_REF="HEAD^")
+    lint.run_json = lambda args: [dict(f, file="moved.sh") for f in shell(2)]
+    with contextlib.redirect_stdout(io.StringIO()):
+        if lint.main(["moved.sh"]) != 0:
+            failed += 1
+            print("FAIL a pure move must not report old findings")
 
     # A linter that can't run must not look clean.
     lint.run_json = lambda args: real_run_json([sys.executable, "-c", "import sys; sys.exit(3)"])

@@ -18,17 +18,29 @@ SHELL_SEVERITY = "warning"  # not info and style, e.g. SC2086 on every unquoted 
 SHELL = re.compile(r"\.sh$|^\.githooks/")
 WORKFLOW = re.compile(r"^\.github/workflows/[^/]+\.ya?ml$")
 HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", re.M)
-SHELL_IN_RUN = re.compile(r"SC\d+:\w+:(\d+):\d+:")
+SHELL_IN_RUN = re.compile(r"SC(\d+):(\w+):(\d+):\d+:")
 
 
-def changed_lines(path, diff_args):
-    """Line numbers of `path` that the diff adds or edits."""
-    diff = subprocess.run(["git", "diff", "--text", "-U0", "--no-color", "--no-ext-diff", *diff_args, "--", path],
+def renamed(diff_args):
+    """{new path: old path}, so a moved file counts only the lines the move edits."""
+    out = subprocess.run(["git", "diff", "-M", "--diff-filter=R", "--name-status", "-z", *diff_args],
+                         capture_output=True, check=True).stdout.decode("utf-8", "replace").split("\0")
+    return dict(zip(out[2::3], out[1::3]))
+
+
+def changed_lines(path, old, diff_args):
+    """Line numbers of `path` (named `old` before the change) that the diff adds or edits."""
+    diff = subprocess.run(["git", "diff", "-M", "--text", "-U0", "--no-color", "--no-ext-diff", *diff_args, "--", old, path],
                           capture_output=True, check=True).stdout.decode("utf-8", "replace")
     lines = set()
     for start, count in HUNK.findall(diff):
         lines.update(range(int(start), int(start) + int(count or 1)))
     return lines
+
+
+def shell_parse_error(code, level):
+    """SC1xxx are shellcheck's parser messages; an error-level SC2xxx is an ordinary finding."""
+    return level == "error" and 1000 <= int(code) < 2000
 
 
 def run_json(args):
@@ -51,18 +63,26 @@ def ruff(files):
 
 def shellcheck(files):
     for f in run_json(["shellcheck", "--format=json", *files]):
-        yield f["file"], f["line"], f["endLine"], f"SC{f['code']} {f['message']}", f["level"] == "error"
+        yield f["file"], f["line"], f["endLine"], f"SC{f['code']} {f['message']}", shell_parse_error(f["code"], f["level"])
 
 
 def actionlint(files):
     for f in run_json(["actionlint", "-pyflakes=", "-format", "{{json .}}", *files]):
         line = last = f["line"]
+        broken = f["kind"] == "syntax-check"
         inner = SHELL_IN_RUN.search(f["message"]) if f["kind"] == "shellcheck" else None
         if inner:  # reported at the `run:` key, with the line inside the script
+            code, level, script_line = inner.groups()
+            broken = shell_parse_error(code, level)
             with open(f["filepath"], encoding="utf-8") as workflow:
-                block = re.search(r"\brun:\s*[|>]", workflow.read().splitlines()[line - 1])
-            line = last = line + int(inner.group(1)) - (0 if block else 1)
-        yield f["filepath"], line, last, f"{f['kind']}: {f['message']}", f["kind"] == "syntax-check"
+                text = workflow.read().splitlines()
+            if re.search(r"\brun:\s*\|", text[line - 1]):
+                line = last = line + int(script_line)
+            else:  # one line, or folded lines that don't map to script lines: the whole script counts
+                key = text[line - 1].index("run:")
+                while last < len(text) and (not text[last].strip() or len(text[last]) - len(text[last].lstrip()) > key):
+                    last += 1
+        yield f["filepath"], line, last, f"{f['kind']}: {f['message']}", broken
 
 
 def main(files):
@@ -73,10 +93,11 @@ def main(files):
               (actionlint, [f for f in files if WORKFLOW.match(f)])]
     found = 0
     try:
+        moved = renamed(diff_args)
         for tool, paths in groups:
             if not paths:
                 continue
-            lines = {p: changed_lines(p, diff_args) for p in paths}
+            lines = {p: changed_lines(p, moved.get(p, p), diff_args) for p in paths}
             for path, first, last, message, broken in tool(paths):
                 if broken or lines[path].intersection(range(first, last + 1)):
                     found += 1
