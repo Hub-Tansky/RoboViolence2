@@ -87,19 +87,6 @@ public:
 	virtual void MiddleClick(Editor2 * editor, float delay);
 };
 
-class ToolBomb : public ITool
-{
-private:
-	unsigned int bomb;
-public:
-	ToolBomb(unsigned int bombIndex);
-	virtual ~ToolBomb();
-	virtual void render(Editor2 * editor);
-	virtual void LeftClick(Editor2 * editor, float delay);
-	virtual void RightClick(Editor2 * editor, float delay);
-	virtual void MiddleClick(Editor2 * editor, float delay);
-};
-
 class ToolSpawn : public ITool
 {
 public:
@@ -165,7 +152,7 @@ public:
 
 // ROBO-298: decoration overrides on the cell under the cursor. Left: floor plate or wall top; right: floor decal or wall
 // side; Shift + left: wall-top prop; Ctrl + left: wall spray (ROBO-297); Shift + right: back to the automatic picks. Each
-// click steps to the next choice.
+// click steps to the next choice. It works on the wall top under the mouse, border walls included (EditorPick.h, ROBO-337).
 class ToolDecor : public ITool
 {
 public:

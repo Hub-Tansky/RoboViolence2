@@ -1670,16 +1670,6 @@ msgid "Red flag"
 msgstr "Piros zászló"
 
 #. Map editor: text
-msgctxt "lang_editor_bombSite1"
-msgid "Bomb site 1"
-msgstr "Bombahely 1"
-
-#. Map editor: text
-msgctxt "lang_editor_bombSite2"
-msgid "Bomb site 2"
-msgstr "Bombahely 2"
-
-#. Map editor: text
 msgctxt "lang_editor_insertARow"
 msgid "Insert a row"
 msgstr "Sor beszúrása"

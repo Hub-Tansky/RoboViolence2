@@ -1,0 +1,8 @@
+# ROBO-337: the Gameplay tab of the editor; tests/test_editor_gameplay.py checks the frame and its texts
+expect-scene menu
+edit KitMap 32 32
+expect-scene editor
+editorclick gameplay
+wait 2
+screenshot editor-gameplay
+wait 1

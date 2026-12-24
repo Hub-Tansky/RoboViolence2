@@ -1667,16 +1667,6 @@ msgid "Red flag"
 msgstr "[Řéď fłáğ~]"
 
 #. Map editor: text
-msgctxt "lang_editor_bombSite1"
-msgid "Bomb site 1"
-msgstr "[Bömb šíťé 1 ~]"
-
-#. Map editor: text
-msgctxt "lang_editor_bombSite2"
-msgid "Bomb site 2"
-msgstr "[Bömb šíťé 2 ~]"
-
-#. Map editor: text
 msgctxt "lang_editor_insertARow"
 msgid "Insert a row"
 msgstr "[Íñšéřť á řöw ~~]"

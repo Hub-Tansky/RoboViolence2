@@ -239,7 +239,7 @@ game/src/Console.cpp	\x9> Invalid arguments
 game/src/Console.cpp	\x9> This command is reserved to the server
 game/src/Console.cpp	\x9> You are already server
 game/src/Console.cpp	\x9> You need to be admin for this command
-game/src/Console.cpp	\x9> usage: editorclick open|ok|cancel|pick <map>
+game/src/Console.cpp	\x9> usage: editorclick open|ok|cancel|gameplay|pick <map>
 game/src/Console.cpp	\x9> usage: menutab profile|browser|host|editor|options|controls|video|hud|welcome
 game/src/Console.cpp	\x9> usage: scoreboard 0|1
 game/src/Console.cpp	\x9> usage: screenshot <name> (letters, digits, - and _)

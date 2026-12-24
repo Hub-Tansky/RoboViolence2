@@ -507,6 +507,11 @@ target_include_directories(test_mouse_glyph PRIVATE ${CMAKE_SOURCE_DIR}/game/src
 bv2_target_defaults(test_mouse_glyph)
 add_test(NAME mouse_glyph COMMAND test_mouse_glyph)
 
+add_executable(test_editor_pick test_editor_pick.cpp)
+target_include_directories(test_editor_pick PRIVATE ${CMAKE_SOURCE_DIR}/game/src)
+bv2_target_defaults(test_editor_pick)
+add_test(NAME editor_pick COMMAND test_editor_pick)
+
 add_executable(test_hud_text test_hud_text.cpp)
 target_include_directories(test_hud_text PRIVATE ${CMAKE_SOURCE_DIR}/game/src)
 bv2_target_defaults(test_hud_text)
@@ -525,6 +530,10 @@ if(TARGET bv2 AND (APPLE OR ROBOVIOLENCE2_XVFB))
   # One map per look on the fixture art pack loads all its map pieces (ROBO-302)
   add_test(NAME autotest_art_pack_looks COMMAND ${ROBOVIOLENCE2_AUTOTEST} ${CMAKE_CURRENT_SOURCE_DIR}/autotest/art-pack-looks.txt 0 "autotest: PASS" --art-pack)
   add_test(NAME corrupt_map_preview COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_corrupt_map_preview.py $<TARGET_FILE:bv2> "${BV2_TEST_SCRATCH}/autotest")
+  if(NOT APPLE) # needs its own Xvfb, as the goldens
+    add_test(NAME editor_gameplay COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_editor_gameplay.py $<TARGET_FILE:bv2> "${BV2_TEST_SCRATCH}/autotest")
+    set_tests_properties(editor_gameplay PROPERTIES TIMEOUT 180 RESOURCE_LOCK bv2_server_port)
+  endif()
   set_tests_properties(autotest_menu_host autotest_fail autotest_timeout autotest_quit autotest_usage autotest_editor_open autotest_match_menu_hint autotest_art_pack_looks corrupt_map_preview PROPERTIES TIMEOUT 180 RESOURCE_LOCK bv2_server_port)
 endif()
 

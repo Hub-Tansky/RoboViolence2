@@ -28,7 +28,7 @@
 class ITool;
 class IDialog;
 
-const size_t TOOL_DECOR = 18; // ROBO-298: index of ToolDecor in Editor2::tools
+const size_t TOOL_DECOR = 16; // ROBO-298: index of ToolDecor in Editor2::tools
 
 class Editor2 : public CListener
 {
@@ -89,8 +89,6 @@ public:
 	CControl * frameObjects;
 	CControl * btn_redFlag;
 	CControl * btn_blueFlag;
-	CControl * btn_bombSite1;
-	CControl * btn_bombSite2;
 	CControl * btn_spawn;
 	CControl * btn_redSpawn;
 	CControl * btn_blueSpawn;

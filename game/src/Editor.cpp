@@ -22,6 +22,7 @@
 #	include "UiGrid.h"
 #	include "UiKit.h"
 #	include "Editor.h"
+#	include "EditorPick.h"
 #	include "Console.h"
 #	include "CMenuManager.h"
 #	include "FileIO.h"
@@ -78,8 +79,6 @@ Editor2::Editor2(CString mapName, unsigned int font, int sizeX, int sizeY)
 	tools.push_back(new ToolWall(5));
 	tools.push_back(new ToolFlag(1));
 	tools.push_back(new ToolFlag(0));
-	tools.push_back(new ToolBomb(0));
-	tools.push_back(new ToolBomb(1));
 	tools.push_back(new ToolSpawn(ToolSpawn::SPAWN_COMMON));
 	tools.push_back(new ToolSpawn(ToolSpawn::SPAWN_RED));
 	tools.push_back(new ToolSpawn(ToolSpawn::SPAWN_BLUE));
@@ -126,15 +125,15 @@ Editor2::Editor2(CString mapName, unsigned int font, int sizeX, int sizeY)
 		(*frame)->scrolls = false;
 	}
 	CControl** rows[] = {&btn_ground, &btn_alternative, &btn_block1, &btn_block2, &btn_block3, &btn_block4, &btn_block5,
-						 &btn_spawn, &btn_blueSpawn, &btn_redSpawn, &btn_blueFlag, &btn_redFlag, &btn_bombSite1, &btn_bombSite2,
+						 &btn_spawn, &btn_blueSpawn, &btn_redSpawn, &btn_blueFlag, &btn_redFlag,
 						 &btn_insertLineH, &btn_insertLineV, &btn_removeLineH, &btn_removeLineV};
-	for (int i = 0; i < 18; ++i)
+	for (int i = 0; i < 16; ++i)
 	{
-		CControl* frame = i < 7 ? frameTerrain : i < 14 ? frameObjects
+		CControl* frame = i < 7 ? frameTerrain : i < 12 ? frameObjects
 														: frameSize;
-		const int row = i < 7 ? i : i < 14 ? i - 7
-										   : i - 14,
-				  top = i < 14 ? u(241) : u(400);
+		const int row = i < 7 ? i : i < 12 ? i - 7
+										   : i - 12,
+				  top = i < 12 ? u(241) : u(400);
 		*rows[i] = new CControl(frame, CVector2i(u(29), top + row * u(65)), CVector2i(u(558), u(54)), "", this, "BUTTON");
 	}
 	btn_decor = new CControl(frameTerrain, CVector2i(u(29), u(241) + 7 * u(65)), CVector2i(u(558), u(54)), "", this, "BUTTON");
@@ -143,8 +142,8 @@ Editor2::Editor2(CString mapName, unsigned int font, int sizeX, int sizeY)
 	btn_clearMap->look = CControl::LOOK_DESTRUCTIVE;
 
 	for (CControl* control : {frameMain, frameTerrain, frameObjects, frameSize, frameFile, btn_ground, btn_alternative, btn_block1,
-							  btn_block2, btn_block3, btn_block4, btn_block5, btn_decor, btn_spawn, btn_blueSpawn, btn_redSpawn, btn_blueFlag, btn_redFlag, btn_bombSite1,
-							  btn_bombSite2, btn_insertLineH, btn_insertLineV, btn_removeLineH, btn_removeLineV, btn_theme, btn_new, btn_open, btn_save, btn_saveAs})
+							  btn_block2, btn_block3, btn_block4, btn_block5, btn_decor, btn_spawn, btn_blueSpawn, btn_redSpawn, btn_blueFlag, btn_redFlag,
+							  btn_insertLineH, btn_insertLineV, btn_removeLineH, btn_removeLineV, btn_theme, btn_new, btn_open, btn_save, btn_saveAs})
 		control->noFill = true; // drawn by Paint
 	ShowFrame(frameTerrain);
 	ShowFrame(0);
@@ -314,14 +313,6 @@ void Editor2::update(float delay)
 		{
 			Click(btn_redFlag);
 		}
-		if (dkiGetState(DIK_T))
-		{
-			Click(btn_bombSite1);
-		}
-		if (dkiGetState(DIK_Y))
-		{
-			Click(btn_bombSite2);
-		}
 		if (dkiGetState(DIK_U))
 		{
 			Click(btn_spawn);
@@ -399,7 +390,11 @@ void Editor2::render()
 		mouseOnMap = nearMouse + (farMouse - nearMouse) * percent;
 		cellCursor[0] = (int)mouseOnMap[0];
 		cellCursor[1] = (int)mouseOnMap[1];
-		if ((0 <= active) && (active < tools.size()))
+		if (active == TOOL_DECOR)
+		{
+			bv2::editor::pickDecorCell(map->decorGrid(), nearMouse, farMouse, cellCursor[0], cellCursor[1]);
+		}
+		else if ((0 <= active) && (active < tools.size()))
 		{
 			tools.at(active)->ValidateCursor(cellCursor, map->size);
 		}
@@ -452,16 +447,6 @@ void Editor2::render()
 			//	glCullFace(GL_BACK);
 				glPopAttrib();
 			}
-
-			// Render the bombs
-			glPushAttrib(GL_ENABLE_BIT | GL_DEPTH_BUFFER_BIT | GL_CURRENT_BIT);
-				glDepthMask(GL_FALSE);
-				glDisable(GL_LIGHTING);
-				glEnable(GL_TEXTURE_2D);
-				glEnable(GL_BLEND);
-				glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-				map->renderBombMark();
-			glPopAttrib();
 
 			// Render flags, spawns and other shit
 			map->renderMisc();
@@ -637,9 +622,9 @@ bool Editor2::Save(CString mapName)
 		file.put(map->flagPodPos[1]);
 		// save CB data
 		file.put((int)GAME_TYPE_SND);
-		// bombs
-		file.put(map->objective[0]);
-		file.put(map->objective[1]);
+		// two bomb sites: no mode uses them, the format keeps their place (ROBO-337)
+		file.put(CVector3f(0, 0, 0));
+		file.put(CVector3f(0, 0, 0));
 		// Trim duplicate spawns (if any) before saving
 		temp_spawns = map->blue_spawns;
 		map->blue_spawns.clear();
@@ -678,7 +663,8 @@ bool Editor2::Save(CString mapName)
 
 namespace
 {
-	// The tool rows of the panel (S10): the button, its tool, label, hotkey and mark (colour 1 blue, 2 red)
+	// The tool rows of the panel (S10): the button, its tool, label, hotkey and mark (colour 1 blue, 2 red, 3 the
+	// pink of the shared spawns on the map, Map::renderMisc)
 	struct ToolRow
 	{
 		CControl* Editor2::* button;
@@ -696,17 +682,15 @@ namespace
 								 {&Editor2::btn_block4, 5, "lang_editor_wallHeight4", "4", "brush", 0},
 								 {&Editor2::btn_block5, 6, "lang_editor_wallHeight5", "5", "brush", 0},
 								 {&Editor2::btn_decor, TOOL_DECOR, "lang_editor_decoration", "K", "brush", 0},
-								 {&Editor2::btn_spawn, 11, "lang_editor_sharedSpawn", "U", "player", 0},
-								 {&Editor2::btn_blueSpawn, 13, "lang_editor_blueSpawn", "J", "player", 1},
-								 {&Editor2::btn_redSpawn, 12, "lang_editor_redSpawn", "M", "player", 2},
+								 {&Editor2::btn_spawn, 9, "lang_editor_sharedSpawn", "U", "dot", 3},
+								 {&Editor2::btn_blueSpawn, 11, "lang_editor_blueSpawn", "J", "dot", 1},
+								 {&Editor2::btn_redSpawn, 10, "lang_editor_redSpawn", "M", "dot", 2},
 								 {&Editor2::btn_blueFlag, 8, "lang_editor_blueFlag", "B", "flag", 1},
 								 {&Editor2::btn_redFlag, 7, "lang_editor_redFlag", "N", "flag", 2},
-								 {&Editor2::btn_bombSite1, 9, "lang_editor_bombSite1", "T", "diamond", 0},
-								 {&Editor2::btn_bombSite2, 10, "lang_editor_bombSite2", "Y", "diamond", 0},
-								 {&Editor2::btn_insertLineH, 14, "lang_editor_insertARow", "", "up", 0},
-								 {&Editor2::btn_insertLineV, 15, "lang_editor_insertAColumn", "", "right", 0},
-								 {&Editor2::btn_removeLineH, 16, "lang_editor_removeARow", "", "down", 0},
-								 {&Editor2::btn_removeLineV, 17, "lang_editor_removeAColumn", "", "left", 0}};
+								 {&Editor2::btn_insertLineH, 12, "lang_editor_insertARow", "", "up", 0},
+								 {&Editor2::btn_insertLineV, 13, "lang_editor_insertAColumn", "", "right", 0},
+								 {&Editor2::btn_removeLineH, 14, "lang_editor_removeARow", "", "down", 0},
+								 {&Editor2::btn_removeLineV, 15, "lang_editor_removeAColumn", "", "left", 0}};
 	const char* const FILE_ROWS[4] = {"lang_editor_new", "lang_editor_open", "lang_editor_save", "lang_editor_saveAs"};
 }
 
@@ -777,7 +761,9 @@ void Editor2::Paint(CControl* control)
 			const bool current = active == row.tool;
 			k::optionRow(x, y, w, h, current ? k::ACTIVE : hot ? k::HOVER
 															   : k::NORMAL);
+			static const k::Colour PINK = {1, 0, 1};
 			const k::Colour& mark = row.colour == 1 ? k::BLUE : row.colour == 2 ? k::RED
+															: row.colour == 3	? PINK
 															: current			? k::AMBER
 																				: k::INK;
 			k::glyph(row.mark, x + 13 * R, y + 13 * R, 27 * R, mark);
@@ -873,49 +859,39 @@ void Editor2::Click(CControl* control)
 		ActivateTool(8);
 		return;
 	}
-	if (control == btn_bombSite1)
+	if (control == btn_spawn)
 	{
 		ActivateTool(9);
 		return;
 	}
-	if (control == btn_bombSite2)
+	if (control == btn_redSpawn)
 	{
 		ActivateTool(10);
 		return;
 	}
-	if (control == btn_spawn)
+	if (control == btn_blueSpawn)
 	{
 		ActivateTool(11);
 		return;
 	}
-	if (control == btn_redSpawn)
+	if (control == btn_insertLineH)
 	{
 		ActivateTool(12);
 		return;
 	}
-	if (control == btn_blueSpawn)
+	if (control == btn_insertLineV)
 	{
 		ActivateTool(13);
 		return;
 	}
-	if (control == btn_insertLineH)
+	if (control == btn_removeLineH)
 	{
 		ActivateTool(14);
 		return;
 	}
-	if (control == btn_insertLineV)
-	{
-		ActivateTool(15);
-		return;
-	}
-	if (control == btn_removeLineH)
-	{
-		ActivateTool(16);
-		return;
-	}
 	if (control == btn_removeLineV)
 	{
-		ActivateTool(17);
+		ActivateTool(15);
 		return;
 	}
 	if (control == btn_theme)
@@ -938,8 +914,6 @@ void Editor2::Click(CControl* control)
 		map->red_spawns.clear();
 		map->flagPodPos[0].set(0.0f, 0.0f, 0.0f);
 		map->flagPodPos[1].set(0.0f, 0.0f, 0.0f);
-		map->objective[0].set(0.0f, 0.0f, 0.0f);
-		map->objective[1].set(0.0f, 0.0f, 0.0f);
 		map->decorOverrides.cells.clear();
 		for(int j = 0; j < map->size[1]; ++j)
 		{

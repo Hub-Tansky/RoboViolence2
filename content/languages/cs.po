@@ -1671,16 +1671,6 @@ msgid "Red flag"
 msgstr "Červená vlajka"
 
 #. Map editor: text
-msgctxt "lang_editor_bombSite1"
-msgid "Bomb site 1"
-msgstr "Místo bomby 1"
-
-#. Map editor: text
-msgctxt "lang_editor_bombSite2"
-msgid "Bomb site 2"
-msgstr "Místo bomby 2"
-
-#. Map editor: text
 msgctxt "lang_editor_insertARow"
 msgid "Insert a row"
 msgstr "Vložit řádek"

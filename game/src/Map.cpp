@@ -118,8 +118,6 @@ Map::Map(CString mapFilename, Game* _game, unsigned int font, bool editor, int s
 		tex_dirt = dktCreateTextureFromFile(bv2::assetPath("textures/dirt1"), DKT_FILTER_BILINEAR);
 		tex_wall = dktCreateTextureFromFile(bv2::assetPath("textures/dirt2"), DKT_FILTER_BILINEAR);
 
-		tex_bombMark = dktCreateTextureFromFile(bv2::assetPath("textures/BombMark"), DKT_FILTER_BILINEAR);
-
 		// Les models
 		dko_flag[0] = dkoLoadFile(bv2::assetPath("models/BlueFlag"));
 		dko_flagPod[0] = dkoLoadFile(bv2::assetPath("models/BlueFlagPod"));
@@ -268,9 +266,8 @@ Map::Map(CString mapFilename, Game* _game, unsigned int font, bool editor, int s
 				flagPodPos[0] = file.getVector3f();
 				flagPodPos[1] = file.getVector3f();
 
-				// Les ojectifs
-				objective[0] = file.getVector3f();
-				objective[1] = file.getVector3f();
+				file.getVector3f(); // two bomb sites, unused (ROBO-337)
+				file.getVector3f();
 
 				// Les spawn point
 				int nbSpawn = file.getInt();
@@ -324,9 +321,8 @@ Map::Map(CString mapFilename, Game* _game, unsigned int font, bool editor, int s
 				flagPodPos[0] = file.getVector3f();
 				flagPodPos[1] = file.getVector3f();
 
-				// Les ojectifs
-				objective[0] = file.getVector3f();
-				objective[1] = file.getVector3f();
+				file.getVector3f(); // two bomb sites, unused (ROBO-337)
+				file.getVector3f();
 
 				// Les spawn point
 				int nbSpawn = file.getInt();
@@ -408,9 +404,8 @@ Map::Map(CString mapFilename, Game* _game, unsigned int font, bool editor, int s
 						break;
 					case GAME_TYPE_SND:
 						{
-							// bombs
-							objective[0] = file.getVector3f();
-							objective[1] = file.getVector3f();
+							file.getVector3f(); // two bomb sites, unused (ROBO-337)
+							file.getVector3f();
 							// team-spawns
 							nbSpawn = file.getInt();
 							for (i=0;i<nbSpawn;++i)
@@ -1015,7 +1010,6 @@ Map::~Map()
 		dktDeleteTexture(&tex_grass);
 		dktDeleteTexture(&tex_dirt);
 		dktDeleteTexture(&tex_wall);
-		dktDeleteTexture(&tex_bombMark);
 		deleteMapPieces();
 
 		//	dktDeleteTexture(&tex_floor);
@@ -1160,7 +1154,9 @@ void Map::update(float delay, Player * thisPlayer)
 	// Snipers should be able to scope at map edges
 	if (isEditor || (thisPlayer && thisPlayer->weapon && thisPlayer->weapon->weaponID != WEAPON_SNIPER) || (thisPlayer && thisPlayer->teamID == PLAYER_TEAM_SPECTATOR))
 	{
-		camLookAt[0] = view::clampCameraX(camLookAt[0], (float)size[0], view::aspect(view::current()));
+		const float viewAspect = view::aspect(view::current());
+		camLookAt[0] = isEditor ? view::clampEditorCameraX(camLookAt[0], (float)size[0], viewAspect)
+								: view::clampCameraX(camLookAt[0], (float)size[0], viewAspect);
 		camLookAt[1] = view::clampCameraY(camLookAt[1], (float)size[1]);
 	}
 

@@ -142,6 +142,7 @@ What we do, in one or two sentences.
 | [ROBO-319](ROBO-319-pseudo-locale-and-label-fit.md) | Pseudo-locale, label fit rule (80 % then ellipsis) and per-box text-fit test | Accepted (accepted overruns: ROBO-356) |
 | [ROBO-320](ROBO-320-installer-and-store-texts.md) | Installer and store texts as PO catalogs (`packaging/l10n`), Inno languages and `.desktop` comments from them | Accepted (vendored Romanian wizard: ROBO-356) |
 | [ROBO-321](ROBO-321-machine-translation-first.md) | Machine translation first: `tools/lang-translate.py` with Claude, checks, back-translation, fuzzy until checked, spot check before shipping | Accepted (amended by ROBO-339, ROBO-356) |
+| [ROBO-337](ROBO-337-editor-without-bomb-sites.md) | The editor has no bomb sites; the decoration tool picks the wall under the mouse | Accepted |
 | [ROBO-339](ROBO-339-translate-through-claude-code.md) | `lang-translate.py --via claude-code`: the same requests through `claude -p` on a Claude subscription, no API key | Accepted |
 | [ROBO-322](ROBO-322-server-texts-as-keys.md) | Server texts players see travel as language keys with an English fallback (`NET_SVCL_TEXT`) | Accepted |
 | [ROBO-330](ROBO-330-no-generated-maps.md) | The game ships and tests only its own maps | Accepted |

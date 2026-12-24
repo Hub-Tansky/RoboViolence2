@@ -1672,16 +1672,6 @@ msgid "Red flag"
 msgstr "Steag roșu"
 
 #. Map editor: text
-msgctxt "lang_editor_bombSite1"
-msgid "Bomb site 1"
-msgstr "Zona de bombă 1"
-
-#. Map editor: text
-msgctxt "lang_editor_bombSite2"
-msgid "Bomb site 2"
-msgstr "Zona de bombă 2"
-
-#. Map editor: text
 msgctxt "lang_editor_insertARow"
 msgid "Insert a row"
 msgstr "Inserează un rând"
