@@ -1,6 +1,6 @@
 # 0039: Widescreen (Stretch) shows more map sideways instead of stretching a 4:3 view
 
-- Status: Accepted; amended by [ROBO-366](ROBO-366-remove-widescreen-bars.md) (Bars removed)
+- Status: Accepted; amended by [ROBO-366](ROBO-366-remove-widescreen-bars.md) (Bars removed) and [ROBO-337](ROBO-337-editor-without-bomb-sites.md) (the editor's right edge)
 - Date: 2026-10-27
 - Affects: `game/src/ViewGeometry.h`, `IntroScreen::beginFrame`, `Game::render`, the camera clamp in `Map::update` (PR #113)
 

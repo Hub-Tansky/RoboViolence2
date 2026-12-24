@@ -72,7 +72,7 @@ What we do, in one or two sentences.
 | [0036](0036-website-in-rv2-website-repository.md) | The website lives in Hub-Tansky/rv2-website | Accepted |
 | [0037](0037-review-rubric-single-repo-copy.md) | The review rubric has one repo copy, and the gate checks its hash | Superseded by 0047 |
 | [0038](0038-dead-accounts-hidden-admin-and-ban-secrets-hardened.md) | Dead account pages are hidden; admin and master ban secrets meet NIST SP 800-63B-4 | Accepted |
-| [0039](0039-widescreen-stretch-shows-more-map.md) | Widescreen (Stretch) shows more map sideways instead of stretching a 4:3 view | Accepted (amended by ROBO-366) |
+| [0039](0039-widescreen-stretch-shows-more-map.md) | Widescreen (Stretch) shows more map sideways instead of stretching a 4:3 view | Accepted (amended by ROBO-366, ROBO-337) |
 | [0040](0040-first-run-downloads-original-data.md) | The first-run box downloads the original BV2 data with the OS's own curl and unzip tools | Superseded by ROBO-279 |
 | [0041](0041-macos-ci-runner-not-acquired-retry.md) | Build branches through their PR only, and re-run a build whose job never got a runner | Accepted (amended by 0056) |
 | [0042](0042-game-assets-option-remembers-placeholders.md) | Options "Game assets" sets the BV2 data folder, and "Use placeholders" is remembered | Superseded by ROBO-279 |
@@ -142,6 +142,7 @@ What we do, in one or two sentences.
 | [ROBO-319](ROBO-319-pseudo-locale-and-label-fit.md) | Pseudo-locale, label fit rule (80 % then ellipsis) and per-box text-fit test | Accepted (accepted overruns: ROBO-356) |
 | [ROBO-320](ROBO-320-installer-and-store-texts.md) | Installer and store texts as PO catalogs (`packaging/l10n`), Inno languages and `.desktop` comments from them | Accepted (vendored Romanian wizard: ROBO-356) |
 | [ROBO-321](ROBO-321-machine-translation-first.md) | Machine translation first: `tools/lang-translate.py` with Claude, checks, back-translation, fuzzy until checked, spot check before shipping | Accepted (amended by ROBO-339, ROBO-356) |
+| [ROBO-337](ROBO-337-editor-without-bomb-sites.md) | The editor has no bomb sites; the decoration tool picks the wall under the mouse | Accepted |
 | [ROBO-339](ROBO-339-translate-through-claude-code.md) | `lang-translate.py --via claude-code`: the same requests through `claude -p` on a Claude subscription, no API key | Accepted |
 | [ROBO-322](ROBO-322-server-texts-as-keys.md) | Server texts players see travel as language keys with an English fallback (`NET_SVCL_TEXT`) | Accepted |
 | [ROBO-330](ROBO-330-no-generated-maps.md) | The game ships and tests only its own maps | Accepted |

@@ -466,14 +466,6 @@ msgctxt "lang_editor_redFlag"
 msgid "Red flag"
 msgstr "Czerwona flaga"
 
-msgctxt "lang_editor_bombSite1"
-msgid "Bomb site 1"
-msgstr "Punkt bomby 1"
-
-msgctxt "lang_editor_bombSite2"
-msgid "Bomb site 2"
-msgstr "Punkt bomby 2"
-
 msgctxt "lang_editor_insertARow"
 msgid "Insert a row"
 msgstr "Wstaw wiersz"
