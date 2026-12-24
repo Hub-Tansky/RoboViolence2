@@ -12,7 +12,8 @@
 - `packaging/linux/com.roboviolence.RoboViolence2.metainfo.xml` is committed and installed to `share/metainfo`. `python3 packaging/l10n.py` rewrites `<summary>` and `<description>` from `store.pot` and each `store.po`; test `installer_l10n` fails when they are stale. The rest is edited by hand.
 - A translated long text with another number of paragraphs than the English stays out: MetaInfo pairs translations by paragraph.
 - `project_license` names the art licence and the font and sound licences, so the store does not present the game as all free software.
-- The age rating (OARS) and the brand colours are the owner's answers.
+- The age rating (OARS) is the owner's answer (2026-12-24). The brand colours are a light and a dark tone of the menu's amber, both clear of the dark icon.
+- No `<requires><internet>`: the game starts offline, and a package can hold the art (ADR ROBO-380).
 - The screenshots are at `roboviolence.com/img/art/store/` ([rv2-website](https://github.com/Hub-Tansky/rv2-website)): stores download them by address, and the art licence keeps them out of this repository. A changed screenshot gets a new file name.
 - `deb-check` runs `appstreamcli validate --strict` on the installed file.
 

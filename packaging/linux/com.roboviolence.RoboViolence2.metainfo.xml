@@ -160,9 +160,6 @@
     <control>pointing</control>
     <control>keyboard</control>
   </supports>
-  <requires>
-    <internet>first-run</internet>
-  </requires>
   <content_rating type="oars-1.1">
     <content_attribute id="violence-cartoon">intense</content_attribute>
     <content_attribute id="violence-bloodshed">mild</content_attribute>
