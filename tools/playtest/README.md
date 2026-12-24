@@ -1,8 +1,8 @@
 # Playtest agent (macOS)
 
-Installs each successful `main` build on the owner's Mac, tests it against a disposable local server and notifies pass or failure. Scope and stages: [step 1](https://github.com/Hub-Tansky/RoboViolence2/blob/58c91b2a660db2b290b0b5f504381980a6aedba2/docs/roadmap/phase-t-testing-environment/step1-mac-pull-agent.md). Decision: [ADR 0017](../../docs/decisions/0017-playtest-pull-agent.md), amended by [ADR ROBO-354](../../docs/decisions/ROBO-354-playtest-agent-takes-nightly-builds.md).
+Installs each successful `main` build on the owner's Mac, tests it against a disposable local server and notifies pass or failure. Scope and stages: [step 1](https://github.com/Hub-Tansky/RoboViolence2/blob/58c91b2a660db2b290b0b5f504381980a6aedba2/docs/roadmap/phase-t-testing-environment/step1-mac-pull-agent.md). Decision: [ADR 0017](../../docs/decisions/0017-playtest-pull-agent.md), amended by [ADR ROBO-354](../../docs/decisions/ROBO-354-playtest-agent-takes-nightly-builds.md) and [ADR ROBO-388](../../docs/decisions/ROBO-388-macos-builds-in-their-own-workflow.md).
 
-Never point it at pull request builds: it accepts only successful `push` and nightly (`schedule`) runs on `main` of `Hub-Tansky/RoboViolence2`.
+Never point it at pull request builds: it accepts only successful `push` and nightly (`schedule`) `macos` runs on `main` of `Hub-Tansky/RoboViolence2`.
 
 ## Needs
 
@@ -40,7 +40,7 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.roboviolence2.playte
 
 The agent runs at load, then every 30 minutes while the Mac is awake; a build that finished during sleep is tested at the first run after waking. Its first run is the preflight under `launchd`: if `gh` can't read the keychain there, it notifies `FAILED at preflight`.
 
-Upgrading from `~/RV2-playtest/bin/` (10-minute install): run the Uninstall `bootout`, then the install steps above, then `rm -r ~/RV2-playtest/bin`. An old plist may export `BV2_DATA_DIR`: remove that key (`/usr/libexec/PlistBuddy -c 'Delete :EnvironmentVariables:BV2_DATA_DIR' <plist>`), the agent ignores it.
+After a change to `agent.sh`, copy it again (the second command). Upgrading from `~/RV2-playtest/bin/` (10-minute install): run the Uninstall `bootout`, then the install steps above, then `rm -r ~/RV2-playtest/bin`. An old plist may export `BV2_DATA_DIR`: remove that key (`/usr/libexec/PlistBuddy -c 'Delete :EnvironmentVariables:BV2_DATA_DIR' <plist>`), the agent ignores it.
 
 ## Use
 

@@ -21,7 +21,7 @@ readonly INFRA_STAGES=" preflight select artifact download ports-busy gui-sessio
 # --- Helpers (tests/test_playtest_agent.sh) ---
 
 # pick_run [sha prefix]: workflow-runs JSON on stdin -> "<run id> <sha>" of the newest successful push or nightly
-# (schedule) run on main of REPO. Most push runs fail outside the macOS package (Docker pulls, runner cancels), and the
+# (schedule) run of macos.yml on main of REPO. A push run that never got a runner is not successful (ROBO-388), and the
 # nightly builds main's head again. head_repository excludes fork pull requests whose branch is also named main.
 pick_run() {
 	jq -r --arg repo "$REPO" --arg sha "${1:-}" '[.workflow_runs[]
@@ -161,7 +161,7 @@ preflight() { # tools and GitHub access; prints problems, true when there are no
 	done
 	gh auth token --user Hub-Tansky >/dev/null 2>&1 || { echo "gh has no token for Hub-Tansky (keychain locked?)"; bad=1; }
 	# up to 60 s: a run right after wake can start before the network is back
-	[ $bad = 0 ] && ! wait_for 60 gh_api "repos/$REPO/actions/workflows/build.yml/runs?per_page=1" && { echo "GitHub API not reachable"; bad=1; }
+	[ $bad = 0 ] && ! wait_for 60 gh_api "repos/$REPO/actions/workflows/macos.yml/runs?per_page=1" && { echo "GitHub API not reachable"; bad=1; }
 	map_ok "$(playtest_map)" || { echo "RV2_PLAYTEST_MAP: letters, digits, - and _ only"; bad=1; }
 	return $bad
 }
@@ -171,7 +171,7 @@ preflight() { # tools and GitHub access; prints problems, true when there are no
 select_run() {
 	stage select
 	local runs pick
-	runs=$(gh_api "repos/$REPO/actions/workflows/build.yml/runs?branch=main&status=success&per_page=50") || fail "runs query"
+	runs=$(gh_api "repos/$REPO/actions/workflows/macos.yml/runs?branch=main&status=success&per_page=50") || fail "runs query"
 	pick=$(printf '%s' "$runs" | pick_run "$WANT_SHA")
 	[ -n "$pick" ] || fail "no successful main build${WANT_SHA:+ for $WANT_SHA}"
 	RUN_ID=${pick% *} SHA=${pick#* }

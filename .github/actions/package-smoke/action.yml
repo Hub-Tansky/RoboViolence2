@@ -1,0 +1,47 @@
+name: package-smoke
+description: Starts the server, the master and the client from an extracted Windows or macOS package.
+inputs:
+  package:
+    description: Folder of the extracted package
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Server and master start from the package
+      working-directory: ${{ inputs.package }}
+      env:
+        MSYS_NO_PATHCONV: "1"  # Git Bash would turn cmd's /c and taskkill's /F into paths
+      shell: bash
+      run: |
+        set -euo pipefail
+        export BV2_PREF_DIR="$RUNNER_TEMP/pref-server"
+        if [ "$RUNNER_OS" = Windows ]; then
+          printf 'quit\n' | cmd /c run-server.cmd > server.log 2>&1
+          cmd /c run-master.cmd &   # $! would be cmd's pid, not bv2master's: stopped by name below
+        else
+          printf 'quit\n' | ./run-server.sh > server.log 2>&1
+          ./run-master.sh & pid=$!
+        fi
+        cat server.log
+        grep "Server Created on port 3333" server.log
+        for i in $(seq 1 20); do (exec 3<>/dev/tcp/127.0.0.1/10207) 2>/dev/null && break; sleep 0.5; done
+        (exec 3<>/dev/tcp/127.0.0.1/10207)                      # master listens on 10207
+        if [ "$RUNNER_OS" = Windows ]; then taskkill /F /IM bv2master.exe; else kill "$pid"; fi
+    - name: Client starts and survives 10 s
+      working-directory: ${{ inputs.package }}
+      env:
+        SDL_AUDIODRIVER: dummy
+      shell: bash
+      run: |
+        tmp=$RUNNER_TEMP   # Windows: cygpath -m gives D:/a/_temp, one path form for Git Bash and bv2.exe
+        # run-client.cmd detaches (start ""), so its pid can't be tracked: start bv2.exe directly
+        if [ "$RUNNER_OS" = Windows ]; then tmp=$(cygpath -m "$tmp"); client=./bv2.exe; else client=./run-client.sh; fi
+        export BV2_PREF_DIR="$tmp/pref-client"
+        printf 'r_fullScreen false\n' > "$tmp/smoke.cfg"   # runners have no display mode to switch to
+        "$client" --placeholders --config "$tmp/smoke.cfg" > client.log 2>&1 & pid=$!
+        sleep 10
+        kill -0 "$pid" 2>/dev/null || { rc=0; wait "$pid" || rc=$?; cat client.log; echo "client exited early with $rc"; exit 1; }
+        kill "$pid"
+        cat client.log
+        # An init failure blocks in a message box; the console (console.log) exists only after init succeeded
+        ls -l "$BV2_PREF_DIR/console.log"

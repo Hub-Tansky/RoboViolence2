@@ -4,8 +4,7 @@ on:
     branches: [main, 'release/**']  # release/*: the production hotfix line, every merge gets a run too (ADR 0061)
     tags: ['v*']
   pull_request:
-  # Nightly on main: a merge whose macOS jobs never got a runner still gets a macOS result within a day (ROBO-268)
-  schedule:
+  schedule:  # nightly on main
     - cron: '23 1 * * *'
 # A newer commit cancels a PR's run; runs on main and tags each finish, so every merge gets a result (ROBO-221, ADR 0056)
 concurrency:
@@ -24,10 +23,11 @@ jobs:
       BV2_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '0.0.0-dev' }}
     strategy:
       fail-fast: false
-      # macOS only on main, release/*, tags and nightly, not on PRs: hosted arm64 runners often never start (ROBO-268)
-      # Both JSON lists name the same Windows and Linux legs: change them together, and package-smoke's below
+      # macOS is macos.yml's: hosted arm64 runners often never start, and that must not turn this run red (ROBO-388)
       matrix:
-        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"os":"windows-2025","preset":"win-x64-msvc"},{"os":"ubuntu-24.04","preset":"linux-x64"}]' || '[{"os":"windows-2025","preset":"win-x64-msvc"},{"os":"macos-15","preset":"macos-arm64"},{"os":"ubuntu-24.04","preset":"linux-x64"}]') }}  # windows-2025 pinned (PNS-27): ADR 0012 names this image
+        include:
+          - { os: windows-2025, preset: win-x64-msvc }  # pinned (PNS-27): ADR 0012 names this image
+          - { os: ubuntu-24.04, preset: linux-x64 }
     steps:
       - uses: actions/checkout@v7
         with:
@@ -71,7 +71,7 @@ jobs:
         shell: bash
         run: |
           dir=build/${{ matrix.preset }}-release/runtime
-          for f in bv2 bv2.exe bv2.app/Contents/MacOS/bv2; do [ -f "$dir/$f" ] && B="$dir/$f"; done
+          for f in bv2 bv2.exe; do [ -f "$dir/$f" ] && B="$dir/$f"; done
           ${{ runner.os == 'Windows' && 'python' || 'python3' }} tests/test_client_version.py "$B" "${BV2_VERSION#v}"
       # Screenshot regression (T7, ADR 0026): the frame and diff of each failed screenshot_* test, Debug and Release
       - uses: actions/upload-artifact@v7
@@ -80,13 +80,6 @@ jobs:
           name: screenshots-${{ matrix.preset }}
           path: build/*/test-scratch/screenshots/*.png
           if-no-files-found: ignore
-      # dmgbuild lays out the disk image window (ADR 0030); a venv, since the runner's Python is externally managed
-      - name: dmgbuild
-        if: env.DOCS_ONLY != 'true' && runner.os == 'macOS'
-        run: |
-          python3 -m venv "$RUNNER_TEMP/dmgbuild"
-          "$RUNNER_TEMP/dmgbuild/bin/pip" install --quiet --require-hashes -r packaging/macos/requirements.txt
-          echo "$RUNNER_TEMP/dmgbuild/bin" >> "$GITHUB_PATH"
       # Release symbols (.pdb, .dSYM, Linux .debug by build ID) leave the binaries before packaging (ROBO-188, ADR 0051)
       - name: Split debug symbols
         if: env.DOCS_ONLY != 'true'
@@ -98,21 +91,8 @@ jobs:
         shell: bash
         env:
           SYMBOLS_TOKEN: ${{ secrets.SYMBOLS_TOKEN }}  # fine-grained, Contents write on Hub-Tansky/rv2-docs only
-        run: |
-          git clone --depth 1 "https://x-access-token:${SYMBOLS_TOKEN}@github.com/Hub-Tansky/rv2-docs.git" "$RUNNER_TEMP/rv2-docs"
-          cd "$RUNNER_TEMP/rv2-docs"
-          mkdir -p "30-dev/crash-debug/$GITHUB_REF_NAME"
-          cp "$GITHUB_WORKSPACE"/symbols/*.zip "30-dev/crash-debug/$GITHUB_REF_NAME/"
-          git add 30-dev/crash-debug
-          git -c user.name=Hub-Tansky -c user.email=337104978+Hub-Tansky@users.noreply.github.com \
-            commit -q -m "crash-debug: ${{ matrix.preset }} symbols for $GITHUB_REF_NAME ($GITHUB_SHA)"
-          # The three build jobs push to the same branch: rebase onto whoever pushed first and try again
-          for attempt in 1 2 3 4 5; do
-            git push -q origin HEAD:main && exit 0
-            git pull -q --rebase origin main
-          done
-          exit 1
-      # The archive on every OS, plus the installer (Windows), disk image (macOS) or .deb (Linux); ADR 0020, 0031
+        run: bash packaging/store-symbols.sh ${{ matrix.preset }}
+      # The archive, plus the installer (Windows) or .deb (Linux); ADR 0020, 0031
       - name: Package
         if: env.DOCS_ONLY != 'true'
         shell: bash
@@ -144,13 +124,20 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: env.DOCS_ONLY != 'true'
         with:
-          path: out/roboviolence2-${{ matrix.preset }}${{ runner.os == 'Windows' && '-setup.exe' || runner.os == 'macOS' && '.dmg' || '.deb' }}
+          path: out/roboviolence2-${{ matrix.preset }}${{ runner.os == 'Windows' && '-setup.exe' || '.deb' }}
           archive: false
+  # A tag's release needs the macOS files in this run; every other macOS build is macos.yml's own run (ROBO-388)
+  macos:
+    if: github.ref_type == 'tag'
+    uses: ./.github/workflows/macos.yml
+    secrets:
+      SYMBOLS_TOKEN: ${{ secrets.SYMBOLS_TOKEN }}
   # Every run checks the release files are there; a v* tag publishes the installers, the macOS and Linux packages and the source as a GitHub release (ADR 0020;
   # the macOS .zip carries the servers, which the .dmg leaves out, ADR 0030; the .deb, ADR 0031)
   release:
-    needs: build
-    if: needs.build.outputs.docs != 'true'  # a docs-only PR built no packages (ADR 0068)
+    needs: [build, macos]
+    # Not on a docs-only PR, which built no packages (ADR 0068). A status function, since macos is skipped off tags
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.build.outputs.docs != 'true' && (github.ref_type != 'tag' || needs.macos.result == 'success') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -171,10 +158,10 @@ jobs:
       - name: Release files are all there
         shell: bash
         env:
-          PR: ${{ github.event_name == 'pull_request' }}
+          TAG: ${{ github.ref_type == 'tag' }}
         run: |
           files=$RELEASE_FILES
-          [ "$PR" != true ] || files=$(tr ' ' '\n' <<< "$files" | grep -v macos-arm64)  # a PR builds no macOS package (ROBO-268)
+          [ "$TAG" = true ] || files=$(tr ' ' '\n' <<< "$files" | grep -v macos-arm64)  # only a tag's run builds macOS (ROBO-388)
           ls -l $files  # unquoted: one name per word
       - name: Source tarball and release
         if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
@@ -265,31 +252,25 @@ jobs:
           grep "Server Created on port 3333" server.log
           apt-get remove -y roboviolence2
           for f in /usr/games/bv2 /usr/games/bv2dedicated /usr/share/bv2; do [ ! -e "$f" ] || { echo "$f left behind"; exit 1; }; done
-  # Phase T step 3: the Windows and macOS packages start. Not required until 10 consecutive green runs on main.
+  # Phase T step 3: the Windows package starts (macOS: macos.yml). Not required until 10 consecutive green runs on main.
   package-smoke:
-    name: package-smoke (${{ matrix.preset }})
+    name: package-smoke (win-x64-msvc)
     needs: build
     if: needs.build.outputs.docs != 'true'  # a docs-only PR built no packages (ADR 0068)
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:  # macOS not on PRs, as in build (ROBO-268)
-        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"os":"windows-2025","preset":"win-x64-msvc"}]' || '[{"os":"windows-2025","preset":"win-x64-msvc"},{"os":"macos-15","preset":"macos-arm64"}]') }}
+    runs-on: windows-2025
     defaults:
       run:
         shell: bash
     steps:
+      - uses: actions/checkout@v7  # the package-smoke action
       - uses: actions/download-artifact@v8
         with:
-          name: roboviolence2-${{ matrix.preset }}.zip
+          name: roboviolence2-win-x64-msvc.zip
           skip-decompress: true  # extract it ourselves: unzip in the action drops exec bits and bundle symlinks
       - name: Extract
-        run: |
-          zip=roboviolence2-${{ matrix.preset }}.zip
-          if [ "$RUNNER_OS" = Windows ]; then 7z x -bd "$zip" > /dev/null; else ditto -x -k "$zip" .; fi
+        run: 7z x -bd roboviolence2-win-x64-msvc.zip > /dev/null
       # The runner has no OpenGL driver: Mesa's software renderer, loaded from the application folder
       - name: Mesa llvmpipe next to bv2.exe
-        if: runner.os == 'Windows'
         env:
           MESA: 26.0.3
           MESA_SHA256: de1ec45c906164de2c046288a8969e83cf2d51d031dc8dfd1f9371bb31cd6755  # first download, 2026-10-17
@@ -297,44 +278,11 @@ jobs:
           curl -fsSLo mesa.7z "https://github.com/pal1000/mesa-dist-win/releases/download/$MESA/mesa3d-$MESA-release-msvc.7z"
           echo "$MESA_SHA256  mesa.7z" | sha256sum -c
           7z x -bd -omesa mesa.7z x64 > /dev/null
-          cp mesa/x64/*.dll roboviolence2-${{ matrix.preset }}/
+          cp mesa/x64/*.dll roboviolence2-win-x64-msvc/
           echo GALLIUM_DRIVER=llvmpipe >> "$GITHUB_ENV"
-      - name: Server and master start from the package
-        working-directory: roboviolence2-${{ matrix.preset }}
-        env:
-          MSYS_NO_PATHCONV: "1"  # Git Bash would turn cmd's /c and taskkill's /F into paths
-        run: |
-          set -euo pipefail
-          export BV2_PREF_DIR="$RUNNER_TEMP/pref-server"
-          if [ "$RUNNER_OS" = Windows ]; then
-            printf 'quit\n' | cmd /c run-server.cmd > server.log 2>&1
-            cmd /c run-master.cmd &   # $! would be cmd's pid, not bv2master's: stopped by name below
-          else
-            printf 'quit\n' | ./run-server.sh > server.log 2>&1
-            ./run-master.sh & pid=$!
-          fi
-          cat server.log
-          grep "Server Created on port 3333" server.log
-          for i in $(seq 1 20); do (exec 3<>/dev/tcp/127.0.0.1/10207) 2>/dev/null && break; sleep 0.5; done
-          (exec 3<>/dev/tcp/127.0.0.1/10207)                      # master listens on 10207
-          if [ "$RUNNER_OS" = Windows ]; then taskkill /F /IM bv2master.exe; else kill "$pid"; fi
-      - name: Client starts and survives 10 s
-        working-directory: roboviolence2-${{ matrix.preset }}
-        env:
-          SDL_AUDIODRIVER: dummy
-        run: |
-          tmp=$RUNNER_TEMP   # Windows: cygpath -m gives D:/a/_temp, one path form for Git Bash and bv2.exe
-          # run-client.cmd detaches (start ""), so its pid can't be tracked: start bv2.exe directly
-          if [ "$RUNNER_OS" = Windows ]; then tmp=$(cygpath -m "$tmp"); client=./bv2.exe; else client=./run-client.sh; fi
-          export BV2_PREF_DIR="$tmp/pref-client"
-          printf 'r_fullScreen false\n' > "$tmp/smoke.cfg"   # runners have no display mode to switch to
-          "$client" --placeholders --config "$tmp/smoke.cfg" > client.log 2>&1 & pid=$!
-          sleep 10
-          kill -0 "$pid" 2>/dev/null || { rc=0; wait "$pid" || rc=$?; cat client.log; echo "client exited early with $rc"; exit 1; }
-          kill "$pid"
-          cat client.log
-          # An init failure blocks in a message box; the console (console.log) exists only after init succeeded
-          ls -l "$BV2_PREF_DIR/console.log"
+      - uses: ./.github/actions/package-smoke
+        with:
+          package: roboviolence2-win-x64-msvc
   smoke:
     name: smoke (linux-x64-asan)
     runs-on: ubuntu-24.04

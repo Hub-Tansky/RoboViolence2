@@ -1,6 +1,6 @@
 # 0056: Main CI runs finish, a red main notifies the owner, fuzz runs nightly
 
-- Status: Accepted
+- Status: Accepted; amended by [ADR ROBO-388](ROBO-388-macos-builds-in-their-own-workflow.md)
 - Date: 2026-11-17
 - Affects: `.github/workflows/build.yml` (`concurrency`, `notify`, `package-check`, `deb-check`), `.github/workflows/fuzz.yml`, `.github/workflows/ci-retry.yml`; amends [ADR 0041](0041-macos-ci-runner-not-acquired-retry.md) (concurrency); ROBO-221 (workflow audit WP-01, owner approved 2026-11-11) and ROBO-222
 

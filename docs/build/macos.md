@@ -32,7 +32,7 @@ cmake --preset macos-arm64-release && cmake --build --preset macos-arm64-release
 build/macos-arm64-release/runtime/bv2.app/Contents/MacOS/bv2
 ```
 
-`build` runs on `main`, `release/**`, tags and nightly upload `roboviolence2-macos-arm64.dmg` and `.zip` as artifacts. `gh run download` can't fetch them (they are uploaded unzipped, `archive: false`); fetch one through the API instead:
+`macos` runs (on `main`, `release/**` and nightly) and a tag's `build` run upload `roboviolence2-macos-arm64.dmg` and `.zip` as artifacts. `gh run download` can't fetch them (they are uploaded unzipped, `archive: false`); fetch one through the API instead:
 
 ```bash
 gh api repos/Hub-Tansky/RoboViolence2/actions/runs/<run id>/artifacts --jq '.artifacts[] | "\(.id) \(.name)"'

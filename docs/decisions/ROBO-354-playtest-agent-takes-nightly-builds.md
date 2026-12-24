@@ -1,6 +1,6 @@
 # ROBO-354: The playtest agent also takes green nightly builds
 
-- Status: Accepted
+- Status: Accepted; amended by [ADR ROBO-388](ROBO-388-macos-builds-in-their-own-workflow.md)
 - Date: 2026-12-17
 - Affects: `tools/playtest/agent.sh`, `tests/test_playtest_agent.sh`; ROBO-354 (owner 2026-12-17); amends [ADR 0017](0017-playtest-pull-agent.md)
 

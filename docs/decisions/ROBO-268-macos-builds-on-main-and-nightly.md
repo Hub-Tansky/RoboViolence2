@@ -1,6 +1,6 @@
 # ROBO-268: macOS builds run on main, release branches, tags and nightly, not on PRs
 
-- Status: Accepted
+- Status: Accepted; amended by [ADR ROBO-388](ROBO-388-macos-builds-in-their-own-workflow.md)
 - Date: 2026-11-25
 - Affects: `.github/workflows/build.yml` (`build`, `package-smoke`, `release` file check, `schedule`), `AGENTS.md`, `docs/build/README.md`, ruleset "main protection" (owner); extends [ADR 0041](0041-macos-ci-runner-not-acquired-retry.md); ROBO-268
 
