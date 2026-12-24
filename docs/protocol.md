@@ -8,14 +8,14 @@ All integers and floats are little endian, structs have no padding.
 
 TCP, default port 3333.
 
-1. The server sends 37 bytes: `uint32` connection id (`babonetID`), 1 byte to ignore, 28 random bytes, `uint32` packet counter. `babonetID` is the connection; `playerID` is the player slot, 0 to 31.
+1. The server sends 37 bytes: 33 bytes to ignore, then `uint32` packet counter.
 2. From then on both sides send batches: `RND1`, a 4-character key, `uint8` number of messages (at least 1), then the messages.
 3. Each message is `uint16` payload size, `uint16` message id, payload.
 4. Each direction counts its batches, starting at the packet counter plus 1. The key is characters 1, 3, 5 and 7 (from 0) of the hex MD5 of that number written in decimal. A wrong key closes the connection.
 
 ## Join
 
-1. The server sends `NET_SVCL_NEWPLAYER` to everyone; the one whose `baboNetID` is yours names your `playerID`. `NET_SVCL_JOIN_CHALLENGE` and `NET_SVCL_GAMEVERSION` follow. The version must equal yours: `GAME_VERSION_CL` in `game/src/Client.h`.
+1. The server sends `NET_SVCL_NEWPLAYER` to everyone. The first one you receive is yours: `newPlayerID` is your `playerID` (your slot, 0 to 31) and `baboNetID` your `babonetID` (your connection). `NET_SVCL_JOIN_CHALLENGE` and `NET_SVCL_GAMEVERSION` follow. The version must equal yours: `GAME_VERSION_CL` in `game/src/Client.h`.
 2. Answer with `NET_CLSV_GAMEVERSION_ACCEPTED` within 10 seconds. `proof` is HMAC-SHA256 with the join password as key over `join`, a zero byte and the challenge nonce. A server without a password ignores it. Until the proof passes, the server accepts only this message, `NET_CLSV_SVCL_PLAYER_INFO` and `NET_CLSV_PONG`. After it, `NET_CLSV_ADMIN_REQUEST` proves the admin name and password the same way, with the labels `admin user` and `admin password`.
 3. Send `NET_CLSV_SVCL_PLAYER_INFO` with your name. Leave `password` zero: it travels unprotected.
 4. The server sends the game's state: server info, game state, `sv_` variables, players, projectiles and, in CTF, flags. If you lack the map, send `NET_CLSV_MAP_REQUEST`, collect `NET_SVCL_MAP_CHUNK` until one has `size` 0, then send `NET_CLSV_GAMEVERSION_ACCEPTED` again for fresh state.
@@ -28,16 +28,18 @@ The server drops a message of the wrong size or unknown id, and replaces the `pl
 
 | Field | Meaning |
 |---|---|
-| `int16` positions, `p1`, `p2`, `mousePos` | map units times 100; times 10 in `NET_SVCL_PLAYER_SPAWN` and `NET_SVCL_CREATE_MINIBOT` |
+| `int16` positions, `p1`, `p2`, `mousePos` | map units times 100, except `p2` below; times 10 in `NET_SVCL_PLAYER_SPAWN` and `NET_SVCL_CREATE_MINIBOT` |
+| `p2` in `NET_CLSV_PLAYER_SHOOT` | unit direction of the shot times 100; in `NET_SVCL_PLAYER_SHOOT` it is the end point |
 | `uint8` position in `NET_SVCL_PLAY_SOUND` | whole map units |
 | `redDecal`, `greenDecal`, `blueDecal` | the ball's three colours, each RGB from 0 to 255 |
 | `camPosZ` | camera height in whole map units, normally 7; the server may kick for 9 or more without a sniper rifle |
-| `vel` | signed bytes, units per second times 10 |
+| `vel` | signed bytes, units per second times 10. For a rocket, grenade or molotov in `NET_CLSV_SVCL_PLAYER_PROJECTILE`, the launch direction times 10: the receiver adds the speed |
+| `damage` in `NET_SVCL_PLAYER_HIT` | the player's remaining life, 0 or less is dead |
 | `normal` in `NET_SVCL_PLAYER_SHOOT` | signed bytes, times 120 |
 | Teams | -1 spectator, 0 blue, 1 red, 2 auto-assign (request only); chat `teamID` -2 is everyone |
 | `gameType` | 0 deathmatch, 1 team deathmatch, 2 capture the flag, 3 `GAME_TYPE_SND` |
 | Player `status` | 0 alive, 1 dead, 2 loading |
-| `weaponID`, `meleeID` | `WEAPON_*` in `game/src/GameVar.h` |
+| `weaponID`, `meleeID` | `WEAPON_*` in `game/src/GameVar.h`; in `NET_CLSV_SVCL_PLAYER_PROJECTILE` also -2 flame, -1 life pack or dropped item |
 | `newState` in `NET_SVCL_GAME_STATE` | -1 playing; the others are in `game/src/Game.h` |
 | Flags | `flagID` 0 blue, 1 red; state -3 admin score (followed by -2), -2 at its base, -1 dropped, otherwise the carrier's `playerID` |
 
