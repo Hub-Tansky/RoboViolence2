@@ -413,6 +413,7 @@ void Map::loadMapPieces(const char* lookFolder)
 		}
 		tex_props = dktCreateTextureFromFile(propsPath, DKT_FILTER_BILINEAR);
 		glBindTexture(GL_TEXTURE_2D, tex_props);
+		// props::RUN_INSET covers no smaller level (ROBO-399)
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, bv2::props::PROPS_MAX_LEVEL);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
