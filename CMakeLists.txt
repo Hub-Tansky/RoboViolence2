@@ -255,7 +255,14 @@ if(RV2_INSTALL_ART_PACK)
   rv2_prepare_art_install("${RV2_INSTALL_ART_PACK}" "${CMAKE_BINARY_DIR}/install-art" "${rv2_art_sha256}" "${rv2_art_version}")
   install(DIRECTORY "${CMAKE_BINARY_DIR}/install-art/" DESTINATION ${CMAKE_INSTALL_DATADIR}/bv2/packs/robo_art)
   install(FILES LICENSE.txt NOTICE.txt DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/roboviolence2)
-  install(FILES packaging/legal/LICENSE-ART.txt packaging/legal/TRADEMARKS.md
+  # glad's notice, as packaging/make-package.py writes it; the packager adds those of the libraries it builds
+  file(READ engine/zeven/third_party/glad/include/KHR/khrplatform.h rv2_khr)
+  string(FIND "${rv2_khr}" "/*" rv2_from)
+  string(FIND "${rv2_khr}" "*/" rv2_to)
+  math(EXPR rv2_length "${rv2_to} + 2 - ${rv2_from}")
+  string(SUBSTRING "${rv2_khr}" ${rv2_from} ${rv2_length} rv2_khr)
+  file(WRITE "${CMAKE_BINARY_DIR}/glad.txt" "glad 2.0.8 generated loader: WTFPL OR CC0-1.0.\n\nKHR/khrplatform.h:\n${rv2_khr}\n")
+  install(FILES packaging/legal/LICENSE-ART.txt packaging/legal/TRADEMARKS.md "${CMAKE_BINARY_DIR}/glad.txt"
           DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/roboviolence2/licenses)
 endif()
 # ROBO-261: an install (and so the .deb) fails when a file it wrote matches an original BV2 asset; the original data is
