@@ -65,13 +65,15 @@ def tier_line(base, head="HEAD", body="", cwd=None):
         # Diffs hold Latin-1 legacy sources and binary data: decode leniently.
         git = lambda *a: subprocess.run(["git", *a], cwd=cwd, capture_output=True, check=True).stdout.decode("utf-8", "replace")
         mb = git("merge-base", base, head).strip()
-        changed = git("diff", "--name-only", "--no-renames", f"{mb}...{head}").splitlines()
+        # -z: git quotes a path with a non-ASCII or special character otherwise, and no path rule matches it (ROBO-370)
+        changed = git("diff", "--name-only", "-z", "--no-renames", f"{mb}...{head}").split("\0")[:-1]
         added = sum(int(a) for a, *_ in (l.split("\t") for l in git("diff", "--numstat", "--no-renames", f"{mb}...{head}").splitlines()) if a.isdigit())
         diff_text = git("diff", "--text", "-U0", "--no-color", "--no-ext-diff", f"{mb}...{head}")
         tier, reason = classify(changed, added, diff_text, body)
     except Exception as e:  # noqa: BLE001: any failure is HIGH by rule
         tier, reason = "HIGH", f"merge-risk error: {type(e).__name__}"
-    return f"Tier: {tier} ({reason})"
+    # ASCII on one line, whatever a file name holds: every console can print it, and the Owner brief quotes it
+    return f"Tier: {tier} ({reason.encode('unicode_escape').decode('ascii')})"
 
 
 def main(argv):

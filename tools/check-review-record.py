@@ -220,8 +220,9 @@ def main():
     body = os.environ["REVIEW_BODY"].replace("\r\n", "\n")
     skill = open(SKILL, encoding="utf-8").read()
     protocol = protocol_line(skill)
-    changed = subprocess.run(["git", "diff", "--name-only", "--no-renames", f"{base}...HEAD"],
-                             capture_output=True, text=True, check=True).stdout.splitlines()
+    # -z: unquoted paths, as in tools/merge-risk.py
+    changed = subprocess.run(["git", "diff", "--name-only", "-z", "--no-renames", f"{base}...HEAD"],
+                             capture_output=True, check=True).stdout.decode("utf-8", "replace").split("\0")[:-1]
 
     risk = importlib.util.spec_from_file_location("merge_risk", os.path.join(os.path.dirname(os.path.abspath(__file__)), "merge-risk.py"))
     merge_risk = importlib.util.module_from_spec(risk)
