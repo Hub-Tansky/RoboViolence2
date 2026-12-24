@@ -86,6 +86,12 @@ try:
     if not got.startswith("Tier: HIGH (packaging/") or not got.isascii():
         print(f"FAIL non-ASCII risk path: expected HIGH in ASCII, got {ascii(got)}")
         failures += 1
+    classify, risk.classify = risk.classify, lambda *a: ("HIGH", "packaging/a\nb")
+    got = risk.tier_line("main", "pr2", "", cwd=repo)
+    risk.classify = classify
+    if "\n" in got:
+        print(f"FAIL a newline in a file name must not split the tier line: {got!r}")
+        failures += 1
 finally:
     shutil.rmtree(repo, ignore_errors=True)
 
