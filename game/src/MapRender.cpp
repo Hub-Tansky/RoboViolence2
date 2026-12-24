@@ -413,8 +413,6 @@ void Map::loadMapPieces(const char* lookFolder)
 		}
 		tex_props = dktCreateTextureFromFile(propsPath, DKT_FILTER_BILINEAR);
 		glBindTexture(GL_TEXTURE_2D, tex_props);
-		// props::RUN_INSET covers no smaller level (ROBO-399)
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, bv2::props::PROPS_MAX_LEVEL);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 	}
@@ -991,25 +989,32 @@ void Map::renderProps()
 	glAlphaFunc(GL_GREATER, 0.05f);
 	glColor4f(1, 1, 1, 1);
 	static const float corner[4][2] = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
-	glBegin(GL_QUADS);
-	for (const bv2::props::Prop& P : props)
+	for (const bool runs : {true, false})
 	{
-		const float s = P.size, x0 = P.x + 0.5f - s / 2, y0 = P.y + 0.5f - s / 2, z = P.z + 0.005f;
-		const bv2::props::CellFit& fit = propFit[P.cell];
-		for (int k = 0; k < 4; ++k)
+		// props::RUN_INSET covers no smaller level (ROBO-399); loose props use them all (1000 is OpenGL's default)
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, runs ? bv2::props::RUN_MAX_LEVEL : 1000);
+		glBegin(GL_QUADS);
+		for (const bv2::props::Prop& P : props)
 		{
-			// a corner of the art, placed in the art's frame across the run by its fit, then mirrored along the art's
-			// left-right (the run's direction) and turned back from the art's frame into the map's
-			float uv[2], u = corner[k][0], v = fit.offset + corner[k][1] * fit.scale;
-			atlasUV(P.cell, 0, bv2::props::artU(P.cell, corner[k][0]), corner[k][1], uv);
-			if (P.mirror)
-				u = 1 - u;
-			bv2::decor::rotateUV(u, v, (4 - P.rot) & 3);
-			glTexCoord2fv(uv);
-			glVertex3f(x0 + u * s, y0 + v * s, z);
+			if ((P.cell < bv2::props::PC_LOOSE_FIRST) != runs)
+				continue;
+			const float s = P.size, x0 = P.x + 0.5f - s / 2, y0 = P.y + 0.5f - s / 2, z = P.z + 0.005f;
+			const bv2::props::CellFit& fit = propFit[P.cell];
+			for (int k = 0; k < 4; ++k)
+			{
+				// a corner of the art, placed in the art's frame across the run by its fit, then mirrored along the art's
+				// left-right (the run's direction) and turned back from the art's frame into the map's
+				float uv[2], u = corner[k][0], v = fit.offset + corner[k][1] * fit.scale;
+				atlasUV(P.cell, 0, bv2::props::artU(P.cell, corner[k][0]), corner[k][1], uv);
+				if (P.mirror)
+					u = 1 - u;
+				bv2::decor::rotateUV(u, v, (4 - P.rot) & 3);
+				glTexCoord2fv(uv);
+				glVertex3f(x0 + u * s, y0 + v * s, z);
+			}
 		}
+		glEnd();
 	}
-	glEnd();
 	glPopAttrib();
 }
 

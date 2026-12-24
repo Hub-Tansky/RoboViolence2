@@ -75,9 +75,9 @@ namespace bv2
 
 		// Runs and their caps are drawn up to their cells' left and right edges, where a filtered sample blends in the
 		// neighbouring atlas cell: a thin line beside the joint that flickers as the camera moves (ROBO-399). So they sample
-		// half a texel of the smallest mipmap level in use inside the edge.
-		const int PROPS_MAX_LEVEL = 2;
-		const float RUN_INSET = 0.5f * (1 << PROPS_MAX_LEVEL) / 256; // cells are 256 px; smaller ones bring the line back
+		// half a texel of the smallest mipmap level they use inside the edge.
+		const int RUN_MAX_LEVEL = 2;
+		const float RUN_INSET = 0.5f * (1 << RUN_MAX_LEVEL) / 256; // cells are 256 px; smaller ones bring the line back
 
 		// Where across its atlas cell the art is sampled for a point u (0..1) along the quad
 		inline float artU(int cell, float u)

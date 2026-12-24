@@ -166,7 +166,7 @@ int main()
 	// ROBO-399: a run or cap never samples the atlas cell next to it, at any mipmap level in use
 	{
 		for (int cell = 0; cell < PC_LOOSE_FIRST; ++cell)
-			for (int level = 0; level <= PROPS_MAX_LEVEL; ++level)
+			for (int level = 0; level <= RUN_MAX_LEVEL; ++level)
 			{
 				const float half = 0.5f / (256 >> level); // a filtered sample reaches half a texel to each side
 				check(artU(cell, 0) >= half && artU(cell, 1) <= 1 - half, "a run samples only its own atlas cell");
