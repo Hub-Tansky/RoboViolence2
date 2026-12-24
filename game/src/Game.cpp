@@ -25,6 +25,7 @@
 #include "netPacket.h"
 #include "Console.h"
 #include "GameVar.h"
+#include "GameData.h"
 #include "AudioLevels.h"
 #ifndef CONSOLE
 #include "Client.h"
@@ -201,9 +202,9 @@ void Game::UpdateProSettings()
 	}
 	else
 	{
-		gameVar.weapons[WEAPON_NUCLEAR]->fireDelay = 12;
-		gameVar.weapons[WEAPON_SHIELD]->fireDelay = 3.0;
-		gameVar.weapons[WEAPON_CHAIN_GUN]->reculVel = 2.0f;
+		gameVar.weapons[WEAPON_NUCLEAR]->fireDelay = weaponData::NUCLEAR.fireDelay;
+		gameVar.weapons[WEAPON_SHIELD]->fireDelay = weaponData::SHIELD.fireDelay;
+		gameVar.weapons[WEAPON_CHAIN_GUN]->reculVel = weaponData::CHAIN_GUN.recoil;
 	}
 }
 
