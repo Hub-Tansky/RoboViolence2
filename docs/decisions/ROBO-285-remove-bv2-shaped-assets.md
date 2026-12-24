@@ -10,6 +10,7 @@
 
 ## Decision
 - **Rows:** those 125 rows are removed, with the code that only loaded them.
+- **Kept for now:** `textures/drip` and `sounds/rain2` (rain weather, whose code [ROBO-259](ROBO-259-four-map-looks-alias-theme-ids.md) keeps though no map picks it) and `sounds/impact` (menu bounce, never triggered). They go with that code in ROBO-393.
 - **Themes:** a map's textures load from its look folder only. The 23 theme ids stay as aliases, so old maps still load.
 - **Skins:** the Appearance page always lists the 17 faces. A name that is no face, on the wire or saved in `cl_skin`, is the default face, with or without the art pack.
 - **No art pack:** the whole ball is one flat colour: the team colour, or the player's layer 1 colour outside team games. The skin cards then have no picture.
