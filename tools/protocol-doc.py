@@ -35,7 +35,7 @@ def table():
     client, server = check.split("ServerRule serverRules[]")
     to = {}
     for side, rules in (("server", client), ("client", server)):
-        for name, struct, size in re.findall(r"\{(NET_\w+), (?:sizeof\((\w+)\)|(-?\d+)),", rules):
+        for name, struct, size in re.findall(r"\{\s*(NET_\w+),\s*(?:sizeof\((\w+)\)|(-?\d+)),", rules):
             text = size == ("0" if side == "server" else "-1")
             to.setdefault(name, (struct, text, []))[2].append(side)
     rows = ["| Id | Message | To | Bytes | Fields, in wire order |", "|---|---|---|---|---|"]
