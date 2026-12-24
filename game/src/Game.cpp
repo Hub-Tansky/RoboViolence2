@@ -251,7 +251,6 @@ void Game::resetRound()
 void Game::createMap()
 {
 	ZEVEN_SAFE_DELETE(map);
-	srand((unsigned int)time(0));//mapSeed); // Fuck le mapSeed, on l'utilise pus
 
 	if(scene->server) {
 		//--- Check first is that map exist.
