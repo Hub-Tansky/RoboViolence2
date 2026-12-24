@@ -1,0 +1,11 @@
+# Projectile and pickup numbers (ROBO-374), compiled into client and dedicated server. Columns separated by one TAB.
+# speed: times the launch direction; lift: added upwards; duration: seconds; radius: of its damage, in map units;
+# gives, most: what a pickup adds and up to how much (life, grenades). A column that doesn't apply to a row is 0.
+name	speed	lift	duration	radius	gives	most
+ROCKET	2.5	0	10	3	0	0
+GRENADE	5	5	2	3	0	0
+COCKTAIL_MOLOTOV	6	2	10	0	0	0
+FLAME	0	0	10	0.5	0	0
+LIFE_PACK	0	0	20	0	0.5	1
+DROPED_WEAPON	0	0	30	0	0	0
+DROPED_GRENADE	0	0	25	0	1	3

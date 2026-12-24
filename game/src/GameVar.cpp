@@ -20,6 +20,7 @@
 #include "AssetRegistry.h"
 #include "Paths.h"
 #include "GameVar.h"
+#include "GameData.h"
 #include "AudioLevels.h"
 #include "netPacket.h"
 #ifndef CONSOLE
@@ -261,63 +262,35 @@ GameVar::GameVar()
 
 #ifndef CONSOLE
 	// Weapon names stay empty until main() calls reloadLanguage(): gameVar is a static, so this runs before pathsInit()
-	weapons[WEAPON_DUAL_MACHINE_GUN] = new Weapon("models/DualMachineGun", "sounds/DualMachineGun", .1f, gameVar.lang_dualMachineGun,
-												  .13f, 10, 1, .8f, 2, WEAPON_DUAL_MACHINE_GUN, PROJECTILE_DIRECT);
-	weapons[WEAPON_SMG] = new Weapon("models/SMG", "sounds/SMG", .1f, gameVar.lang_subMachineGun,
-									 .1f, 8, 1, .5f, 1, WEAPON_SMG, PROJECTILE_DIRECT);
-	weapons[WEAPON_CHAIN_GUN] = new Weapon("models/ChainGun", "sounds/ChainGun", .1f, gameVar.lang_changGun,
-										   .19f, 15, 1, 2.00f, 5, WEAPON_CHAIN_GUN, PROJECTILE_DIRECT);
-	weapons[WEAPON_SHOTGUN] = new Weapon("models/ShotGun", "sounds/Shotgun", 0.85f, gameVar.lang_shotgun,
-										 .21f, 20, 5, 3.0f, 12, WEAPON_SHOTGUN, PROJECTILE_DIRECT);
-	weapons[WEAPON_SNIPER] = new Weapon("models/Sniper", "sounds/Sniper", 2.0f, gameVar.lang_sniper,
-										.30f, 0, 1, 3.0f, 0, WEAPON_SNIPER, PROJECTILE_DIRECT);
-	weapons[WEAPON_BAZOOKA] = new Weapon("models/Bazooka", "sounds/Bazooka", 1.75f, lang_bazooka,
-										 .75f, 0, 1, 3.0f, 0, WEAPON_BAZOOKA, PROJECTILE_ROCKET);
-	weapons[WEAPON_GRENADE] = new Weapon("models/Hand", "sounds/Grenade", 1.0f, gameVar.lang_grenade,
-										 1.5f, 0, 1, -1.0f, 0, WEAPON_GRENADE, PROJECTILE_GRENADE);
-	weapons[WEAPON_COCKTAIL_MOLOTOV] = new Weapon("models/Hand", "sounds/Grenade", 1.0f, "",
-												  0.15f, 0, 1, -1.0f, 0, WEAPON_COCKTAIL_MOLOTOV, PROJECTILE_COCKTAIL_MOLOTOV);
-	weapons[WEAPON_KNIVES] = new Weapon("models/Knifes", "sounds/knifes", 1.0f, "",
-										0.60f, 0, 1, 0, 0, WEAPON_KNIVES, PROJECTILE_NONE);
-	weapons[WEAPON_NUCLEAR] = new Weapon("models/Nuclear", "sounds/Siren", 12.0f, "",
-										 8.0f, 0, 1, 0, 0, WEAPON_NUCLEAR, PROJECTILE_NONE);
-	weapons[WEAPON_PHOTON_RIFLE] = new Weapon("models/PhotonRifle", "sounds/PhotonRifle", 1.5f, "",
-											  0.24f, 0, 1, 5.0f, 0, WEAPON_PHOTON_RIFLE, PROJECTILE_DIRECT);
-	weapons[WEAPON_FLAME_THROWER] = new Weapon("models/FlameThrower", "sounds/FlameThrower", .1f, "",
-											   .08f, 10, 1, 0, 10, WEAPON_FLAME_THROWER, PROJECTILE_DIRECT);
-	weapons[WEAPON_SHIELD] = new Weapon("models/Shield", "sounds/shield", 3.0f, "",
-										0, 0, 1, 0, 0, WEAPON_SHIELD, PROJECTILE_NONE);
-	weapons[WEAPON_MINIBOT] = new Weapon("models/Antena", "sounds/equip", 1.0f, "",
-										 .05f, 0, 1, 0, 0, WEAPON_MINIBOT, PROJECTILE_NONE);
+	weapons[WEAPON_DUAL_MACHINE_GUN] = new Weapon("models/DualMachineGun", "sounds/DualMachineGun", gameVar.lang_dualMachineGun, weaponData::DUAL_MACHINE_GUN);
+	weapons[WEAPON_SMG] = new Weapon("models/SMG", "sounds/SMG", gameVar.lang_subMachineGun, weaponData::SMG);
+	weapons[WEAPON_CHAIN_GUN] = new Weapon("models/ChainGun", "sounds/ChainGun", gameVar.lang_changGun, weaponData::CHAIN_GUN);
+	weapons[WEAPON_SHOTGUN] = new Weapon("models/ShotGun", "sounds/Shotgun", gameVar.lang_shotgun, weaponData::SHOTGUN);
+	weapons[WEAPON_SNIPER] = new Weapon("models/Sniper", "sounds/Sniper", gameVar.lang_sniper, weaponData::SNIPER);
+	weapons[WEAPON_BAZOOKA] = new Weapon("models/Bazooka", "sounds/Bazooka", lang_bazooka, weaponData::BAZOOKA);
+	weapons[WEAPON_GRENADE] = new Weapon("models/Hand", "sounds/Grenade", gameVar.lang_grenade, weaponData::GRENADE);
+	weapons[WEAPON_COCKTAIL_MOLOTOV] = new Weapon("models/Hand", "sounds/Grenade", "", weaponData::COCKTAIL_MOLOTOV);
+	weapons[WEAPON_KNIVES] = new Weapon("models/Knifes", "sounds/knifes", "", weaponData::KNIVES);
+	weapons[WEAPON_NUCLEAR] = new Weapon("models/Nuclear", "sounds/Siren", "", weaponData::NUCLEAR);
+	weapons[WEAPON_PHOTON_RIFLE] = new Weapon("models/PhotonRifle", "sounds/PhotonRifle", "", weaponData::PHOTON_RIFLE);
+	weapons[WEAPON_FLAME_THROWER] = new Weapon("models/FlameThrower", "sounds/FlameThrower", "", weaponData::FLAME_THROWER);
+	weapons[WEAPON_SHIELD] = new Weapon("models/Shield", "sounds/shield", "", weaponData::SHIELD);
+	weapons[WEAPON_MINIBOT] = new Weapon("models/Antena", "sounds/equip", "", weaponData::MINIBOT);
 #else
-	weapons[WEAPON_DUAL_MACHINE_GUN] = new Weapon("", "", .1f, "Dual Machine Gun",
-		.13f, 10, 1, .8f, 2, WEAPON_DUAL_MACHINE_GUN, PROJECTILE_DIRECT);
-	weapons[WEAPON_SMG] = new Weapon("", "", .1f, "SMG",
-		.1f, 8, 1, .5f, 1, WEAPON_SMG, PROJECTILE_DIRECT);
-	weapons[WEAPON_CHAIN_GUN] = new Weapon("", "", .1f, "ChainGun",
-		.19f, 15, 1, 2.00f, 5, WEAPON_CHAIN_GUN, PROJECTILE_DIRECT);
-	weapons[WEAPON_SHOTGUN] = new Weapon("", "", 0.85f, "Shotgun",
-		.21f, 20, 5, 3.0f, 12, WEAPON_SHOTGUN, PROJECTILE_DIRECT);
-	weapons[WEAPON_SNIPER] = new Weapon("", "", 2.0f,"Sniper Rifle",
-		.30f, 0, 1, 3.0f, 0, WEAPON_SNIPER, PROJECTILE_DIRECT);
-	weapons[WEAPON_BAZOOKA] = new Weapon("", "", 1.75f, "Bazooka",
-		.75f, 0, 1, 3.0f, 0, WEAPON_BAZOOKA, PROJECTILE_ROCKET);
-	weapons[WEAPON_GRENADE] = new Weapon("", "", 1.0f, "Grenade",
-		1.5f, 0, 1, -1.0f, 0, WEAPON_GRENADE, PROJECTILE_GRENADE);
-	weapons[WEAPON_COCKTAIL_MOLOTOV] = new Weapon("", "", 1.0f, "Flame",
-		0.15f, 0, 1, -1.0f, 0, WEAPON_COCKTAIL_MOLOTOV, PROJECTILE_COCKTAIL_MOLOTOV);
-	weapons[WEAPON_KNIVES] = new Weapon("", "", 1.0f, "Popup Knives",
-		0.60f, 0, 1, 0, 0, WEAPON_KNIVES, PROJECTILE_NONE);
-	weapons[WEAPON_NUCLEAR] = new Weapon("", "", 12.0f, "Nuke Bot",
-		8.0f, 0, 1, 0, 0, WEAPON_NUCLEAR, PROJECTILE_NONE);
-	weapons[WEAPON_PHOTON_RIFLE] = new Weapon("", "", 1.5f, "Photon Rifle",
-		0.24f, 0, 1, 5.0f, 0, WEAPON_PHOTON_RIFLE, PROJECTILE_DIRECT);
-	weapons[WEAPON_FLAME_THROWER] = new Weapon("", "", .1f, "Flame Thrower",
-		.08f, 6, 1, 0, 6, WEAPON_FLAME_THROWER, PROJECTILE_DIRECT);
-	weapons[WEAPON_SHIELD] = new Weapon("", "", 3.0f, "Instant Shield",
-		0, 0, 1, 0, 0, WEAPON_SHIELD, PROJECTILE_NONE);
-		weapons[WEAPON_MINIBOT] = new Weapon("", "", 1.0f, "Mini Bot",
-			.05f, 0, 1, 0, 0, WEAPON_MINIBOT, PROJECTILE_NONE);
+	weapons[WEAPON_DUAL_MACHINE_GUN] = new Weapon("", "", "Dual Machine Gun", weaponData::DUAL_MACHINE_GUN);
+	weapons[WEAPON_SMG] = new Weapon("", "", "SMG", weaponData::SMG);
+	weapons[WEAPON_CHAIN_GUN] = new Weapon("", "", "ChainGun", weaponData::CHAIN_GUN);
+	weapons[WEAPON_SHOTGUN] = new Weapon("", "", "Shotgun", weaponData::SHOTGUN);
+	weapons[WEAPON_SNIPER] = new Weapon("", "", "Sniper Rifle", weaponData::SNIPER);
+	weapons[WEAPON_BAZOOKA] = new Weapon("", "", "Bazooka", weaponData::BAZOOKA);
+	weapons[WEAPON_GRENADE] = new Weapon("", "", "Grenade", weaponData::GRENADE);
+	weapons[WEAPON_COCKTAIL_MOLOTOV] = new Weapon("", "", "Flame", weaponData::COCKTAIL_MOLOTOV);
+	weapons[WEAPON_KNIVES] = new Weapon("", "", "Popup Knives", weaponData::KNIVES);
+	weapons[WEAPON_NUCLEAR] = new Weapon("", "", "Nuke Bot", weaponData::NUCLEAR);
+	weapons[WEAPON_PHOTON_RIFLE] = new Weapon("", "", "Photon Rifle", weaponData::PHOTON_RIFLE);
+	weapons[WEAPON_FLAME_THROWER] = new Weapon("", "", "Flame Thrower", weaponData::FLAME_THROWER_DEDICATED);
+	weapons[WEAPON_SHIELD] = new Weapon("", "", "Instant Shield", weaponData::SHIELD);
+	weapons[WEAPON_MINIBOT] = new Weapon("", "", "Mini Bot", weaponData::MINIBOT);
 #endif
 
 
