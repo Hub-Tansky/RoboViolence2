@@ -55,8 +55,9 @@ namespace
 		return -1;
 	}
 
-	// 30 ticks; `interrupt` keeps the first human's link looking dead (no pong for more than 30 ticks)
-	Window measure(bool interrupt = false)
+	// 30 ticks; `interrupt` keeps the first human's link looking dead (no pong for more than 30 ticks). Bots fight and
+	// die: measures again, up to `retries` times, until two of them lived through the window (ROBO-364)
+	Window measure(bool interrupt = false, int retries = 20)
 	{
 		Window w;
 		for (int i = 0; i < MAX_PLAYER; ++i)
@@ -88,7 +89,10 @@ namespace
 			else if (f.playerID >= 0 && f.playerID < MAX_PLAYER)
 				++w.frames[to][(int)f.playerID];
 		}
-		return w;
+		int bots = 0;
+		for (int i = 0; i < MAX_PLAYER; ++i)
+			bots += w.aliveThroughout[i] && game().players[i]->isBot;
+		return bots < 2 && retries > 0 ? measure(interrupt, retries - 1) : w;
 	}
 
 	int slots()
@@ -130,7 +134,8 @@ namespace
 		const int counted = expectEach(w, me, 30, label);
 		CHECK(counted >= 2);
 		CHECK(w.toBotsOrSelf == 0);
-		CHECK(w.timerSync[me] == 30 / legacyInterval); // the old schedule still carries timer sync
+		// The old schedule still carries timer sync; an interval of 4 fits 30 ticks 7 or 8 times, by the tick phase
+		CHECK(w.timerSync[me] == 30 / legacyInterval || w.timerSync[me] == (30 + legacyInterval - 1) / legacyInterval);
 		std::printf("%s: %d slots, %d subjects at 30 per 30 ticks, timer sync %d\n", label, wantSlots, counted, w.timerSync[me]);
 	}
 }
