@@ -27,9 +27,11 @@ int main()
 	// ROBO-307: a received row whose texts fill their fields is cut, not read past its end
 	stBV2row wire;
 	memset(&wire, 'A', sizeof(wire));
-	stBV2row* received = receivedRow(&wire);
-	const bool cut = strlen(received->map) == 16 && strlen(received->serverName) == 63 && strlen(received->password) == 15 && strlen(received->ip) == 15 && strlen(received->Version) == 4;
-	delete received;
+	SBrowsableGame fromMaster;
+	fromMaster.bv2Row = receivedRow(&wire);
+	const SBrowsableGame listed(fromMaster); // the copy the browser shows
+	const stBV2row& shown = *listed.bv2Row;
+	const bool cut = strlen(shown.map) == 16 && strlen(shown.serverName) == 63 && strlen(shown.password) == 15 && strlen(shown.ip) == 15 && strlen(shown.Version) == 4;
 	if (!cut)
 	{
 		std::printf("FAIL a received row keeps an unterminated text\n");
