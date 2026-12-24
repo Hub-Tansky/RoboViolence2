@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Phase T4: end-to-end scenarios: bv2dedicated with the admin API, plus bv2 autotest clients under Xvfb.
+"""Phase T4: end-to-end scenarios: bv2dedicated with the admin API, plus bv2 autotest clients under Xvfb, or the
+Python client (net_client.py) where no picture is needed.
 
 Usage: e2e.py <runtime dir> <scratch dir> <scenario>
 Scenarios: join_leave, password, chat, kick, ban, master_list, browser_tab_list, ctf_capture, ctf_capture_art_pack,
 ctf_flag_animation, ghost, user_map, weapon_choice, grenade, rocket, flamethrower, photon_rifle, nuke.
 Each has one observable: the admin API's `GET /status` player count or score, the server's stdout, or a client's
-autotest result (ADR 0025). Linux only (Xvfb).
+state or autotest result (ADR 0025). Linux only (Xvfb).
 """
 import os
 import re
@@ -21,6 +22,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import art_pack_fixture  # noqa: E402
 import flag_animation  # noqa: E402
 from autotest_client import client_command, start_xvfb  # noqa: E402
+from net_client import NetClient  # noqa: E402
 from screenshots import compare, read_bmp  # noqa: E402
 
 ADMIN_PASS = "e2e-admin-pass"
@@ -165,9 +167,10 @@ DROPPED = ["expect-scene menu", "connect 127.0.0.1", "expect-console Server disc
 
 def join_leave(run):
     run.server()
-    client = run.client("e2e-a", JOIN + ["wait 6"])
-    wait(lambda: run.players() == 1, 40, "/status players 1 after the join", API_INTERVAL)
-    check(run.finished(client) == 0, "client script passed")
+    client = NetClient("e2e-a")
+    run.joined("e2e-a")
+    wait(lambda: run.players() == 1, 10, "/status players 1 after the join", API_INTERVAL)
+    client.close()
     wait(lambda: run.players() == 0, 20, "/status players 0 after the client left", API_INTERVAL)
 
 
@@ -211,10 +214,33 @@ def ban(run):
     check(run.finished(again) == 0, "refused client sees the server disconnect it")
 
 
-def ctf_capture(run, **client_env):
-    """The server moves the bot: blue team, spawned on the red flag pod, then on its own (Rig's pods: blue at
-    2.5,3.5, red at 29.5,12.5; content/maps/Rig.bvm). Bots can't steer, and the server only checks positions.
-    The CTF script rotates maps, so Rig is set here."""
+def ctf_capture(run):
+    """The Python client joins blue, spawns, shoots, and walks onto the red flag pod and then its own. The server places
+    it 2 m from each pod (Rig's pods: blue at 2.5,3.5, red at 29.5,12.5; content/maps/Rig.bvm)"""
+    run.server(launch=b"set sv_gameType 2\nset sv_port 3333\ndedicate Rig\n")
+    client = NetClient("e2e-a")
+    wait(lambda: client.joined, 10, "the client joined")
+    client.join_team(0)
+    wait(lambda: client.team == 0, 10, "the client is on blue")
+    client.spawn()
+    wait(lambda: client.position, 10, "the client spawned")
+    client.shoot(1, 0)
+    wait(lambda: client.shots == 1, 10, "the server reported the client's shot")
+    run.command(f"forceplayerspawn {client.slot} 27.5 12.5")
+    wait(lambda: client.position[0] == 27.5, 10, "the client is near the red flag")
+    client.target = [29.5, 12.5]
+    wait(lambda: client.flags[1] == client.slot, 10, "the client carries the red flag")
+    run.command(f"forceplayerspawn {client.slot} 4.5 3.5")
+    wait(lambda: client.position[0] == 4.5, 10, "the client is near its own flag")
+    client.target = [2.5, 3.5]
+    wait(lambda: run.score() == (1, 0), 10, "/status score blue 1 red 0", API_INTERVAL)
+    check(not client.closed, "the client is still connected")
+    client.close()
+
+
+def ctf_capture_drawn(run, **client_env):
+    """A game client draws a capture. The server moves it: blue team, spawned on the red flag pod, then on its own.
+    Autotest clients can't steer, and the server only checks positions. The CTF script rotates maps, so Rig is set here"""
     run.server(launch=b"set sv_gameType 2\nset sv_port 3333\ndedicate Rig\n")
     client = run.client("e2e-a", JOIN + ["wait 40"], **client_env)  # stays well past both 10 s waits below
     run.joined("e2e-a")
@@ -230,13 +256,13 @@ def ctf_capture(run, **client_env):
 
 
 def ctf_capture_art_pack(run):
-    """ctf_capture with the client on the fixture art pack (ROBO-264): it draws the flag carry and capture from the
+    """ctf_capture_drawn with the client on the fixture art pack (ROBO-264): it draws the flag carry and capture from the
     pack's PNGs, stacked over the base pack, and its script still passes. On the real pack (RV2_TEST_ART_PACK,
     ROBO-315) the client must also load every asset"""
     pack = art_pack_fixture.pack_dir(
         os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "content", "base-pack.tsv"),
         os.path.join(run.dir, "art-pack"))
-    ctf_capture(run, BV2_DATA_DIR=pack)
+    ctf_capture_drawn(run, BV2_DATA_DIR=pack)
     for log in run.logs:
         log.flush()
     missing = art_pack_fixture.missing_assets(open(os.path.join(run.dir, "e2e-a", "client.log"), errors="replace").read())

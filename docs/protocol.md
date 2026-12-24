@@ -22,7 +22,7 @@ TCP, default port 3333.
 5. Ask for a team with `NET_CLSV_SVCL_TEAM_REQUEST`, then spawn with `NET_CLSV_SPAWN_REQUEST`. `NET_SVCL_PLAYER_SPAWN` answers with the position.
 6. Answer every `NET_SVCL_PING` with `NET_CLSV_PONG`.
 
-The server drops a message of the wrong size or unknown id, and replaces the `playerID` you send with your own slot. While alive, a client sends its own position in `NET_CLSV_SVCL_PLAYER_COORD_FRAME`, with its `babonetID` and a rising `frameID`; the server decides hits, damage, flags and score.
+The server drops a message of the wrong size or unknown id, and replaces the `playerID` you send with your own slot. While alive, a client sends its own position in `NET_CLSV_SVCL_PLAYER_COORD_FRAME`, with its `babonetID` and a `frameID` that rises by 30 a second, at up to 3.25 map units per second (more can get it kicked); the server decides hits, damage, flags and score.
 
 ## Values
 
