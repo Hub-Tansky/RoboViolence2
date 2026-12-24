@@ -24,23 +24,18 @@
 //
 CString textColorLess(const CString & text)
 {
-	CString rval;
-	char	result[MAX_CARAC];
-	int		ri = 0;
+	std::string result;
 
 	for (int i=0;i<text.len();++i)
 	{
 		char c = text[i];
 		if ((unsigned char)c >= '\x10' || (unsigned char)c == '\n')
 		{
-			result[ri] = c;
-			ri++;
+			result += c;
 		}
 	}
 
-	result[ri] = '\0';
-
-	return CString("%s", result);
+	return CString(result.c_str());
 }
 
 

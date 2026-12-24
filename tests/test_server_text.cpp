@@ -1,5 +1,6 @@
 // ROBO-322: server texts travel as a language key, arguments and an English fallback (game/src/ServerText.h); the
 // client shows its own language's text and falls back to the carried English for a key it doesn't know.
+#include "Helper.h"
 #include "Lang.h"
 #include "PacketCheck.h"
 #include "ServerText.h"
@@ -72,6 +73,9 @@ int main()
 	// An untranslated key shows English from the client's own en.pot
 	net_svcl_text ping = servertext::make("lang_server_maxPing");
 	check(servertext::render(ping) == "Ping too high, moved to spectators", "untranslated: English");
+
+	// ROBO-132: a text over CString's 512-byte format buffer keeps its length
+	check(textColorLess(std::string(600, 'x').c_str()).len() == 600, "textColorLess on 600 bytes");
 
 	if (!failures)
 		std::printf("ok: server_text\n");
