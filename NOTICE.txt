@@ -1,7 +1,7 @@
 Robo Violence 2
 
-This package contains the Robo Violence 2 program. The game's art is a separate work that the
-program downloads on first start; it is not part of this package.
+This package contains the Robo Violence 2 program. The game's art is a separate work: the program
+downloads it on first start, unless the package holds it beside the program (packs/robo_art/).
 
 1. THE PROGRAM (client, servers, tools, launch scripts, translations, the project's own maps and
    the free placeholder pack in main/): Copyright (c) 2012 bitHeads inc. and the Robo Violence 2
@@ -9,11 +9,11 @@ program downloads on first start; it is not part of this package.
    Licence: GNU General Public License, version 3 or later (LICENSE.txt). Source code:
    https://github.com/Hub-Tansky/RoboViolence2
 
-2. THE ART PACK (downloaded on first start from https://github.com/Hub-Tansky/rv2-art/releases
-   into the assets folder of the game's user folder; every file listed there with
-   "LicenseRef-RV2-Art" in pack.tsv): Copyright (c) 2026 Piotr Pełzowski.
+2. THE ART PACK (in packs/robo_art/, or downloaded on first start from
+   https://github.com/Hub-Tansky/rv2-art/releases into the assets folder of the game's user
+   folder; every file listed there with "LicenseRef-RV2-Art" in pack.tsv): Copyright (c) 2026 Piotr Pełzowski.
    Licence: Robo Violence 2 Art Licence (licenses/LICENSE-ART.txt). Not free software;
-   not covered by the GPL. The downloaded pack carries its own copy of its licences, including
+   not covered by the GPL. The pack carries its own copy of its licences, including
    the SIL Open Font License 1.1 of its Teko and Barlow Semi Condensed fonts. Its sounds are third-party works under
    Creative Commons licences (CC0 1.0, CC BY 3.0, CC BY 4.0, CC BY-SA 3.0), not the art licence;
    their authors, sources and licences are in main/sounds/CREDITS.txt in the pack.

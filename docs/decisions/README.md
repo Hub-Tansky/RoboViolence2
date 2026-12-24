@@ -160,3 +160,4 @@ What we do, in one or two sentences.
 | [ROBO-351](ROBO-351-lint-python-shell-workflows-on-changed-lines.md) | ruff, shellcheck and actionlint run on commit and in CI, on changed lines only | Accepted |
 | [ROBO-378](ROBO-378-linux-app-id-com-roboviolence.md) | Use `com.roboviolence.RoboViolence2` as the Linux app ID | Accepted |
 | [ROBO-379](ROBO-379-system-libsodium-without-vcpkg.md) | Use the system libsodium when vcpkg's package is missing | Accepted |
+| [ROBO-380](ROBO-380-package-can-hold-the-art-pack.md) | A package can hold the art pack through an install option | Accepted |

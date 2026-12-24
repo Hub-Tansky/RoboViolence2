@@ -246,6 +246,18 @@ endforeach()
 install(DIRECTORY "${BV2_DATA_DIR}/" DESTINATION ${CMAKE_INSTALL_DATADIR}/bv2/main ${bv2_link_excludes})
 list(TRANSFORM BV2_CONTENT_LINKS PREPEND "${CMAKE_SOURCE_DIR}/content/" OUTPUT_VARIABLE bv2_link_sources)
 install(DIRECTORY ${bv2_link_sources} DESTINATION ${CMAKE_INSTALL_DATADIR}/bv2/main)
+# A package that holds the art pack instead of downloading it (Flatpak; ADR ROBO-380): it goes beside main/, where the
+# game stacks it (bv2::buildPacksDir), with the licence texts the art licence asks for.
+set(RV2_INSTALL_ART_PACK "" CACHE FILEPATH "Local rv2-art-<version>.tar.gz of the pinned version to install with the game")
+if(RV2_INSTALL_ART_PACK)
+  rv2_read_define("${CMAKE_SOURCE_DIR}/game/src/ArtPack.cpp" RV2_ART_PACK_SHA256 rv2_art_sha256)
+  rv2_read_define("${CMAKE_SOURCE_DIR}/game/src/ArtPack.cpp" RV2_ART_PACK_VERSION rv2_art_version)
+  rv2_prepare_art_install("${RV2_INSTALL_ART_PACK}" "${CMAKE_BINARY_DIR}/install-art" "${rv2_art_sha256}" "${rv2_art_version}")
+  install(DIRECTORY "${CMAKE_BINARY_DIR}/install-art/" DESTINATION ${CMAKE_INSTALL_DATADIR}/bv2/packs/robo_art)
+  install(FILES LICENSE.txt NOTICE.txt DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/roboviolence2)
+  install(FILES packaging/legal/LICENSE-ART.txt packaging/legal/TRADEMARKS.md
+          DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/roboviolence2/licenses)
+endif()
 # ROBO-261: an install (and so the .deb) fails when a file it wrote matches an original BV2 asset; the original data is
 # not redistributable, and RV2_ASSETS packs in runtime/packs are never installed. packaging/make-package.py checks its
 # stage the same way for the other packages.
