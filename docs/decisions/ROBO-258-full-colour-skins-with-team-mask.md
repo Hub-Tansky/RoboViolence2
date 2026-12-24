@@ -1,6 +1,6 @@
 # ROBO-258: Full-colour ball skins with a team mask, beside the BV2 skins
 
-- Status: Accepted
+- Status: Accepted; amended by [ROBO-285](ROBO-285-remove-bv2-shaped-assets.md): the BV2 skins and their fallback are removed
 - Date: 2026-11-25
 - Affects: `game/src/Skins.h`, `game/src/SkinTexture.cpp`, `game/src/Player.cpp` (`updateSkin`), `game/src/CUserLogin.cpp`, `game/src/Bot.cpp`, `game/src/Server.cpp`, `game/src/ArtPack.cpp` (pin), `content/base-pack.tsv`, `tests/art_pack_fixture.py`; ROBO-258 (owner decisions 2026-11-24)
 

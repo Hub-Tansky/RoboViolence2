@@ -79,8 +79,7 @@ def make(base, out):
     for line in open(base, encoding="utf-8"):
         cols = line.rstrip("\n").split("\t")
         size = re.match(r"(?:TGA|PNG) (\d+)×(\d+)×(24|32)$", cols[3]) if len(cols) >= 4 and cols[2] == "texture" else None
-        # BV2 skins stay with the base pack: the art replaces them with full-colour skins (below), not by id
-        if line.startswith("#") or not size or cols[0].startswith("skins/legacy/"):
+        if line.startswith("#") or not size:
             continue
         file = os.path.splitext(cols[1])[0] + ".png"
         # the exhaust smoke loop (ROBO-311) is drawn without alpha test: a flat opaque fill would paint squares over the

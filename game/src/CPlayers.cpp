@@ -40,8 +40,7 @@ CPlayers::CPlayers(CControl * in_parent, CControl * in_alignTo)
 	btn_refresh = new CControl(instance, CVector2i(32,32),CVector2i(60,25),"Refresh",this,"BUTTON", txt_filter, CONTROL_SNAP_RIGHT, 5);
 	btn_refresh->toolTips = "Refresh the list of clans!";
 
-	lst_browseList = new CControl(instance, CVector2i(0,0), CVector2i(716,460), "", this, "LISTBOX", label, CONTROL_SNAP_BOTTOM, 5);
-	lst_browseList->texture = dktCreateTextureFromFile(bv2::assetPath("textures/Menu2Back"), DKT_FILTER_LINEAR);
+	lst_browseList = new CControl(instance, CVector2i(0, 0), CVector2i(716, 460), "", this, "LISTBOX", label, CONTROL_SNAP_BOTTOM, 5);
 
 	instance->backColor.set(0,.3f,.7f);
 	instance->imgColor = instance->backColor;

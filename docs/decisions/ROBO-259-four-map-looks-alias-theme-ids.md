@@ -1,6 +1,6 @@
 # ROBO-259: Four map looks; the 23 theme ids are aliases
 
-- Status: Accepted
+- Status: Accepted; amended by [ROBO-285](ROBO-285-remove-bv2-shaped-assets.md): the old theme folders and the fallback to them are removed
 - Date: 2026-11-24
 - Affects: `game/src/MapThemes.h`, `game/src/Map.cpp` (`reloadTheme`, `reloadWeather`), `game/src/Editor.cpp`, `content/base-pack.tsv`; ROBO-259 (owner decisions 2026-11-24)
 

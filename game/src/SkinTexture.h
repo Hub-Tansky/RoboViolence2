@@ -8,15 +8,10 @@
 
 namespace bv2
 {
-	// Paints skin `name` into *texture (replacing it). A full-colour skin from the art pack takes maskColour (0..1) where
-	// its mask is set: the team colour, or the player's layer 1 colour outside team games. Without one (no art pack,
-	// --placeholders, a BV2 name) the BV2 skin main/skins/<legacy name>.tga mixes the three layer colours, as before.
-	// A skin that loads from neither leaves a 64x32 black texture.
-	void paintSkinTexture(unsigned int* texture, const CString& name, const CColor3f& maskColour, const CColor3f& red,
-						  const CColor3f& green, const CColor3f& blue);
-
-	// True when the art pack holds the faces' full-colour skins, so the Appearance tab lists them
-	bool fullColourSkinsInstalled();
+	// Paints skin `name` into *texture (replacing it). Its mask takes maskColour (0..1): the team colour, or the player's
+	// layer 1 colour outside team games. Without the art pack (--placeholders, not downloaded yet) the whole ball is
+	// maskColour.
+	void paintSkinTexture(unsigned int* texture, const CString& name, const CColor3f& maskColour);
 }
 
 #endif

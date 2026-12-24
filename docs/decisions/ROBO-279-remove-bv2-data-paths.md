@@ -1,6 +1,6 @@
 # ROBO-279: The game reads no BV2 data; a data root must be a pack with main/pack.tsv
 
-- Status: Accepted
+- Status: Accepted; amended by [ROBO-285](ROBO-285-remove-bv2-shaped-assets.md): decision 4 no longer waits for the art pack
 - Date: 2026-12-09
 - Affects: `game/src/Paths.cpp`, `game/src/AssetRegistry.cpp`, `game/src/main.cpp`, `game/src/Skins.h`, `cmake/RV2Assets.cmake`, `packaging/make_deb.py`; supersedes [0033](0033-first-run-dialog-recommends-bv2-zip.md), [0040](0040-first-run-downloads-original-data.md), [0042](0042-game-assets-option-remembers-placeholders.md); amends [0016](0016-player-data-lookup-and-package-content.md), [0069](0069-asset-packs-stack-over-the-base-pack.md), [ROBO-261](ROBO-261-build-option-fetches-game-assets.md); carries out [ROBO-278](ROBO-278-drop-bv2-asset-compatibility.md) decision 1
 

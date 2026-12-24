@@ -1,4 +1,4 @@
-// ROBO-258: skin names, fallbacks, bot faces, picker order and the two recolours (game/src/Skins.h)
+// ROBO-258: skin names, bot faces and the team recolour (game/src/Skins.h)
 #include "Skins.h"
 
 #include <cstdio>
@@ -27,21 +27,8 @@ int main()
 	{
 		const std::string want = std::string(approved[i]) == "08" ? std::string(DEFAULT_SKIN) : std::string("face") + approved[i];
 		check(want == FACES[i], ("face order: " + want).c_str());
-		check(validName(FACES[i]), "every face name fits a packet");
+		check(std::string(FACES[i]).size() <= SKIN_NAME_MAX, "every face name fits a packet");
 	}
-
-	// Names a packet may carry
-	check(validName("skin10") && validName("face25"), "skin and face names are valid");
-	check(!validName("") && !validName("skin100") && !validName("../x") && !validName("Skin1") && !validName("a/b"),
-		  "empty, long, path and upper-case names are not");
-
-	// Fallback to the BV2 skins
-	check(legacyName("face05") == "skin05", "face05 falls back to skin05");
-	check(legacyName("face25") == "skin02", "face25 wraps to skin02");
-	check(legacyName("face23") == "skin23", "face23 stays skin23");
-	check(legacyName("face00") == DEFAULT_SKIN, "face00 gets the default");
-	check(legacyName("skin07") == "skin07", "a BV2 name stays");
-	check(legacyName("../../etc") == DEFAULT_SKIN, "a path gets the default");
 
 	// Bot faces: random among the free ones, never one another bot wears while one is free
 	std::vector<int> taken;
@@ -59,24 +46,10 @@ int main()
 	check(pickFace({}, -1) >= 0 && pickFace({}, -2147483647 - 1) >= 0, "negative rolls are safe");
 	check(std::string(faceSkin(-1)) == FACES[FACE_COUNT - 1] && std::string(faceSkin(FACE_COUNT)) == FACES[0], "faceSkin wraps");
 
-	// ROBO-279: with the art pack a BV2 skin or an unknown name draws the default face; without it the name stays
-	check(drawnName("skin05", true) == DEFAULT_SKIN && drawnName("skin23", true) == DEFAULT_SKIN, "BV2 skin: default face");
-	check(drawnName("abc", true) == DEFAULT_SKIN && drawnName("../x", true) == DEFAULT_SKIN, "unknown name: default face");
-	check(drawnName("face05", true) == "face05" && drawnName("skin10", true) == "skin10", "a face stays");
-	check(drawnName("skin05", false) == "skin05" && drawnName("../x", false) == DEFAULT_SKIN, "without the art pack");
-	check(savedSkin("skin05", true) == DEFAULT_SKIN && savedSkin("face05", true) == "face05", "a saved BV2 skin becomes the default face");
-	check(savedSkin("skin05", false) == "skin05", "a saved skin stays without the art pack");
-
-	// Picker: faces first with the art pack, the default skin once; only BV2 skins without it
-	const std::vector<std::string> withArt = choices(true), without = choices(false);
-	check(withArt.size() == (size_t)(FACE_COUNT + LEGACY_COUNT - 1), "faces plus 22 BV2 skins");
-	check(withArt[0] == "face01" && withArt[FACE_COUNT] == "skin01", "faces first, then skin01");
-	int defaults = 0;
-	for (const std::string& s : withArt)
-		defaults += s == DEFAULT_SKIN;
-	check(defaults == 1, "skin10 listed once");
-	check(without.size() == (size_t)LEGACY_COUNT && without[9] == "skin10", "without the art pack: skin01..skin23");
-	check(indexOf(withArt, "skin10") == 6 && indexOf(without, "skin10") == 9 && indexOf(without, "zzz") == 0, "indexOf");
+	// ROBO-279, ROBO-285: a name that is no face (a BV2 skin, unknown, empty, too long, a path) is the default face
+	for (const char* name : {"skin05", "skin23", "abc", "", "skin100", "../x", "a/b", "Face05"})
+		check(drawnName(name) == DEFAULT_SKIN, (std::string("default face for ") + name).c_str());
+	check(drawnName("face05") == "face05" && drawnName("skin10") == "skin10", "a face stays");
 
 	// Team mask recolour, as design/tools/export_assets.py recolour() made the blue previews
 	{
@@ -94,20 +67,6 @@ int main()
 		check(bright[2] == 255 && bright[3] == 9, "clamped, alpha untouched");
 		std::vector<unsigned char> wrong = {1, 2, 3};
 		check(!paintMask(wrong, 3, {255, 255}, 1, 1, 1, TEAM_BLUE) && wrong[0] == 1, "size mismatch changes nothing");
-	}
-
-	// BV2 colour-mask recolour, unchanged
-	{
-		const float red[3] = {1, 0, 0}, green[3] = {0, 1, 0}, blue[3] = {0, 0, 1};
-		std::vector<unsigned char> rgb = {255, 0, 0, 0, 0, 0, 128, 128, 0};
-		paintLayers(rgb, 3, red, green, blue);
-		check(rgb[0] == 255 && rgb[1] == 0 && rgb[2] == 0, "pure red keeps layer 1");
-		check(rgb[3] == 0 && rgb[4] == 0 && rgb[5] == 0, "black stays black");
-		check(rgb[6] == 127 && rgb[7] == 127 && rgb[8] == 0, "half and half mixes layers 1 and 2");
-		const float white[3] = {1, 1, 1};
-		std::vector<unsigned char> one = {0, 0, 200};
-		paintLayers(one, 3, red, green, white);
-		check(one[0] == 255 && one[1] == 255 && one[2] == 255, "blue weight takes layer 3");
 	}
 
 	if (!g_fail)

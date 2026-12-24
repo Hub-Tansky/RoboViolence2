@@ -951,17 +951,6 @@ void GameVar::loadModels()
 		dktCreateTextureFromBuffer(&tex_sniperScope, imgData, 256, 256, 4, DKT_FILTER_LINEAR);
 	}
 
-	tex_medals[0] = dktCreateTextureFromFile(bv2::assetPath("textures/medals/Medal01"), DKT_FILTER_LINEAR);
-	tex_medals[1] = dktCreateTextureFromFile(bv2::assetPath("textures/medals/Medal02"), DKT_FILTER_LINEAR);
-	tex_medals[2] = dktCreateTextureFromFile(bv2::assetPath("textures/medals/Medal03"), DKT_FILTER_LINEAR);
-	tex_medals[3] = dktCreateTextureFromFile(bv2::assetPath("textures/medals/Medal04"), DKT_FILTER_LINEAR);
-	tex_medals[4] = dktCreateTextureFromFile(bv2::assetPath("textures/medals/Medal05"), DKT_FILTER_LINEAR);
-	tex_medals[5] = dktCreateTextureFromFile(bv2::assetPath("textures/medals/Medal06"), DKT_FILTER_LINEAR);
-	tex_medals[6] = dktCreateTextureFromFile(bv2::assetPath("textures/medals/Medal07"), DKT_FILTER_LINEAR);
-	tex_medals[7] = dktCreateTextureFromFile(bv2::assetPath("textures/medals/Medal08"), DKT_FILTER_LINEAR);
-	tex_medals[8] = dktCreateTextureFromFile(bv2::assetPath("textures/medals/Medal09"), DKT_FILTER_LINEAR);
-	tex_medals[9] = dktCreateTextureFromFile(bv2::assetPath("textures/medals/Medal10"), DKT_FILTER_LINEAR);
-	tex_medals[10] = dktCreateTextureFromFile(bv2::assetPath("textures/medals/Medal11"), DKT_FILTER_LINEAR);
 	tex_drip = dktCreateTextureFromFile(bv2::assetPath("textures/drip"), DKT_FILTER_LINEAR);
 	tex_sky = dktCreateTextureFromFile(bv2::assetPath("textures/sky"), DKT_FILTER_LINEAR);
 	tex_glowTrail = dktCreateTextureFromFile(bv2::assetPath("textures/glowTrail"), DKT_FILTER_LINEAR);
@@ -1066,17 +1055,6 @@ void GameVar::deleteModels()
 	dktDeleteTexture(&tex_blood[9]);
 	dktDeleteTexture(&tex_explosionMark);
 	dktDeleteTexture(&tex_sniperScope);
-	dktDeleteTexture(tex_medals + 0);
-	dktDeleteTexture(tex_medals + 1);
-	dktDeleteTexture(tex_medals + 2);
-	dktDeleteTexture(tex_medals + 3);
-	dktDeleteTexture(tex_medals + 4);
-	dktDeleteTexture(tex_medals + 5);
-	dktDeleteTexture(tex_medals + 6);
-	dktDeleteTexture(tex_medals + 7);
-	dktDeleteTexture(tex_medals + 8);
-	dktDeleteTexture(tex_medals + 9);
-	dktDeleteTexture(tex_medals + 10);
 	dktDeleteTexture(&tex_drip);
 	dktDeleteTexture(&tex_sky);
 	dktDeleteTexture(&tex_glowTrail);
