@@ -149,6 +149,12 @@ if(TARGET bv2server_lib)
   add_test(NAME position_rate COMMAND test_position_rate)
   set_tests_properties(position_rate PROPERTIES ENVIRONMENT "BV2_PREF_DIR=${BV2_TEST_SCRATCH}/position-rate-pref")
 
+  add_executable(test_hit_radius test_hit_radius.cpp)
+  target_link_libraries(test_hit_radius PRIVATE bv2_server_harness)
+  bv2_target_defaults(test_hit_radius)
+  add_test(NAME hit_radius COMMAND test_hit_radius)
+  set_tests_properties(hit_radius PROPERTIES ENVIRONMENT "BV2_PREF_DIR=${BV2_TEST_SCRATCH}/hit-radius-pref")
+
   add_executable(test_player_privacy test_player_privacy.cpp)
   target_link_libraries(test_player_privacy PRIVATE bv2_server_harness)
   bv2_target_defaults(test_player_privacy)

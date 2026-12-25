@@ -472,6 +472,30 @@ GameVar::GameVar()
 	sv_shotForward = 0.4f;
 	dksvarRegister(CString("sv_shotForward [float : 0 to 0.6 (default 0.4), where direct fire starts ahead of the ball]"), &sv_shotForward, 0, 0.6f,
 				   LIMIT_MIN | LIMIT_MAX, true);
+	sv_dualShotSide = 0.224f;
+	dksvarRegister(CString("sv_dualShotSide [float : 0 to 0.4 (default 0.224), how far left and right of the ball the dual machine gun fires]"), &sv_dualShotSide, 0, 0.4f,
+				   LIMIT_MIN | LIMIT_MAX, true);
+	sv_smgHitRadius = 0.20f;
+	dksvarRegister(CString("sv_smgHitRadius [float : 0.05 to 0.5 (default 0.20), how close to a ball's centre a shot must pass: SMG]"), &sv_smgHitRadius, 0.05f, 0.5f,
+				   LIMIT_MIN | LIMIT_MAX, true);
+	sv_shottyHitRadius = 0.22f;
+	dksvarRegister(CString("sv_shottyHitRadius [float : 0.05 to 0.5 (default 0.22), how close to a ball's centre a shot must pass: shotgun]"), &sv_shottyHitRadius, 0.05f, 0.5f,
+				   LIMIT_MIN | LIMIT_MAX, true);
+	sv_sniperHitRadius = 0.17f;
+	dksvarRegister(CString("sv_sniperHitRadius [float : 0.05 to 0.5 (default 0.17), how close to a ball's centre a shot must pass: sniper]"), &sv_sniperHitRadius, 0.05f, 0.5f,
+				   LIMIT_MIN | LIMIT_MAX, true);
+	sv_dmgHitRadius = 0.25f;
+	dksvarRegister(CString("sv_dmgHitRadius [float : 0.05 to 0.5 (default 0.25), how close to a ball's centre a shot must pass: dual machine gun]"), &sv_dmgHitRadius, 0.05f, 0.5f,
+				   LIMIT_MIN | LIMIT_MAX, true);
+	sv_cgHitRadius = 0.20f;
+	dksvarRegister(CString("sv_cgHitRadius [float : 0.05 to 0.5 (default 0.20), how close to a ball's centre a shot must pass: chain gun]"), &sv_cgHitRadius, 0.05f, 0.5f,
+				   LIMIT_MIN | LIMIT_MAX, true);
+	sv_photonHitRadius = 0.20f;
+	dksvarRegister(CString("sv_photonHitRadius [float : 0.05 to 0.5 (default 0.20), how close to a ball's centre a shot must pass: photon rifle]"), &sv_photonHitRadius, 0.05f, 0.5f,
+				   LIMIT_MIN | LIMIT_MAX, true);
+	sv_photonBeamHitRadius = 0.30f;
+	dksvarRegister(CString("sv_photonBeamHitRadius [float : 0.05 to 0.5 (default 0.30), how close to a ball's centre a shot must pass: photon rifle's lingering beam]"), &sv_photonBeamHitRadius, 0.05f, 0.5f,
+				   LIMIT_MIN | LIMIT_MAX, true);
 	sv_ftMaxRange = 8.0f;
 	dksvarRegister(CString("sv_ftMaxRange [float : 1 to 24  (default 8.0)]"), &sv_ftMaxRange, 1, 24,
 		LIMIT_MIN | LIMIT_MAX, true);
@@ -828,6 +852,7 @@ void GameVar::sendSVVar(UINT4 babonetID)
 	sendOne("sv_shottyDropRadius", babonetID);
 	sendOne("sv_shottyRange", babonetID);
 	sendOne("sv_shotForward", babonetID);
+	sendOne("sv_dualShotSide", babonetID);
 	sendOne("sv_enableMolotov", babonetID);
 	sendOne("sv_ftMaxRange", babonetID);
 	sendOne("sv_ftMinRange", babonetID);

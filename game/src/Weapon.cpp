@@ -385,8 +385,13 @@ void Weapon::shoot(Player * owner)
 			if (projectileType == PROJECTILE_DIRECT)
 			{
 				// From the ball toward the cursor, whatever the model: flashes and smoke stay at its muzzle
-				const shotray::Ray ray = shotray::directFire(owner->currentCF.position[0], owner->currentCF.position[1], owner->currentCF.position[2],
-															 owner->currentCF.mousePosOnMap[0], owner->currentCF.mousePosOnMap[1], owner->currentCF.angle, gameVar.sv_shotForward);
+				shotray::Ray ray = shotray::directFire(owner->currentCF.position[0], owner->currentCF.position[1], owner->currentCF.position[2],
+													   owner->currentCF.mousePosOnMap[0], owner->currentCF.mousePosOnMap[1], owner->currentCF.angle, gameVar.sv_shotForward);
+				if (weaponID == WEAPON_DUAL_MACHINE_GUN)
+				{
+					barrel = 1 - barrel; // in step with the two flash markers firingNuzzle walks through
+					ray = shotray::fromBarrel(ray, barrel, gameVar.sv_dualShotSide);
+				}
 				owner->game->shoot(CVector3f(ray.origin[0], ray.origin[1], ray.origin[2]), CVector3f(ray.dir[0], ray.dir[1], ray.dir[2]), 0, damage, owner, projectileType);
 			}
 			else

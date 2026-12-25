@@ -5,6 +5,7 @@
 #include "GameVar.h"
 #include "Map.h"
 #include "Server.h"
+#include "ShotRay.h"
 #include "netPacket.h"
 #include "Skins.h"
 
@@ -1317,11 +1318,14 @@ void Bot::update(Server& server, const bots::World& world, float delay)
 		net_clsv_player_shoot shoot = {};
 		shoot.playerID = (int8_t)slot;
 		shoot.weaponID = (int8_t)p->weapon->weaponID;
-		for (int a = 0; a < 3; ++a)
+		shotray::Ray ray = {{from[0], from[1], from[2]}, {dir[0], dir[1], dir[2]}};
+		if (shoot.weaponID == WEAPON_DUAL_MACHINE_GUN)
 		{
-			shoot.p1[a] = (int16_t)(from[a] * 100);
-			shoot.p2[a] = (int16_t)(dir[a] * 100);
+			barrel = 1 - barrel;
+			shoot.nuzzleID = (int8_t)barrel; // clients draw the flash at this marker
+			ray = shotray::fromBarrel(ray, barrel, gameVar.sv_dualShotSide);
 		}
+		shotray::encode(ray, shoot.p1, shoot.p2);
 		send(server, NET_CLSV_PLAYER_SHOOT, &shoot, sizeof(shoot));
 	}
 	else if (act.fire == bots::Action::MELEE)

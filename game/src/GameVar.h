@@ -126,6 +126,10 @@ public:
 	float sv_shottyDropRadius;
 	float sv_shottyRange;
 	float sv_shotForward; // ROBO-359: map units from the ball centre to where a direct-fire shot starts
+	float sv_dualShotSide; // ROBO-413: map units from the aim line to each dual machine gun barrel
+	// ROBO-413: how close to a ball's centre (map units) a shot must pass to hit; the drawn ball's radius is 0.25
+	float sv_smgHitRadius, sv_shottyHitRadius, sv_sniperHitRadius, sv_dmgHitRadius, sv_cgHitRadius;
+	float sv_photonHitRadius, sv_photonBeamHitRadius;
 	float sv_ftMaxRange;
 	float sv_ftMinRange;
 	float sv_photonDamageCoefficient;

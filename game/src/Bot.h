@@ -178,5 +178,6 @@ private:
 	long frameID = 1;
 	bool alive = false;
 	int sendFrame = 0;
+	int barrel = 0; // the dual machine gun's last fired barrel (ROBO-413)
 	float spawnWait = 0;
 };
