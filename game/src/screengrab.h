@@ -28,7 +28,7 @@ void SaveStatsAuto();
 // texts: also save the frame's kit texts to <filename without .png>.texts.tsv (ui::kit text trace, ROBO-318)
 void RequestScreenGrab(const std::string& filename, bool texts = false);
 void SaveRequestedScreenGrab();
-// Waits for the P or L key grab that a worker is still writing; call before the console goes
-void FinishScreenGrab();
+// Waits for the P and L key grabs that workers are still writing; call before the console goes
+void FinishScreenGrabs();
 
 #endif

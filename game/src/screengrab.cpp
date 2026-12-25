@@ -57,9 +57,13 @@ static std::string requestedGrab;
 static bool requestedByKey = false;
 static bool requestedTexts = false;
 
-// The P or L key grab a worker is writing: compressing a 1080p frame takes about half a second
-static std::future<std::string> savingGrab; // the path saved, "" when it failed
-static std::string savingName;
+// P and L key grabs that workers are writing: compressing a 1080p frame takes about half a second
+struct SavingGrab
+{
+	std::string name;
+	std::future<std::string> path; // "" when it failed
+};
+static std::vector<SavingGrab> savingGrabs;
 
 void RequestScreenGrab(const std::string& filename, bool texts)
 {
@@ -124,17 +128,30 @@ static void reportSaved(const std::string& path, const std::string& wanted)
 	console->add(CString((path.empty() ? "\x4> could not save " + wanted : "\x9> saved " + path).c_str()));
 }
 
-void FinishScreenGrab()
+static void reportFinished(bool wait)
 {
-	if (savingGrab.valid())
-		reportSaved(savingGrab.get(), savingName);
+	for (size_t i = 0; i < savingGrabs.size();)
+	{
+		SavingGrab& grab = savingGrabs[i];
+		if (!wait && grab.path.wait_for(std::chrono::seconds(0)) != std::future_status::ready)
+		{
+			++i;
+			continue;
+		}
+		reportSaved(grab.path.get(), grab.name);
+		savingGrabs.erase(savingGrabs.begin() + i);
+	}
+}
+
+void FinishScreenGrabs()
+{
+	reportFinished(true);
 }
 
 void SaveRequestedScreenGrab()
 {
-	if (savingGrab.valid() && savingGrab.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
-		FinishScreenGrab();
-	if (requestedGrab.empty() || (requestedByKey && savingGrab.valid())) // a second key grab waits for the first
+	reportFinished(false);
+	if (requestedGrab.empty())
 		return;
 	CVector2i res = dkwGetResolution();
 	const int width = res.x(), height = res.y();
@@ -142,8 +159,11 @@ void SaveRequestedScreenGrab()
 	{ return dkwSavePng(path.c_str(), width, height, frame.data()); };
 	if (requestedByKey)
 	{
-		savingName = requestedGrab + ".png";
-		savingGrab = std::async(std::launch::async, bv2::saveScreenshot, dkwScreenshotsFolder(), savingName, savePng);
+		const std::string name = requestedGrab + ".png";
+		const auto sameFile = [&](const SavingGrab& grab)
+		{ return grab.name == name; };
+		if (std::none_of(savingGrabs.begin(), savingGrabs.end(), sameFile)) // P and L in one second share the picture
+			savingGrabs.push_back({name, std::async(std::launch::async, bv2::saveScreenshot, dkwScreenshotsFolder(), name, savePng)});
 	}
 	else // at once: a script reads the file next
 		reportSaved(savePng(requestedGrab) ? requestedGrab : "", requestedGrab);
@@ -151,20 +171,12 @@ void SaveRequestedScreenGrab()
 	{
 		const std::string lines = ui::kit::takeTextTrace();
 		const std::string path = requestedGrab.substr(0, requestedGrab.size() - 4) + ".texts.tsv";
-		if (FILE* f = fopen(path.c_str(), "w"))
-		{
-			fwrite(lines.data(), 1, lines.size(), f);
-			fclose(f);
-			reportSaved(path, path);
-		}
+		FILE* f = fopen(path.c_str(), "w");
+		const bool written = f && fwrite(lines.data(), 1, lines.size(), f) == lines.size();
+		const bool closed = f && fclose(f) == 0;
+		reportSaved(written && closed ? path : "", path);
 	}
 	requestedGrab.clear();
-}
-
-// A key grab still waits for the one before it: more presses are ignored until its frame is taken
-static bool keyGrabPending()
-{
-	return requestedByKey && !requestedGrab.empty();
 }
 
 // Requests the next frame under the local time; returns that name, without extension
@@ -181,14 +193,11 @@ static std::string requestKeyGrab()
 
 void SaveScreenGrabAuto()
 {
-	if (!keyGrabPending())
-		requestKeyGrab();
+	requestKeyGrab();
 }
 
 void SaveStatsAuto()
 {
-	if (keyGrabPending())
-		return;
 	const std::string file = requestKeyGrab() + ".txt";
 	reportSaved(bv2::saveScreenshot(dkwScreenshotsFolder(), file, saveStats), file);
 }

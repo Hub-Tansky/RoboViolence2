@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The L key's files (ROBO-398), on Linux without BV2_PREF_DIR: RoboViolence_<local time>.png and .txt in the pictures
-folder, or in the user folder when the pictures folder can't be written; the console prints both full paths.
+folder, or in the user folder when the pictures folder can't be written; the console prints both full paths. Three
+presses, two of them at once: every .txt has its .png.
 
 Usage: test_screenshot_keys.py <bv2> <scratch dir>
 """
@@ -13,7 +14,8 @@ import sys
 from autotest_client import client_command, start_xvfb
 from screenshots import read_png
 
-SCRIPT = "expect-scene menu\nhost Rig\nexpect-scene game\nwait 1\nscreenshotstats\nexpect-console .png\n"
+SCRIPT = "expect-scene menu\nhost Rig\nexpect-scene game\nwait 1\nscreenshotstats\nscreenshotstats\nwait 1.1\n"\
+         "screenshotstats\nexpect-console .txt\nwait 2\n"
 
 
 def run(exe, home, blocked):
@@ -40,17 +42,19 @@ def run(exe, home, blocked):
     out = r.stdout.decode(errors="replace")
     folder = os.path.join(home, *([".local", "share", "RoboViolence", "screenshots"] if blocked else
                                   ["Pictures", "Screenshots", "RoboViolence"]))
-    saved = sorted(re.findall(r"^> saved (.*)$", out, re.M))
-    stem = saved[0][:-4] if saved else ""
-    if r.returncode != 0 or saved != [stem + ".png", stem + ".txt"] or os.path.dirname(stem) != folder:
-        return [f"exit code {r.returncode}, saved {saved}, want a .png and a .txt in {folder}\n{out[-2000:]}"]
+    saved = set(re.findall(r"^> saved (.*)$", out, re.M))
+    stems = {path[:-4] for path in saved}
+    if r.returncode != 0 or len(stems) < 2 or saved != {s + ext for s in stems for ext in (".png", ".txt")} \
+            or {os.path.dirname(s) for s in stems} != {folder}:
+        return [f"exit code {r.returncode}, saved {sorted(saved)}, want .png and .txt pairs in {folder}\n{out[-2000:]}"]
     failures = []
-    if not re.fullmatch(r"RoboViolence_\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d", os.path.basename(stem)):
-        failures.append(f"file name {stem}")
-    if read_png(stem + ".png")[:2] != (1024, 768):
-        failures.append("the picture is not the 1024 x 768 frame")
-    if not open(stem + ".txt", encoding="latin-1").read().startswith("Rig\n"):
-        failures.append("the stats don't start with the map name")
+    for stem in stems:
+        if not re.fullmatch(r"RoboViolence_\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d", os.path.basename(stem)):
+            failures.append(f"file name {stem}")
+        if read_png(stem + ".png")[:2] != (1024, 768):
+            failures.append(f"{stem}.png is not the 1024 x 768 frame")
+        if not open(stem + ".txt", encoding="latin-1").read().startswith("Rig\n"):
+            failures.append(f"{stem}.txt doesn't start with the map name")
     return failures
 
 
