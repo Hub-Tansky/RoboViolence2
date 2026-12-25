@@ -822,3 +822,7 @@ game/src/screengrab.cpp	PlayerId:%d\nTeamId:%d\n
 game/src/screengrab.cpp	PlayerName:%s\n
 game/src/screengrab.cpp	Returns:%d\n
 game/src/screengrab.cpp	Score:%d\n
+game/src/screengrab.cpp	\x4> could not save 
+game/src/screengrab.cpp	\x9> saved 
+game/src/screengrab.cpp	RoboViolence
+game/src/screengrab.cpp	RoboViolence_%Y-%m-%d_%H-%M-%S

@@ -112,12 +112,12 @@ def main():
         runs.append(script)
         if len(runs) == 2:
             os.makedirs(os.path.join(pref_dir, "screenshots"), exist_ok=True)
-            open(os.path.join(pref_dir, "screenshots", "s.bmp"), "w").close()
+            open(os.path.join(pref_dir, "screenshots", "s.png"), "w").close()
         return 0, "log"
     autotest_client.run_client = fake
     try:
         code, _, shot = kit.shoot("exe", pref, "s.txt", "", "s")
-        if len(runs) != 2 or shot != os.path.join(pref, "screenshots", "s.bmp"):
+        if len(runs) != 2 or shot != os.path.join(pref, "screenshots", "s.png"):
             failures.append(f"shoot: {len(runs)} runs, picture {shot}")
         runs.clear()
         autotest_client.run_client = lambda *a, **k: (runs.append(1), (3, "crash"))[1]

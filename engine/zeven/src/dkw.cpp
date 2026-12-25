@@ -464,6 +464,22 @@ bool dkwSetWindowIcon(const unsigned char* png, size_t size)
 	return true;
 }
 
+bool dkwSavePng(const char* path, int width, int height, const unsigned char* rgb)
+{
+	SDL_Surface* surface = SDL_CreateSurfaceFrom(width, height, SDL_PIXELFORMAT_RGB24, const_cast<unsigned char*>(rgb), width * 3);
+	const bool saved = surface && SDL_SavePNG(surface, path);
+	SDL_DestroySurface(surface);
+	return saved;
+}
+
+std::string dkwScreenshotsFolder()
+{
+	if (const char* own = SDL_GetUserFolder(SDL_FOLDER_SCREENSHOTS))
+		return own;
+	const char* pictures = SDL_GetUserFolder(SDL_FOLDER_PICTURES);
+	return pictures ? std::string(pictures) + "Screenshots/" : std::string();
+}
+
 void dkwForceQuit()
 {
 	g_done = true;

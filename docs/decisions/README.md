@@ -59,7 +59,7 @@ What we do, in one or two sentences.
 | [0023](0023-step-review-subagent-in-repo.md) | The step-closing review subagent and its rubric live in the repo | Superseded by 0037 |
 | [0024](0024-github-project-is-the-backlog.md) | The private GitHub Project is the backlog; no roadmap files in the repo | Superseded by 0044 |
 | [0025](0025-client-autotest-mode.md) | Test the real client through a scripted autotest mode | Accepted |
-| [0026](0026-screenshot-goldens.md) | Screenshot goldens are Linux llvmpipe frames compared within a tolerance | Accepted (amended by 0043) |
+| [0026](0026-screenshot-goldens.md) | Screenshot goldens are Linux llvmpipe frames compared within a tolerance | Accepted (amended by 0043, ROBO-398) |
 | [0027](0027-several-game-servers-per-host.md) | Several game servers on one host share one image, one env file and one admin proxy | Accepted |
 | [0028](0028-built-in-public-master.md) | The client and server ship with the public master built in | Accepted |
 | [0029](https://github.com/Hub-Tansky/rv2-website/blob/main/docs/decisions/0029-static-website-on-github-pages.md) | The website is static HTML on GitHub Pages; downloads come from the GitHub releases API | Moved to rv2-website (0036) |
@@ -168,3 +168,5 @@ What we do, in one or two sentences.
 | [ROBO-388](ROBO-388-macos-builds-in-their-own-workflow.md) | macOS builds run in their own workflow, in one job, retried about hourly | Accepted |
 | [ROBO-338](ROBO-338-bots-are-never-pushed-to-a-stop.md) | Other players bend a bot's way, never stop it; a map change doesn't reseed `rand()` | Accepted |
 | [ROBO-061](ROBO-061-retry-a-build-stopped-by-a-locked-file.md) | CI repeats a build once when only link steps on locked files failed | Accepted |
+| [ROBO-203](ROBO-203-repeated-handshake-only-after-a-map-download.md) | The server answers a repeated join handshake only after a map download | Accepted |
+| [ROBO-398](ROBO-398-screenshots-in-the-pictures-folder.md) | P and L screenshots are PNGs in the pictures folder, with the user folder as fallback | Accepted |

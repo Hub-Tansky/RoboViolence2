@@ -579,7 +579,7 @@ void Client::update(float delay)
 			}
 		}
 
-		// Screenshot (P) and stats (L) save to <pref dir>/screenshots/ on every OS
+		// Screenshot (P) and stats (L) save to the pictures folder (ROBO-398)
 		if (dkiGetState(gameVar.k_screenShot) == DKI_DOWN && !console->isActive() && !chatting.haveFocus() && isConnected && !(menuManager.root && menuManager.root->visible))
 		{
       SaveScreenGrabAuto();

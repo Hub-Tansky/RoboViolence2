@@ -1068,9 +1068,11 @@ void Server::update(float delay)
                     mapTransfers[i].chunkNum++;
                     temp.push_back(mapTransfers[i]);
                 }
-                fclose(fic); // R1: only a file that opened (a missing map ends the transfer)
-            }
-        }
+				else if (joined.count(mapTransfers[i].uniqueClientID)) // still connected
+					mapSent.insert(mapTransfers[i].uniqueClientID);
+				fclose(fic); // R1: only a file that opened (a missing map ends the transfer)
+			}
+		}
 	}
 
 	// Replace old transfer list
@@ -1210,6 +1212,7 @@ void Server::freeSlot(int i)
 {
 	cancelVoteOn(i);
 	joined.erase(game->players[i]->babonetID);
+	mapSent.erase(game->players[i]->babonetID);
 	ZEVEN_SAFE_DELETE(game->players[i]);
 	net_svcl_player_disconnect playerDisconnect;
 	playerDisconnect.playerID = (char)i;

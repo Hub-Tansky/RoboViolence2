@@ -1,5 +1,6 @@
 // ROBO-201: a team change made between a client's player info and the end of its join handshake (admin `move`,
 // autobalance) is broadcast while the client still drops game packets, so the handshake resends the joiner its own team.
+// ROBO-203: the handshake is answered again only after a map download.
 #include "server_harness.h"
 
 #include "Console.h"
@@ -39,6 +40,15 @@ static void acceptVersion(UINT4 id)
 	harness::tick();
 }
 
+// How many SERVER_INFO client `id` got: one per answered handshake
+static int welcomes(UINT4 id)
+{
+	int count = 0;
+	for (const harness::SentPacket& p : harness::sent())
+		count += p.destination == (INT4)id && p.typeID == NET_SVCL_SERVER_INFO;
+	return count;
+}
+
 int main(int, char** argv)
 {
 	if (!harness::start(argv[0]))
@@ -70,6 +80,32 @@ int main(int, char** argv)
 	before = harness::sent().size();
 	acceptVersion(b);
 	CHECK(harness::slotOf(b) >= 0 && ownTeamSent(b, harness::slotOf(b), before) == -2);
+
+	// ROBO-203: a repeated handshake is ignored, except once after a whole map download
+	CHECK(welcomes(b) == 1);
+	acceptVersion(b);
+	CHECK(welcomes(b) == 1);
+	net_clsv_map_request map = {};
+	std::snprintf(map.mapName, sizeof(map.mapName), "%s", "DirtyTroll");
+	harness::deliver(b, NET_CLSV_MAP_REQUEST, map);
+	harness::tick();
+	acceptVersion(b); // the download has started, not ended
+	CHECK(welcomes(b) == 1);
+	bool ended = false;
+	size_t seen = 0;
+	for (int i = 0; i < 3000 && !ended; ++i)
+	{
+		harness::tick();
+		for (; seen < harness::sent().size(); ++seen)
+		{
+			const harness::SentPacket& p = harness::sent()[seen];
+			ended |= p.typeID == NET_SVCL_MAP_CHUNK && ((const net_svcl_map_chunk*)p.data.data())->size == 0;
+		}
+	}
+	CHECK(ended);
+	acceptVersion(b);
+	acceptVersion(b);
+	CHECK(welcomes(b) == 2);
 
 	harness::stop();
 	if (harness::failures() == 0)
