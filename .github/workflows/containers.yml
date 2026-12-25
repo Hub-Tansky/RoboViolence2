@@ -54,6 +54,11 @@ jobs:
           load: true
           tags: ${{ env.MASTER_IMAGE }}:latest
           cache-from: type=gha,scope=servers-${{ matrix.runner }}
+      - name: The staging host's cloud-init file is valid
+        if: env.DOCS_ONLY != 'true'
+        run: |
+          command -v cloud-init || { sudo apt-get update && sudo apt-get install -y cloud-init; }
+          cloud-init schema --config-file tools/staging/cloud-init.yml
       - name: Both run as a non-root user
         if: env.DOCS_ONLY != 'true'
         run: |
