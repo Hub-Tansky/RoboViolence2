@@ -32,9 +32,9 @@ def docs_only(event, changed):
 
 
 def changed_paths(cwd=ROOT):
-    out = subprocess.run(["git", "diff", "--name-only", "--no-renames", "HEAD^1", "HEAD"], cwd=cwd,
+    out = subprocess.run(["git", "diff", "--name-only", "-z", "--no-renames", "HEAD^1", "HEAD"], cwd=cwd,
                          capture_output=True, text=True, check=True).stdout
-    return [line for line in out.splitlines() if line]
+    return out.split("\0")[:-1]
 
 
 def main():

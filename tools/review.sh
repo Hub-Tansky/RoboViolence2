@@ -94,7 +94,7 @@ import os, re, subprocess, sys
 
 base, body = os.environ["REVIEW_BASE"] + "...HEAD", os.environ["REVIEW_BODY"].replace("\r\n", "\n")
 git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, check=True).stdout
-changed = git("diff", "--name-only", "--diff-filter=ACMR", base).splitlines()
+changed = git("diff", "--name-only", "-z", "--diff-filter=ACMR", base).split("\0")[:-1]  # -z: no quoted paths
 problems = []
 
 def to_regex(g):
@@ -121,8 +121,9 @@ else:
 BANNED = re.compile(r"#\s*pragma\s+(warning|clang\s+diagnostic|GCC\s+diagnostic)|NOLINT|-Wno-|\bDISABLED_|--no-verify|continue-on-error:\s*true")
 file = None
 for line in git("diff", "-U0", "--src-prefix=a/", "--dst-prefix=b/", base).splitlines():
-    if line.startswith("+++ "):
-        file = line[6:] if line.startswith("+++ b/") else None
+    if line.startswith("+++ "):  # git quotes a path with a non-ASCII or special character
+        name = re.match(r'\+\+\+ "?b/(.*?)"?\t?$', line)
+        file = name.group(1) if name else None
     elif file and line.startswith("+") and not file.endswith(".md") and file != "tools/review.sh":
         if BANNED.search(line) and "review: allow" not in line:
             problems.append(f"anti-gaming: {file}: {line[1:].strip()[:120]}")
