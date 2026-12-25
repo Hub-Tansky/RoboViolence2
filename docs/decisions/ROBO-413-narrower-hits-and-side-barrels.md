@@ -17,4 +17,4 @@
 ## Consequences
 - A shot that grazes the drawn ball's edge (radius 0.25) misses.
 - Hit radii are read only by the server, so tuning them needs no new client. The side barrels need one: an older client keeps firing the dual machine gun from the centre.
-- A ball almost on top of the shooter is missed, because the ray starts 0.4 ahead: closer than 0.23 units between centres for the sniper, 0.20 for the SMG, chain gun and photon rifle, 0.18 for the shotgun (0.15 before).
+- A ball almost on top of the shooter is missed, because the ray starts 0.4 ahead: closer than 0.23 units between centres for the sniper, 0.20 for the SMG, chain gun and photon rifle, 0.18 for the shotgun, 0.29 for the dual machine gun's side barrels (0.15 before).
