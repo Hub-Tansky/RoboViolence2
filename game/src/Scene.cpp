@@ -29,6 +29,7 @@
 #include "Helper.h"
 #ifndef CONSOLE
 	#include "JoinGame.h"
+#	include "ViewGeometry.h"
 #endif
 
 
@@ -235,12 +236,27 @@ void Scene::update(float delay)
 
 
 #ifndef CONSOLE
+CVector2i Scene::beginFrame()
+{
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	view::Rect v = view::current();
+	glViewport(0, 0, v.w, v.h);
+	dkglSetProjection(60, 1, 50, view::aspect(v), 1);
+
+	// Per-frame default state
+	glEnable(GL_DEPTH_TEST);
+	glEnable(GL_CULL_FACE);
+	glDisable(GL_TEXTURE_2D);
+	glColor3f(1, 1, 1);
+	return dkwGetResolution();
+}
+
 //
 // Renderer
 //
 void Scene::render()
 {
-	CVector2i res = IntroScreen::beginFrame();
+	CVector2i res = beginFrame();
 
 	if (introScreen)
 	{
