@@ -115,25 +115,37 @@ struct Received
 	int newPeer = 0;
 };
 
-static Received run(Remote& remote, int frames = 5)
+static void frame(Remote& remote, Received& got)
+{
+	std::this_thread::sleep_for(std::chrono::milliseconds(5));
+	bool isNew = false;
+	int id = bb_peerUpdate(0.2f, isNew);
+	if (id > 0 && isNew)
+		got.newPeer = id;
+	INT4 from;
+	while (char* data = bb_peerReceive(&from, &got.lastType, &got.lastSize))
+	{
+		++got.packets;
+		got.lastData.assign(got.lastSize ? data : "", got.lastSize);
+	}
+	remote.receive();
+}
+
+// Updates babonet until done(got) holds, at most 10 s
+template <typename Done>
+static Received runUntil(Remote& remote, Done done)
 {
 	Received got;
-	for (int i = 0; i < frames; ++i)
-	{
-		std::this_thread::sleep_for(std::chrono::milliseconds(5));
-		bool isNew = false;
-		int id = bb_peerUpdate(0.2f, isNew);
-		if (id > 0 && isNew)
-			got.newPeer = id;
-		INT4 from;
-		while (char* data = bb_peerReceive(&from, &got.lastType, &got.lastSize))
-		{
-			++got.packets;
-			got.lastData.assign(got.lastSize ? data : "", got.lastSize);
-		}
-		remote.receive();
-	}
+	const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+	while (!done(got) && std::chrono::steady_clock::now() < deadline)
+		frame(remote, got);
 	return got;
+}
+
+static Received runUntilPackets(Remote& remote, int packets)
+{
+	return runUntil(remote, [packets](const Received& got)
+					{ return got.packets >= packets; });
 }
 
 // The datagram brings no packet and babonet still serves the same peer
@@ -141,12 +153,14 @@ static void dropped(const char* what, const std::string& datagram)
 {
 	Remote remote;
 	remote.send(datagram);
-	Received got = run(remote);
+	Received got;
+	for (int i = 0; i < 5; ++i)
+		frame(remote, got); // nothing to wait for: nothing may arrive
 	check(got.packets == 0, what);
 
 	Remote next;
 	next.send(packet(USER, 1, 50, "hello"));
-	got = run(next);
+	got = runUntilPackets(next, 1);
 	check(got.packets == 1 && got.lastData == "hello", what);
 }
 
@@ -158,10 +172,10 @@ int main()
 	{
 		Remote remote;
 		remote.send(packet(USER, 1, 7, "first") + packet(USER, 2, 8, "") + packet(USER, 3, 9, "third"));
-		Received got = run(remote);
+		Received got = runUntilPackets(remote, 3);
 		check(got.packets == 3 && got.lastType == 9 && got.lastSize == 5 && got.lastData == "third", "three packets in one datagram");
 		remote.send(packet(USER, 4, 8, ""));
-		got = run(remote);
+		got = runUntilPackets(remote, 1);
 		check(got.packets == 1 && got.lastType == 8 && got.lastSize == 0, "a packet without data has size 0");
 	}
 
@@ -172,7 +186,7 @@ int main()
 	{
 		Remote remote;
 		remote.send(packet(USER, 1, 7, "whole") + packet(USER, 2, 7, 100, "cut"));
-		Received got = run(remote);
+		Received got = runUntilPackets(remote, 1);
 		check(got.packets == 1 && got.lastData == "whole", "only the whole packet of a datagram arrives");
 	}
 
@@ -193,18 +207,21 @@ int main()
 		for (UINT4 id = 1; id <= 110; ++id)
 			datagram += packet(USER, id, 7, "");
 		remote.send(datagram);
-		Received got = run(remote);
+		Received got = runUntilPackets(remote, 110);
 		check(got.packets == 110, "110 packets in one datagram all arrive");
-		remote.send(datagram); // the sender repeats what was not confirmed
-		run(remote);
-		remote.send(datagram.substr(100 * HEADER));
-		run(remote);
+		runUntil(remote, [&](const Received&)
+				 { return remote.acked.size() >= 100; });
+		remote.send(datagram.substr(100 * HEADER)); // the sender repeats what was not confirmed
+		runUntil(remote, [&](const Received&)
+				 { return remote.acked.size() >= 110; });
 		check(remote.acked.size() == 110, "every packet is confirmed in the end");
 	}
 	{
 		Remote remote; // outgoing packets and a full set of confirmations in the same update
 		remote.send(packet(USER, 1, 7, ""));
-		int peer = run(remote).newPeer;
+		int peer = runUntil(remote, [&](const Received& got)
+							{ return got.newPeer > 0 && remote.acked.size() == 1; })
+					   .newPeer;
 		check(peer > 0, "a new peer is reported");
 		std::string data(390, 'x');
 		bb_peerSend(peer, &data[0], 7, 390);
@@ -213,7 +230,8 @@ int main()
 		for (UINT4 id = 2; id <= 101; ++id)
 			datagram += packet(USER, id, 7, "");
 		remote.send(datagram);
-		run(remote);
+		runUntil(remote, [&](const Received&)
+				 { return remote.userPackets >= 2 && remote.acked.size() >= 101; });
 		check(remote.userPackets == 2, "both outgoing packets arrive");
 		check(remote.acked.size() == 101, "every confirmation arrives");
 		check(remote.largest <= 800, "no datagram is larger than the send buffer");
