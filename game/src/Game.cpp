@@ -254,16 +254,10 @@ void Game::createMap()
 
 	if(scene->server) {
 		//--- Check first is that map exist.
-		CString filename("%s", bv2::mapFileForRead(mapName.s).c_str());
-		FILE* fic = fopen(filename.s, "rb");
-		if (!fic)
+		if (!bv2::mapExists(mapName.s))
 		{
 			console->add(CString("\x9> Warning, map not found %s", mapName.s));
 			return;
-		}
-		else
-		{
-			fclose(fic);
 		}
 	}
 

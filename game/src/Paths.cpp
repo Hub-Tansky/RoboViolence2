@@ -403,6 +403,14 @@ namespace bv2
 		return fs::is_regular_file(package, ec) ? package : data;
 	}
 
+	bool mapExists(const std::string& name)
+	{
+		FILE* file = fopen(mapFileForRead(name).c_str(), "rb");
+		if (file)
+			fclose(file);
+		return file != 0;
+	}
+
 	std::string mapFileForWrite(const std::string & name)
 	{
 		return userFile("maps/" + name + ".bvm");
