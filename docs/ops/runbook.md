@@ -9,7 +9,7 @@ Hosting the game server and the master server as containers (Phase B step 11). I
 | `ghcr.io/hub-tansky/roboviolence2-server` | `bv2dedicated CTF` (service `server`), `bv2dedicated TDM` (service `tdm`), `bv2dedicated FFA` (service `ffa`) | TCP and UDP 3333 (CTF), 3334 (TDM), 3335 (FFA) | `/var/lib/bv2`: saved config, `roboviolence.db`, logs, downloaded maps; one volume per server (`server-data`, `tdm-data`, `ffa-data`) |
 | `ghcr.io/hub-tansky/roboviolence2-master` | `bv2master` | TCP 10207 | `/var/lib/bv2`: `master.db` (bans), `web.db` (game list), seeded on first start |
 
-- CI pushes multi-arch (amd64, arm64) `latest` and the commit SHA from `main`. GHCR packages start private: make them public, or `docker login ghcr.io` with a token that can read packages.
+- CI pushes multi-arch (amd64, arm64) `latest` and the commit SHA from `main`, and the version from a `v*` tag. GHCR packages start private: make them public, or `docker login ghcr.io` with a token that can read packages.
 - Both run as uid 10001. A local build follows the host (amd64 or arm64). The game data in the image is the generated placeholder set plus the game's own maps (`content/maps`, [ADR 0054](../decisions/0054-game-ships-its-own-maps.md)), which the CTF, TDM and FFA services play. The original BV2 data is unsupported ([ADR ROBO-278](../decisions/ROBO-278-drop-bv2-asset-compatibility.md)); `BV2_DATA_DIR` accepts only a pack with `main/pack.tsv` ([ADR ROBO-279](../decisions/ROBO-279-remove-bv2-data-paths.md)).
 - Build locally instead: `docker compose -f packaging/docker/compose.example.yml build`.
 
@@ -51,7 +51,7 @@ From the repository root (or the folder holding the compose file):
 | Server console | `docker attach roboviolence2-server-1` (CTF), `roboviolence2-tdm-1` or `roboviolence2-ffa-1`; detach with Ctrl-P Ctrl-Q; `quit` stops the server |
 | Stop | `docker compose -f packaging/docker/compose.example.yml stop` (`init: true` forwards the signal) |
 | Upgrade | `docker compose -f packaging/docker/compose.example.yml pull`, then Start again |
-| One commit | `BV2_IMAGE_TAG=<sha>` before any command above pins both images to that `main` commit (multi-arch); default `latest` |
+| One commit | `BV2_IMAGE_TAG=<sha>` before any command above pins both images to that `main` commit (multi-arch), `BV2_IMAGE_TAG=<version>` (e.g. `v0.1.0`) to that release; default `latest` |
 | Deployed commit | `curl -k https://localhost:8443/deployed`: `srv/deployed` beside the compose file, written by the staging deploy agent ([tools/staging/](../../tools/staging/README.md)); 404 otherwise |
 
 - A client connects with `connect <host> 3333 <password>` (CTF), `3334` (TDM) or `3335` (FFA). The client's server browser uses the public master by default; for another master, set the client's `BV2_MASTER_SERVERS=<host>:10207`.
