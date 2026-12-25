@@ -6,7 +6,7 @@
 
 ## Context
 - Shots from the ball's centre (ROBO-359) and positions every tick (ROBO-360) made guns hit moving balls more often than in BV2, at the same damage. In fights between two real clients at 33 ms ping, moving balls died 10 to 34% sooner than in v0.0.1 with BV2's Pro damage values.
-- The dual machine gun lost most: its barrels fired 0.224 units either side of the aim line and now fired from the centre.
+- The dual machine gun changed most: its barrels fired 0.224 units either side of the aim line, and since ROBO-359 it fired from the centre.
 
 ## Decision
 - The dual machine gun fires from 0.224 (`sv_dualShotSide`) right and left of the aim line in turn, parallel to it, for players and bots. The number is ours, not the model's. Other direct-fire guns keep the centre ray.
@@ -17,4 +17,4 @@
 ## Consequences
 - A shot that grazes the drawn ball's edge (radius 0.25) misses.
 - Hit radii are read only by the server, so tuning them needs no new client. The side barrels need one: an older client keeps firing the dual machine gun from the centre.
-- A sniper shot at a ball less than 0.23 units from the shooter's centre misses, because the ray starts 0.4 ahead (0.15 before).
+- A ball almost on top of the shooter is missed, because the ray starts 0.4 ahead: closer than 0.23 units between centres for the sniper, 0.20 for the SMG, chain gun and photon rifle, 0.18 for the shotgun (0.15 before).

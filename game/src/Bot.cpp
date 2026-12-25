@@ -1322,6 +1322,7 @@ void Bot::update(Server& server, const bots::World& world, float delay)
 		if (shoot.weaponID == WEAPON_DUAL_MACHINE_GUN)
 		{
 			barrel = 1 - barrel;
+			shoot.nuzzleID = (int8_t)barrel; // clients draw the flash at this marker
 			ray = shotray::fromBarrel(ray, barrel, gameVar.sv_dualShotSide);
 		}
 		shotray::encode(ray, shoot.p1, shoot.p2);

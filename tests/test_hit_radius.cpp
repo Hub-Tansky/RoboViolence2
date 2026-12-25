@@ -151,7 +151,7 @@ namespace
 	void botBarrels()
 	{
 		console->sendCommand("set sv_bots 6");
-		int left = 0, right = 0, centre = 0;
+		int left = 0, right = 0, centre = 0, wrongMarker = 0;
 		for (int t = 0; t < 30 * 180 && (left < 5 || right < 5); ++t)
 		{
 			for (int i = 0; i < MAX_PLAYER; ++i)
@@ -176,12 +176,14 @@ namespace
 				if (len < 1)
 					continue; // too short to tell a side
 				const float side = (ox * dy - oy * dx) / len;
+				wrongMarker += std::fabs(side) > .1f && shot.nuzzleID != (side > 0 ? 0 : 1); // marker 0 is on the right
 				(side > .1f ? right : side < -.1f ? left
 												  : centre)++;
 			}
 		}
 		std::printf("bot dual machine gun shots: %d left, %d right, %d centre\n", left, right, centre);
 		CHECK(left >= 5 && right >= 5);
+		CHECK(wrongMarker == 0);
 		CHECK(centre <= (left + right) / 10); // a barrel against a wall starts at the wall
 	}
 }
