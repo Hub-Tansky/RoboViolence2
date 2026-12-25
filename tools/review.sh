@@ -105,7 +105,7 @@ def expand(g):  # {a,b} alternatives
     mm = re.search(r"\{([^}]*)\}", g)
     return [x for alt in mm.group(1).split(",") for x in expand(g[:mm.start()] + alt + g[mm.end():])] if mm else [g]
 
-GUARDS = re.compile(r"^(tools/check-|tools/review\.sh$|tools/original-assets|\.githooks/|\.github/|\.gitleaks\.toml$|\.gitignore$|REVIEW\.md$)")
+GUARDS = re.compile(r"^(tools/check-|tools/review\.sh$|tools/lint-changed\.py$|tools/original-assets|\.githooks/|\.github/|\.gitleaks\.toml$|\.pre-commit-config\.yaml$|\.gitignore$|REVIEW\.md$)")
 row = next((l for l in body.splitlines() if re.match(r"\|\s*Allowed paths\s*\|", l)), None)
 if row:
     globs = [to_regex(x) for t in re.findall(r"`([^`]+)`", row) for x in expand(t)]
