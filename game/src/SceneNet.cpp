@@ -262,7 +262,8 @@ void Scene::ban(int ID)
 			if (server->game->players[ID])
 	{
 
-		server->bans.add(server->game->players[ID]->name.s, server->game->players[ID]->playerIP, (long long)time(nullptr));
+		if (!server->game->players[ID]->isBot) // a bot has no IP to ban (ROBO-191)
+			server->bans.add(server->game->players[ID]->name.s, server->game->players[ID]->playerIP, (long long)time(nullptr));
 
 		console->add(CString("\x3> Disconnecting client %s (%s), banned by server", server->game->players[ID]->name.s, server->game->players[ID]->playerIP), true);
 		server->dropSlot(ID, "ban");

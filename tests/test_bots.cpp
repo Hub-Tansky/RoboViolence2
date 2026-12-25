@@ -234,6 +234,22 @@ namespace
 		CHECK(bots::naturalDefenders(10) == 3 && bots::naturalDefenders(16) == 3);
 	}
 
+	// Two seconds of a blue bot standing at `me` with a red player at `enemy`: does it fire a shot?
+	bool shoots(const bots::V2& me, const bots::V2& enemy)
+	{
+		bots::World w = bots::buildWorld(game());
+		for (int i = 0; i < MAX_PLAYER; ++i)
+			w.alive[i] = i < 2;
+		w.team[0] = PLAYER_TEAM_BLUE, w.team[1] = PLAYER_TEAM_RED;
+		w.pos[0] = CVector3f(me.x, me.y, 0), w.pos[1] = CVector3f(enemy.x, enemy.y, 0);
+		game().players[0]->mfElapsedSinceLastShot = 100; // think() doesn't advance it: a shot just before would block all of them
+		bots::Brain brain;
+		for (int t = 0; t < 60; ++t)
+			if (bots::think(brain, w, 0, w.pos[0], *game().players[0], 1 / 30.0f).fire != bots::Action::NONE)
+				return true;
+		return false;
+	}
+
 	// ROBO-212: with friendly fire on in a team mode, bots don't hit their own team
 	void holdsForTeammate()
 	{
@@ -338,6 +354,37 @@ int main(int, char** argv)
 			++toBots;
 	CHECK(toBots == 0);
 
+	// ROBO-191: a kicked or banned bot leaves no ban row: it has no IP and comes straight back
+	const size_t bans = server().bans.entries().size();
+	console->sendCommand("kickid 0");
+	console->sendCommand("banid 1");
+	harness::tick(2);
+	CHECK(server().bans.entries().size() == bans && botsOn(PLAYER_TEAM_BLUE) == 4 && botsOn(PLAYER_TEAM_RED) == 4);
+
+	// A flag carrier is the last bot of its team to leave, though the newest one alive goes first
+	int carrier = -1, blueAlive = 0;
+	for (int frame = 0; frame < 30 * 60 && blueAlive < 2; ++frame)
+	{
+		harness::tick(1);
+		blueAlive = 0;
+		for (int i = 0; i < MAX_PLAYER; ++i)
+			if (game().players[i] && game().players[i]->teamID == PLAYER_TEAM_BLUE && game().players[i]->status == PLAYER_STATUS_ALIVE)
+				++blueAlive, carrier = i;
+	}
+	CHECK(blueAlive >= 2);
+	const Player* carrying = carrier >= 0 ? game().players[carrier] : 0;
+	for (int i = 0; i < MAX_PLAYER; ++i)
+		if (game().players[i])
+			game().players[i]->timeAlive = i == carrier ? 0.0f : 100.0f;
+	const int redFlag = game().map->flagState[1];
+	game().map->flagState[1] = carrier;
+	console->sendCommand("set sv_bots 2");
+	server().updateBots(0);
+	CHECK(botsOn(PLAYER_TEAM_BLUE) == 1 && carrier >= 0 && game().players[carrier] == carrying);
+	game().map->flagState[1] = redFlag;
+	console->sendCommand("set sv_bots 8");
+	harness::tick(2);
+
 	// A human joins blue: one blue bot leaves, the count stays 8 (8/10 in the browser)
 	UINT4 human = harness::spawned(WEAPON_SMG);
 	harness::tick(2);
@@ -394,6 +441,8 @@ int main(int, char** argv)
 	const bots::V2 from{3.5f, 12.5f}, to{3.5f, 8.5f}, west{2.5f, 12.5f}, east{4.5f, 12.5f};
 	CHECK(bots::navigateToward(*game().map, from, to, &west).x == west.x);
 	CHECK(bots::navigateToward(*game().map, from, to, &east).x == east.x);
+	CHECK(shoots(west, east)); // in the open
+	CHECK(!shoots(from, to)); // ROBO-191: never at an enemy behind the block
 	unsigned before = 0, after = 0;
 	int mostAlive = 0; // deathmatch on a small arena kills fast: respawning keeps most of them up at some point
 	for (int i = 0; i < MAX_PLAYER; ++i)
