@@ -263,6 +263,13 @@ if(TARGET zeven_client)
   bv2_target_defaults(test_dkt_image)
   add_test(NAME dkt_image COMMAND test_dkt_image "${BV2_TEST_SCRATCH}")
 
+  # ROBO-161: Ctrl/Cmd+V paste, on SDL's own clipboard (dummy video driver)
+  add_executable(test_paste test_paste.cpp)
+  target_link_libraries(test_paste PRIVATE zeven_client)
+  bv2_target_defaults(test_paste)
+  add_test(NAME paste COMMAND test_paste)
+  set_tests_properties(paste PROPERTIES ENVIRONMENT "SDL_VIDEO_DRIVER=dummy")
+
   # ROBO-238: a TTF bakes to a CFont atlas with every font byte's glyph
   add_executable(test_dkf_ttf test_dkf_ttf.cpp)
   target_link_libraries(test_dkf_ttf PRIVATE zeven_client)
