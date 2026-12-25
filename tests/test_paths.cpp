@@ -184,6 +184,28 @@ int main(int argc, char ** argv)
 				  "the macOS development bundle finds the build tree's packs through its main/ link");
 	}
 
+	// ROBO-398: P and L screenshots go to the OS's folder, else to the user folder
+	{
+		const std::string pictures = (base / "Pictures" / "Screenshots").generic_string() + "/";
+		const std::string own = pictures + "RoboViolence/a.png", fallback = bv2::prefDir() + "screenshots/a.png";
+		std::vector<std::string> tried;
+		const auto write = [&](const std::string& path)
+		{ tried.push_back(path); return std::ofstream(path).put('x').good(); };
+		check(bv2::saveScreenshot(pictures, "a.png", write) == fallback, "BV2_PREF_DIR keeps screenshots in the user folder");
+		setEnv("BV2_PREF_DIR", "");
+		check(bv2::saveScreenshot(pictures, "a.png", write) == own && fs::exists(own), "saved in the OS's folder, created when missing");
+		check(bv2::saveScreenshot("", "a.png", write) == fallback, "no OS folder: the user folder");
+		touch(base / "blocked");
+		tried.clear();
+		check(bv2::saveScreenshot((base / "blocked").generic_string(), "a.png", write) == fallback && tried.size() == 2,
+			  "a failed write falls back to the user folder");
+		check(bv2::saveScreenshot(pictures, "a.png", [](const std::string&)
+								  { return false; })
+				  .empty(),
+			  "no folder takes it: no path");
+		setEnv("BV2_PREF_DIR", (base / "pref").string());
+	}
+
 	if (!failures) std::printf("ok: paths\n");
 	return failures ? 1 : 0;
 }
