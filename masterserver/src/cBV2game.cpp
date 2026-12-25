@@ -30,7 +30,7 @@ int cBV2game::Update(float elapsed)
 {
 	LastCheck += elapsed;
 
-	if(LastCheck >= (GameInfos.Priority ? GAME_TIMEOUT * 5 : GAME_TIMEOUT))
+	if (LastCheck >= GAME_TIMEOUT)
 	{
 		//si on arrive a une minute, la game est morte
 		return 1;
