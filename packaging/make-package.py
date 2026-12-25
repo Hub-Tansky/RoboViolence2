@@ -180,9 +180,7 @@ def stage_licences(runtime, stage):
     for f in sorted((runtime.parent / "vcpkg_installed").glob("*/share/*/copyright")):
         if not f.parent.name.startswith("vcpkg-"):
             shutil.copy2(f, licences / (f.parent.name + ".txt"))
-    khr = (GLAD / "include" / "KHR" / "khrplatform.h").read_text(encoding="utf-8")
-    (licences / "glad.txt").write_text("glad 2.0.8 generated loader: WTFPL OR CC0-1.0.\n\nKHR/khrplatform.h:\n"
-                                       + khr[khr.index("/*"):khr.index("*/") + 2] + "\n", encoding="utf-8")
+    shutil.copy2(GLAD / "LICENSE.txt", licences / "glad.txt")
 
 
 def main():
