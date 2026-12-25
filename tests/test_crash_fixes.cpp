@@ -119,7 +119,8 @@ static void r18(const char * scratch)
 	delete texture; // CONSOLE build: ~_typLayer has no GL call here; its R29 condition is checked by inspection
 }
 
-// R29: a texture chunk before a known map name doesn't dereference a null layer
+// R29: a texture chunk before a known map name doesn't dereference a null layer; ROBO-064: after an unknown name it
+// leaves the previous layer alone
 static void r29(const char * scratch)
 {
 	std::string path = std::string(scratch) + "/r29.dkt";
@@ -133,10 +134,22 @@ static void r29(const char * scratch)
 	chunk(0x1210); // dimension
 	int16_t dim[3] = {32767, 32767, 4};
 	std::fwrite(dim, 2, 3, f);
+	chunk(0x1290); // texture end
+	for (const char* name : {"basemap", "nope"})
+	{
+		chunk(0x1100); // map name
+		std::fwrite(name, std::strlen(name) + 1, 1, f);
+		chunk(0x1200); // texture
+		chunk(0x1210); // dimension
+		int16_t small[3] = {(int16_t)std::strlen(name), 1, 4}; // 7 wide, then 4
+		std::fwrite(small, 2, 3, f);
+		chunk(0x1290); // texture end
+	}
 	std::fclose(f);
 	ePTexture * texture = new ePTexture();
 	texture->loadIt((char *)path.c_str());
 	CHECK(texture->baseMap.textureID == 0);
+	CHECK(texture->baseMap.w == 7);
 	delete texture;
 }
 
