@@ -128,17 +128,17 @@ void SaveScreenGrabAuto()
 
 bool SaveStatsAuto()
 {
-   char path[512];
-   time_t time;
-   ::time(&time);
-   RequestScreenGrab(bv2::userFile("screenshots/SS_" + std::to_string((long long)time) + ".bmp"));
-   snprintf(path, sizeof(path), "%s", bv2::userFile("screenshots/SS_" + std::to_string((long long)time) + ".txt").c_str());
+	char path[512];
+	time_t time;
+	::time(&time);
+	RequestScreenGrab(bv2::userFile("screenshots/SS_" + std::to_string((long long)time) + ".bmp"));
+	snprintf(path, sizeof(path), "%s", bv2::userFile("screenshots/SS_" + std::to_string((long long)time) + ".txt").c_str());
 
-  FILE * pFile;
-  pFile = fopen (path,"w");
-  if (pFile!=NULL)
-  {
-/*
+	FILE* pFile;
+	pFile = fopen(path, "w");
+	if (pFile != NULL)
+	{
+		/*
 	CString mapName;
 
 	// Le type de jeu et les scores
@@ -150,32 +150,31 @@ bool SaveStatsAuto()
 	int blueWin;
 	int redWin;
    */
-    Game* pGame = scene->client->game;
+		Game* pGame = scene->client->game;
 
+		fputs(pGame->mapName.s, pFile);
+		fprintf(pFile, "\nBlue:%d\nRed:%d\n", pGame->blueScore, pGame->redScore);
 
-    fputs (pGame->mapName.s,pFile);
-    fprintf(pFile, "\nBlue:%d\nRed:%d\n", pGame->blueScore, pGame->redScore);
-   
-	 for (int i=0;i<MAX_PLAYER;++i)
-	 {
-       if (pGame->players[i])
-		 {         
-       Player* pPlayer = pGame->players[i];       
-       fprintf(pFile, "PlayerName:%s\n", textColorLess(pPlayer->name).s);       
-       fprintf(pFile, "PlayerId:%d\nTeamId:%d\n", pPlayer->playerID, pPlayer->teamID);              
-       fprintf(pFile, "Kills:%d\n", pPlayer->kills);
-       fprintf(pFile, "Deaths:%d\n", pPlayer->deaths);
-       fprintf(pFile, "Damage:%f\n", pPlayer->dmg);
-       fprintf(pFile, "FlagAttempts:%d\n", pPlayer->flagAttempts);
-       fprintf(pFile, "Returns:%d\n", pPlayer->returns);
-       fprintf(pFile, "Score:%d\n", pPlayer->score);       
-		 }
-	 }
-   
-    fclose(pFile);
-  }
- 
-   return true;
+		for (int i = 0; i < MAX_PLAYER; ++i)
+		{
+			if (pGame->players[i])
+			{
+				Player* pPlayer = pGame->players[i];
+				fprintf(pFile, "PlayerName:%s\n", textColorLess(pPlayer->name).s);
+				fprintf(pFile, "PlayerId:%d\nTeamId:%d\n", pPlayer->playerID, pPlayer->teamID);
+				fprintf(pFile, "Kills:%d\n", pPlayer->kills);
+				fprintf(pFile, "Deaths:%d\n", pPlayer->deaths);
+				fprintf(pFile, "Damage:%f\n", pPlayer->dmg);
+				fprintf(pFile, "FlagAttempts:%d\n", pPlayer->flagAttempts);
+				fprintf(pFile, "Returns:%d\n", pPlayer->returns);
+				fprintf(pFile, "Score:%d\n", pPlayer->score);
+			}
+		}
+
+		fclose(pFile);
+	}
+
+	return true;
 }
 
 #endif
