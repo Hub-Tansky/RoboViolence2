@@ -17,5 +17,5 @@
 ## Consequences
 - Old screenshots stay where they are.
 - SDL writes RGBA with adaptive row filters, so `tests/screenshots.py` `read_png` undoes the filters and drops the alpha.
-- Compressing a 1080p frame took about 540 ms (4K: 710 ms) on a cloud CPU, so a worker thread writes P and L screenshots and the match keeps running. The `screenshot` command writes at once, for scripts.
+- Compressing a 1080p frame took about 540 ms (4K: 710 ms) on a cloud CPU, so a worker thread writes P and L screenshots and the match keeps running. A second press waits for the first file and takes the frame after that; further presses until then are ignored. The `screenshot` command writes at once, for scripts.
 - Rejected: checking that the folder exists instead of trying the write (misses both refusals above); the Desktop on macOS (asks the user for consent); a folder setting in Options (the console shows the path).

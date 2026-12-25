@@ -1101,6 +1101,12 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 		}
 		RequestScreenGrab(bv2::userFile("screenshots/" + name + ".png"), true);
 	};
+	// Saves a screenshot and the match stats, as the L key does (tests/test_screenshot_keys.py)
+	commands["screenshotstats"] = [&]
+	{
+		if (scene->client && scene->client->game)
+			SaveStatsAuto();
+	};
 #endif
 	// Pour hoster une game
 	commands["dedicate"] = [&]

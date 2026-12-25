@@ -112,10 +112,11 @@ static bool saveStats(const std::string& file)
 			}
 		}
 
-		fclose(pFile);
+		const bool written = !ferror(pFile);
+		return fclose(pFile) == 0 && written;
 	}
 
-	return pFile != NULL;
+	return false;
 }
 
 static void reportSaved(const std::string& path, const std::string& wanted)
@@ -133,7 +134,7 @@ void SaveRequestedScreenGrab()
 {
 	if (savingGrab.valid() && savingGrab.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
 		FinishScreenGrab();
-	if (requestedGrab.empty())
+	if (requestedGrab.empty() || (requestedByKey && savingGrab.valid())) // a second key grab waits for the first
 		return;
 	CVector2i res = dkwGetResolution();
 	const int width = res.x(), height = res.y();
@@ -141,7 +142,6 @@ void SaveRequestedScreenGrab()
 	{ return dkwSavePng(path.c_str(), width, height, frame.data()); };
 	if (requestedByKey)
 	{
-		FinishScreenGrab();
 		savingName = requestedGrab + ".png";
 		savingGrab = std::async(std::launch::async, bv2::saveScreenshot, dkwScreenshotsFolder(), savingName, savePng);
 	}
@@ -155,9 +155,16 @@ void SaveRequestedScreenGrab()
 		{
 			fwrite(lines.data(), 1, lines.size(), f);
 			fclose(f);
+			reportSaved(path, path);
 		}
 	}
 	requestedGrab.clear();
+}
+
+// A key grab still waits for the one before it: more presses are ignored until its frame is taken
+static bool keyGrabPending()
+{
+	return requestedByKey && !requestedGrab.empty();
 }
 
 // Requests the next frame under the local time; returns that name, without extension
@@ -174,11 +181,14 @@ static std::string requestKeyGrab()
 
 void SaveScreenGrabAuto()
 {
-	requestKeyGrab();
+	if (!keyGrabPending())
+		requestKeyGrab();
 }
 
 void SaveStatsAuto()
 {
+	if (keyGrabPending())
+		return;
 	const std::string file = requestKeyGrab() + ".txt";
 	reportSaved(bv2::saveScreenshot(dkwScreenshotsFolder(), file, saveStats), file);
 }
