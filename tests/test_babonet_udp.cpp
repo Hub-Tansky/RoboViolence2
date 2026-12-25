@@ -5,14 +5,11 @@
 
 #ifdef _WIN32
 #	include <winsock2.h>
-#	define closesocket_ closesocket
 #else
 #	include <arpa/inet.h>
 #	include <fcntl.h>
 #	include <netinet/in.h>
 #	include <sys/socket.h>
-#	include <unistd.h>
-#	define closesocket_ close
 #endif
 
 #include <chrono>
@@ -49,7 +46,8 @@ static std::string packet(char interfaceID, UINT4 id, unsigned short type, const
 	return packet(interfaceID, id, type, (unsigned short)data.size(), data);
 }
 
-// One remote peer: a new local port, so babonet sees a new address
+// One remote peer: a new local port, so babonet sees a new address. The socket stays open until the test ends: the system
+// could give a closed one's port to a later Remote, which babonet would take for the old peer
 struct Remote
 {
 	int fd = (int)socket(AF_INET, SOCK_DGRAM, 0);
@@ -66,7 +64,6 @@ struct Remote
 		fcntl(fd, F_SETFL, O_NONBLOCK);
 #endif
 	}
-	~Remote() { closesocket_(fd); }
 
 	void send(const std::string& datagram)
 	{

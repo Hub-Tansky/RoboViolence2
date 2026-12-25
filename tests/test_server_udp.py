@@ -2,8 +2,9 @@
 """bv2dedicated keeps running when UDP packets on its game port don't hold what their type needs (ROBO-407, ROBO-410).
 
 Usage: test_server_udp.py <bv2dedicated> <scratch pref dir>
-Every packet comes from its own socket, so the server sees a new peer each time. A server-browser ping
-(game/src/CPing.cpp) before and after them has to be confirmed, and `quit` has to end the server with exit code 0.
+Every packet comes from its own socket, so the server sees a new peer each time; they stay open to the end, so no port
+is used twice. A server-browser ping (game/src/CPing.cpp) before and after them has to be confirmed, and `quit` has to
+end the server with exit code 0.
 """
 import os
 import socket
@@ -18,29 +19,36 @@ SYSTEM, USER = 0, 1  # INTERFACE_* in engine/babonet/src/cUDPpacket.h
 ACK, PEER, DEMAND, CONFIRM = 0, 1, 2, 3  # TYPE_*, same file
 LAN_QUERY, LAN_GAME = 301, 302  # NET_BROADCAST_* in game/src/netPacket.h
 
+sockets = []
+
 
 def packet(interface, packet_id, kind, data=b"", size=None):
     return struct.pack("<BIHH", interface, packet_id, kind, len(data) if size is None else size) + data
 
 
+def new_socket():
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.settimeout(0.5)
+    sockets.append(s)
+    return s
+
+
 def send(datagram):
-    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
-        s.sendto(datagram, ("127.0.0.1", PORT))
+    new_socket().sendto(datagram, ("127.0.0.1", PORT))
 
 
 def ping():
     """True when the server confirms a ping within 10 s."""
-    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
-        s.settimeout(0.5)
-        for _ in range(20):
-            try:
-                s.sendto(packet(SYSTEM, 1, DEMAND, b"\x07\0\0\0") + packet(USER, 2, 0), ("127.0.0.1", PORT))
-                answer = s.recv(2048)
-            except OSError:  # no answer yet; Windows also reports a closed port here
-                time.sleep(0.1)
-                continue
-            if packet(SYSTEM, 1, CONFIRM, b"\x07\0\0\0") in answer:
-                return True
+    s = new_socket()
+    for _ in range(20):
+        try:
+            s.sendto(packet(SYSTEM, 1, DEMAND, b"\x07\0\0\0") + packet(USER, 2, 0), ("127.0.0.1", PORT))
+            answer = s.recv(2048)
+        except OSError:  # no answer yet; Windows also reports a closed port here
+            time.sleep(0.1)
+            continue
+        if packet(SYSTEM, 1, CONFIRM, b"\x07\0\0\0") in answer:
+            return True
     return False
 
 
@@ -86,6 +94,8 @@ def main():
             server.kill()
             server.wait()
         reader.join()
+        for s in sockets:
+            s.close()
     if not failure and server.returncode != 0:
         failure = f"exit code {server.returncode}"
     if failure:
