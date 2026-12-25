@@ -29,5 +29,5 @@ runs:
     - uses: actions/cache@v6
       with:
         path: .vcpkg-bin
-        key: vcpkg-${{ inputs.cache-key }}-${{ hashFiles('vcpkg.json') }}
+        key: vcpkg-${{ inputs.cache-key }}-${{ hashFiles('vcpkg.json', 'tools/vcpkg-triplets/**') }}
         restore-keys: vcpkg-${{ inputs.cache-key }}-
