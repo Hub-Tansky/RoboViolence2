@@ -67,7 +67,7 @@ A PR that changes only docs-tier paths (the review gate's docs tier, REVIEW.md s
 
 The repository's **main protection** ruleset requires these checks.
 
-- `build`: Windows and Linux, on PRs, pushes to `main`, `release/*` and tags, and nightly on `main` (01:23 UTC). A tag's run also calls `macos`. Debug and `-release` presets. Uploads the Release `roboviolence2-<preset>` packages and the Windows installer. The separate `release` job (not required) checks on every run that the release files are there and publishes them on a `v*` tag (ADR 0020).
+- `build`: Windows and Linux, on PRs, pushes to `main`, `release/*` and tags, and nightly on `main` (01:23 UTC). A tag's run also calls `macos`. Debug and `-release` presets; a build that fails only on link steps with a locked file is repeated once ([ADR ROBO-061](../decisions/ROBO-061-retry-a-build-stopped-by-a-locked-file.md)). Uploads the Release `roboviolence2-<preset>` packages and the Windows installer. The separate `release` job (not required) checks on every run that the release files are there and publishes them on a `v*` tag (ADR 0020).
 - `smoke`: Linux ASan, ctest and a 10 s client run under xvfb.
 - `scan`: `secret-scan.yml`.
 - `architecture`.
