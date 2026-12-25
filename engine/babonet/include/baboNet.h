@@ -104,7 +104,8 @@
 	BBNET_DLL_API(int)			bb_peerBindPort(unsigned short listenPort);															//cette fonction permet decouter les packets UDP sur un port, premordial pour "faker" un serveur, 0 on success, 1 on error
 	BBNET_DLL_API(int)			bb_peerSend(INT4 peerID,char *data,int typeID,int dataSize,bool safe=false);						//peerID est lidentificateur du peer, un peerID de -1 signifie broadcast packet,safe/unsafe si on tien a ce que le message se rende.
 	BBNET_DLL_API(int)			bb_peerSend(char *IPdomain,unsigned short port,char *data,int typeID,int dataSize,bool safe=false);	//IP ou DomainName/port du peer avec qui on veux communiquer,safe/unsafe si on tien a ce que le message se rende, timeout avant de discarter le message safe qui c pas rendu, si c le cas. Ca retourne un index pour communiquer avec ce peer par la suite, ou -1 on error
-	BBNET_DLL_API(char*)		bb_peerReceive(INT4 *fromPeerID,int *typeID);														//va recevoir un packet de tel tel peer
+	BBNET_DLL_API(char*)
+	bb_peerReceive(INT4* fromPeerID, int* typeID, int* dataSize); //va recevoir un packet de tel tel peer; dataSize bytes to read, 0 for a packet without data
 	BBNET_DLL_API(int)			bb_peerGetIPport(UINT4 babonetID,char *IP,unsigned short *Port);							//permet d'obtenir le IP et le Port d'un Peer	
 	BBNET_DLL_API(int)			bb_peerDelete(UINT4 baboNetID,bool instant=false);											//permet de retirer un peer dla liste des peers, si instant, le peer n'attendra pas 
 	BBNET_DLL_API(int)			bb_peerShutdown();																					//clear la memoire utiliser par la p2p

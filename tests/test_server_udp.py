@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""bv2dedicated keeps running when UDP packets on its game port don't hold what their type needs (ROBO-407, ROBO-410).
+
+Usage: test_server_udp.py <bv2dedicated> <scratch pref dir>
+Every packet comes from its own socket, so the server sees a new peer each time. A server-browser ping
+(game/src/CPing.cpp) before and after them has to be confirmed, and `quit` has to end the server with exit code 0.
+"""
+import os
+import socket
+import struct
+import subprocess
+import sys
+import threading
+import time
+
+PORT = 3333  # content/main/LaunchScript/CTF.cfg
+SYSTEM, USER = 0, 1  # INTERFACE_* in engine/babonet/src/cUDPpacket.h
+ACK, PEER, DEMAND, CONFIRM = 0, 1, 2, 3  # TYPE_*, same file
+LAN_QUERY, LAN_GAME = 301, 302  # NET_BROADCAST_* in game/src/netPacket.h
+
+
+def packet(interface, packet_id, kind, data=b"", size=None):
+    return struct.pack("<BIHH", interface, packet_id, kind, len(data) if size is None else size) + data
+
+
+def send(datagram):
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.sendto(datagram, ("127.0.0.1", PORT))
+
+
+def ping():
+    """True when the server confirms a ping within 10 s."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.settimeout(0.5)
+        for _ in range(20):
+            try:
+                s.sendto(packet(SYSTEM, 1, DEMAND, b"\x07\0\0\0") + packet(USER, 2, 0), ("127.0.0.1", PORT))
+                answer = s.recv(2048)
+            except OSError:  # no answer yet; Windows also reports a closed port here
+                time.sleep(0.1)
+                continue
+            if packet(SYSTEM, 1, CONFIRM, b"\x07\0\0\0") in answer:
+                return True
+    return False
+
+
+def main():
+    exe, pref = sys.argv[1], sys.argv[2]
+    os.makedirs(pref, exist_ok=True)
+    env = dict(os.environ, BV2_PREF_DIR=pref, BV2_MASTER_SERVERS="none")
+    server = subprocess.Popen([exe], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env,
+                              cwd=os.path.dirname(os.path.abspath(exe)))
+    output = []
+    reader = threading.Thread(target=lambda: output.append(server.stdout.read()))
+    reader.start()
+    failure = None
+    try:
+        server.stdin.write(b"execute CTF\n")
+        server.stdin.flush()
+        if not ping():
+            failure = "no answer to a ping before the packets"
+        else:
+            for kind, wire_size in ((LAN_QUERY, 12), (LAN_GAME, 148)):
+                for size in (0, 3, wire_size - 1, wire_size):
+                    send(packet(USER, 1, kind, b"3" * size))  # at the full size: a key without its end
+                    time.sleep(0.1)
+            send(packet(USER, 1, 7, b"abc", size=60000))
+            send(packet(SYSTEM, 1, DEMAND))
+            send(packet(SYSTEM, 1, CONFIRM))
+            send(packet(SYSTEM, 1, PEER))
+            send(packet(SYSTEM, 1, ACK, b"abc"))
+            send(b"".join(packet(USER, i, 7) for i in range(1, 111)))
+            time.sleep(1)
+            if server.poll() is not None:
+                failure = "the server stopped"
+            elif not ping():
+                failure = "no answer to a ping after the packets"
+        if server.poll() is None:
+            server.stdin.write(b"quit\n")
+            server.stdin.flush()
+        server.wait(30)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        failure = failure or f"the server did not quit: {error}"
+    finally:
+        if server.poll() is None:
+            server.kill()
+            server.wait()
+        reader.join()
+    if not failure and server.returncode != 0:
+        failure = f"exit code {server.returncode}"
+    if failure:
+        print(output[0].decode(errors="replace")[-4000:])
+        print("FAIL:", failure)
+        return 1
+    print("ok: the server answers pings after UDP packets it can't use")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

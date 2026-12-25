@@ -62,6 +62,9 @@ if(BV2_BUILD_SERVER)
   add_test(NAME smoke_server
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/smoke_server.py $<TARGET_FILE:bv2dedicated> "${BV2_TEST_SCRATCH}/smoke-pref")
   set_tests_properties(smoke_server PROPERTIES TIMEOUT 60 RESOURCE_LOCK bv2_server_port)
+  add_test(NAME server_udp_packets
+    COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_server_udp.py $<TARGET_FILE:bv2dedicated> "${BV2_TEST_SCRATCH}/server-udp-pref")
+  set_tests_properties(server_udp_packets PROPERTIES TIMEOUT 90 RESOURCE_LOCK bv2_server_port)
   if(WIN32)  # non-ASCII install path needs the UTF-8 code page manifest (ADR 0012)
     add_test(NAME smoke_server_utf8_path
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/smoke_server.py $<TARGET_FILE:bv2dedicated> "${BV2_TEST_SCRATCH}/utf8-pref"
@@ -329,6 +332,12 @@ target_link_libraries(test_babonet_bad_key PRIVATE babonet)
 bv2_target_defaults(test_babonet_bad_key)
 add_test(NAME babonet_bad_partial_key COMMAND test_babonet_bad_key)
 set_tests_properties(babonet_bad_partial_key PROPERTIES TIMEOUT 60)
+
+add_executable(test_babonet_udp test_babonet_udp.cpp)
+target_link_libraries(test_babonet_udp PRIVATE babonet)
+bv2_target_defaults(test_babonet_udp)
+add_test(NAME babonet_udp_packets COMMAND test_babonet_udp)
+set_tests_properties(babonet_udp_packets PROPERTIES TIMEOUT 60)
 
 add_executable(test_babonet_ping test_babonet_ping.cpp)
 target_link_libraries(test_babonet_ping PRIVATE babonet)

@@ -365,7 +365,9 @@ int cPeer2Peer::ReceiveFromPeers()
 				int nread=0;
 				while(nread < nbytes) //tant quia du data a lire
 				{
-					cUDPpacket *packet = ExtractPacket(buf,&nread);
+					cUDPpacket* packet = ExtractPacket(buf, nbytes, &nread);
+					if (!packet)
+						break; // the rest of the datagram is not a whole packet
 
 					BytesReceived += packet->Size;
 					
@@ -406,7 +408,9 @@ int cPeer2Peer::ReceiveFromPeers()
 				int nread=0;
 				while(nread < nbytes) //tant quia du data a lire
 				{
-					cUDPpacket *packet = ExtractPacket(buf,&nread);
+					cUDPpacket* packet = ExtractPacket(buf, nbytes, &nread);
+					if (!packet)
+						break; // the rest of the datagram is not a whole packet
 					BytesReceived += packet->Size;
 					
 					broadcastPeer()->AddReceivedPacket(new cUDPpacket(packet));				
@@ -435,6 +439,8 @@ void cPeer2Peer::ReceiveDatagram(cUDPpacket *packet,sockaddr_in fromIP)
 
 		//on va extraire le id
 		UINT4 id;
+		if (packet->Size < sizeof(UINT4))
+			return;
 		memcpy(&id,packet->Data,sizeof(UINT4));
 
 		P = GetPeerByID(id);
@@ -555,9 +561,12 @@ void cPeer2Peer::ReceiveDatagram(cUDPpacket *packet,sockaddr_in fromIP)
 	}
 }
 
-
-cUDPpacket* cPeer2Peer::ExtractPacket(char* buf,int *nread)
+cUDPpacket* cPeer2Peer::ExtractPacket(char* buf, int nbytes, int* nread)
 {
+	const int headerSize = sizeof(char) + sizeof(UINT4) + 2 * sizeof(unsigned short);
+	if (nbytes - (*nread) < headerSize)
+		return 0;
+
 	cUDPpacket *packet = new cUDPpacket();
 
 	//on extract l'interface ID
@@ -575,6 +584,12 @@ cUDPpacket* cPeer2Peer::ExtractPacket(char* buf,int *nread)
 	//on extrait le size du packet
 	memcpy(&(packet->Size),buf + (*nread),sizeof(unsigned short));
 	(*nread) += sizeof(unsigned short);
+
+	if (packet->Size > nbytes - (*nread))
+	{
+		delete packet;
+		return 0;
+	}
 
 	//on creer un espace memoire suffisant
 	if(packet->Size)
@@ -627,11 +642,6 @@ cPeer* cPeer2Peer::GetPeerByID(UINT4 id)
 	return 0;
 }
 
-void cPeer2Peer::AnalyzeSystemDatagram(char *buffer,int *nread,char *fromIP,unsigned short port)
-{
-	AnalyzeSystemDatagram(ExtractPacket(buffer,nread),GetPeerByIPport(fromIP,port));
-}
-
 void cPeer2Peer::AnalyzeSystemDatagram(cUDPpacket *packet,cPeer *fromPeer)
 {
     //le packet ici est pret a se faire lire
@@ -646,6 +656,8 @@ void cPeer2Peer::AnalyzeSystemDatagram(cUDPpacket *packet,cPeer *fromPeer)
 		case TYPE_PEER:
 		{
 			if(fromPeer->Need2Delete) return;
+			if (packet->Size < 18)
+				return; // 16 bytes of address text, 2 of port
 
 			fromPeer->AddAck(packet->ID);
 
@@ -653,6 +665,7 @@ void cPeer2Peer::AnalyzeSystemDatagram(cUDPpacket *packet,cPeer *fromPeer)
 			char ip[16];
 			unsigned short port;
 			memcpy(ip,packet->Data,16);
+			ip[15] = '\0';
 			memcpy(&port,packet->Data + 16,2);
 
 			sockaddr_in ipAdress;
@@ -678,7 +691,9 @@ void cPeer2Peer::AnalyzeSystemDatagram(cUDPpacket *packet,cPeer *fromPeer)
 			//fp = fopen("_netDebug.txt","a");
 			//fprintf(fp,"	>ON RECOIT UNE DEMANDE DE %s:%i \n",inet_ntoa(fromPeer->IpAdress.sin_addr),ntohs(fromPeer->IpAdress.sin_port));
 			//fclose(fp);
-			
+
+			if (packet->Size < sizeof(UINT4))
+				return;
 
 			fromPeer->AddAck(packet->ID);
 			if(fromPeer->Confirmed) return;
@@ -699,13 +714,16 @@ void cPeer2Peer::AnalyzeSystemDatagram(cUDPpacket *packet,cPeer *fromPeer)
 void cPeer2Peer::ApplyAcks(char *ackBuffer,int bufferSize,cPeer* fromPeer)
 {
 	//on va se faire un array de ID quiont ete acked
-	UINT4 *acks = new UINT4[bufferSize/4];
-	memcpy(acks,ackBuffer,bufferSize);
+	const int nbIDs = bufferSize / 4;
+	if (!nbIDs)
+		return;
+	UINT4* acks = new UINT4[nbIDs];
+	memcpy(acks, ackBuffer, nbIDs * sizeof(UINT4));
 
 	//pour chaque packet on va checker si y se fait acker
 	for(cUDPpacket *P = fromPeer->PacketsToSend;P;P=P->Next)
 	{
-		for(int i=0;i<bufferSize/4;i++)
+		for (int i = 0; i < nbIDs; i++)
 		{
 			if(acks[i] == P->ID) //on a trouver un packet qui est acker
 			{

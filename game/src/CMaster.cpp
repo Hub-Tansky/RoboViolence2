@@ -302,17 +302,22 @@ void CMaster::ReceivePeersPacket()
 	char *buf=0;
 	INT4 peerID;
 	int typeID;
+	int size;
 
-	while(( buf = bb_peerReceive( &peerID, &typeID )))
+	while ((buf = bb_peerReceive(&peerID, &typeID, &size)))
 	{		
 		switch( typeID )
 		{
 			case NET_BROADCAST_GAME_INFO:
 			{
+				if (size < (int)sizeof(net_svcl_broadcast_game_info))
+					break;
+
 				net_svcl_broadcast_game_info lanGame;
 
 				memcpy( &lanGame , buf , sizeof(net_svcl_broadcast_game_info));
-				
+				lanGame.key[sizeof(lanGame.key) - 1] = '\0';
+
 				if( !stricmp( lanGame.key , "3333113333" ) )
 				{
 
@@ -334,10 +339,12 @@ void CMaster::ReceivePeersPacket()
 			case NET_BROADCAST_QUERY:
 			{
 				if( !RunningServer ) break;
-
+				if (size < (int)sizeof(net_clsv_broadcast_query))
+					break;
 
 				net_clsv_broadcast_query query;
 				memcpy( &query , buf , sizeof(net_clsv_broadcast_query));
+				query.key[sizeof(query.key) - 1] = '\0';
 
 				if( !stricmp( query.key , "3333113333" ) )
 				{

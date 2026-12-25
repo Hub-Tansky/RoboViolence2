@@ -235,7 +235,8 @@ int cPeer::SendPackets(int fd,float elapsed,fd_set master, UINT4 & nbBytes)
 		}
 
 		//on attach ici les ack des packets recu
-		if(nbAcks)
+		const int ackBytes = 9 + nbAcks * (int)sizeof(UINT4); // header and IDs, as PackToBuffer writes them
+		if (nbAcks && sent + ackBytes <= (int)sizeof(sendBuf)) // else they go with the next update
 		{
 			//DebugAcks();
 
@@ -439,6 +440,9 @@ void cPeer::AddAck(UINT4 id)
 	{
 		if(AcksToSend[i] == id) return;
 	}
+
+	if (nbAcks == MAX_ACKS)
+		return; // full: the sender repeats the packet until it is confirmed
 
 	AcksToSend[nbAcks++] = id;
 }
