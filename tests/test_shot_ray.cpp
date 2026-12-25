@@ -69,6 +69,23 @@ int main()
 	const shotray::Ray right = shotray::directFire(px, py, pz, px, py, -90, forward);
 	check(std::fabs(up.dir[1] - 1) < 1e-5f && std::fabs(right.dir[0] - 1) < 1e-5f, "cursor on the centre falls back to the facing angle");
 
+	// ROBO-413: the dual machine gun's barrels sit either side of the aim line and fire parallel to it
+	for (int k = 0; k < 8; ++k)
+	{
+		const float t = k * PI_F / 4;
+		const shotray::Ray aim = shotray::directFire(px, py, pz, px + std::cos(t), py + std::sin(t), 0, forward);
+		const shotray::Ray gun[2] = {shotray::fromBarrel(aim, 0, .224f), shotray::fromBarrel(aim, 1, .224f)};
+		for (int s = 0; s < 2; ++s)
+		{
+			// how far right of the aim line the ray starts
+			const float right = (gun[s].origin[0] - aim.origin[0]) * aim.dir[1] - (gun[s].origin[1] - aim.origin[1]) * aim.dir[0];
+			const float ahead = (gun[s].origin[0] - px) * aim.dir[0] + (gun[s].origin[1] - py) * aim.dir[1];
+			check(std::fabs(right - (s ? -.224f : .224f)) < 1e-4f, "barrel 0 fires 0.224 right of the aim line, barrel 1 as far left");
+			check(std::fabs(ahead - forward) < 1e-4f && gun[s].origin[2] == pz, "a barrel is as far ahead as the centre ray");
+			check(gun[s].dir[0] == aim.dir[0] && gun[s].dir[1] == aim.dir[1], "a barrel fires parallel to the aim line");
+		}
+	}
+
 	// An enemy pressed against the ball, its centre behind the origin, is still hit
 	const float touching[3] = {px + .3f, py, .25f};
 	int16_t p1[3], p2[3];

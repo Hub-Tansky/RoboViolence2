@@ -405,7 +405,7 @@ void Game::update(float delay)
 									if (players[j]->status == PLAYER_STATUS_ALIVE && (mode().canHurt(players[i]->teamID, players[j]->teamID) || gameVar.sv_friendlyFire || gameVar.sv_reflectedDamage))
 									{
 										// Ray to sphere test
-										if (segmentToSphere(players[i]->p1, p3, players[j]->currentCF.position, .35f))
+										if (segmentToSphere(players[i]->p1, p3, players[j]->currentCF.position, gameVar.sv_photonBeamHitRadius))
 										{
 											hitPlayer = players[j];
 											p3 = players[i]->p2; // Full length
@@ -1332,6 +1332,24 @@ void Game::shootMinibotSV(CMiniBot * minibot, float imp, CVector3f p1, CVector3f
 	bb_serverSend((char*)&playerShootSV,sizeof(net_svcl_player_shoot),NET_SVCL_PLAYER_SHOOT,0);
 }
 
+// ROBO-413: how close to a ball's centre each bullet gun's shot must pass
+static float bulletHitRadius(int weaponID)
+{
+	switch (weaponID)
+	{
+		case WEAPON_SMG:
+			return gameVar.sv_smgHitRadius;
+		case WEAPON_SHOTGUN:
+			return gameVar.sv_shottyHitRadius;
+		case WEAPON_SNIPER:
+			return gameVar.sv_sniperHitRadius;
+		case WEAPON_CHAIN_GUN:
+			return gameVar.sv_cgHitRadius;
+		default:
+			return gameVar.sv_dmgHitRadius;
+	}
+}
+
 void Game::shootSV(int playerID, int nuzzleID, float imp, CVector3f p1, CVector3f p2)
 {
 	Player* player = players[playerID];
@@ -1466,7 +1484,7 @@ void Game::shootSV(int playerID, int nuzzleID, float imp, CVector3f p1, CVector3
 					if (players[i]->status == PLAYER_STATUS_ALIVE && (mode().canHurt(player->teamID, players[i]->teamID) || gameVar.sv_friendlyFire || gameVar.sv_reflectedDamage))
 					{
 						// Ray to sphere test
-						if (segmentToSphere(p1, p3, players[i]->currentCF.position, (player->weapon->weaponID == WEAPON_FLAME_THROWER)?.50f:.25f))
+						if (segmentToSphere(p1, p3, players[i]->currentCF.position, (player->weapon->weaponID == WEAPON_FLAME_THROWER) ? .50f : gameVar.sv_photonHitRadius))
 						{
 							isCollision = true;
 							hitPlayer = players[i];
@@ -1512,7 +1530,7 @@ void Game::shootSV(int playerID, int nuzzleID, float imp, CVector3f p1, CVector3
 					if (players[i]->status == PLAYER_STATUS_ALIVE)
 					{
 						// Ray to sphere test
-						if (segmentToSphere(p1, p2, players[i]->currentCF.position, .25f))
+						if (segmentToSphere(p1, p2, players[i]->currentCF.position, bulletHitRadius(player->weapon->weaponID)))
 						{
 							isCollision = true;
 							hitPlayer = players[i];

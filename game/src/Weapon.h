@@ -114,6 +114,7 @@ public:
 
 	// À quel nuzzle on est rendu à tirer
 	int firingNuzzle;
+	int barrel = 0; // the dual machine gun's last fired barrel (ROBO-413), whatever the model's markers
 #endif
 	
 	// Le fire delay

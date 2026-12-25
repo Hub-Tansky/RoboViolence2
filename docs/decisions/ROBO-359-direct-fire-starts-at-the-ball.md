@@ -1,6 +1,6 @@
 # ROBO-359: Direct fire starts at the ball, not at the weapon model's muzzle
 
-- Status: Accepted
+- Status: Accepted, amended by [ROBO-413](ROBO-413-narrower-hits-and-side-barrels.md) (dual machine gun)
 - Date: 2026-12-19
 - Affects: `game/src/ShotRay.h`, `Weapon::shoot`, `Game::shoot`, remote shot effects in `ClientRecv.cpp`; ROBO-359
 

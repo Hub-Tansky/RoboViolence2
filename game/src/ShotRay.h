@@ -38,6 +38,16 @@ namespace shotray
 		return r;
 	}
 
+	// The dual machine gun fires from its barrels in turn (ROBO-413): barrel 0 is `side` map units right of the aim line
+	// (sv_dualShotSide), barrel 1 as far left. The direction stays the same, so the two lines of fire are parallel.
+	inline Ray fromBarrel(Ray r, int barrel, float side)
+	{
+		const float s = barrel == 0 ? side : -side;
+		r.origin[0] += r.dir[1] * s;
+		r.origin[1] -= r.dir[0] * s;
+		return r;
+	}
+
 	// net_clsv_player_shoot carries origin and direction in hundredths (Game::shoot); Game::shootSV divides by 100
 	inline void encode(const Ray& r, int16_t p1[3], int16_t p2[3])
 	{
