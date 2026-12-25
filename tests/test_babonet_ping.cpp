@@ -35,8 +35,10 @@ static int serve()
 		bool isNew = false;
 		bb_peerUpdate(1.0f / FPS, isNew);
 		INT4 from;
-		int typeID;
-		while (bb_peerReceive(&from, &typeID)) {}
+		int typeID, size;
+		while (bb_peerReceive(&from, &typeID, &size))
+		{
+		}
 		std::this_thread::sleep_for(FRAME);
 	}
 	return 0;

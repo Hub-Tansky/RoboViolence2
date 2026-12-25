@@ -1,0 +1,242 @@
+// The UDP side of babonet takes only packets that fit their datagram and their type (ROBO-407), and holds no more
+// confirmations than it has room for (ROBO-409). A plain UDP socket plays the remote peer. A packet on the wire:
+// interface (1 byte), ID (4), type (2), size (2), data. The sanitizer build checks the memory accesses.
+#include "baboNet.h"
+
+#ifdef _WIN32
+#	include <winsock2.h>
+#else
+#	include <arpa/inet.h>
+#	include <fcntl.h>
+#	include <netinet/in.h>
+#	include <sys/socket.h>
+#endif
+
+#include <chrono>
+#include <cstdio>
+#include <cstring>
+#include <set>
+#include <string>
+#include <thread>
+
+static const unsigned short PORT = 10211;
+static const char SYSTEM = 0, USER = 1; // INTERFACE_* in engine/babonet/src/cUDPpacket.h
+static const unsigned short ACK = 0, PEER = 1, DEMAND = 2, CONFIRM = 3; // TYPE_*, same file
+static const size_t HEADER = 9;
+
+static int failures = 0;
+
+static void check(bool ok, const char* what)
+{
+	if (ok)
+		return;
+	std::printf("FAIL: %s\n", what);
+	++failures;
+}
+
+static std::string packet(char interfaceID, UINT4 id, unsigned short type, unsigned short size, const std::string& data)
+{
+	std::string p(1, interfaceID);
+	p.append((const char*)&id, 4).append((const char*)&type, 2).append((const char*)&size, 2);
+	return p + data;
+}
+
+static std::string packet(char interfaceID, UINT4 id, unsigned short type, const std::string& data)
+{
+	return packet(interfaceID, id, type, (unsigned short)data.size(), data);
+}
+
+// One remote peer: a new local port, so babonet sees a new address. The socket stays open until the test ends: the system
+// could give a closed one's port to a later Remote, which babonet would take for the old peer
+struct Remote
+{
+	int fd = (int)socket(AF_INET, SOCK_DGRAM, 0);
+	std::set<UINT4> acked;
+	int userPackets = 0;
+	size_t largest = 0;
+
+	Remote()
+	{
+#ifdef _WIN32
+		u_long on = 1;
+		ioctlsocket(fd, FIONBIO, &on);
+#else
+		fcntl(fd, F_SETFL, O_NONBLOCK);
+#endif
+	}
+
+	void send(const std::string& datagram)
+	{
+		sockaddr_in to;
+		std::memset(&to, 0, sizeof(to));
+		to.sin_family = AF_INET;
+		to.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+		to.sin_port = htons(PORT);
+		sendto(fd, datagram.data(), (int)datagram.size(), 0, (sockaddr*)&to, sizeof(to));
+	}
+
+	// Reads what babonet sent back
+	void receive()
+	{
+		char buf[4096];
+		int n;
+		while ((n = (int)recv(fd, buf, sizeof(buf), 0)) > 0)
+		{
+			if ((size_t)n > largest)
+				largest = n;
+			for (size_t at = 0; at + HEADER <= (size_t)n;)
+			{
+				unsigned short type, size;
+				std::memcpy(&type, buf + at + 5, 2);
+				std::memcpy(&size, buf + at + 7, 2);
+				if (buf[at] == USER)
+					++userPackets;
+				for (size_t i = 0; buf[at] == SYSTEM && type == ACK && i + 4 <= size; i += 4)
+				{
+					UINT4 id;
+					std::memcpy(&id, buf + at + HEADER + i, 4);
+					acked.insert(id);
+				}
+				at += HEADER + size;
+			}
+		}
+	}
+};
+
+struct Received
+{
+	int packets = 0;
+	int lastType = -1;
+	int lastSize = -1;
+	std::string lastData;
+	int newPeer = 0;
+};
+
+static void frame(Remote& remote, Received& got)
+{
+	std::this_thread::sleep_for(std::chrono::milliseconds(5));
+	bool isNew = false;
+	int id = bb_peerUpdate(0.2f, isNew);
+	if (id > 0 && isNew)
+		got.newPeer = id;
+	INT4 from;
+	while (char* data = bb_peerReceive(&from, &got.lastType, &got.lastSize))
+	{
+		++got.packets;
+		got.lastData.assign(got.lastSize ? data : "", got.lastSize);
+	}
+	remote.receive();
+}
+
+// Updates babonet until done(got) holds, at most 10 s
+template <typename Done>
+static Received runUntil(Remote& remote, Done done)
+{
+	Received got;
+	const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+	while (!done(got) && std::chrono::steady_clock::now() < deadline)
+		frame(remote, got);
+	return got;
+}
+
+static Received runUntilPackets(Remote& remote, int packets)
+{
+	return runUntil(remote, [packets](const Received& got)
+					{ return got.packets >= packets; });
+}
+
+// The datagram brings no packet and babonet still serves the same peer
+static void dropped(const char* what, const std::string& datagram)
+{
+	Remote remote;
+	remote.send(datagram);
+	Received got;
+	for (int i = 0; i < 5; ++i)
+		frame(remote, got); // nothing to wait for: nothing may arrive
+	check(got.packets == 0, what);
+
+	Remote next;
+	next.send(packet(USER, 1, 50, "hello"));
+	got = runUntilPackets(next, 1);
+	check(got.packets == 1 && got.lastData == "hello", what);
+}
+
+int main()
+{
+	bb_init();
+	bb_peerBindPort(PORT);
+
+	{
+		Remote remote;
+		remote.send(packet(USER, 1, 7, "first") + packet(USER, 2, 8, "") + packet(USER, 3, 9, "third"));
+		Received got = runUntilPackets(remote, 3);
+		check(got.packets == 3 && got.lastType == 9 && got.lastSize == 5 && got.lastData == "third", "three packets in one datagram");
+		remote.send(packet(USER, 4, 8, ""));
+		got = runUntilPackets(remote, 1);
+		check(got.packets == 1 && got.lastType == 8 && got.lastSize == 0, "a packet without data has size 0");
+	}
+
+	dropped("size larger than the datagram", packet(USER, 1, 7, 60000, "abc"));
+	dropped("size one byte larger than the datagram", packet(USER, 1, 7, 4, "abc"));
+	for (size_t n = 1; n < HEADER; ++n)
+		dropped("header cut short", packet(USER, 1, 7, "").substr(0, n));
+	{
+		Remote remote;
+		remote.send(packet(USER, 1, 7, "whole") + packet(USER, 2, 7, 100, "cut"));
+		Received got = runUntilPackets(remote, 1);
+		check(got.packets == 1 && got.lastData == "whole", "only the whole packet of a datagram arrives");
+	}
+
+	for (size_t n = 0; n < 8; ++n)
+		dropped("acks", packet(SYSTEM, 1, ACK, std::string(n, '\1')));
+	for (size_t n = 0; n < 4; ++n)
+	{
+		dropped("short confirm", packet(SYSTEM, 1, CONFIRM, std::string(n, '\1')));
+		dropped("short demand", packet(SYSTEM, 1, DEMAND, std::string(n, '\1')));
+	}
+	for (size_t n : {size_t(0), size_t(1), size_t(16), size_t(17)})
+		dropped("short peer address", packet(SYSTEM, 1, PEER, std::string(n, '1')));
+	dropped("peer address without its end", packet(SYSTEM, 1, PEER, std::string(18, '1')));
+
+	{
+		Remote remote; // more packets in one update than a peer has room for confirmations
+		std::string datagram;
+		for (UINT4 id = 1; id <= 110; ++id)
+			datagram += packet(USER, id, 7, "");
+		remote.send(datagram);
+		Received got = runUntilPackets(remote, 110);
+		check(got.packets == 110, "110 packets in one datagram all arrive");
+		runUntil(remote, [&](const Received&)
+				 { return remote.acked.size() >= 100; });
+		remote.send(datagram.substr(100 * HEADER)); // the sender repeats what was not confirmed
+		runUntil(remote, [&](const Received&)
+				 { return remote.acked.size() >= 110; });
+		check(remote.acked.size() == 110, "every packet is confirmed in the end");
+	}
+	{
+		Remote remote; // outgoing packets and a full set of confirmations in the same update
+		remote.send(packet(USER, 1, 7, ""));
+		int peer = runUntil(remote, [&](const Received& got)
+							{ return got.newPeer > 0 && remote.acked.size() == 1; })
+					   .newPeer;
+		check(peer > 0, "a new peer is reported");
+		std::string data(390, 'x');
+		bb_peerSend(peer, &data[0], 7, 390);
+		bb_peerSend(peer, &data[0], 7, 300);
+		std::string datagram;
+		for (UINT4 id = 2; id <= 101; ++id)
+			datagram += packet(USER, id, 7, "");
+		remote.send(datagram);
+		runUntil(remote, [&](const Received&)
+				 { return remote.userPackets >= 2 && remote.acked.size() >= 101; });
+		check(remote.userPackets == 2, "both outgoing packets arrive");
+		check(remote.acked.size() == 101, "every confirmation arrives");
+		check(remote.largest <= 800, "no datagram is larger than the send buffer");
+	}
+
+	bb_peerShutdown();
+	if (failures)
+		return 1;
+	std::printf("ok: UDP packets are checked against their datagram and type\n");
+	return 0;
+}

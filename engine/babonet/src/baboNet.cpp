@@ -1023,8 +1023,7 @@ int	bb_peerSend(INT4 peerID,char *data,int typeID,int dataSize,bool safe)
 	return 0;
 }
 
-
-char* bb_peerReceive(INT4 *fromPeerID,int *typeID)
+char* bb_peerReceive(INT4* fromPeerID, int* typeID, int* dataSize)
 {
 
 	//on va checker si on a recu de quoi du broadcast
@@ -1036,6 +1035,7 @@ char* bb_peerReceive(INT4 *fromPeerID,int *typeID)
 		{
 			*fromPeerID =	-1;
 			*typeID		=	p->TypeID;
+			*dataSize = p->Size;
 
 			return p->Size ? p->Data : (char*)1;
 		}
@@ -1053,6 +1053,7 @@ char* bb_peerReceive(INT4 *fromPeerID,int *typeID)
 		{
 			*fromPeerID =	Peer->ID;
 			*typeID		=	p->TypeID;
+			*dataSize = p->Size;
 
 			return p->Size ? p->Data : (char*)1;
 		}

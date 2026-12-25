@@ -92,7 +92,10 @@ int bb_peerUpdate(float, bool & isNew) { isNew = false; return 0; }
 int bb_peerBindPort(unsigned short) { return 0; }
 int bb_peerSend(INT4, char *, int, int, bool) { return 1; }
 int bb_peerSend(char *, unsigned short, char *, int, int, bool) { return 1; }
-char * bb_peerReceive(INT4 *, int *) { return 0; }
+char* bb_peerReceive(INT4*, int*, int*)
+{
+	return 0;
+}
 int bb_peerGetIPport(UINT4, char *, unsigned short *) { return 1; }
 int bb_peerDelete(UINT4, bool) { return 0; }
 int bb_peerShutdown() { return 0; }

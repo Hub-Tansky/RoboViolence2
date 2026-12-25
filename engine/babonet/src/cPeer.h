@@ -58,7 +58,8 @@ public:
     
 	
 	int				nbAcks;					//garde le nombre de ack a envoyer
-	UINT4	AcksToSend[100];		//array des acks a envoyer
+	static const int MAX_ACKS = 100;
+	UINT4 AcksToSend[MAX_ACKS]; //array des acks a envoyer
 
 	UINT4	LastPacketID;			//garde le dernier ID de packet
 	UINT4	PendingID;				//le ID du prochain packet attendu
