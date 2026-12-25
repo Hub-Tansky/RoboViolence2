@@ -24,6 +24,7 @@
 #include <exception>
 #include <iostream>
 #include <cstdlib>
+#include <ctime>
 #include <cstring>
 #include "CMaster.h"
 #include "Paths.h"
@@ -589,6 +590,7 @@ int main(int argc, char* argv[])
 
 	// On initialise quelque cossin important avant tout
 	dkcInit(30); // 30 frame par seconde
+	srand((unsigned int)time(0)); // Game::createMap doesn't (ROBO-338)
 
 	// The window is created at the requested pixel size on every platform (SDL3 has no title-bar offset to compensate)
 	if (!dkwInit(gameVar.r_resolution[0], gameVar.r_resolution[1], gameVar.r_bitdepth, gameVar.lang_gameName.s, &mainLoopInterface, gameVar.r_fullScreen, gameVar.r_refreshRate))

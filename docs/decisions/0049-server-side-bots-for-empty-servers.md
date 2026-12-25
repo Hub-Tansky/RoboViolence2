@@ -1,6 +1,6 @@
 # 0049: Server-side bots fill empty servers to a target population
 
-- Status: Accepted
+- Status: Accepted (amended by [ROBO-338](ROBO-338-bots-are-never-pushed-to-a-stop.md))
 - Date: 2026-11-10
 - Affects: ROBO-123, `game/src/Bot.*`, `game/src/BotRoster.*`, `game/src/Server.cpp`, `game/src/Game.cpp`, `game/src/CMaster.cpp`, `game/src/AdminApi.cpp`, `tools/staging/deploy.sh`, `packaging/docker/compose.example.yml`
 

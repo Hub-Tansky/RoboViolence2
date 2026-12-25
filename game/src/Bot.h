@@ -63,6 +63,7 @@ namespace bots
 		float navWaypointCommit = 0.75f;
 		float separationRadius = 0.9f;
 		float separationWeight = 1.35f;
+		float separationShare = 0.3f; // others bend a bot's way by at most this much of its step (1 can stop it, ROBO-338)
 		float defendPressureRange = 6.8f;
 		float carrierDirectCapture = 3.5f;
 		float carrierRouteHysteresis = 1.5f; // a carrier changes its route only for one this much shorter or safer
