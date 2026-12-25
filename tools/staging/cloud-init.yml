@@ -5,7 +5,7 @@
 # published ports itself.
 # No secrets here: the admin password is generated on the host by rv2-staging-setup (run once after DNS works).
 package_update: true
-packages: [docker.io, docker-compose-v2, curl, jq]
+packages: 5
 runcmd:
   - usermod -aG docker ubuntu
   - systemctl enable --now docker
