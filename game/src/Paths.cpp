@@ -354,6 +354,21 @@ namespace bv2
 		return p.generic_string();
 	}
 
+	std::string saveScreenshot(const std::string& osFolder, const std::string& name,
+							   const std::function<bool(const std::string&)>& write)
+	{
+		if (!osFolder.empty() && getEnv("BV2_PREF_DIR").empty())
+		{
+			const fs::path path = fs::path(osFolder) / "RoboViolence" / name;
+			std::error_code ec;
+			fs::create_directories(path.parent_path(), ec);
+			if (write(path.generic_string()))
+				return path.generic_string();
+		}
+		const std::string path = userFile("screenshots/" + name);
+		return write(path) ? path : std::string();
+	}
+
 	bool isMapName(const std::string & name)
 	{
 		if (name.empty() || name.size() > 15 || name.front() == ' ' || name.back() == ' ')

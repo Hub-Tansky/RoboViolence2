@@ -729,6 +729,7 @@ int main(int argc, char* argv[])
 	dkwMainLoop();
 	if (autotest) printf("%s\n", autotest->report().c_str()); // the loop ended before the script did
 	bv2::artDownloadStop();
+	FinishScreenGrab();
 
 	// On efface la scene
 	delete scene;

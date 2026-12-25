@@ -28,6 +28,7 @@
 #include "CVector.h"
 
 #include <stddef.h>
+#include <string>
 
 /// Implemented by the application: paint() runs one cycle (updates plus a render), textWrite() receives
 /// typed characters as font bytes (FontCodes.h; letters without a glyph are dropped) plus 8, 9, 13 for backspace, tab, enter.
@@ -49,6 +50,14 @@ int				dkwInit(int width, int height, int colorDepth, char *title, CMainLoopInte
 /// no icon of its own. Returns false and sets dkwGetLastError only if the PNG doesn't decode; a window system that
 /// doesn't take window icons (some Wayland compositors) is not an error.
 bool			dkwSetWindowIcon(const unsigned char *png, size_t size);
+
+/// Writes top-down 8-bit RGB rows as a PNG file. Returns false when it can't be written. Any thread may
+/// call it, so it doesn't set dkwGetLastError.
+bool dkwSavePng(const char* path, int width, int height, const unsigned char* rgb);
+
+/// The user's screenshots folder with a trailing separator: the OS's own (Windows) or Screenshots/ in the pictures
+/// folder. It may not exist yet. Empty when the OS names neither.
+std::string dkwScreenshotsFolder();
 
 /// Asks the main loop to end.
 void			dkwForceQuit();

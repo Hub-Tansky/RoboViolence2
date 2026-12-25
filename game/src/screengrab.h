@@ -21,11 +21,14 @@
 
 #include <string>
 
-bool SaveStatsAuto();
+// P and L keys: the next frame as RoboViolence_<local time>.png, L also the match stats as .txt (bv2::saveScreenshot, ROBO-398)
 void SaveScreenGrabAuto();
+void SaveStatsAuto();
 // Every screenshot is the next frame, read from the back buffer before it is shown (main.cpp calls SaveRequestedScreenGrab before the swap)
-// texts: also save the frame's kit texts to <filename without .bmp>.texts.tsv (ui::kit text trace, ROBO-318)
+// texts: also save the frame's kit texts to <filename without .png>.texts.tsv (ui::kit text trace, ROBO-318)
 void RequestScreenGrab(const std::string& filename, bool texts = false);
 void SaveRequestedScreenGrab();
+// Waits for the P or L key grab that a worker is still writing; call before the console goes
+void FinishScreenGrab();
 
 #endif

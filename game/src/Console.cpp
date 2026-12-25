@@ -1090,7 +1090,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 		if (scene->client->game->forceStats)
 			scene->client->showMenu = false;
 	};
-	// Saves the next frame to <pref dir>/screenshots/<name>.bmp (tests/screenshots.py goldens)
+	// Saves the next frame to <pref dir>/screenshots/<name>.png (tests/screenshots.py goldens)
 	commands["screenshot"] = [&]
 	{
 		std::string name = tokenize.s;
@@ -1099,7 +1099,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			add("\x9> usage: screenshot <name> (letters, digits, - and _)");
 			return;
 		}
-		RequestScreenGrab(bv2::userFile("screenshots/" + name + ".bmp"), true);
+		RequestScreenGrab(bv2::userFile("screenshots/" + name + ".png"), true);
 	};
 #endif
 	// Pour hoster une game

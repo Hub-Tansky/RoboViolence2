@@ -24,20 +24,6 @@ CHANNEL_TOLERANCE = 24  # per channel, 0-255: absorbs rasterizer rounding
 MAX_CHANGED = 0.005  # fraction of pixels
 
 
-def read_bmp(path):
-    """(width, height, rows of RGB bytes, top row first) from the client's bottom-up 32 bpp BGRA BMP"""
-    data = open(path, "rb").read()
-    offset, = struct.unpack_from("<I", data, 10)
-    width, height = struct.unpack_from("<ii", data, 18)
-    rows = []
-    for y in range(height - 1, -1, -1):
-        bgra = data[offset + y * width * 4:offset + (y + 1) * width * 4]
-        rgb = bytearray(width * 3)
-        rgb[0::3], rgb[1::3], rgb[2::3] = bgra[2::4], bgra[1::4], bgra[0::4]
-        rows.append(bytes(rgb))
-    return width, height, rows
-
-
 def write_png(path, width, height, rows):
     """8-bit RGB PNG, filter 0 on every row"""
     def chunk(kind, body):
@@ -48,20 +34,48 @@ def write_png(path, width, height, rows):
         f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", pixels) + chunk(b"IEND", b""))
 
 
+def unfilter(kind, line, prior, bpp):
+    """Undoes a PNG row filter (0 none, 1 sub, 2 up, 3 average, 4 Paeth) in place; prior is the row above"""
+    if kind == 2:
+        line[:] = bytes((x + b) & 255 for x, b in zip(line, prior))
+    elif kind:
+        for i, b in enumerate(prior):
+            a, c = (line[i - bpp], prior[i - bpp]) if i >= bpp else (0, 0)
+            if kind == 1:
+                predicted = a
+            elif kind == 3:
+                predicted = (a + b) // 2
+            else:
+                pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
+                predicted = a if pa <= pb and pa <= pc else b if pb <= pc else c
+            line[i] = (line[i] + predicted) & 255
+
+
 def read_png(path):
-    """Reads what write_png writes (8-bit RGB, filter 0)"""
+    """(width, height, rows of RGB bytes, top row first) of an 8-bit PNG: the goldens (RGB) and the client's screenshots (SDL
+    writes RGBA; the alpha is dropped)"""
     data = open(path, "rb").read()
     pos, idat = 8, b""
     while pos < len(data):
         length, = struct.unpack_from(">I", data, pos)
         kind, body = data[pos + 4:pos + 8], data[pos + 8:pos + 8 + length]
         if kind == b"IHDR":
-            width, height = struct.unpack_from(">II", body)
+            width, height, depth, color = struct.unpack_from(">IIBB", body)
+            if depth != 8 or color not in (2, 6):
+                raise ValueError(f"{path}: not 8-bit RGB or RGBA")
+            bpp = 3 if color == 2 else 4
         elif kind == b"IDAT":
             idat += body
         pos += length + 12
-    raw, stride = zlib.decompress(idat), width * 3 + 1
-    return width, height, [raw[y * stride + 1:(y + 1) * stride] for y in range(height)]
+    raw, stride, rows, prior = zlib.decompress(idat), width * bpp + 1, [], bytes(width * bpp)
+    for y in range(height):
+        line = bytearray(raw[y * stride + 1:(y + 1) * stride])
+        unfilter(raw[y * stride], line, prior, bpp)
+        prior = bytes(line)
+        rgb = bytearray(width * 3)
+        rgb[0::3], rgb[1::3], rgb[2::3] = line[0::bpp], line[1::bpp], line[2::bpp]
+        rows.append(bytes(rgb))
+    return width, height, rows
 
 
 def compare(actual, golden):
@@ -98,7 +112,7 @@ def main():
         with open(script, "w") as f:
             f.write(open(os.path.join(here, "golden", name + ".txt")).read().replace("{tests}", here))
     returncode, out = run_client(exe, pref, script, "r_showStats false\n" + extra, own_xvfb=True)  # no FPS counter
-    shot = os.path.join(pref, "screenshots", name + ".bmp")
+    shot = os.path.join(pref, "screenshots", name + ".png")
     if returncode != 0 or not os.path.exists(shot):
         print(out[-4000:])
         print(f"FAIL: exit code {returncode}, screenshot {'saved' if os.path.exists(shot) else 'missing'}")
@@ -110,7 +124,7 @@ def main():
             r[0] == "Quit" and int(r[1]) > 0 for r in rows)):
         print(f"FAIL: {texts} missing, malformed, or (main-menu) without the boxed Quit tab")
         return 1
-    actual = read_bmp(shot)
+    actual = read_png(shot)
     if os.environ.get("RV2_TEST_ART_PACK") and name.startswith("art-pack-"):  # the real pack (ROBO-315): no golden
         write_png(os.path.join(scratch, name + "-real.png"), *actual)
         missing = art_pack_fixture.missing_assets(out)

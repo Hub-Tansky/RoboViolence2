@@ -130,7 +130,7 @@ def screen_config(extra, language=None):
 def shoot(exe, pref, script, config, name):
     """(exit code, log, screenshot path or None) of one screen, run twice when the first run saved no picture"""
     from autotest_client import run_client
-    shot = os.path.join(pref, "screenshots", name + ".bmp")
+    shot = os.path.join(pref, "screenshots", name + ".png")
     for _ in range(2):
         code, log = run_client(exe, pref, script, config, own_xvfb=True)
         if code != 0:
@@ -141,7 +141,7 @@ def shoot(exe, pref, script, config, name):
 
 
 def run_screens(exe, out, language=None, art_pack=None):
-    from screenshots import read_bmp, write_png
+    from screenshots import read_png, write_png
     if art_pack:  # stacked over the base pack, as the art-pack-* goldens do (ADR 0069)
         os.environ["BV2_DATA_DIR"] = os.path.abspath(art_pack)
     traces = {}
@@ -156,7 +156,7 @@ def run_screens(exe, out, language=None, art_pack=None):
             print(log[-2000:])
             print(f"FAIL: {name}: exit code {code}")
             return None
-        write_png(os.path.join(out, "screens", name + ".png"), *read_bmp(shot))
+        write_png(os.path.join(out, "screens", name + ".png"), *read_png(shot))
         traces[name] = read_trace(shot[:-4] + ".texts.tsv")
     return traces
 

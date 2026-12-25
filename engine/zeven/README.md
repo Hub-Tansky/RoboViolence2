@@ -8,7 +8,7 @@ Engine utilities behind small C APIs with a `dk` prefix.
 | `dksvar`, `CSystemVariable` | config variable registry (`sv_*`, `cl_*`), `set` command | `zeven_core` |
 | `CString`, `CVector`, `CMatrix` | string and math types shared by the whole project | `zeven_core` |
 | `dkt_console.cpp` | no-op `dkt` for the headless server | `zeven_console` |
-| `dkw` | SDL3 window, GL 2.1 compatibility context host, event pump, window icon, visibility and focus, screen saver | `zeven_client` |
+| `dkw` | SDL3 window, GL 2.1 compatibility context host, event pump, window icon, PNG screenshots and their folder, visibility and focus, screen saver | `zeven_client` |
 | `dki` | keyboard (`DIK_*` IDs, `dikeys.h`), mouse and gamepad state | `zeven_client` |
 | `dkgl`, `dkt`, `dkf`/`CFont`, `dkp`/`CParticle` | GL state, textures (TGA, PNG; decoding in `dkt_image`), fonts (`babo.tga` atlas, or a `.ttf` baked by `dkf_ttf`, narrowed to `babo.tga` widths or at natural width with ascent and em metrics; glyph bytes in `FontCodes.h`), particles | `zeven_client` |
 | `dks` | miniaudio effects and music | `zeven_client` |

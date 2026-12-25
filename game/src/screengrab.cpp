@@ -20,10 +20,14 @@
 #include "screengrab.h"
 #	include "UiKit.h"
 #	include "Paths.h"
+#	include <algorithm>
+#	include <chrono>
+#	include <future>
 #	include <string>
 #	include <vector>
 #	include "Zeven.h"
 #	include "GameVar.h"
+#	include "Console.h"
 #	include "Game.h"
 #	include "Player.h"
 #	include "Scene.h"
@@ -33,69 +37,34 @@
 
 extern Scene* scene;
 
-// Writes a bottom-up 32 bpp BMP (BITMAPFILEHEADER + BITMAPINFOHEADER, little endian) with plain stdio.
-static void put16(FILE * f, unsigned int v) { fputc(v & 255, f); fputc((v >> 8) & 255, f); }
-static void put32(FILE * f, unsigned int v) { put16(f, v & 0xFFFF); put16(f, v >> 16); }
-
-void SaveBitmapToFile( const unsigned char* pBitmapBits, int lWidth, int lHeight, int wBitsPerPixel, const char* lpszFileName )
+// Reads the back buffer (call after rendering, before the swap) as top-down RGB rows
+static std::vector<unsigned char> readFrame(int width, int height)
 {
-	const unsigned int headers = 14 + 40;
-	const unsigned int imageSize = (unsigned int)(lWidth * lHeight * (wBitsPerPixel / 8));
-
-	FILE * f = fopen(lpszFileName, "wb");
-	if (!f)
-		return;
-
-	// BITMAPFILEHEADER
-	put16(f, 0x4D42); // "BM"
-	put32(f, headers + imageSize);
-	put32(f, 0);
-	put32(f, headers); // offset to the pixels
-	// BITMAPINFOHEADER
-	put32(f, 40);
-	put32(f, (unsigned int)lWidth);
-	put32(f, (unsigned int)lHeight);
-	put16(f, 1); // planes
-	put16(f, (unsigned int)wBitsPerPixel);
-	put32(f, 0); // BI_RGB
-	put32(f, imageSize);
-	put32(f, 0);
-	put32(f, 0);
-	put32(f, 0);
-	put32(f, 0);
-
-	fwrite(pBitmapBits, 1, imageSize, f);
-	fclose(f);
+	const size_t stride = (size_t)width * 3;
+	std::vector<unsigned char> pixels(stride * height);
+	glReadBuffer(GL_BACK);
+	glPixelStorei(GL_PACK_ALIGNMENT, 1);
+	glReadPixels(0, 0, width, height, GL_RGB, GL_UNSIGNED_BYTE, pixels.data());
+	glPixelStorei(GL_PACK_ALIGNMENT, 4);
+	for (int y = 0; y < height / 2; ++y) // OpenGL rows start at the bottom
+		std::swap_ranges(pixels.begin() + y * stride, pixels.begin() + (y + 1) * stride, pixels.end() - (y + 1) * stride);
+	return pixels;
 }
 
-// Reads the back buffer: call after rendering, before the swap
-static void SaveScreenGrab(const char* filename)
-{
-	// get some info about the screen size
-   CVector2i res = dkwGetResolution();
-   
-   int sw           =  res.x();
-	int sh           =  res.y();
-   int bitdepth     =  32;
-   GLenum   format  =  GL_BGRA_EXT;
-   int bpp          =  4;
-	//int bitdepth     =  gameVar.r_bitdepth;
-	//GLenum   format  =  (bitdepth==32) ? GL_BGRA_EXT : GL_BGR_EXT;
-   //int bpp          =  (bitdepth==32) ? 4 : 3;
-
-   std::vector<unsigned char> pdata((size_t)sw * sh * bpp);
-   glReadBuffer(GL_BACK);
-   glReadPixels(0, 0, sw, sh, format, GL_UNSIGNED_BYTE, pdata.data());
-   SaveBitmapToFile(pdata.data(), sw, sh, bitdepth, filename);
-}
-
-// The next frame's path for SaveRequestedScreenGrab (P and L keys, screenshot console command)
+// The next frame's file for SaveRequestedScreenGrab: the screenshot console command's path, or, with requestedByKey
+// (P and L keys), a name without extension for bv2::saveScreenshot
 static std::string requestedGrab;
+static bool requestedByKey = false;
 static bool requestedTexts = false;
+
+// The P or L key grab a worker is writing: compressing a 1080p frame takes about half a second
+static std::future<std::string> savingGrab; // the path saved, "" when it failed
+static std::string savingName;
 
 void RequestScreenGrab(const std::string& filename, bool texts)
 {
 	requestedGrab = filename;
+	requestedByKey = false;
 	requestedTexts = texts;
 	if (texts)
 		ui::kit::startTextTrace();
@@ -103,37 +72,9 @@ void RequestScreenGrab(const std::string& filename, bool texts)
 		ui::kit::takeTextTrace(); // a P/L grab after a screenshot command in the same frame ends that trace
 }
 
-void SaveRequestedScreenGrab()
+static bool saveStats(const std::string& file)
 {
-	if (requestedGrab.empty())
-		return;
-	SaveScreenGrab(requestedGrab.c_str());
-	if (requestedTexts)
-	{
-		const std::string lines = ui::kit::takeTextTrace();
-		const std::string path = requestedGrab.substr(0, requestedGrab.size() - 4) + ".texts.tsv";
-		if (FILE* f = fopen(path.c_str(), "w"))
-		{
-			fwrite(lines.data(), 1, lines.size(), f);
-			fclose(f);
-		}
-	}
-	requestedGrab.clear();
-}
-
-void SaveScreenGrabAuto()
-{
-   RequestScreenGrab(bv2::userFile("screenshots/SS_" + std::to_string((long long)::time(nullptr)) + ".bmp"));
-}
-
-bool SaveStatsAuto()
-{
-	char path[512];
-	time_t time;
-	::time(&time);
-	RequestScreenGrab(bv2::userFile("screenshots/SS_" + std::to_string((long long)time) + ".bmp"));
-	snprintf(path, sizeof(path), "%s", bv2::userFile("screenshots/SS_" + std::to_string((long long)time) + ".txt").c_str());
-
+	const char* path = file.c_str();
 	FILE* pFile;
 	pFile = fopen(path, "w");
 	if (pFile != NULL)
@@ -174,7 +115,72 @@ bool SaveStatsAuto()
 		fclose(pFile);
 	}
 
-	return true;
+	return pFile != NULL;
+}
+
+static void reportSaved(const std::string& path, const std::string& wanted)
+{
+	console->add(CString((path.empty() ? "\x4> could not save " + wanted : "\x9> saved " + path).c_str()));
+}
+
+void FinishScreenGrab()
+{
+	if (savingGrab.valid())
+		reportSaved(savingGrab.get(), savingName);
+}
+
+void SaveRequestedScreenGrab()
+{
+	if (savingGrab.valid() && savingGrab.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
+		FinishScreenGrab();
+	if (requestedGrab.empty())
+		return;
+	CVector2i res = dkwGetResolution();
+	const int width = res.x(), height = res.y();
+	const auto savePng = [width, height, frame = readFrame(width, height)](const std::string& path)
+	{ return dkwSavePng(path.c_str(), width, height, frame.data()); };
+	if (requestedByKey)
+	{
+		FinishScreenGrab();
+		savingName = requestedGrab + ".png";
+		savingGrab = std::async(std::launch::async, bv2::saveScreenshot, dkwScreenshotsFolder(), savingName, savePng);
+	}
+	else // at once: a script reads the file next
+		reportSaved(savePng(requestedGrab) ? requestedGrab : "", requestedGrab);
+	if (requestedTexts)
+	{
+		const std::string lines = ui::kit::takeTextTrace();
+		const std::string path = requestedGrab.substr(0, requestedGrab.size() - 4) + ".texts.tsv";
+		if (FILE* f = fopen(path.c_str(), "w"))
+		{
+			fwrite(lines.data(), 1, lines.size(), f);
+			fclose(f);
+		}
+	}
+	requestedGrab.clear();
+}
+
+// Requests the next frame under the local time; returns that name, without extension
+static std::string requestKeyGrab()
+{
+	char name[64] = "RoboViolence";
+	const time_t now = ::time(nullptr);
+	if (const tm* t = localtime(&now))
+		strftime(name, sizeof(name), "RoboViolence_%Y-%m-%d_%H-%M-%S", t);
+	RequestScreenGrab(name);
+	requestedByKey = true;
+	return name;
+}
+
+void SaveScreenGrabAuto()
+{
+	requestKeyGrab();
+}
+
+void SaveStatsAuto()
+{
+	const std::string file = requestKeyGrab() + ".txt";
+	reportSaved(bv2::saveScreenshot(dkwScreenshotsFolder(), file, saveStats), file);
 }
 
 #endif

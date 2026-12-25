@@ -23,7 +23,7 @@ import art_pack_fixture  # noqa: E402
 import flag_animation  # noqa: E402
 from autotest_client import client_command, start_xvfb  # noqa: E402
 from net_client import NetClient  # noqa: E402
-from screenshots import compare, read_bmp  # noqa: E402
+from screenshots import compare, read_png  # noqa: E402
 
 ADMIN_PASS = "e2e-admin-pass"
 ADMIN_PORT = 18080
@@ -294,8 +294,8 @@ def ctf_flag_animation(run):
             run.command(f"forceplayerspawn {slot.group(1)} 4.5 2.5")
             time.sleep(2)
         check(run.finished(client) == 0, f"{name}: client script passed")
-        shots = [os.path.join(run.dir, name, "screenshots", f"flag-{s}.bmp") for s in "ab"]
-        changed[name] = compare(*(read_bmp(s) for s in shots))[0]
+        shots = [os.path.join(run.dir, name, "screenshots", f"flag-{s}.png") for s in "ab"]
+        changed[name] = compare(*(read_png(s) for s in shots))[0]
     print(f"animated flag: {changed['animated']:.2%} of the frame changed in 0.3 s; still: {changed['still']:.2%}")
     check(changed["animated"] >= changed["still"] + 0.01, "the animated flag changes at least 1% more of the frame")
 

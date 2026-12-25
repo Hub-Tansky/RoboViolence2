@@ -19,6 +19,7 @@
 #ifndef BV2_PATHS_H
 #define BV2_PATHS_H
 
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -30,7 +31,7 @@ struct sqlite3;
 //                                              so the code's "main/..." paths keep working
 //   package content      <packageRoot>/main/...  launch scripts, languages, bv2.example.cfg; see contentFile() (ADR 0016);
 //                                              the game's own maps, see mapFileForRead() (ADR 0054)
-//   user data (writable) <prefDir>/...         roboviolence.cfg, roboviolence.db, banlist, console.log, screenshots,
+//   user data (writable) <prefDir>/...         roboviolence.cfg, roboviolence.db, banlist, console.log, screenshots (fallback),
 //                                              saved maps (ROBO-281: was BaboViolent2/bv2/)
 namespace bv2
 {
@@ -74,6 +75,12 @@ namespace bv2
 
 	// prefDir() + name, creating missing parent directories
 	std::string userFile(const std::string & name);
+
+	// Saves a P or L key screenshot (ROBO-398): calls write(path) for <osFolder>/RoboViolence/<name>, then, when that
+	// fails, osFolder is "" or BV2_PREF_DIR is set, for userFile("screenshots/" + name). Creates missing folders.
+	// Returns the path that was written, "" when none was.
+	std::string saveScreenshot(const std::string& osFolder, const std::string& name,
+							   const std::function<bool(const std::string&)>& write);
 
 	// A map name the editor may save, the Host tab lists and a client may request (Q-S6): 1 to 15 of A-Z a-z 0-9 _ - and
 	// inner spaces, and not a Windows device name (CON, PRN, AUX, NUL, COM1-9, LPT1-9, any case)
