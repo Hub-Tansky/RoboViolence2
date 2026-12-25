@@ -1,7 +1,7 @@
 # One map per look on the fixture art pack (ROBO-302, ROBO-259): each loads all 24 map pieces from its look folder, so a
 # piece missing from a look or a theme id aliased to the wrong folder fails here. Runs with run_autotest.py --art-pack.
 # Each look also logs its wall-top props (ROBO-296; the fixture pack has wall_props).
-# Theme ids: DM-LongDesert (Wasteland), Rig lava (Foundry), RuinDome snow (Winter Coming). No game map shows Scrap Deck
+# Theme ids: DM-LongDesert sand (Wasteland), Rig lava (Foundry), RuinDome snow (Winter Coming). No game map shows Scrap Deck
 # (ROBO-408), so a new map in the editor stands in for it: it starts on grass (Scrap Deck).
 expect-scene menu
 host DM-LongDesert
