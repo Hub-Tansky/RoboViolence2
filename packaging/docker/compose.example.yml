@@ -1,7 +1,7 @@
 # A master, three game servers (CTF on 3333, TDM on 3334, FFA on 3335) and a TLS proxy for their admin APIs on one host (built for the host: amd64 or arm64). Placeholder values only: real secrets come from an env file
 # outside the repository (docs/ops/runbook.md). Start from the repository root:
 #   docker compose -f packaging/docker/compose.example.yml --env-file ~/bv2-secrets.env up -d
-# BV2_IMAGE_TAG pins both images to one commit (default latest); the staging deploy agent sets it (tools/staging/).
+# BV2_IMAGE_TAG pins both images to one commit or release tag (default latest); the staging deploy agent sets it (tools/staging/).
 name: roboviolence2
 x-common: &common
   init: true # forwards stop signals: the servers install no handlers of their own
