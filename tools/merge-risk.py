@@ -15,7 +15,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Same pattern as GUARDS in tools/review.sh (tests/test_merge_risk.py checks they match).
-GUARDS = re.compile(r"^(tools/check-|tools/review\.sh$|tools/original-assets|\.githooks/|\.github/|\.gitleaks\.toml$|\.gitignore$|REVIEW\.md$)")
+GUARDS = re.compile(r"^(tools/check-|tools/review\.sh$|tools/lint-changed\.py$|tools/original-assets|\.githooks/|\.github/|\.gitleaks\.toml$|\.pre-commit-config\.yaml$|\.gitignore$|REVIEW\.md$)")
 PACKAGING = re.compile(r"^packaging/")
 GAME_VERSION = re.compile(r"^(?!\+\+\+ |--- )[+-].*\bGAME_VERSION_(SV|CL)\b", re.M)  # changed lines, not file headers
 GAME_CODE = re.compile(r"^(game|engine|masterserver|content)/")

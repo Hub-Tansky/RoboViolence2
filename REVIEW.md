@@ -18,7 +18,7 @@ Run `tools/review.sh` while working and before the PR is ready. CI runs it on ev
 | review record | a ready non-bot PR has no Allowed paths row, or its record breaks section 5 (`tools/check-review-record.py`) |
 | `--full` | configure, build (warnings are errors) or `ctest` fails |
 
-In a draft or bot PR without an Allowed paths row, changes to guard files (`tools/check-*`, `tools/review.sh`, `.githooks/`, `.github/`, `.gitleaks.toml`, `.gitignore`, this file) print a NOTE: the owner must approve them.
+In a draft or bot PR without an Allowed paths row, changes to guard files (`tools/check-*`, `tools/review.sh`, `tools/lint-changed.py`, `.githooks/`, `.github/`, `.gitleaks.toml`, `.pre-commit-config.yaml`, `.gitignore`, this file) print a NOTE: the owner must approve them.
 
 ## 2. Judged by the Standards axis
 
