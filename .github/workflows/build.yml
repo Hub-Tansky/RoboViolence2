@@ -49,17 +49,21 @@ jobs:
         run: cmake --preset ${{ matrix.preset }}
       - name: Build (keep going, so one run lists every failure)
         if: env.DOCS_ONLY != 'true'
-        run: cmake --build --preset ${{ matrix.preset }} -- -k 0
+        run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} tools/ci-build.py cmake --build --preset ${{ matrix.preset }} -- -k 0  # one retry on a locked file (ADR ROBO-061)
       - name: Test
         if: env.DOCS_ONLY != 'true'
         run: ctest --test-dir build/${{ matrix.preset }} --output-on-failure
       # The packages are Release: fullscreen by default, no debug C++ runtime.
-      - name: Configure, build and test Release
+      # One command per step: PowerShell only fails a step on its last command's exit code
+      - name: Configure Release
         if: env.DOCS_ONLY != 'true'
-        run: |
-          cmake --preset ${{ matrix.preset }}-release
-          cmake --build --preset ${{ matrix.preset }}-release -- -k 0
-          ctest --test-dir build/${{ matrix.preset }}-release --output-on-failure
+        run: cmake --preset ${{ matrix.preset }}-release
+      - name: Build Release
+        if: env.DOCS_ONLY != 'true'
+        run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} tools/ci-build.py cmake --build --preset ${{ matrix.preset }}-release -- -k 0
+      - name: Test Release
+        if: env.DOCS_ONLY != 'true'
+        run: ctest --test-dir build/${{ matrix.preset }}-release --output-on-failure
       # Failed test names and the end of each one's output on the run page, so nobody reads the whole log (ROBO-223)
       - name: Failed tests in the job summary
         if: failure()
