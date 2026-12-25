@@ -569,13 +569,13 @@ int cClient::ReceiveStream(int nbytes,char *buf)
 		if(WaitingForKey)
 		{
 			//key partial
-			if(nbytes-nread < KEY_SIZE)
+			if (nbytes - nread < bytesRemaining)
 			{
 				//partial key, lets take what we can
-				memcpy(lastKey,buf+nread,nbytes-nread);
+				memcpy(lastKey + (KEY_SIZE - bytesRemaining), buf + nread, nbytes - nread);
 
 				//let's check if what we partialy have is valid
-				int nb = nbytes-nread;
+				int nb = KEY_SIZE - bytesRemaining + nbytes - nread;
 				if(memcmp(lastKey, "RND1", nb > 4 ? 4 : nb ))
 				{
 					//rnd key is corrupted, potential hacking: the caller drops the client, as for a bad full key (ROBO-068)
@@ -636,11 +636,11 @@ int cClient::ReceiveStream(int nbytes,char *buf)
 		if(WaitingForHeader)
 		{
 			//on test si c un partial header ou complete
-			if(nbytes-nread < TCP_HEADER_SIZE)
+			if (nbytes - nread < bytesRemaining)
 			{
 				//header partiel
-				memcpy(&lastHeader[0],&buf[nread],nbytes-nread);
-                bytesRemaining = bytesRemaining - (unsigned short)(nbytes-nread);
+				memcpy(&lastHeader[TCP_HEADER_SIZE - bytesRemaining], &buf[nread], nbytes - nread);
+				bytesRemaining = bytesRemaining - (unsigned short)(nbytes - nread);
 				nread += nbytes-nread;
 				PartialHeader = true;
 
