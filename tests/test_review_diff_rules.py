@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""tools/review.sh diff-rules: scope (Allowed paths globs) and anti-gaming (banned added lines).
+"""tools/review.sh diff-rules: scope (Allowed paths globs) and anti-gaming (banned added lines); its PR lookup (ROBO-185).
 
 Each case copies review.sh into a fresh git repo, commits the case's files on top of a base commit and runs
 review.sh against that base with the case's PR description. The other checks fail there (their scripts are
-missing), so only the diff-rules block is read.
+missing), so only the diff-rules block is read. The LOOKUPS cases pass no description and search the whole output.
 """
+import json
 import os
 import shutil
 import subprocess
@@ -90,7 +91,55 @@ CASES = [
      ["scope: none", f"anti-gaming: build.sh: git commit {VERIFY_OFF}", f"anti-gaming: ci.yml: {ERRORS_OFF}"]),
 ]
 
+PR = json.dumps([{"number": 7, "draft": True, "user": {"type": "User"}, "body": ROW.format(SERVER)}])
+NO_BODY = "NOTE no PR description read: "
+# (case, the stub gh's stdout, stderr and exit code, detached HEAD, text the output must hold)
+LOOKUPS = [
+    ("open PR", PR, "", 0, False, ["INFO PR description: o/r#7 (draft: true)", "scope: a.txt is outside the PR's Allowed paths"]),
+    ("gh warns beside its answer", PR, "gh: warning", 0, False, ["INFO PR description: o/r#7 (draft: true)"]),
+    ("gh only warns", "", "gh: warning", 0, False, [NO_BODY + "could not parse the gh api answer"]),
+    ("gh fails", "", "HTTP 403", 1, False, [NO_BODY + "gh api repos/o/r/pulls failed: HTTP 403"]),
+    ("no open PR", "[]", "", 0, False, [NO_BODY + "o/r has no open PR from its branch work"]),
+    ("unparseable answer", "<html>", "", 0, False, [NO_BODY + "could not parse the gh api answer"]),
+    ("detached HEAD", PR, "", 0, True, [NO_BODY + "HEAD is detached"]),
+]
+
+
+def lookup(out, err, code, detached):
+    """review.sh's output in a repo with origin o/r and one commit on branch work, with a stub gh first on PATH that
+    answers only `gh api ... repos/o/r/pulls ... head=o:work`"""
+    with tempfile.TemporaryDirectory() as repo, tempfile.TemporaryDirectory() as stub:
+        os.makedirs(os.path.join(repo, "tools"))
+        shutil.copy(os.path.join(ROOT, "tools", "review.sh"), os.path.join(repo, "tools", "review.sh"))
+        git(repo, "init", "-q", "-b", "work")
+        git(repo, "remote", "add", "origin", "https://github.com/o/r.git")
+        git(repo, "add", "-A")
+        git(repo, "commit", "-q", "-m", "base")
+        base = git(repo, "rev-parse", "HEAD").strip()
+        open(os.path.join(repo, "a.txt"), "w").close()
+        git(repo, "add", "-A")
+        git(repo, "commit", "-q", "-m", "change")
+        if detached:
+            git(repo, "checkout", "-q", "--detach")
+        for name, text in (("out", out), ("err", err)):
+            with open(os.path.join(stub, name), "w", encoding="utf-8") as f:
+                f.write(text)
+        gh = os.path.join(stub, "gh")
+        with open(gh, "w", encoding="utf-8") as f:
+            f.write(f'#!/bin/sh\ncase "$*" in "api "*repos/o/r/pulls*head=o:work*) ;; *) echo "unexpected: gh $*" >&2; exit 9 ;; esac\n'
+                    f'cat "{stub}/err" >&2\ncat "{stub}/out"\nexit {code}\n')
+        os.chmod(gh, 0o755)
+        env = {k: v for k, v in os.environ.items() if not k.startswith("REVIEW_")}
+        env["PATH"] = stub + os.pathsep + env["PATH"]
+        return subprocess.run(["bash", "tools/review.sh", "--base", base], cwd=repo, env=env, capture_output=True, text=True).stdout
+
+
 failed = 0
+for name, out, err, code, detached, expected in LOOKUPS:
+    got = lookup(out, err, code, detached)
+    if not all(e in got for e in expected):
+        failed += 1
+        print(f"FAIL {name}: {got}")
 for name, files, body, status, expected in CASES:
     got, block = diff_rules(files, body)
     good = got == status and len(block) == len(expected) and all(e in b for e, b in zip(expected, block))
