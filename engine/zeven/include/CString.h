@@ -159,6 +159,8 @@ public:
 	///Copier �partir d'un pointeur
 	void operator=(const char* string)
 	{
+		if (!string)
+			string = ""; // as the constructor (ROBO-065)
 		if(this->s != string)
 		{
 			delete [] s;
