@@ -228,6 +228,8 @@ public:
 	int checkPacket(const char * buffer, int size, int typeID, unsigned long bbnetID, std::vector<char> & out);
 	// Connections whose join handshake (and password) passed
 	std::set<unsigned long> joined;
+	// Joined connections that got a whole map: each may repeat the handshake once for fresh state (ROBO-203)
+	std::set<unsigned long> mapSent;
 
 	// Pour modifier une variable remotly
 	void sendSVChange(CString varCom);
