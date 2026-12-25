@@ -167,3 +167,4 @@ What we do, in one or two sentences.
 | [ROBO-381](ROBO-381-linux-metainfo-file.md) | One committed MetaInfo file for every Linux package, its texts from `store.pot` | Accepted |
 | [ROBO-388](ROBO-388-macos-builds-in-their-own-workflow.md) | macOS builds run in their own workflow, in one job, retried about hourly | Accepted |
 | [ROBO-338](ROBO-338-bots-are-never-pushed-to-a-stop.md) | Other players bend a bot's way, never stop it; a map change doesn't reseed `rand()` | Accepted |
+| [ROBO-203](ROBO-203-repeated-handshake-only-after-a-map-download.md) | The server answers a repeated join handshake only after a map download | Accepted |

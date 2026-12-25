@@ -296,6 +296,9 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 		{
 			net_clsv_gameversion_accepted gameVersionAccepted;
 			memcpy(&gameVersionAccepted, buffer, sizeof(net_clsv_gameversion_accepted));
+			// The answer below is large: a joined client gets it again only after a map download
+			if (joined.count(bbnetID) && !mapSent.erase(bbnetID))
+				return;
 
 			if (game->players[gameVersionAccepted.playerID])
 			{
