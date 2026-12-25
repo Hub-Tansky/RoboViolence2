@@ -1,11 +1,12 @@
-# syntax=docker/dockerfile:1
+# syntax=mirror.gcr.io/docker/dockerfile:1
+# mirror.gcr.io: Docker Hub's anonymous pull limit failed a main run (ROBO-387)
 # Robo Violence 2 servers (Phase B step 11): one build, two images for the build machine's architecture (amd64 or
 # arm64). Build from the repository root:
 #   docker build -f packaging/docker/Dockerfile --target server -t roboviolence2-server .
 #   docker build -f packaging/docker/Dockerfile --target master -t roboviolence2-master .
 # Running them: docs/ops/runbook.md.
 
-FROM ubuntu:26.04 AS build
+FROM mirror.gcr.io/library/ubuntu:26.04 AS build
 ARG DEBIAN_FRONTEND=noninteractive
 # The server-only build: compiler, Ninja, CMake, autotools (vcpkg ports), Python (placeholder data), GL and GLU headers
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -36,7 +37,7 @@ RUN cmake --preset linux-x64-release -DBV2_BUILD_CLIENT=OFF -DBV2_BUILD_TESTS=OF
     && cp "$runtime/master.db" "$runtime/web.db" /out/seed/
 
 # Runtime: both servers run as uid 10001 with their state in the /var/lib/bv2 volume
-FROM ubuntu:26.04 AS runtime
+FROM mirror.gcr.io/library/ubuntu:26.04 AS runtime
 LABEL org.opencontainers.image.source=https://github.com/Hub-Tansky/RoboViolence2
 RUN useradd --system --uid 10001 --create-home --home-dir /var/lib/bv2 bv2
 # Saved config (roboviolence.cfg; an old bv2.cfg is copied to it, ADR ROBO-281), logs and downloaded maps (ADR 0007); the master's databases
