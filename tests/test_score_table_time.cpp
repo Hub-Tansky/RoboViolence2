@@ -26,7 +26,7 @@ namespace
 		return frames / 30.0f;
 	}
 
-	bool near(float seconds, float expected)
+	bool isAbout(float seconds, float expected)
 	{
 		return std::fabs(seconds - expected) < 0.1f;
 	}
@@ -57,16 +57,16 @@ int main(int, char** argv)
 	harness::tick(30);
 
 	CHECK(gameVar.sv_scoreTableTime == 5.5f); // the launch script doesn't set it
-	CHECK(near(afterChangemap(), 5.5f));
-	CHECK(near(afterFinishedMap(), 5.5f));
+	CHECK(isAbout(afterChangemap(), 5.5f));
+	CHECK(isAbout(afterFinishedMap(), 5.5f));
 
 	console->sendCommand("set sv_scoreTableTime 2");
-	CHECK(near(afterChangemap(), 2));
-	CHECK(near(afterFinishedMap(), 2));
+	CHECK(isAbout(afterChangemap(), 2));
+	CHECK(isAbout(afterFinishedMap(), 2));
 
 	console->sendCommand("set sv_scoreTableTime 0"); // 0 would never change the map
 	CHECK(gameVar.sv_scoreTableTime >= 1);
-	CHECK(near(afterChangemap(), gameVar.sv_scoreTableTime));
+	CHECK(isAbout(afterChangemap(), gameVar.sv_scoreTableTime));
 
 	harness::stop();
 	if (!harness::failures())
