@@ -171,3 +171,4 @@ What we do, in one or two sentences.
 | [ROBO-203](ROBO-203-repeated-handshake-only-after-a-map-download.md) | The server answers a repeated join handshake only after a map download | Accepted |
 | [ROBO-398](ROBO-398-screenshots-in-the-pictures-folder.md) | P and L screenshots are PNGs in the pictures folder, with the user folder as fallback | Accepted |
 | [ROBO-413](ROBO-413-narrower-hits-and-side-barrels.md) | Narrower hits per gun and dual machine gun side barrels keep the original balance | Accepted |
+| [ROBO-069](ROBO-069-windows-ci-draws-on-mesa-llvmpipe.md) | Windows CI draws on a pinned Mesa llvmpipe build | Accepted |
