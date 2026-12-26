@@ -217,13 +217,7 @@ jobs:
           cd roboviolence2-linux-x64
           if ldd bv2 bv2dedicated bv2master | grep "not found"; then exit 1; fi
           ls LICENSE.txt licenses/sqlite3.txt licenses/glad.txt > /dev/null
-          export BV2_PREF_DIR="$RUNNER_TEMP/pref"
-          printf 'quit\n' | ./run-server.sh > server.log 2>&1   # pipefail: the server's exit code counts
-          grep "Server Created on port 3333" server.log           # printed after data root, launch script, map and network init
-          ./run-master.sh & pid=$!
-          for i in $(seq 1 20); do (exec 3<>/dev/tcp/127.0.0.1/10207) 2>/dev/null && break; sleep 0.5; done
-          (exec 3<>/dev/tcp/127.0.0.1/10207)                      # master listens on 10207
-          kill "$pid"
+          ../tools/package-start-check.sh .
   # The .deb on the distributions ADR 0031 names: apt resolves its Depends in a clean image, a non-root player starts
   # the server from the read-only install, and removing it leaves nothing behind
   deb-check:
