@@ -858,7 +858,6 @@ void Projectile::update(float delay, Map* map)
 					playerProjectile.position[2] = (short)(currentCF.position[2] * 100);
 					playerProjectile.weaponID = 0;//WEAPON_COCKTAIL_MOLOTOV;
 					playerProjectile.projectileType = PROJECTILE_FLAME;
-					CVector3f vel = currentCF.vel*.5f + rand(CVector3f(-1,-1,1),CVector3f(1,1,2));
 					playerProjectile.vel[0] = 0;
 					playerProjectile.vel[1] = 0;
 					playerProjectile.vel[2] = 0;
@@ -911,7 +910,10 @@ void Projectile::update(float delay, Map* map)
 						playerProjectile.position[2] = (short)(currentCF.position[2] * 100);
 						playerProjectile.weaponID = 0;//WEAPON_COCKTAIL_MOLOTOV;
 						playerProjectile.projectileType = PROJECTILE_FLAME;
-						CVector3f vel = reflect(currentCF.vel*.5f, normal) + rand(CVector3f(-1,-1,0),CVector3f(1,1,1));
+						CVector3f vel = reflect(currentCF.vel * .5f, normal);
+						vel[0] += scene->server->game->random.between(-1, 1);
+						vel[1] += scene->server->game->random.between(-1, 1);
+						vel[2] += scene->server->game->random.between(0, 1);
 						playerProjectile.vel[0] = (char)(vel[0] * 10);
 						playerProjectile.vel[1] = (char)(vel[1] * 10);
 						playerProjectile.vel[2] = (char)(vel[2] * 10);

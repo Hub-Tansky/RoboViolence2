@@ -422,12 +422,12 @@ int main(int, char** argv)
 	movesOn();
 
 	// A new map keeps the random sequence: seeding from the clock there made bot_sim differ from run to run (ROBO-338)
-	std::srand(1);
+	game().random.seed(1);
 	game().createMap();
-	const int first = std::rand();
-	std::srand(2);
+	const int first = game().random.below(1 << 30);
+	game().random.seed(2);
 	game().createMap();
-	CHECK(std::rand() != first);
+	CHECK(game().random.below(1 << 30) != first);
 
 	// Bots stay through a map change, and play deathmatch (the server rebalances them into one team)
 	console->sendCommand("set sv_gameType 0");

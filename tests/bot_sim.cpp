@@ -77,7 +77,7 @@ int main(int argc, char** argv)
 		// The rotation keeps this map: at a game's end the server picks the next map from mapList (Server.cpp)
 		scene->server->mapList.assign(1, CString("%s", map.c_str()));
 	}
-	std::srand(seed); // after start: the server seeds rand() with the clock
+	scene->server->game->random.seed(seed);
 	const bool debug = std::getenv("BOT_SIM_DEBUG") != 0;
 	console->sendCommand(CString("set sv_bots %d", botCount));
 

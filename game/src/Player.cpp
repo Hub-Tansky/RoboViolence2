@@ -1108,8 +1108,8 @@ void Player::hitSV(Weapon * fromWeapon, Player * from, float damage)
 					playerProjectile.position[1] = (short)(currentCF.position[1] * 100);
 					playerProjectile.position[2] = (short)(currentCF.position[2] * 100);
 					CVector3f pVel(0,0,1);
-					pVel = rotateAboutAxis(pVel, rand(-45.0f, 45.0f), CVector3f(1,0,0));
-					pVel = rotateAboutAxis(pVel, rand(-0.0f, 360.0f), CVector3f(0,0,1)) * 3;
+					pVel = rotateAboutAxis(pVel, game->random.between(-45.0f, 45.0f), CVector3f(1, 0, 0));
+					pVel = rotateAboutAxis(pVel, game->random.between(0.0f, 360.0f), CVector3f(0, 0, 1)) * 3;
 					pVel += currentCF.vel * .25f;
 					playerProjectile.vel[0] = (char)(pVel[0] * 10);
 					playerProjectile.vel[1] = (char)(pVel[1] * 10);
@@ -1125,8 +1125,8 @@ void Player::hitSV(Weapon * fromWeapon, Player * from, float damage)
 					playerProjectile.position[1] = (short)(currentCF.position[1] * 100);
 					playerProjectile.position[2] = (short)(currentCF.position[2] * 100);
 					pVel.set(0,0,1);
-					pVel = rotateAboutAxis(pVel, rand(-45.0f, 45.0f), CVector3f(1,0,0));
-					pVel = rotateAboutAxis(pVel, rand(-0.0f, 360.0f), CVector3f(0,0,1)) * 3;
+					pVel = rotateAboutAxis(pVel, game->random.between(-45.0f, 45.0f), CVector3f(1, 0, 0));
+					pVel = rotateAboutAxis(pVel, game->random.between(0.0f, 360.0f), CVector3f(0, 0, 1)) * 3;
 					pVel += currentCF.vel * .25f;
 					playerProjectile.vel[0] = (char)(pVel[0] * 10);
 					playerProjectile.vel[1] = (char)(pVel[1] * 10);
@@ -1144,8 +1144,8 @@ void Player::hitSV(Weapon * fromWeapon, Player * from, float damage)
 						playerProjectile.position[1] = (short)(currentCF.position[1] * 100);
 						playerProjectile.position[2] = (short)(currentCF.position[2] * 100);
 						pVel.set(0,0,1);
-						pVel = rotateAboutAxis(pVel, rand(-45.0f, 45.0f), CVector3f(1,0,0));
-						pVel = rotateAboutAxis(pVel, rand(-0.0f, 360.0f), CVector3f(0,0,1)) * 3;
+						pVel = rotateAboutAxis(pVel, game->random.between(-45.0f, 45.0f), CVector3f(1, 0, 0));
+						pVel = rotateAboutAxis(pVel, game->random.between(0.0f, 360.0f), CVector3f(0, 0, 1)) * 3;
 						pVel += currentCF.vel * .25f;
 						playerProjectile.vel[0] = (char)(pVel[0] * 10);
 						playerProjectile.vel[1] = (char)(pVel[1] * 10);
@@ -1219,8 +1219,8 @@ void Player::hitSV(Weapon * fromWeapon, Player * from, float damage)
 					playerProjectile.position[1] = (short)(currentCF.position[1] * 100);
 					playerProjectile.position[2] = (short)(currentCF.position[2] * 100);
 					CVector3f pVel(0,0,1);
-					pVel = rotateAboutAxis(pVel, rand(-45.0f, 45.0f), CVector3f(1,0,0));
-					pVel = rotateAboutAxis(pVel, rand(-0.0f, 360.0f), CVector3f(0,0,1)) * 3;
+					pVel = rotateAboutAxis(pVel, game->random.between(-45.0f, 45.0f), CVector3f(1, 0, 0));
+					pVel = rotateAboutAxis(pVel, game->random.between(0.0f, 360.0f), CVector3f(0, 0, 1)) * 3;
 					pVel += currentCF.vel * .25f;
 					playerProjectile.vel[0] = (char)(pVel[0] * 10);
 					playerProjectile.vel[1] = (char)(pVel[1] * 10);
@@ -1236,8 +1236,8 @@ void Player::hitSV(Weapon * fromWeapon, Player * from, float damage)
 					playerProjectile.position[1] = (short)(currentCF.position[1] * 100);
 					playerProjectile.position[2] = (short)(currentCF.position[2] * 100);
 					pVel.set(0,0,1);
-					pVel = rotateAboutAxis(pVel, rand(-45.0f, 45.0f), CVector3f(1,0,0));
-					pVel = rotateAboutAxis(pVel, rand(-0.0f, 360.0f), CVector3f(0,0,1)) * 3;
+					pVel = rotateAboutAxis(pVel, game->random.between(-45.0f, 45.0f), CVector3f(1, 0, 0));
+					pVel = rotateAboutAxis(pVel, game->random.between(0.0f, 360.0f), CVector3f(0, 0, 1)) * 3;
 					pVel += currentCF.vel * .25f;
 					playerProjectile.vel[0] = (char)(pVel[0] * 10);
 					playerProjectile.vel[1] = (char)(pVel[1] * 10);
@@ -1255,8 +1255,8 @@ void Player::hitSV(Weapon * fromWeapon, Player * from, float damage)
 						playerProjectile.position[1] = (short)(currentCF.position[1] * 100);
 						playerProjectile.position[2] = (short)(currentCF.position[2] * 100);
 						pVel.set(0,0,1);
-						pVel = rotateAboutAxis(pVel, rand(-45.0f, 45.0f), CVector3f(1,0,0));
-						pVel = rotateAboutAxis(pVel, rand(-0.0f, 360.0f), CVector3f(0,0,1)) * 3;
+						pVel = rotateAboutAxis(pVel, game->random.between(-45.0f, 45.0f), CVector3f(1, 0, 0));
+						pVel = rotateAboutAxis(pVel, game->random.between(0.0f, 360.0f), CVector3f(0, 0, 1)) * 3;
 						pVel += currentCF.vel * .25f;
 						playerProjectile.vel[0] = (char)(pVel[0] * 10);
 						playerProjectile.vel[1] = (char)(pVel[1] * 10);

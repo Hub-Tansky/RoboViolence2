@@ -36,6 +36,7 @@
 #	include "MapSprays.h"
 
 #	define SHADOW_DETAIL 32
+#endif
 
 #	define THEME_START 0
 // Classic themes
@@ -71,8 +72,7 @@
 #	define WEATHER_SNOW 2
 #	define WEATHER_RAIN 3
 #	define WEATHER_SANDSTORM 4
-#	define WEATHER_LAVA 5
-#endif
+#define WEATHER_LAVA 5
 
 #define COLLISION_EPSILON 0.05f
 #define BOUNCE_FACTOR 0.45f
@@ -218,8 +218,6 @@ public:
 	// [PM] Author name
 	CString author_name;
 
-	//--- Son thème
-	int theme;
 	int weather;
 	CWeather* m_weather;
 
@@ -237,6 +235,8 @@ public:
 
 	bool isValid;
 	bool isServer;
+	//--- Son thème
+	int theme = THEME_START; // the rules read it too: snow has ice (Player::advance)
 #ifndef CONSOLE
 	bool isEditor;
 #endif

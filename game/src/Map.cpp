@@ -296,7 +296,7 @@ Map::Map(CString mapFilename, Game* _game, unsigned int font, bool editor, int s
 				theme = file.getInt();
 				weather = file.getInt();
 #else
-				int theme = file.getInt();
+				theme = file.getInt();
 				int weather = file.getInt();
 #endif
 				size[0] = file.getInt();
@@ -351,7 +351,7 @@ Map::Map(CString mapFilename, Game* _game, unsigned int font, bool editor, int s
 				theme = file.getInt();
 				weather = file.getInt();
 #else
-				int theme = file.getInt();
+				theme = file.getInt();
 				int weather = file.getInt();
 #endif
 				delete[] author_name_buffer;
