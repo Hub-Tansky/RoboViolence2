@@ -8,7 +8,7 @@
 	<key>CFBundleExecutable</key><string>${MACOSX_BUNDLE_EXECUTABLE_NAME}</string>
 	<key>CFBundleIconFile</key><string>roboviolence2</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
-	<key>CFBundleShortVersionString</key><string>0.0.0</string>
+	<key>CFBundleShortVersionString</key><string>${ROBOVIOLENCE2_VERSION_TEXT}</string>
 	<key>CFBundleVersion</key><string>0</string>
 	<key>LSMinimumSystemVersion</key><string>12.0</string>
 	<key>NSHighResolutionCapable</key><true/>
