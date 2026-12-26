@@ -300,6 +300,7 @@ void cNetManager::ReceiveServerPacket(char *data,int typeID,UINT4 fromID,int siz
 		{
 			stCacheListRemote clr;
 			memcpy(&clr,data,sizeof(stCacheListRemote));
+			clr.FromID = fromID; // the game server copies it into its replies; the sender's value is not trusted
 
 			// remove old request from this client, remember new one and send it to server
 			RemoteCacheListReqMap::iterator it = cacheRequests.find(clr.FromID);
@@ -309,7 +310,7 @@ void cNetManager::ReceiveServerPacket(char *data,int typeID,UINT4 fromID,int siz
 			UINT4 baboid = Server->GetGameBaboIDByIPport(clr.ServerIP, atoi(clr.ServerPort));
 			if (baboid != -1)
 			{
-				cacheRequests.insert(RemoteCacheListReqPair(clr.FromID, RemoteCacheListReq(clr.FromID, clr.ReqNum)));
+				cacheRequests[clr.FromID] = baboid;
 				// send request to server
 				bb_serverSend((char*)&clr, sizeof(stCacheListRemote), CACHE_LIST_REMOTE , baboid);
 			}
@@ -323,7 +324,7 @@ void cNetManager::ReceiveServerPacket(char *data,int typeID,UINT4 fromID,int siz
 			memcpy(&cp,data,sizeof(stCachePlayer));
 
 			RemoteCacheListReqMap::iterator it = cacheRequests.find(cp.FromID);
-			if (it != cacheRequests.end())
+			if (it != cacheRequests.end() && it->second == fromID)
 				bb_serverSend((char*)&cp, sizeof(stCachePlayer), CACHE_LIST_PLAYER , cp.FromID);
 
 			break;
@@ -335,7 +336,7 @@ void cNetManager::ReceiveServerPacket(char *data,int typeID,UINT4 fromID,int siz
 			memcpy(&cle,data,sizeof(stCacheListEnd));
 
 			RemoteCacheListReqMap::iterator it = cacheRequests.find(cle.requestFromID);
-			if (it != cacheRequests.end())
+			if (it != cacheRequests.end() && it->second == fromID)
 				cacheRequests.erase(cle.requestFromID);
 
 			return;

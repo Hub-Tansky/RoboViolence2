@@ -13,24 +13,9 @@
 class cNetManager
 {
 private:
+	typedef std::map<UINT4, UINT4> RemoteCacheListReqMap;
 
-	class RemoteCacheListReq
-	{
-	public:
-		RemoteCacheListReq(UINT4 _fromID, short _reqNum)
-		{
-			fromID = _fromID;
-			reqNum = _reqNum;
-		}
-
-		UINT4 fromID;
-		short reqNum;
-	};
-
-	typedef std::map<UINT4, RemoteCacheListReq> RemoteCacheListReqMap;
-	typedef std::pair<UINT4, RemoteCacheListReq> RemoteCacheListReqPair;
-
-	RemoteCacheListReqMap cacheRequests;
+	RemoteCacheListReqMap cacheRequests; // requester's connection -> connection of the game server it asked
 
 public:
 	
