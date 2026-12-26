@@ -92,6 +92,7 @@ public:
 	bool sv_forceRespawn;
 	float sv_roundTimeLimit;
 	float sv_gameTimeLimit;
+	float sv_scoreTableTime; // ROBO-416: seconds the score table stays before the next map loads
 	int sv_scoreLimit;
 	int sv_winLimit;
 	int sv_gameType;

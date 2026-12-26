@@ -316,6 +316,9 @@ GameVar::GameVar()
 	sv_gameTimeLimit = 30*60;
 	dksvarRegister(CString("sv_gameTimeLimit [float : 0 = unlimited (default 1800)]"), &sv_gameTimeLimit,
 		0, 0, LIMIT_MIN, true);
+	sv_scoreTableTime = 5.5f;
+	dksvarRegister(CString("sv_scoreTableTime [float : 1 to 60 (default 5.5), seconds the score table stays before the next map]"), &sv_scoreTableTime, 1, 60,
+				   LIMIT_MIN | LIMIT_MAX, true);
 	sv_scoreLimit = 50;
 	dksvarRegister(CString("sv_scoreLimit [int : 0 = unlimited (default 50)]"), &sv_scoreLimit,
 		0, 0, LIMIT_MIN, true);

@@ -155,6 +155,12 @@ if(TARGET bv2server_lib)
   add_test(NAME hit_radius COMMAND test_hit_radius)
   set_tests_properties(hit_radius PROPERTIES ENVIRONMENT "BV2_PREF_DIR=${BV2_TEST_SCRATCH}/hit-radius-pref")
 
+  add_executable(test_score_table_time test_score_table_time.cpp)
+  target_link_libraries(test_score_table_time PRIVATE bv2_server_harness)
+  bv2_target_defaults(test_score_table_time)
+  add_test(NAME score_table_time COMMAND test_score_table_time)
+  set_tests_properties(score_table_time PROPERTIES ENVIRONMENT "BV2_PREF_DIR=${BV2_TEST_SCRATCH}/score-table-pref")
+
   add_executable(test_player_privacy test_player_privacy.cpp)
   target_link_libraries(test_player_privacy PRIVATE bv2_server_harness)
   bv2_target_defaults(test_player_privacy)
