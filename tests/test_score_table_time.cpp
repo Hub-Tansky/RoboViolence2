@@ -64,9 +64,12 @@ int main(int, char** argv)
 	CHECK(isAbout(afterChangemap(), 2));
 	CHECK(isAbout(afterFinishedMap(), 2));
 
-	console->sendCommand("set sv_scoreTableTime 0"); // 0 would never change the map
-	CHECK(gameVar.sv_scoreTableTime >= 1);
-	CHECK(isAbout(afterChangemap(), gameVar.sv_scoreTableTime));
+	// Outside the limits the value stays as it was; 0 would never change the map
+	for (const char* command : {"set sv_scoreTableTime 0", "set sv_scoreTableTime 61"})
+	{
+		console->sendCommand(command);
+		CHECK(gameVar.sv_scoreTableTime == 2);
+	}
 
 	harness::stop();
 	if (!harness::failures())
