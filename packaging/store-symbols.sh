@@ -4,11 +4,16 @@
 set -eo pipefail
 preset=${1:?preset}
 trap 'rm -rf "$RUNNER_TEMP/rv2-docs"' EXIT # its .git/config holds the token
-git clone --depth 1 "https://x-access-token:${SYMBOLS_TOKEN}@github.com/Hub-Tansky/rv2-docs.git" "$RUNNER_TEMP/rv2-docs"
+# Windows can't write a vault note with : * ? " < > | in its name (ROBO-421): check out only this tag's folder, and
+# core.protectNTFS=false lets the other names into the index. --no-cone: a cone also checks out the files of the parent folders
+git clone --depth 1 --no-checkout -c core.protectNTFS=false \
+	"https://x-access-token:${SYMBOLS_TOKEN}@github.com/Hub-Tansky/rv2-docs.git" "$RUNNER_TEMP/rv2-docs"
 cd "$RUNNER_TEMP/rv2-docs"
+git sparse-checkout set --no-cone "30-dev/crash-debug/$GITHUB_REF_NAME/"
+git checkout -q
 mkdir -p "30-dev/crash-debug/$GITHUB_REF_NAME"
 cp "$GITHUB_WORKSPACE"/symbols/*.zip "30-dev/crash-debug/$GITHUB_REF_NAME/"
-git add 30-dev/crash-debug
+git add "30-dev/crash-debug/$GITHUB_REF_NAME"
 git -c user.name=Hub-Tansky -c user.email=337104978+Hub-Tansky@users.noreply.github.com \
 	commit -q -m "crash-debug: $preset symbols for $GITHUB_REF_NAME ($GITHUB_SHA)"
 # The three platform builds push to the same branch: rebase onto whoever pushed first and try again
