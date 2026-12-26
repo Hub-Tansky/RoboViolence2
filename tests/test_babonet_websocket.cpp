@@ -87,7 +87,7 @@ static std::string frame(int opcode, const std::string& payload, bool masked = t
 	if (payload.size() < 126)
 		out += (char)((masked ? 0x80 : 0) | payload.size());
 	else
-		out += (char)(0x80 | 126), out += (char)(payload.size() >> 8), out += (char)payload.size();
+		out += '\xFE', out += (char)(payload.size() >> 8), out += (char)payload.size();
 	if (masked)
 		out.append(mask, 4);
 	for (size_t i = 0; i < payload.size(); ++i)
@@ -136,7 +136,7 @@ static Peer join(bool web)
 		CHECK(p.got.find("Sec-WebSocket-Accept: ICX+Yqv66kxgM0FcWaLWlFLwTAI=\r\n") != std::string::npos);
 		p.got.erase(0, end + 4);
 		run(p, 2 + 37);
-		CHECK(p.got.size() == 39 && p.got[0] == (char)0x82 && p.got[1] == 37); // one binary frame
+		CHECK(p.got.size() == 39 && p.got[0] == '\x82' && p.got[1] == 37); // one binary frame
 		p.got.erase(0, 2);
 	}
 	else

@@ -44,7 +44,7 @@ namespace
 	std::string sha1(std::string text)
 	{
 		const uint64_t bits = (uint64_t)text.size() * 8;
-		text += (char)0x80;
+		text += '\x80';
 		while (text.size() % 64 != 56)
 			text += '\0';
 		for (int i = 7; i >= 0; --i)
