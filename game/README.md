@@ -15,7 +15,6 @@ The game: client, listen server, dedicated server and map editor from one codeba
 
 ## Gotchas
 
-- Sixteen old-menu `.cpp` files (`MainMenu.cpp`, `Menu.cpp`, `CreateGame.cpp`, ...) were not in the Visual Studio project and are not built. Treat them as dead.
 - The package (runtime dir) provides `main/` ([ADR 0005](../docs/decisions/0005-runtime-main-data-root.md)); the build creates `build/<preset>/runtime/`.
 - `BV2_DATA_DIR` may name a pack (holding `main/pack.tsv`) as the data root; anything else is refused, and nothing looks for BV2 data ([ADR ROBO-279](../docs/decisions/ROBO-279-remove-bv2-data-paths.md)). Launch scripts, languages and `bv2.example.cfg` come from the package via `bv2::contentFile` ([ADR 0016](../docs/decisions/0016-player-data-lookup-and-package-content.md)), and the game's own maps (`content/maps`) are read after the pref dir and data root by `bv2::mapFileForRead` ([ADR 0054](../docs/decisions/0054-game-ships-its-own-maps.md)). `--placeholders` plays on the base pack alone.
 - The proprietary art pack downloads in the background on start into `bv2::artPackDir()` (`assets/` in the user folder, ADR ROBO-281), checked against the SHA-256 pinned in `ArtPack.cpp`, and stacks over the base pack; the first run, and the first start after a new pin, waits on a splash for it, up to 60 s (`ArtDownloader.cpp`, [ADR ROBO-260](../docs/decisions/ROBO-260-art-pack-downloads-beside-the-gpl-game.md)). `--no-art-download` turns the download off (remembered as `art-download-off` in the pref dir); `--placeholders` skips it for one run.

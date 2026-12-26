@@ -46,7 +46,6 @@ Scene::Scene()
 {
 	frameID = 0;
 #ifndef CONSOLE
-	mainTab = 0;
 	font = dkfCreateFont(bv2::assetPath("fonts/babo"));
 	ui::kit::load();
 	tex_crosshair = dktCreateTextureFromFile(bv2::assetPath("textures/Cross01"), DKT_FILTER_LINEAR);
@@ -62,7 +61,7 @@ Scene::Scene()
 #endif
 	gameVar.loadModels();
 #ifndef CONSOLE
-	introScreen = new IntroScreen(font);
+	introScreen = std::make_unique<IntroScreen>(font);
 #endif
 	serverInfoDelay = GAME_UPDATE_DELAY;
 	masterReady = true;
@@ -112,8 +111,8 @@ Scene::~Scene()
 	//dktDeleteTexture(&tex_miniHeadGames);
 	dktDeleteTexture(&tex_menuCursor);
 //	ZEVEN_SAFE_DELETE(menu);
-	ZEVEN_SAFE_DELETE(introScreen);
-	ZEVEN_SAFE_DELETE(mainTab);
+	introScreen.reset();
+	mainTab.reset();
 #endif
 }
 
@@ -152,7 +151,7 @@ void Scene::update(float delay)
 	//	menu->update(delay); // ??? wtf
 		if (introScreen->showDelay <= 0) 
 		{
-			ZEVEN_SAFE_DELETE(introScreen);
+			introScreen.reset();
 			if (gameVar.s_inGameMusic)
 				dksPlayMusic(bv2::assetPath("sounds/Menu"), -1, audio::musicVolume(gameVar.s_musicVolume));
 			createMenu();
