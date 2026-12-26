@@ -9,8 +9,9 @@ import re
 import sys
 
 binary, version = sys.argv[1], sys.argv[2]
-plist = pathlib.Path(binary).parent.parent / "Info.plist"  # bv2.app/Contents/MacOS/bv2
-if plist.is_file():
+folder = pathlib.Path(binary).parent
+if folder.name == "MacOS":  # bv2.app/Contents/MacOS/bv2
+    plist = folder.parent / "Info.plist"
     shown = plistlib.loads(plist.read_bytes())["CFBundleShortVersionString"]
     if shown != version:
         print(f"FAIL: {plist} shows {shown!r}, not {version!r}")
