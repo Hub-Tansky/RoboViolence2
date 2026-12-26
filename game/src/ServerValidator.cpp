@@ -86,11 +86,11 @@ const char * ServerValidator::badSpawnWeapon(const net_clsv_spawn_request & spaw
 ServerValidator::Verdict ServerValidator::onSpawnRequest(Player & player)
 {
 	// The client asks once dead with its timer run out (the server's timer starts earlier), or alive when stuck in a
-	// wall (Game.cpp)
+	// wall or off the map (Game.cpp)
 	const Map * map = player.game->map;
 	const bool early = player.status == PLAYER_STATUS_ALIVE
-		? !(map && !map->cells[(int)player.currentCF.position[1] * map->size[0] + (int)player.currentCF.position[0]].passable)
-		: player.timeToSpawn > 1.0f;
+						   ? !(map && (!map->contains(player.currentCF.position) || !map->cells[(int)player.currentCF.position[1] * map->size[0] + (int)player.currentCF.position[0]].passable))
+						   : player.timeToSpawn > 1.0f;
 	return early ? violation(player, SPAWN_EARLY) : ACCEPT;
 }
 

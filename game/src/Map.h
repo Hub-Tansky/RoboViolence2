@@ -362,6 +362,11 @@ public:
 #endif
 
 	// Pour ajouter du dirt
+	bool contains(const CVector3f& position) const
+	{
+		return position[0] >= 0 && position[1] >= 0 && position[0] < size[0] && position[1] < size[1];
+	}
+
 	inline void setTileDirt(int x, int y, float value)
 	{
 		if (x < 0)

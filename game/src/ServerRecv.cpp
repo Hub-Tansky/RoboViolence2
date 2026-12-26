@@ -791,6 +791,9 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 						//--- We compare the time between packet (important against cheating)
 						if (validator.onCoordFrame(*game->players[playerCoordFrame.playerID], playerCoordFrame) == ServerValidator::KICKED)
 							return;
+						// Everyone's code reads the map's cells at a player's position: it ends at the map's edge
+						for (int i = 0; game->map && i < 2; ++i)
+							playerCoordFrame.position[i] = (int16_t)std::min(std::max((int)playerCoordFrame.position[i], 0), game->map->size[i] * 100 - 1);
 						game->players[playerCoordFrame.playerID]->setCoordFrame(playerCoordFrame);
 
 						
