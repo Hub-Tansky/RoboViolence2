@@ -82,8 +82,10 @@ for case in ("alone", "another platform pushed first"):
     temp = tmp / "runner"
     temp.mkdir()
     env = {**os.environ, "SYMBOLS_TOKEN": "secret", "RUNNER_TEMP": str(temp), "GITHUB_WORKSPACE": str(tmp / "workspace"),
-           "GITHUB_REF_NAME": TAG, "GITHUB_SHA": "0" * 40, "GIT_CONFIG_COUNT": "1",
-           "GIT_CONFIG_KEY_0": f"url.{vault.as_uri()}.insteadOf", "GIT_CONFIG_VALUE_0": URL}
+           "GITHUB_REF_NAME": TAG, "GITHUB_SHA": "0" * 40, "GIT_CONFIG_COUNT": "2",
+           "GIT_CONFIG_KEY_0": f"url.{vault.as_uri()}.insteadOf", "GIT_CONFIG_VALUE_0": URL,
+           # No identity but the script's own, as on a runner
+           "GIT_CONFIG_KEY_1": "user.useConfigOnly", "GIT_CONFIG_VALUE_1": "true", "GIT_CONFIG_GLOBAL": os.devnull}
     run = subprocess.run([BASH, "packaging/store-symbols.sh", PRESET], cwd=ROOT, env=env, stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
     got = files_on_main()
