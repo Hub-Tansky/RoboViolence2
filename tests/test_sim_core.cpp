@@ -72,6 +72,7 @@ namespace
 		{
 			if (ice)
 			{
+				console->sendCommand("set sv_slideOnIce true");
 				map.theme = THEME_SNOW;
 				for (int c = 0; c < map.size[0] * map.size[1]; ++c)
 					map.cells[c].splater[0] = 1;
@@ -83,7 +84,7 @@ namespace
 			left[ice] = at.vel.length();
 		}
 		CHECK(left[0] == 0);
-		CHECK(gameVar.sv_slideOnIce ? left[1] > 0 : left[1] == 0);
+		CHECK(left[1] > 0);
 	}
 
 	// The recording: SEED, then per tick the client messages that came in and what the tick did (playTick), sizes first
@@ -214,6 +215,7 @@ namespace
 		PlayerCommand command;
 		const int side = tick / 45 % 4;
 		command.move = CVector3f((float)(side == 0) - (float)(side == 2), (float)(side == 1) - (float)(side == 3), 0);
+		command.aim = at.position + command.move * 5;
 		command.shoot = tick % 6 == 0;
 		moveFrame(self, at, command);
 		net_clsv_svcl_player_coord_frame frame = {};
@@ -225,7 +227,7 @@ namespace
 		{
 			frame.position[k] = (int16_t)(at.position[k] * 100);
 			frame.vel[k] = (int8_t)(at.vel[k] * 10);
-			frame.mousePos[k] = (int16_t)((at.position[k] + command.move[k] * 5) * 100);
+			frame.mousePos[k] = (int16_t)(command.aim[k] * 100);
 		}
 		in.push_back(message(me, NET_CLSV_SVCL_PLAYER_COORD_FRAME, frame));
 		if (command.shoot)

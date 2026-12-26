@@ -15,5 +15,7 @@
 - A match is its seed and its inputs. `tests/test_sim_core.cpp` records one and replays it in a new process.
 
 ## Consequences
+- `PlayerCommand` has no tick number: nothing reads one until commands go over the wire.
+- The rules still send messages through babonet's functions, which tests replace; the seam is ROBO-017.
 - A replay needs the same build: float rounding differs between compilers.
 - Rejected for now: a recording feature in the server, and moving the remaining client drawing and sound out of `Game`, `Player` and `Weapon` behind events. Nothing needs them yet, and `CONSOLE` already leaves them out of the server.

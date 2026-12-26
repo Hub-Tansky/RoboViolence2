@@ -10,7 +10,7 @@ public:
 	void seed(uint32_t value) { engine.seed(value); }
 	// 0 to n - 1, n > 0
 	int below(int n) { return (int)(engine() % (uint32_t)n); }
-	// from (included) to `to` (left out)
+	// from `from` to `to`
 	float between(float from, float to) { return from + (to - from) * (float)(engine() / 4294967296.0); }
 
 private:

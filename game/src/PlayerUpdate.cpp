@@ -457,6 +457,9 @@ void Player::limitSpeed()
 // The local player's input devices, read into a command
 PlayerCommand Player::readCommand()
 {
+	PlayerCommand command;
+	command.aim = currentCF.mousePosOnMap; // the cursor, projected while the map is drawn (GameRender.cpp)
+
 	// Si on est en mode scope (FPS), on tourne la tête avec la mouse
 	if (scopeMode)
 	{
@@ -468,10 +471,9 @@ PlayerCommand Player::readCommand()
 		normalize(dir);
 		dir = rotateAboutAxis(dir, angle, CVector3f(0,0,1));
 		dir *= 10;
-		currentCF.mousePosOnMap = currentCF.position + dir;
+		command.aim = currentCF.position + dir;
 	}
 
-	PlayerCommand command;
 	if (!scopeMode && gameVar.cl_enableXBox360Controller)
 	{
 		CVector3f joyVel = dkiGetJoy();
@@ -500,7 +502,7 @@ PlayerCommand Player::readCommand()
 		// Si on est en mode scope, on se déplace dapres l'orientation local
 		if (scopeMode)
 		{
-			front = currentCF.mousePosOnMap - currentCF.position;
+			front = command.aim - currentCF.position;
 			normalize(front);
 			right = cross(front, CVector3f(0, 0, 1));
 		}
@@ -527,6 +529,7 @@ PlayerCommand Player::readCommand()
 //
 void Player::controlIt(const PlayerCommand& command, float delay)
 {
+	currentCF.mousePosOnMap = command.aim;
 	accelerate(command, delay);
 
 	// Si on tire
