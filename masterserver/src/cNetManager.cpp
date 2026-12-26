@@ -301,6 +301,7 @@ void cNetManager::ReceiveServerPacket(char *data,int typeID,UINT4 fromID,int siz
 			stCacheListRemote clr;
 			memcpy(&clr,data,sizeof(stCacheListRemote));
 			clr.FromID = fromID; // the game server copies it into its replies; the sender's value is not trusted
+			clr.Filter[sizeof(clr.Filter) - 1] = clr.ServerIP[sizeof(clr.ServerIP) - 1] = clr.ServerPort[sizeof(clr.ServerPort) - 1] = '\0';
 
 			// remove old request from this client, remember new one and send it to server
 			RemoteCacheListReqMap::iterator it = cacheRequests.find(clr.FromID);
