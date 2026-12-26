@@ -622,8 +622,10 @@ INT4 cServer::ReceivePacketsFromClients()
 INT4 cServer::UpdateConnections(char *newIP)
 {
 
-	for(cIncConnection *c = PendingConnections;c;c=c->Next)
+	cIncConnection* next = nullptr;
+	for (cIncConnection* c = PendingConnections; c; c = next)
 	{
+		next = c->Next;
 		//on va mettre a jour les ocnnections entrentes
 		int u = c->Update();
 
@@ -662,8 +664,7 @@ INT4 cServer::UpdateConnections(char *newIP)
 			if(c->Previous) c->Previous->Next	=	c->Next;
 			if(c->Next)		c->Next->Previous	=	c->Previous;
 
-			delete c;
-			return 0;
+			delete c; // and on to the next: one that waits must not wait for every one that gave up before it
 		}
 		else if(u > 0)
 		{
@@ -783,7 +784,7 @@ bool cServer::ListenWebSocket(unsigned short port)
 #endif
 	sockaddr_in address = {};
 	address.sin_family = AF_INET;
-	address.sin_addr.s_addr = INADDR_ANY;
+	address.sin_addr.s_addr = htonl(INADDR_LOOPBACK); // only the TLS proxy on this machine connects
 	address.sin_port = htons(port);
 	if (fd == -1 || setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes)) == -1 ||
 		bind(fd, (sockaddr*)&address, sizeof(address)) == -1 || listen(fd, 10) == -1)
@@ -1136,6 +1137,12 @@ cServer::~cServer()
 	CloseSocket(Listener);
 	if (WebListener)
 		CloseSocket(WebListener);
+	while (cIncConnection* c = PendingConnections)
+	{
+		PendingConnections = c->Next;
+		CloseSocket(c->NewFD);
+		delete c;
+	}
 	if(UDPenabled) CloseSocket(UDPfd);
 
 	Listener	=	0;

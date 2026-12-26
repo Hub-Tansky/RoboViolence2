@@ -256,7 +256,7 @@ int main()
 	events.clear();
 
 	// Clients that never shake hands keep no TCP client out
-	Peer idle[4];
+	Peer idle[3]; // as many as may wait
 	for (Peer& p : idle)
 	{
 		p = dial(webPort);
@@ -272,10 +272,20 @@ int main()
 			events.push_back(r);
 	CHECK(events.size() == 1 && events[0] == -playerID);
 	events.clear();
-	for (Peer& p : idle)
-		closePeer(p);
-	for (int i = 0; i < 100; ++i) // one is forgotten every 0.5 s
+	// All of them are given up in one go once their 5 s are over
+	std::this_thread::sleep_for(std::chrono::milliseconds(5100));
+	for (int i = 0; i < 16; ++i) // it looks at them every 0.5 s
 		bb_serverUpdate(1 / 30.0f, UPDATE_SEND_RECV);
+	for (Peer& p : idle)
+	{
+		char none;
+		fd_set readable;
+		FD_ZERO(&readable);
+		FD_SET((unsigned int)p.fd, &readable);
+		timeval wait = {0, 100000};
+		CHECK(select(p.fd + 1, &readable, nullptr, nullptr, &wait) == 1 && recv(p.fd, &none, 1, 0) <= 0);
+		closePeer(p);
+	}
 
 	third = join(true);
 	CHECK(events.size() == 1 && events[0] > 0);
