@@ -34,8 +34,6 @@ float* CDkp::vertexArray = 0;
 float* CDkp::normalArray = 0;
 float* CDkp::texCoordArray = 0;
 float CDkp::airDensity = 103.4f;
-bool CDkp::sorting = false;
-std::vector<CParticle*>::size_type CDkp::currentSortInteration = 0;
 unsigned int CDkp::lastTexture = 0;
 
 
@@ -63,26 +61,7 @@ void			dkpCreateBillboard(	CVector3f & positionFrom,
 	newPart->angle = 0;
 
 	// On l'ajoute à notre liste
-	// On va tout suite l'ajouter au bon endroit pour pas avoir des tri important à faire tantot
-	if (CDkp::particles.size() > 1 && CDkp::sorting) // Il faut qu'il y en ai au moins 1
-	{
-		std::vector<CParticle*>::size_type i;
-		for (i=0;i<CDkp::particles.size();i++)
-		{
-			CParticle * p1 = CDkp::particles.at(i);
-			if (newPart->camDis > p1->camDis)
-			{
-				CDkp::particles.insert(CDkp::particles.begin()+i, newPart);
-				return;
-			}
-		}
-		if (i==CDkp::particles.size())
-		{
-			CDkp::particles.push_back(newPart);
-		}
-	}
-	else
-		CDkp::particles.push_back(newPart);
+	CDkp::particles.push_back(newPart);
 }
 
 
@@ -110,26 +89,7 @@ void			dkpCreateParticle(	float *position,
 		density, airResistanceInfluence, rotationSpeed, texture, srcBlend, dstBlend, transitionFunc);
 
 	// On l'ajoute à notre liste
-	// On va tout suite l'ajouter au bon endroit pour pas avoir des tri important à faire tantot
-	if (CDkp::particles.size() > 1 && CDkp::sorting) // Il faut qu'il y en ai au moins 1
-	{
-		std::vector<CParticle*>::size_type i;
-		for (i=0;i<CDkp::particles.size();i++)
-		{
-			CParticle * p1 = CDkp::particles.at(i);
-			if (newPart->camDis > p1->camDis)
-			{
-				CDkp::particles.insert(CDkp::particles.begin()+i, newPart);
-				break;
-			}
-		}
-		if (i==CDkp::particles.size())
-		{
-			CDkp::particles.push_back(newPart);
-		}
-	}
-	else
-		CDkp::particles.push_back(newPart);
+	CDkp::particles.push_back(newPart);
 }
 
 
@@ -206,26 +166,7 @@ void			dkpCreateParticleEx(const CVector3f & positionFrom,
 		}
 
 		// On l'ajoute à notre liste
-		// On va tout suite l'ajouter au bon endroit pour pas avoir des tri important à faire tantot
-		if (CDkp::particles.size() > 1 && CDkp::sorting) // Il faut qu'il y en ai au moins 1
-		{
-			std::vector<CParticle*>::size_type i;
-			for (i=0;i<CDkp::particles.size();i++)
-			{
-				CParticle * p1 = CDkp::particles.at(i);
-				if (newPart->camDis > p1->camDis)
-				{
-					CDkp::particles.insert(CDkp::particles.begin()+i, newPart);
-					break;
-				}
-			}
-			if (i==CDkp::particles.size())
-			{
-				CDkp::particles.push_back(newPart);
-			}
-		}
-		else
-			CDkp::particles.push_back(newPart);
+		CDkp::particles.push_back(newPart);
 	}
 }
 
@@ -481,16 +422,6 @@ void			dkpSetGravity(float *vel)
 
 
 //
-// Si on doit sorter ou pas
-//
-void			dkpSetSorting(bool sort)
-{
-	CDkp::sorting = sort;
-}
-
-
-
-//
 // Pour effacer le tout, à la fin du programme
 //
 void			dkpShutDown()
@@ -540,50 +471,6 @@ int				dkpUpdate(float delay)
 		}
 		else
 			particleCount++;
-	}
-
-	std::vector<CParticle*>::size_type lastIndex = std::vector<CParticle*>::size_type(-1);
-	int curInteration = 0;
-	if (CDkp::currentSortInteration >= CDkp::particles.size()-1) CDkp::currentSortInteration = 0;
-
-	// Maintenant, il faut trier ses particles par rapport à la camera
-	if (CDkp::particles.size() > 1 && CDkp::sorting) // Il faut qu'il y en ai au moins 2
-	{
-		for (std::vector<CParticle*>::size_type i=CDkp::currentSortInteration;i<CDkp::particles.size()-1;i++)
-		{
-			curInteration++;
-
-			// On ne veut pas surcharger
-			if (curInteration >= 2000)
-			{
-				CDkp::currentSortInteration = i;
-				break;
-			}
-
-			CParticle * p1 = CDkp::particles.at(i);
-			CParticle * p2 = CDkp::particles.at(i+1);
-			if (p1->camDis < p2->camDis)
-			{
-				// Alors il faut switcher les deux
-				CDkp::particles.erase(CDkp::particles.begin()+i+1);
-				CDkp::particles.insert(CDkp::particles.begin()+i, p2);
-				if (lastIndex == std::vector<CParticle*>::size_type(-1)) lastIndex = i;
-				if (i>0) i-=2;
-				continue;
-			}
-			else if (lastIndex != std::vector<CParticle*>::size_type(-1))
-			{
-				i = lastIndex - 1;
-				lastIndex = std::vector<CParticle*>::size_type(-1);
-				continue;
-			}
-
-			if (i == CDkp::particles.size()-2)
-			{
-				CDkp::currentSortInteration = 0;
-				break;
-			}
-		}
 	}
 
 	return particleCount;

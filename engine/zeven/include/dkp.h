@@ -322,15 +322,6 @@ void			dkpSetGravity(float *vel);
 
 
 
-/// \brief active le triage des particules
-///
-/// Cette fonction permet d'activer ou de désactiver le triage des particules qui seront créées après l'appel. Ce triage fait en sorte que la particule la plus éloignée de la caméra sera rendue en premier, puis la suivante la plus éloignée et ainsi de suite. Ceci permet certain type de mélange de couleur (blending) de donner un effet attendu.
-///
-/// \param sort true pour activer le triage, false si on veut le désactiver
-void			dkpSetSorting(bool sort);
-
-
-
 /// \brief libère la mémoire allouée pour la création de particules et termine l'utilisation de ce module
 ///
 /// Cette fonction libère la mémoire allouée pour la création de particules et termine l'utilisation de ce module. dkpInit() pourra être appelé de nouveau par la suite pour redémarrer le module.

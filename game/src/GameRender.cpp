@@ -264,7 +264,6 @@ void Game::render()
 						glEnable(GL_LIGHTING);
 						dkglSetPointLight(1, -2000, 2000, 1000, 1, 1, 1);
 					}
-					dkpSetSorting(gameVar.r_particleSort);
 					dkpRender();
 				glPopAttrib();
 				glCullFace(GL_BACK);
@@ -539,7 +538,6 @@ void Game::render()
 				glEnable(GL_LIGHTING);
 				dkglSetPointLight(1, -2000, 2000, 1000, 1, 1, 1);
 			}
-			dkpSetSorting(gameVar.r_particleSort);
 			#ifdef RENDER_LAYER_TOGGLE
 				if (renderToggle >= 14)
 			#endif

@@ -686,8 +686,6 @@ GameVar::GameVar()
 	dksvarRegister(CString("r_projectileShadow [bool : true | false (default true)]"), &r_projectileShadow, true);
 	r_particleLighting = true;
 	dksvarRegister(CString("r_particleLighting [bool : true | false (default true)]"), &r_particleLighting, true);
-	r_particleSort = false;
-	dksvarRegister(CString("r_particleSort [bool : true | false (default false)]"), &r_particleSort, true);
 	r_terrainSplater = true;
 	dksvarRegister(CString("r_terrainSplater [bool : true | false (default true)]"), &r_terrainSplater, true);
 	r_mapLighting = true;

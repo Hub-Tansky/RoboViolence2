@@ -73,7 +73,6 @@ Game::Game(CString pMapName)
 	map = 0;
 #ifndef CONSOLE
 	dkpReset();
-	dkpSetSorting(false);
 
 	nextWriteFloorMark = 0;
 	nextWriteDrip = 0;
