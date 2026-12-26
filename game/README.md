@@ -3,7 +3,7 @@
 The game: client, listen server, dedicated server and map editor from one codebase. `CONSOLE` selects the headless server (`bv2dedicated`); `bv2` is the client.
 
 - **Entry:** `src/main.cpp`; top-level loop in `src/Scene.cpp`, hosting in `src/SceneNet.cpp`.
-- **Simulation:** `Game.cpp` (shared state), `GameMode.cpp` (the rules of each mode), `Server*.cpp` (authoritative), `Client*.cpp`, `Player*.cpp`, `Map*.cpp`, `Weapon.cpp`.
+- **Simulation:** `Game.cpp` (shared state), `GameMode.cpp` (the rules of each mode), `Server*.cpp` (authoritative), `Client*.cpp`, `Player*.cpp`, `Map*.cpp`, `Weapon.cpp`. Input arrives as a `PlayerCommand`; the rules draw random numbers from `Game::random` only ([ADR ROBO-012](../docs/decisions/ROBO-012-headless-rules-player-commands-seeded-random.md)).
 - **Wire format:** See [Protocol](#protocol).
 - **Weapon, projectile and pickup numbers:** [content/weapons.tsv](../content/weapons.tsv) and [content/projectiles.tsv](../content/projectiles.tsv), compiled in as `GameData.h`.
 - **Variables:** `GameVar.cpp` registers `sv_*` and `cl_*` variables via `dksvarRegister`. Server variables are sent to clients.

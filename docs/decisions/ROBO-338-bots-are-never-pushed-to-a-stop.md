@@ -1,6 +1,6 @@
 # ROBO-338: Other players bend a bot's way, never stop it
 
-- Status: Accepted
+- Status: Accepted; random numbers amended by [ROBO-012](ROBO-012-headless-rules-player-commands-seeded-random.md)
 - Date: 2026-12-24
 - Affects: `game/src/Bot.cpp`, `game/src/Bot.h`, `game/src/Game.cpp`, `game/src/main.cpp`, `tests/test_bots.cpp`; ROBO-338; adds deviations from `bots.rs` to [ADR 0049](0049-server-side-bots-for-empty-servers.md)
 

@@ -244,40 +244,12 @@ void Player::update(float delay)
 #ifndef CONSOLE
 		else
 		{
-			// On déplace avec la velocity
-			currentCF.position += currentCF.vel * delay;
-
-			// On ralenti sa vel
-			float size = currentCF.vel.length();
-			if (size > 0)
-			{
-				if (game->map->theme == THEME_SNOW && gameVar.sv_slideOnIce)
-				{
-					if (game->map->cells[(int)(currentCF.position[1] - .5f) * game->map->size[0] + (int)(currentCF.position[0] - .5f)].splater[0] > .5f)
-					{
-						size -= delay * 1;
-					}
-					else
-					{
-						size -= delay * 4;
-					}
-				}
-				else
-				{
-					size -= delay * 4;
-				}
-				if (size < 0) size = 0;
-				normalize(currentCF.vel);
-				currentCF.vel = currentCF.vel * size;
-			} 
-
-			// Un ajustement obligatoire
-			currentCF.position[2] = .25f;
+			advance(delay);
 
 			// On gère les inputs
 			if (isThisPlayer && !console->isActive() && !writting && !game->showMenu && !menuManager.root->visible)
 			{
-				controlIt(delay);
+				controlIt(readCommand(), delay);
 			}
 
 			// On envoit aux autres
@@ -435,14 +407,58 @@ void Player::update(float delay)
 	}
 }
 
+//
+// Movement rules (ROBO-012). One frame is advance, accelerate, limitSpeed, then Game::collide
+//
+static bool onIce(const Player& player)
+{
+	const Map* map = player.game->map;
+	const CVector3f& position = player.currentCF.position;
+	return map->theme == THEME_SNOW && gameVar.sv_slideOnIce &&
+		   map->cells[(int)(position[1] - .5f) * map->size[0] + (int)(position[0] - .5f)].splater[0] > .5f;
+}
+
+void Player::advance(float delay)
+{
+	// On déplace avec la velocity
+	currentCF.position += currentCF.vel * delay;
+
+	// On ralenti sa vel
+	float size = currentCF.vel.length();
+	if (size > 0)
+	{
+		size -= delay * (onIce(*this) ? 1 : 4);
+		if (size < 0)
+			size = 0;
+		normalize(currentCF.vel);
+		currentCF.vel = currentCF.vel * size;
+	}
+
+	// Un ajustement obligatoire
+	currentCF.position[2] = .25f;
+}
+
+void Player::accelerate(const PlayerCommand& command, float delay)
+{
+	currentCF.vel += command.move * (delay * (onIce(*this) ? 4.0f : 12.5f));
+}
+
+void Player::limitSpeed()
+{
+	// On clamp sa vel /* Upgrade, faster ! haha */
+	if (currentCF.vel.length() > 3.25f)
+	{
+		normalize(currentCF.vel);
+		currentCF.vel = currentCF.vel * 3.25f;
+	}
+}
 
 #ifndef CONSOLE
-//
-// Pour le controller (ça c'est client side only, on ne gère pas le mouvement des autres players comme ça)
-//
-void Player::controlIt(float delay)
+// The local player's input devices, read into a command
+PlayerCommand Player::readCommand()
 {
-	// On gère les inputs
+	PlayerCommand command;
+	command.aim = currentCF.mousePosOnMap; // the cursor, projected while the map is drawn (GameRender.cpp)
 
 	// Si on est en mode scope (FPS), on tourne la tête avec la mouse
 	if (scopeMode)
@@ -455,97 +471,78 @@ void Player::controlIt(float delay)
 		normalize(dir);
 		dir = rotateAboutAxis(dir, angle, CVector3f(0,0,1));
 		dir *= 10;
-		currentCF.mousePosOnMap = currentCF.position + dir;
+		command.aim = currentCF.position + dir;
 	}
 
-
-	float accel = 12.5f;
-	if (game->map->cells[(int)(currentCF.position[1] - .5f) * game->map->size[0] + (int)(currentCF.position[0] - .5f)].splater[0] > .5f && game->map->theme == THEME_SNOW && gameVar.sv_slideOnIce)
+	if (!scopeMode && gameVar.cl_enableXBox360Controller)
 	{
-		accel = 4.0f;
+		CVector3f joyVel = dkiGetJoy();
+		joyVel[2] = 0;
+		joyVel[1] = -joyVel[1];
+
+		if (fabsf(joyVel[0]) < .1f)
+			joyVel[0] = 0;
+		if (fabsf(joyVel[1]) < .1f)
+			joyVel[1] = 0;
+
+		joyVel *= 1.5f;
+		if (joyVel[0] < -1)
+			joyVel[0] = -1;
+		if (joyVel[1] < -1)
+			joyVel[1] = -1;
+		if (joyVel[0] > 1)
+			joyVel[0] = 1;
+		if (joyVel[1] > 1)
+			joyVel[1] = 1;
+		command.move = joyVel;
 	}
-
-
-	// Si on est en mode scope, on se déplace dapres l'orientation local
-	if (scopeMode)
+	else
 	{
-		CVector3f front = currentCF.mousePosOnMap - currentCF.position;
-		normalize(front);
-		CVector3f right = cross(front, CVector3f(0,0,1));
-		/*if (!(weapon->weaponID == WEAPON_PHOTON_RIFLE && dkiGetState(gameVar.k_shoot)))
-		{*/
-			if (dkiGetState(gameVar.k_moveUp))
-			{
-				currentCF.vel += front * delay * accel;
-			}
-			if (dkiGetState(gameVar.k_moveDown))
-			{
-				currentCF.vel -= front * delay * accel;
-			}
-			if (dkiGetState(gameVar.k_moveRight))
-			{
-				currentCF.vel += right * delay * accel;
-			}
-			if (dkiGetState(gameVar.k_moveLeft))
-			{
-				currentCF.vel -= right * delay * accel;
-			}
-		//}
+		CVector3f front(0, 1, 0), right(1, 0, 0);
+		// Si on est en mode scope, on se déplace dapres l'orientation local
+		if (scopeMode)
+		{
+			front = command.aim - currentCF.position;
+			normalize(front);
+			right = cross(front, CVector3f(0, 0, 1));
+		}
+		if (dkiGetState(gameVar.k_moveUp))
+			command.move += front;
+		if (dkiGetState(gameVar.k_moveDown))
+			command.move -= front;
+		if (dkiGetState(gameVar.k_moveRight))
+			command.move += right;
+		if (dkiGetState(gameVar.k_moveLeft))
+			command.move -= right;
 	}
-	else // Sinon absolu
-	{
-		/*if (!(weapon->weaponID == WEAPON_PHOTON_RIFLE && dkiGetState(gameVar.k_shoot)))
-		{*/
-			if (gameVar.cl_enableXBox360Controller)
-			{
-				CVector3f joyVel = dkiGetJoy();
-				joyVel[2] = 0;
-				joyVel[1] = -joyVel[1];
+	command.shoot = dkiGetState(gameVar.k_shoot) != 0;
+	command.shootPressed = dkiGetState(gameVar.k_shoot) == DKI_DOWN;
+	command.melee = dkiGetState(gameVar.k_melee) != 0;
+	command.throwGrenade = dkiGetState(gameVar.k_throwGrenade) == DKI_DOWN;
+	command.throwMolotov = dkiGetState(gameVar.k_throwMolotov) == DKI_DOWN;
+	command.pickUp = dkiGetState(gameVar.k_pickUp) == DKI_DOWN;
+	return command;
+}
 
-				if (fabsf(joyVel[0]) < .1f) joyVel[0] = 0;
-				if (fabsf(joyVel[1]) < .1f) joyVel[1] = 0;
-
-				joyVel *= 1.5f;
-				if (joyVel[0] < -1) joyVel[0] = -1;
-				if (joyVel[1] < -1) joyVel[1] = -1;
-				if (joyVel[0] > 1) joyVel[0] = 1;
-				if (joyVel[1] > 1) joyVel[1] = 1;
-
-				currentCF.vel[0] += joyVel[0] * delay * accel;
-				currentCF.vel[1] += joyVel[1] * delay * accel;
-			}
-			else
-			{
-				if (dkiGetState(gameVar.k_moveUp))
-				{
-					currentCF.vel[1] += delay * accel;
-				}
-				if (dkiGetState(gameVar.k_moveDown))
-				{
-					currentCF.vel[1] -= delay * accel;
-				}
-				if (dkiGetState(gameVar.k_moveRight))
-				{
-					currentCF.vel[0] += delay * accel;
-				}
-				if (dkiGetState(gameVar.k_moveLeft))
-				{
-					currentCF.vel[0] -= delay * accel;
-				}
-			}
-		//}
-	}
+//
+// Pour le controller (ça c'est client side only, on ne gère pas le mouvement des autres players comme ça)
+//
+void Player::controlIt(const PlayerCommand& command, float delay)
+{
+	currentCF.mousePosOnMap = command.aim;
+	accelerate(command, delay);
 
 	// Si on tire
-	if (!dkiGetState(gameVar.k_shoot))
+	if (!command.shoot)
 	{
 		if (weapon)
 		{
 			weapon->charge = 0;
 		}
 	}
-	if (dkiGetState(gameVar.k_shoot) == DKI_DOWN) initedMouseClic = true;
-	if (dkiGetState(gameVar.k_shoot) && initedMouseClic)
+	if (command.shootPressed)
+		initedMouseClic = true;
+	if (command.shoot && initedMouseClic)
 	{
 		if (weapon && grenadeDelay == 0 && meleeDelay == 0) 
 		{
@@ -570,25 +567,25 @@ void Player::controlIt(float delay)
 
 	// SECONDARY FIRE (Melee weapon)
 	if (!minibot)
-	if (dkiGetState(gameVar.k_melee) && grenadeDelay == 0 && meleeDelay == 0 && gameVar.sv_enableSecondary)
-	{
-		if (meleeWeapon && grenadeDelay == 0) 
+		if (command.melee && grenadeDelay == 0 && meleeDelay == 0 && gameVar.sv_enableSecondary)
 		{
-			firedShowDelay = 2; // Ça c'est le ping sur la map qu'on voit quand L'autre tire
+			if (meleeWeapon && grenadeDelay == 0)
+			{
+				firedShowDelay = 2; // Ça c'est le ping sur la map qu'on voit quand L'autre tire
 
-			//--- On shoot ça
-			net_clsv_svcl_player_shoot_melee playerShootMelee;
-			playerShootMelee.playerID = playerID;
-			bb_clientSend(scene->client->uniqueClientID, (char*)&playerShootMelee, sizeof(net_clsv_svcl_player_shoot_melee), NET_CLSV_SVCL_PLAYER_SHOOT_MELEE);
+				//--- On shoot ça
+				net_clsv_svcl_player_shoot_melee playerShootMelee;
+				playerShootMelee.playerID = playerID;
+				bb_clientSend(scene->client->uniqueClientID, (char*)&playerShootMelee, sizeof(net_clsv_svcl_player_shoot_melee), NET_CLSV_SVCL_PLAYER_SHOOT_MELEE);
 
-	//		meleeWeapon->shoot(this);
+				//		meleeWeapon->shoot(this);
 
-			meleeDelay = meleeWeapon->fireDelay;
-		}
+				meleeDelay = meleeWeapon->fireDelay;
+			}
 	}
 
 	// On lance une nade
-	if (dkiGetState(gameVar.k_throwGrenade) == DKI_DOWN && grenadeDelay == 0 && nbGrenadeLeft > 0 && meleeDelay == 0)
+	if (command.throwGrenade && grenadeDelay == 0 && nbGrenadeLeft > 0 && meleeDelay == 0)
 	{
 		if (weapon)
 		{
@@ -605,7 +602,7 @@ void Player::controlIt(float delay)
 	}
 
 	// On lance un cocktail molotov
-	if (dkiGetState(gameVar.k_throwMolotov) == DKI_DOWN && grenadeDelay == 0 && nbMolotovLeft > 0 && gameVar.sv_enableMolotov)
+	if (command.throwMolotov && grenadeDelay == 0 && nbMolotovLeft > 0 && gameVar.sv_enableMolotov)
 	{
 		if (weapon)
 		{
@@ -628,20 +625,14 @@ void Player::controlIt(float delay)
 	}*/
 
 	// On pickup un item par terre
-	if (dkiGetState(gameVar.k_pickUp) == DKI_DOWN)
+	if (command.pickUp)
 	{
 		net_clsv_pickup_request pickupRequest;
 		pickupRequest.playerID = playerID;
 		bb_clientSend(scene->client->uniqueClientID, (char*)&pickupRequest, sizeof(net_clsv_pickup_request), NET_CLSV_PICKUP_REQUEST);
 	}
 
-	// On clamp sa vel /* Upgrade, faster ! haha */
-	float size = currentCF.vel.length();
-	if (size > 3.25f)
-	{
-		normalize(currentCF.vel);
-		currentCF.vel = currentCF.vel * 3.25f;
-	}
+	limitSpeed();
 }
 #endif
 

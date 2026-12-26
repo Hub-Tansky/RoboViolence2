@@ -187,7 +187,7 @@ if(TARGET bv2server_lib)
   add_test(NAME bot_sim_TDM COMMAND bot_sim --mode TDM --map DirtyTroll --seed 1)
   set_tests_properties(bot_sim_TDM PROPERTIES ENVIRONMENT "BV2_PREF_DIR=${BV2_TEST_SCRATCH}/bot-sim-TDM-pref")
   # Every map of the public CTF rotation, so a layout the brain can't play fails (ROBO-332). 60 min of match (about 6 s, 45 s under ASan):
-  # shorter matches on Rig can end without a capture by bad luck (rand differs per platform); a broken brain fails 60 min too.
+  # shorter matches on Rig can end without a capture by bad luck (float rounding differs per platform); a broken brain fails 60 min too.
   set(ctf_cfg "${CMAKE_SOURCE_DIR}/content/LaunchScript/CTF.cfg")
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${ctf_cfg}")
   file(STRINGS "${ctf_cfg}" ctf_maps REGEX "^addmap ")
@@ -202,6 +202,19 @@ if(TARGET bv2server_lib)
   bv2_target_defaults(test_join_timeout)
   add_test(NAME join_timeout COMMAND test_join_timeout)
   set_tests_properties(join_timeout PROPERTIES ENVIRONMENT "BV2_PREF_DIR=${BV2_TEST_SCRATCH}/join-timeout-pref")
+
+  add_executable(test_sim_core test_sim_core.cpp)
+  target_link_libraries(test_sim_core PRIVATE bv2_server_harness)
+  bv2_target_defaults(test_sim_core)
+  set(match "${BV2_TEST_SCRATCH}/recorded-match.bin")
+  add_test(NAME sim_core_move COMMAND test_sim_core move)
+  add_test(NAME sim_core_record COMMAND test_sim_core record "${match}")
+  add_test(NAME sim_core_replay COMMAND test_sim_core replay "${match}")
+  foreach(mode move record replay)
+    set_tests_properties(sim_core_${mode} PROPERTIES ENVIRONMENT "BV2_PREF_DIR=${BV2_TEST_SCRATCH}/sim-core-${mode}-pref")
+  endforeach()
+  set_tests_properties(sim_core_record PROPERTIES FIXTURES_SETUP recorded_match)
+  set_tests_properties(sim_core_replay PROPERTIES FIXTURES_REQUIRED recorded_match)
 
   add_executable(test_validator test_validator.cpp)
   target_link_libraries(test_validator PRIVATE bv2_server_harness)

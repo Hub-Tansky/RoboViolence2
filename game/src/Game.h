@@ -28,6 +28,7 @@
 #include "MemIO.h"
 #include "BotRoster.h"
 #include "GameMode.h"
+#include "Random.h"
 
 class Client;
 
@@ -487,6 +488,8 @@ public:
 
 	CString mapName;
 
+	Random random; // the rules draw from this, never from rand() (ROBO-012)
+
 	// Le type de jeu et les scores
 	int gameType;
 	const GameMode& mode() const { return gameMode(gameType); }
@@ -613,6 +616,7 @@ public:
 
 	// Pour l'updater
 	void update(float delay);
+	void collide(Player& player);
 #ifndef CONSOLE
 	// Pour l'afficher
 	void render();

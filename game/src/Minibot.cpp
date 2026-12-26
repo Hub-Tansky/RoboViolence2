@@ -168,7 +168,7 @@ void CMiniBot::Think(float delay)
 
 				if (possibles.size() > 0)
 				{
-					destination = newPos[possibles[rand()%(int)possibles.size()]];
+					destination = newPos[possibles[game->random.below((int)possibles.size())]];
 					possibles.clear();
 				}
 			}
@@ -229,8 +229,8 @@ void CMiniBot::Think(float delay)
 			path.clear();
 		}*/
 
-		// On clamp sa vel /* Upgrade, faster ! haha */
-		/*float size = currentCF.vel.length();
+	// On clamp sa vel /* Upgrade, faster ! haha */
+	/*float size = currentCF.vel.length();
 		if (size > 7.0f)
 		{
 			currentCF.vel /= size;

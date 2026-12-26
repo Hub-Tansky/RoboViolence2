@@ -135,8 +135,7 @@ int Server::host()
 	}
 	else 
 	{
-		srand((unsigned int)time(0));
-		game->mapSeed = rand()%1000000; // Quin, 1000000 maps, c tu assez �?
+		game->mapSeed = game->random.below(1000000); // Quin, 1000000 maps, c tu assez �?
 		game->createMap();
 		nextMap = game->mapName;
 		mapList.push_back(game->mapName);
@@ -324,7 +323,7 @@ CString Server::queryNextMap()
 	else
 	{
 		int n = (int)mapInfoList.size() - 1;
-		int index = rand(0,n);
+		int index = n > 0 ? game->random.below(n) : 0;
 		mapInfoList[index].lastPlayed = 0;
 		return mapInfoList[index].mapName;
 	}
@@ -1338,7 +1337,7 @@ void Server::updateBots(float delay)
 			for (int i = 0; i < MAX_PLAYER; ++i)
 				if (bots[i] && game->players[i])
 					taken.push_back(game->players[i]->name.s);
-			const int pick = bots::pickName(botNames, taken, rand());
+			const int pick = bots::pickName(botNames, taken, game->random.below(1 << 30));
 			p->name = bots::name(botNames, pick >= 0 ? pick : index).c_str();
 			joined.insert(id);
 			validator.join(*p);
@@ -1347,7 +1346,7 @@ void Server::updateBots(float delay)
 			for (int i = 0; i < MAX_PLAYER; ++i)
 				if (bots[i])
 					faces.push_back(bots[i]->face);
-			bots[slot].reset(new Bot(slot, index, team, bv2::skins::pickFace(faces, rand())));
+			bots[slot].reset(new Bot(slot, index, team, bv2::skins::pickFace(faces, game->random.below(1 << 30))));
 			net_clsv_svcl_player_info info = {};
 			info.playerID = (int8_t)slot;
 			snprintf(info.playerName, sizeof(info.playerName), "%s", p->name.s);

@@ -333,7 +333,37 @@ int SelectToAvailableMeleeWeapon()
 	return WEAPON_KNIVES + secondaryMenu::fallback(enabled, -1); // the weapon menu's rule too
 }
 
+// Keeps a player off the other players and out of the walls: the end of a movement frame (Player::advance)
+void Game::collide(Player& player)
+{
+	for (int i = 0; i < MAX_PLAYER; ++i)
+	{
+		if (players[i] && players[i] != &player)
+		{
+			if (players[i]->status == PLAYER_STATUS_ALIVE && players[i]->timeAlive > 3.0f && player.timeAlive > 3.0f) // player msut have been on the field for more than 3 second before we check collisions with him
+			{
+				float disSq = distanceSquared(player.currentCF.position, players[i]->currentCF.position);
+				if (disSq <= .5f * .5f)
+				{
+					CVector3f dis = players[i]->currentCF.position - player.currentCF.position;
+					normalize(dis);
+					player.currentCF.position = players[i]->currentCF.position - dis * .51f;
+					player.currentCF.vel = -player.currentCF.vel * BOUNCE_FACTOR;
+					if (map)
+						map->performCollision(player.lastCF, player.currentCF, .25f);
+					map->collisionClip(player.currentCF, .25f);
+					player.lastCF.position = player.currentCF.position;
+				}
+			}
+		}
+	}
 
+	if (map)
+		map->performCollision(player.lastCF, player.currentCF, .25f);
+
+	// Performing a final clip cibole de caliss
+	map->collisionClip(player.currentCF, .25f);
+}
 
 //
 // Update
@@ -591,31 +621,7 @@ void Game::update(float delay)
 		// On performe les collisions sur notre joueur
 		if (thisPlayer->status == PLAYER_STATUS_ALIVE) 
 		{
-			for (int i=0;i<MAX_PLAYER;++i)
-			{
-				if (players[i] && players[i] != thisPlayer)
-				{
-					if (players[i]->status == PLAYER_STATUS_ALIVE && players[i]->timeAlive > 3.0f && thisPlayer->timeAlive > 3.0f) // player msut have been on the field for more than 3 second before we check collisions with him
-					{
-						float disSq = distanceSquared(thisPlayer->currentCF.position, players[i]->currentCF.position);
-						if (disSq <= .5f*.5f)
-						{
-							CVector3f dis = players[i]->currentCF.position - thisPlayer->currentCF.position;
-							normalize(dis);
-							thisPlayer->currentCF.position = players[i]->currentCF.position - dis * .51f;
-							thisPlayer->currentCF.vel = -thisPlayer->currentCF.vel * BOUNCE_FACTOR;
-							if (map) map->performCollision(thisPlayer->lastCF, thisPlayer->currentCF, .25f);
-							map->collisionClip(thisPlayer->currentCF, .25f);
-							thisPlayer->lastCF.position = thisPlayer->currentCF.position;
-						}
-					}
-				}
-			}
-
-			if (map) map->performCollision(thisPlayer->lastCF, thisPlayer->currentCF, .25f);
-
-			// Performing a final clip cibole de caliss
-			map->collisionClip(thisPlayer->currentCF, .25f);
+			collide(*thisPlayer);
 
 			//--- Est-ce qu'on est stuck dans un wall??? Oui? on respawn request
 			int x = (int)thisPlayer->currentCF.position[0];
@@ -915,7 +921,8 @@ int Game::assignPlayerTeam(int playerID, char teamRequested, Client * client)
 				else
 				{
 					// random is bad! but there is nothing else we could do...
-					if (rand()%2 == 0) teamRequested = PLAYER_TEAM_BLUE;
+					if (random.below(2) == 0)
+						teamRequested = PLAYER_TEAM_BLUE;
 					else teamRequested = PLAYER_TEAM_RED;
 				}
 			}
@@ -1270,8 +1277,8 @@ void Game::shootMinibotSV(CMiniBot * minibot, float imp, CVector3f p1, CVector3f
 	CVector3f dir = p2 - p1;
 	normalize(dir);
 	p2 -= p1;
-	p2 = rotateAboutAxis(p2, rand(-imp, imp), CVector3f(0,0,1));
-	p2 = rotateAboutAxis(p2, rand(0.0f, 360.0f), dir);
+	p2 = rotateAboutAxis(p2, random.between(-imp, imp), CVector3f(0, 0, 1));
+	p2 = rotateAboutAxis(p2, random.between(0.0f, 360.0f), dir);
 	p2[2] *= .5f;
 	p2 += p1;
 
@@ -1403,8 +1410,8 @@ void Game::shootSV(int playerID, int nuzzleID, float imp, CVector3f p1, CVector3
 	else
 		p2 = p2 * 128;
 
-	p2 = rotateAboutAxis(p2, rand(-imp, imp), CVector3f(0,0,1));
-	p2 = rotateAboutAxis(p2, rand(0.0f, 360.0f), dir);
+	p2 = rotateAboutAxis(p2, random.between(-imp, imp), CVector3f(0, 0, 1));
+	p2 = rotateAboutAxis(p2, random.between(0.0f, 360.0f), dir);
 	p2[2] *= .5f;
 	p2 += p1;
 
@@ -1429,19 +1436,19 @@ void Game::shootSV(int playerID, int nuzzleID, float imp, CVector3f p1, CVector3
 	 		 switch(ident)
 	 		 {
 	 		 case 1:
-	 			 clampShot = gameVar.sv_shottyRange*(0.333f+rand(-variation, variation));
+				 clampShot = gameVar.sv_shottyRange * (0.333f + random.between(-variation, variation));
 				 break;
 			 case 2:
-				 clampShot = gameVar.sv_shottyRange*(0.667f+rand(-variation, variation));
+				 clampShot = gameVar.sv_shottyRange * (0.667f + random.between(-variation, variation));
 				 break;
 			 case 3:
 				 clampShot = gameVar.sv_shottyRange;
 				 break;
 			 case 4:
-				 clampShot = gameVar.sv_shottyRange*(0.667f+rand(-variation, variation));
+				 clampShot = gameVar.sv_shottyRange * (0.667f + random.between(-variation, variation));
 				 break;
 			 case 5:
-				 clampShot = gameVar.sv_shottyRange*(0.333f+rand(-variation, variation));
+				 clampShot = gameVar.sv_shottyRange * (0.333f + random.between(-variation, variation));
 				 break;
 			 };
 		 }

@@ -136,7 +136,7 @@ namespace
 					}
 			}
 			const int size = 5;
-			unsigned int point = slot * size + rand(0, size);
+			unsigned int point = slot * size + game.random.below(size);
 			if (point >= spawns.size()) // R13: was >, which let index == size through
 				point = (int)spawns.size() - 1;
 			position = CVector3f(spawns[point][0], spawns[point][1], .25f);
@@ -216,7 +216,7 @@ bool GameMode::spawnPosition(Game& game, Player& player, CVector3f& position) co
 		}
 		if (nbPlayer == 0)
 		{
-			bestFound = rand() % (int)spawns.size();
+			bestFound = game.random.below((int)spawns.size());
 			break;
 		}
 	}

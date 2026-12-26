@@ -21,6 +21,7 @@
 
 
 #include "Zeven.h"
+#include "PlayerCommand.h"
 #include "netPacket.h"
 #include "Helper.h"
 #include "GameVar.h"
@@ -434,9 +435,15 @@ public:
 
 	void updatePing(float delay);
 
+	// Movement rules, in the order of a frame; Game::collide ends it
+	void advance(float delay);
+	void accelerate(const PlayerCommand& command, float delay);
+	void limitSpeed();
+
 #ifndef CONSOLE
 	// Pour le controller
-	void controlIt(float delay);
+	PlayerCommand readCommand();
+	void controlIt(const PlayerCommand& command, float delay);
 
 	// Pour l'afficher
 	void render();
