@@ -237,7 +237,7 @@ void Player::update(float delay)
 		{
 			// Là on va créer une genre d'interpolation
 			currentCF.interpolate(cFProgression, netCF0, netCF1, delay);
-			// Wherever its client says it is: the map's cells are read at a player's position, by the clients too
+			// Its speed may carry it off the map, and the map's cells are read at a player's position
 			if (game->map)
 				game->map->clamp(currentCF.position);
 

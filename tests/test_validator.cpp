@@ -610,9 +610,11 @@ static void offMap()
 	{
 		queueFrame(c, place, place, frame += 10);
 		harness::tick(3);
+		const CVector3f& last = player(c)->netCF1.position; // taken over as it is when pings stay unanswered
+		CHECK(map.contains(last));
 		harness::tick(30); // it has arrived there
 		const CVector3f& at = player(c)->currentCF.position;
-		CHECK(at[0] >= 0 && at[1] >= 0 && at[0] < map.size[0] && at[1] < map.size[1]);
+		CHECK(map.contains(at));
 		CHECK(std::fabs(at[0] - (place > 0 ? map.size[0] : 0)) < 0.02f);
 		// Off the map is as good a reason to spawn again as a wall: no point, twice (one is tolerated)
 		const float before = score(c);
