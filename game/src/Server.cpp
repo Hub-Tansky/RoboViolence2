@@ -195,7 +195,7 @@ void Server::changeMap(CString & mapName)
 			}
 			clearStatsCache();
 			nextMap = mapName;
-			changeMapDelay = 10;
+			changeMapDelay = gameVar.sv_scoreTableTime;
 			net_svcl_round_state roundState;
 			game->roundState = GAME_MAP_CHANGE;
 			roundState.newState = game->roundState;
@@ -720,7 +720,7 @@ void Server::update(float delay)
 				}
 				clearStatsCache();
 
-				changeMapDelay = 10; // Pour dire qu'on change de map apres le round
+				changeMapDelay = gameVar.sv_scoreTableTime; // Pour dire qu'on change de map apres le round
 				nextMap = queryNextMap();
 				net_svcl_round_state roundState;
 				roundState.newState = game->roundState;

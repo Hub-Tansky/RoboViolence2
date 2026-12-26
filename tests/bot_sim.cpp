@@ -68,7 +68,7 @@ int main(int argc, char** argv)
 	if (!map.empty())
 	{
 		console->sendCommand(CString("changemap %s", map.c_str()));
-		harness::tick(12 * 30); // the server changes map 10 s after the command
+		harness::tick(12 * 30); // the server changes map sv_scoreTableTime (5.5 s) after the command
 		if (!scene->server->game || scene->server->game->mapName != map.c_str())
 		{
 			std::fprintf(stderr, "map %s did not load\n", map.c_str());

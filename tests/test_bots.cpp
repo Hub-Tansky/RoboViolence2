@@ -118,7 +118,7 @@ namespace
 	void passTeammates(const char* name, int tries)
 	{
 		console->sendCommand(CString("changemap %s", name));
-		harness::tick(30 * 12); // the server changes map 10 s after the command
+		harness::tick(30 * 12); // the server changes map sv_scoreTableTime (5.5 s) after the command
 		CHECK(game().map && game().map->mapName == name);
 		Map& map = *game().map;
 		std::mt19937 random(1);
