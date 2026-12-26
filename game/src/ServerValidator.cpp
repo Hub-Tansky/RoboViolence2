@@ -38,6 +38,7 @@ namespace
 	static_assert(sizeof(rules) / sizeof(rules[0]) == ServerValidator::RULE_COUNT, "one setting per rule");
 
 	const float maxSpeed = 3.25f + 0.5f; // the client clamp plus a margin, units per second
+	const float correctionGrace = 0.5f; // seconds past its ping in which a client's older frames still arrive
 
 	// In the inner half of a wall cell, or off the map. The player's centre stays 0.25 from walls, so an honest
 	// position, or a short path cutting a corner, never is.
@@ -195,7 +196,7 @@ ServerValidator::Verdict ServerValidator::onMove(Player& player, net_clsv_svcl_p
 		{
 			const bool correcting = correctable(player);
 			// Sent before the client heard where it stands: held, and no fault of its player
-			if (correcting && time - t.corrected < player.avgPing / 30.0f + 0.5f)
+			if (correcting && time - t.corrected < player.avgPing / 30.0f + correctionGrace)
 			{
 				hold(frame, t.x, t.y);
 				return DROP;

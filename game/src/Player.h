@@ -465,6 +465,7 @@ public:
 
 	// Pour setter le coordframe du player
 	void setCoordFrame(net_clsv_svcl_player_coord_frame & playerCoordFrame);
+	void correctPosition(const net_svcl_position_correction& correction); // the server sent this client back
 	void setCoordFrameMinibot(net_svcl_minibot_coord_frame & minibotCoordFrame);
 
 	// Si on se fait toucher !

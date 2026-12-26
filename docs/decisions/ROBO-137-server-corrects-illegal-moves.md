@@ -18,5 +18,6 @@
 ## Consequences
 - `sv_antiCheat` stays 1 (log only) by default and on production. Turning on 2 is the owner's step, after a look at the logs.
 - A client that doesn't announce the capability is only scored and kicked, as before. Closing that needs a new minimum version.
+- For 2 s after a hit no move counts as a teleport or as too fast, as before: knockback breaks the speed limit.
 - The server doesn't announce its own capabilities: no client needs to know yet.
 - Rejected: the server simulating each move from commands. It needs client prediction and a new version for every client.

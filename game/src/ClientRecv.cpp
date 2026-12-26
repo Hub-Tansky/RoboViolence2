@@ -527,16 +527,8 @@ void Client::recvPacket(char * wire, int size, int typeID)
 		{
 			net_svcl_position_correction correction;
 			packet::readFields(buffer, correction);
-			const float x = correction.position[0] / 100.0f, y = correction.position[1] / 100.0f;
-			Player* me = game->thisPlayer;
-			// The map's cells are read at the position: stay a tile inside
-			if (me && game->map && me->status == PLAYER_STATUS_ALIVE && x >= 1 && y >= 1 && x < game->map->size[0] - 1 && y < game->map->size[1] - 1)
-			{
-				me->currentCF.position[0] = x;
-				me->currentCF.position[1] = y;
-				me->currentCF.vel.set(0, 0, 0);
-				me->lastCF.position = me->currentCF.position;
-			}
+			if (game->thisPlayer)
+				game->thisPlayer->correctPosition(correction);
 			break;
 		}
 	case NET_SVCL_MINIBOT_COORD_FRAME:
