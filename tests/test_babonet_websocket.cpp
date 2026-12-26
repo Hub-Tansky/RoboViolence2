@@ -12,8 +12,10 @@
 #	include <sys/socket.h>
 #	include <unistd.h>
 #endif
+#include <atomic>
 #include <chrono>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <string>
 #include <thread>
@@ -35,7 +37,6 @@ static int failures = 0;
 struct Peer
 {
 	int fd = -1;
-	bool web = false;
 	std::string got; // raw bytes from the server
 	bool closed = false;
 	unsigned int counter = 0;
@@ -104,17 +105,22 @@ static std::string batch(Peer& p, int type, const std::string& data)
 	return out + data;
 }
 
-// Connects; a web peer also shakes hands. Leaves the 37-byte greeting read
-static Peer join(bool web)
+static Peer dial(unsigned short port)
 {
 	Peer p;
 	p.fd = (int)socket(AF_INET, SOCK_STREAM, 0);
-	p.web = web;
 	sockaddr_in to = {};
 	to.sin_family = AF_INET;
-	to.sin_port = htons(web ? webPort : tcpPort);
+	to.sin_port = htons(port);
 	to.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
 	CHECK(connect(p.fd, (sockaddr*)&to, sizeof(to)) == 0);
+	return p;
+}
+
+// Connects; a web peer also shakes hands. Leaves the 37-byte greeting read
+static Peer join(bool web)
+{
+	Peer p = dial(web ? webPort : tcpPort);
 	if (web)
 	{
 		// The request comes in two parts
@@ -182,7 +188,7 @@ int main()
 	// A full server turns the next clients away and keeps the others
 	Peer third = join(true);
 	CHECK(events.size() == 1 && events[0] > 0);
-	const INT4 thirdID = events[0];
+	INT4 thirdID = events[0];
 	events.clear();
 	for (bool isWeb : {true, false})
 	{
@@ -208,6 +214,74 @@ int main()
 		closePeer(p);
 	}
 
+	// What a client sent before its close still counts
+	put(third, frame(2, batch(third, 45, "bye")) + frame(8, ""));
+	std::this_thread::sleep_for(std::chrono::milliseconds(50));
+	CHECK(bb_serverUpdate(1 / 30.0f, UPDATE_RECV) == 0);
+	CHECK(received(thirdID, 45, "bye"));
+	third.got.clear();
+	run(third, 9999);
+	CHECK(third.closed && events.size() == 1 && events[0] == -thirdID);
+	events.clear();
+	closePeer(third);
+
+	// One that sends pings and reads nothing can't stop the server
+	third = join(true);
+	CHECK(events.size() == 1 && events[0] > 0);
+	thirdID = events[0];
+	events.clear();
+	std::string pings;
+	for (int i = 0; i < 15; ++i)
+		pings += frame(9, std::string(125, 'p'));
+	std::atomic<bool> isDone(false);
+	std::thread watch([&]
+					  {
+						  for (int i = 0; i < 200 && !isDone; ++i)
+							  std::this_thread::sleep_for(std::chrono::milliseconds(100));
+						  if (!isDone)
+							  std::puts("FAIL the server waits for a client that doesn't read"), std::fflush(stdout), std::_Exit(1); });
+	for (int i = 0; i < 4000; ++i)
+	{
+		put(third, pings);
+		CHECK(bb_serverUpdate(1 / 30.0f, UPDATE_RECV) == 0);
+	}
+	isDone = true;
+	watch.join();
+	closePeer(third);
+	third = Peer();
+	for (int i = 0; i < 100 && events.empty(); ++i)
+		if (INT4 r = bb_serverUpdate(1 / 30.0f, UPDATE_SEND_RECV))
+			events.push_back(r);
+	CHECK(events.size() == 1 && events[0] == -thirdID);
+	events.clear();
+
+	// Clients that never shake hands keep no TCP client out
+	Peer idle[4];
+	for (Peer& p : idle)
+	{
+		p = dial(webPort);
+		bb_serverUpdate(1 / 30.0f, UPDATE_SEND_RECV);
+	}
+	Peer player = join(false);
+	CHECK(!player.closed && events.size() == 1 && events[0] > 0);
+	const INT4 playerID = events[0];
+	events.clear();
+	closePeer(player);
+	for (int i = 0; i < 100 && events.empty(); ++i)
+		if (INT4 r = bb_serverUpdate(1 / 30.0f, UPDATE_SEND_RECV))
+			events.push_back(r);
+	CHECK(events.size() == 1 && events[0] == -playerID);
+	events.clear();
+	for (Peer& p : idle)
+		closePeer(p);
+	for (int i = 0; i < 100; ++i) // one is forgotten every 0.5 s
+		bb_serverUpdate(1 / 30.0f, UPDATE_SEND_RECV);
+
+	third = join(true);
+	CHECK(events.size() == 1 && events[0] > 0);
+	thirdID = events[0];
+	events.clear();
+
 	// Not a browser: an unmasked frame, then a plain HTTP request
 	put(third, frame(2, "RND1", false));
 	third.got.clear();
@@ -215,13 +289,7 @@ int main()
 		third.got.clear(), run(third, 1);
 	CHECK(third.closed && events.size() == 1 && events[0] == -thirdID);
 	events.clear();
-	Peer http;
-	http.fd = (int)socket(AF_INET, SOCK_STREAM, 0);
-	sockaddr_in to = {};
-	to.sin_family = AF_INET;
-	to.sin_port = htons(webPort);
-	to.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-	CHECK(connect(http.fd, (sockaddr*)&to, sizeof(to)) == 0);
+	Peer http = dial(webPort);
 	put(http, "GET / HTTP/1.1\r\nHost: localhost\r\n\r\n");
 	run(http, 1);
 	CHECK(http.closed && http.got.empty() && events.empty());

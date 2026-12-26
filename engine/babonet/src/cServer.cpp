@@ -404,7 +404,7 @@ INT4 cServer::ReceivePacketsFromClients()
 			}
 
 			// ready to receive from him
-			if( tRecv )
+			if (tRecv || c->Transport->HasEnded())
 			{
 				int nbytes=0;		//garde le nombre de bytes retourner par recv()
 				char buf[2048];		//buffer for client data
@@ -803,10 +803,11 @@ void cServer::AcceptConnection(UINT4 id, int listener)
 	cIncConnection *ic=0;
 
 	// A WebSocket client may take its time over the handshake: no more of them wait than there are places
+	const bool isWeb = WebListener && listener == WebListener;
 	int waiting = 0;
 	for (cIncConnection* c = PendingConnections; c; c = c->Next)
-		++waiting;
-	if (waiting >= maxClients)
+		waiting += c->TCPlistener == WebListener;
+	if (isWeb && waiting >= maxClients)
 	{
 		CloseSocket((int)accept(listener, NULL, NULL));
 		return;
@@ -834,7 +835,7 @@ void cServer::AcceptConnection(UINT4 id, int listener)
 		ic = PendingConnections;
 	}
 
-	if (WebListener && listener == WebListener)
+	if (isWeb)
 		ic->Transport = std::make_unique<cWebSocketTransport>();
 
 	//update the connection

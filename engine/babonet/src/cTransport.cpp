@@ -105,6 +105,15 @@ namespace
 		return text;
 	}
 
+	bool isReady(int fd, bool toWrite)
+	{
+		fd_set set;
+		FD_ZERO(&set);
+		FD_SET((unsigned int)fd, &set);
+		timeval now = {};
+		return select(fd + 1, toWrite ? NULL : &set, toWrite ? &set : NULL, NULL, &now) == 1;
+	}
+
 	// The value of a header in an HTTP request, without the spaces around it; "" without one
 	std::string headerValue(const std::string& request, const char* name)
 	{
@@ -125,11 +134,7 @@ std::string cWebSocketTransport::AcceptFor(const std::string& key)
 
 int cWebSocketTransport::Open(int fd)
 {
-	fd_set readable;
-	FD_ZERO(&readable);
-	FD_SET((unsigned int)fd, &readable);
-	timeval now = {};
-	if (select(fd + 1, &readable, NULL, NULL, &now) < 1)
+	if (!isReady(fd, false))
 		return 0;
 	char part[1024];
 	const int size = (int)recv(fd, part, sizeof(part), 0);
@@ -198,11 +203,13 @@ bool cWebSocketTransport::ParseHeader()
 
 int cWebSocketTransport::Receive(int fd, char* buffer, int size)
 {
+	if (isEnded)
+		return -1;
 	const int got = (int)recv(fd, buffer, size, 0);
 	if (got <= 0)
 		return got;
 	int out = 0; // the stream's bytes move to the front of the buffer
-	for (int i = 0; i < got; ++i)
+	for (int i = 0; i < got && !isEnded; ++i)
 	{
 		if (!inPayload)
 		{
@@ -211,13 +218,19 @@ int cWebSocketTransport::Receive(int fd, char* buffer, int size)
 				continue;
 			const unsigned char second = (unsigned char)Header[1];
 			if (!(second & 0x80))
-				return -1; // a client must mask
+			{
+				isEnded = true; // a client must mask
+				continue;
+			}
 			const size_t want = 6 + ((second & 0x7F) == 126 ? 2 : (second & 0x7F) == 127 ? 8
 																						 : 0);
 			if (Header.size() < want)
 				continue;
 			if (!ParseHeader())
-				return -1; // a close too: the caller closes the socket
+			{
+				isEnded = true; // a close too: the caller closes the socket
+				continue;
+			}
 			Header.clear();
 			inPayload = true;
 		}
@@ -233,9 +246,11 @@ int cWebSocketTransport::Receive(int fd, char* buffer, int size)
 		if (inPayload && Remaining == 0)
 		{
 			inPayload = false;
-			if (isPing && !SendFrame(fd, PONG, Ping.data(), (int)Ping.size()))
+			// A client that sends pings and reads nothing gets no more answers: send would wait for it
+			if (isPing && isReady(fd, true) && !SendFrame(fd, PONG, Ping.data(), (int)Ping.size()))
 				return -1;
 		}
 	}
-	return out > 0 ? out : NOTHING;
+	return out > 0 ? out : isEnded ? -1
+								   : NOTHING;
 }

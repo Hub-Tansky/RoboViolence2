@@ -18,6 +18,8 @@ public:
 	// Once the socket is readable: how many bytes of the stream it put in buffer, 0 or -1 when the connection is gone,
 	// or NOTHING
 	virtual int Receive(int fd, char* buffer, int size) = 0;
+	// Receive has an end to report that the socket doesn't show
+	virtual bool HasEnded() const { return false; }
 };
 
 class cTcpTransport : public cTransport
@@ -34,6 +36,7 @@ public:
 	int Open(int fd) override;
 	bool Send(int fd, const char* data, int size) override;
 	int Receive(int fd, char* buffer, int size) override;
+	bool HasEnded() const override { return isEnded; }
 
 	// The Sec-WebSocket-Accept value for a client's key
 	static std::string AcceptFor(const std::string& key);
@@ -44,7 +47,7 @@ private:
 	std::string Ping; // payload of a ping being read
 	unsigned int Remaining = 0, Offset = 0; // payload bytes of the frame still to come, and already read
 	unsigned char Mask[4] = {};
-	bool isPing = false, isPong = false, inPayload = false;
+	bool isPing = false, isPong = false, inPayload = false, isEnded = false;
 
 	bool SendFrame(int fd, unsigned char opcode, const char* data, int size);
 	bool ParseHeader(); // false: a frame no browser sends
