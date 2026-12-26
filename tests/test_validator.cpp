@@ -6,6 +6,7 @@
 #include "Map.h"
 #include "Scene.h"
 #include "Server.h"
+#include "WireFields.h"
 
 #include <cstdio>
 #include <cmath>
@@ -621,6 +622,101 @@ static void maxPingText()
 	leave(c);
 }
 
+// The client's own position, moved by dx, dy from `from`; answers whether the server sent it a correction, and where to
+static bool corrected(UINT4 c, const CVector3f& from, float dx, float dy, int frameID, CVector3f& to)
+{
+	net_clsv_svcl_player_coord_frame cf = {};
+	cf.position[0] = (short)((from[0] + dx) * 100);
+	cf.position[1] = (short)((from[1] + dy) * 100);
+	cf.position[2] = 25;
+	cf.babonetID = (int32_t)c;
+	cf.frameID = frameID;
+	cf.camPosZ = 7;
+	harness::sent().clear();
+	harness::deliver(c, NET_CLSV_SVCL_PLAYER_COORD_FRAME, cf);
+	bool got = false;
+	for (const harness::SentPacket& p : harness::sent())
+		if (p.typeID == NET_SVCL_POSITION_CORRECTION && p.destination == (INT4)c)
+		{
+			net_svcl_position_correction m;
+			CHECK(p.data.size() == sizeof(m));
+			packet::readFields(p.data.data(), m);
+			to = CVector3f(m.position[0] / 100.0f, m.position[1] / 100.0f, 0);
+			got = true;
+		}
+	return got;
+}
+
+// ROBO-137: one match, two protocol levels. At sv_antiCheat 2 a client that announced the capability is sent back to
+// its last good position, and the server and everyone else see it there; a client from before that moves as it did.
+static void positionCorrection()
+{
+	console->sendCommand("set sv_autoBalance false"); // both on blue: it would kill one
+	console->sendCommand("set sv_antiCheat 2");
+	UINT4 clients[2];
+	for (int level = 0; level < 2; ++level)
+	{
+		UINT4 c = clients[level] = harness::spawned(WEAPON_SMG);
+		if (level)
+		{
+			net_clsv_capabilities announced;
+			announced.capabilities = CAPABILITY_POSITION_CORRECTION | 0x80000000u; // unknown bits are ignored
+			const std::vector<char> m = packet::writeFields(announced);
+			CHECK(m.size() == sizeof(announced));
+			harness::deliver(c, NET_CLSV_CAPABILITIES, m.data(), (int)m.size());
+			CHECK(player(c)->capabilities == announced.capabilities);
+		}
+	}
+	for (int i = 0; i < 2; ++i) // the two came in one after the other: let the measured ping settle
+		pong(clients[0]), live(clients[1], 1);
+	for (int level = 0; level < 2; ++level)
+	{
+		UINT4 c = clients[level];
+		const CVector3f spawn = player(c)->currentCF.position;
+		CVector3f to;
+		int frame = 100;
+		CHECK(!corrected(c, spawn, 0, 0, frame++, to));
+		for (int i = 0; i < 2; ++i) // past the spawn's grace time, both clients answering pings
+			pong(clients[!level]), live(c, 1);
+		CHECK(score(c) == 0);
+		// Ten units in one frame, towards the map's middle; the server sees up to 1 s of ping here (movementRules)
+		const float far = spawn[0] > scene->server->game->map->size[0] / 2 ? -10.0f : 10.0f;
+		CHECK(corrected(c, spawn, far, 0, frame++, to) == (level == 1));
+		CHECK(score(c) > 0.5f);
+		harness::tick(10);
+		const float seen = std::fabs(player(c)->currentCF.position[0] - spawn[0]);
+		CHECK(level ? seen < 0.05f : seen > 5);
+		if (!level)
+			continue;
+		CHECK(std::fabs(to[0] - spawn[0]) < 0.02f && std::fabs(to[1] - spawn[1]) < 0.02f);
+		// Frames sent before the correction arrived: held, without a second correction or point
+		const float before = score(c);
+		CHECK(!corrected(c, spawn, far, 0, frame++, to));
+		CHECK(score(c) <= before);
+		// The client stands where it was put and moves on from there
+		CHECK(!corrected(c, spawn, 0, 0, frame++, to));
+		harness::tick(6);
+		CHECK(!corrected(c, spawn, far > 0 ? 0.1f : -0.1f, 0, frame++, to));
+		CHECK(score(c) <= before);
+	}
+	// Twice the speed in small steps: back to where the 3 s window began
+	harness::sent().clear();
+	const CVector3f from = player(clients[1])->currentCF.position;
+	walk(clients[1], from[0], from[1], 7, 4, 1, 1, 0.4f, 0, 200);
+	int corrections = 0;
+	for (const harness::SentPacket& p : harness::sent())
+		corrections += p.typeID == NET_SVCL_POSITION_CORRECTION;
+	CHECK(corrections == 1);
+	// Logged only at sv_antiCheat 1
+	console->sendCommand("set sv_antiCheat 1");
+	live(clients[1], 1);
+	CVector3f to;
+	const CVector3f spawn = player(clients[1])->currentCF.position;
+	CHECK(!corrected(clients[1], spawn, spawn[0] > scene->server->game->map->size[0] / 2 ? -10.0f : 10.0f, 0, 5000, to));
+	leave(clients[0]);
+	leave(clients[1]);
+}
+
 int main(int, char ** argv)
 {
 	if (!harness::start(argv[0])) return 1;
@@ -636,6 +732,7 @@ int main(int, char ** argv)
 	movementRules();
 	rateLimits();
 	maxPingText();
+	positionCorrection();
 	harness::stop();
 	if (harness::failures() == 0) std::printf("ok: validator\n");
 	return harness::failures() ? 1 : 0;

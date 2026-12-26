@@ -30,6 +30,7 @@
 #	include "Console.h"
 #	include "Scene.h"
 #	include "CStatus.h"
+#	include "WireFields.h"
 
 extern Scene * scene;
 
@@ -65,6 +66,10 @@ void Client::sendVersionAccepted()
 	//--- A listen server's own client proves sv_password
 	credentials::prove(scene->server ? gameVar.sv_password.s : m_password.s, "join", serverNonce, gameVersionAccepted.proof);
 	bb_clientSend(uniqueClientID, (char*)&gameVersionAccepted, sizeof(net_clsv_gameversion_accepted), NET_CLSV_GAMEVERSION_ACCEPTED);
+	net_clsv_capabilities understood;
+	understood.capabilities = CAPABILITY_POSITION_CORRECTION;
+	std::vector<char> message = packet::writeFields(understood);
+	bb_clientSend(uniqueClientID, message.data(), (int)message.size(), NET_CLSV_CAPABILITIES);
 }
 
 // Weapon::shoot indexes the weapon's nuzzle and brass lists with nuzzleID; only the client build has them.
@@ -515,6 +520,22 @@ void Client::recvPacket(char * wire, int size, int typeID)
 			if (game->players[playerCoordFrame.playerID])
 			{
 				game->players[playerCoordFrame.playerID]->setCoordFrame(playerCoordFrame);
+			}
+			break;
+		}
+		case NET_SVCL_POSITION_CORRECTION:
+		{
+			net_svcl_position_correction correction;
+			packet::readFields(buffer, correction);
+			const float x = correction.position[0] / 100.0f, y = correction.position[1] / 100.0f;
+			Player* me = game->thisPlayer;
+			// The map's cells are read at the position: stay a tile inside
+			if (me && game->map && me->status == PLAYER_STATUS_ALIVE && x >= 1 && y >= 1 && x < game->map->size[0] - 1 && y < game->map->size[1] - 1)
+			{
+				me->currentCF.position[0] = x;
+				me->currentCF.position[1] = y;
+				me->currentCF.vel.set(0, 0, 0);
+				me->lastCF.position = me->currentCF.position;
 			}
 			break;
 		}

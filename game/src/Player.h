@@ -255,6 +255,7 @@ public:
 
 	// La babonetID
 	UINT4 babonetID;
+	uint32_t capabilities = 0; // on the server: the CAPABILITY_* bits its client announced
 
 	// Le ID dans le jeu
 	int8_t playerID;
