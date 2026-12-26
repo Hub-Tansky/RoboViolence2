@@ -641,7 +641,7 @@ void Weapon::update(float delay)
 				if (m_owner->game->isServerGame && m_owner->minibot)
 				{
 					//--- KABOOMMMMMMMMMMMMM MODA FUKA
-					net_svcl_explosion explosion;
+					net_svcl_explosion explosion = {};
 					explosion.position[0] = m_owner->minibot->currentCF.position[0];
 					explosion.position[1] = m_owner->minibot->currentCF.position[1];
 					explosion.position[2] = m_owner->minibot->currentCF.position[2];

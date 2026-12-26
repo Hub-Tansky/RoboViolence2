@@ -779,7 +779,7 @@ void Server::update(float delay)
 						game->players[i]->connectionInterrupted = false;
 
 						// On lui send son pingdlidou
-						net_svcl_ping ping = {};
+						net_svcl_ping ping;
 						memset(&ping, 0, sizeof(ping));
 						ping.playerID = char(i); // Ici on s'en occupe pas du ID
 						bb_serverSend((char*)&ping,sizeof(net_svcl_ping),NET_SVCL_PING,game->players[i]->babonetID);

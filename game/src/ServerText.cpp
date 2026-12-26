@@ -35,7 +35,7 @@ namespace servertext
 
 	net_svcl_text make(const char* key, const lang::Args& args)
 	{
-		net_svcl_text msg = {};
+		net_svcl_text msg;
 		std::memset(&msg, 0, sizeof(msg));
 		put(msg.key, key);
 		if (args.size() > 0)

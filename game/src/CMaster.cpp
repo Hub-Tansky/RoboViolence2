@@ -349,7 +349,7 @@ void CMaster::ReceivePeersPacket()
 				if( !stricmp( query.key , "3333113333" ) )
 				{
 					//we receive a query, lets send a broadcast with our infos
-					net_svcl_broadcast_game_info gameInfos;
+					net_svcl_broadcast_game_info gameInfos = {};
 
 					snprintf(gameInfos.key, sizeof(gameInfos.key), "3333113333");
 
@@ -530,7 +530,7 @@ void CMaster::sendGameInfo(Server* server)
 		// Replace only the previous BV2_ROW heartbeat; other queued master packets
 		// may still be waiting for the TCP session to come up.
 		dropQueued(BV2_ROW);
-		stBV2row bv2Row;
+		stBV2row bv2Row = {};
 
 		strncpy(bv2Row.map, server->game->mapName.s, 16);
 		strncpy(bv2Row.serverName, gameVar.sv_gameName.s, 63);

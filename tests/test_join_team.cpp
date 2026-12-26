@@ -9,6 +9,7 @@
 #include "Server.h"
 
 #include <cstdio>
+#include <cstring>
 
 extern Scene* scene;
 
@@ -91,7 +92,7 @@ int main(int, char** argv)
 	harness::tick();
 	acceptVersion(b); // the download has started, not ended
 	CHECK(welcomes(b) == 1);
-	bool ended = false;
+	bool ended = false, isPadded = true;
 	size_t seen = 0;
 	for (int i = 0; i < 3000 && !ended; ++i)
 	{
@@ -99,10 +100,17 @@ int main(int, char** argv)
 		for (; seen < harness::sent().size(); ++seen)
 		{
 			const harness::SentPacket& p = harness::sent()[seen];
-			ended |= p.typeID == NET_SVCL_MAP_CHUNK && ((const net_svcl_map_chunk*)p.data.data())->size == 0;
+			if (p.typeID != NET_SVCL_MAP_CHUNK)
+				continue;
+			net_svcl_map_chunk chunk;
+			std::memcpy(&chunk, p.data.data(), sizeof(chunk));
+			ended |= chunk.size == 0;
+			for (size_t k = chunk.size; k < sizeof(chunk.data); ++k)
+				isPadded &= chunk.data[k] == 0;
 		}
 	}
 	CHECK(ended);
+	CHECK(isPadded); // ROBO-422: nothing after the map's last bytes
 	acceptVersion(b);
 	acceptVersion(b);
 	CHECK(welcomes(b) == 2);
