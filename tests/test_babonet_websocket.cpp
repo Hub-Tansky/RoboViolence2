@@ -158,6 +158,16 @@ static bool received(UINT4 from, int wantType, const std::string& want)
 int main()
 {
 	CHECK(bb_init() == 0 && bb_serverCreate(false, 3, tcpPort, webPort) == 0);
+#ifdef __linux__
+	// Not encrypted, so for a proxy on this machine only: a port open to all would answer on any loopback address
+	const int fd = (int)socket(AF_INET, SOCK_STREAM, 0);
+	sockaddr_in other = {};
+	other.sin_family = AF_INET;
+	other.sin_port = htons(webPort);
+	other.sin_addr.s_addr = htonl(INADDR_LOOPBACK + 1);
+	CHECK(connect(fd, (sockaddr*)&other, sizeof(other)) == -1);
+	close(fd);
+#endif
 	Peer tcp = join(false), web = join(true);
 	CHECK(events.size() == 2 && events[0] > 0 && events[1] > 0);
 	const UINT4 tcpID = events[0], webID = events[1];

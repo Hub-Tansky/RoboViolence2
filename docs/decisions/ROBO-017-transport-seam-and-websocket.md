@@ -12,7 +12,7 @@
 - `cTransport` carries the server's stream to one client: `Open`, `Send`, `Receive`. `cTcpTransport` is the old behaviour. `cWebSocketTransport` is the server side of RFC 6455, written here: handshake, binary frames, ping. Message borders mean nothing.
 - `sv_webSocketPort` (default 0: off) opens a second port for it. The TCP server speaks first, so one port can't tell the two kinds of client apart.
 - A WebSocket client has 5 s for the handshake, and no more connections wait than the server has places.
-- TLS is Caddy's work, as for the admin API ([ADR 0015](0015-admin-http-api-behind-tls-proxy.md)): `play.example.org { reverse_proxy 127.0.0.1:<sv_webSocketPort> }`. The port listens on 127.0.0.1 only.
+- TLS is Caddy's work, as for the admin API ([ADR 0015](0015-admin-http-api-behind-tls-proxy.md)): `play.example.org { reverse_proxy 127.0.0.1:<sv_webSocketPort> }`. The port listens on 127.0.0.1 only, so Caddy must share the server's network: the containers of `packaging/docker/compose.example.yml` don't.
 
 ## Consequences
 - Nothing changes for today's clients, and no server opens the port unless told to. The browser client is ROBO-267.
