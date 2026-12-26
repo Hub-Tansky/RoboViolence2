@@ -1,0 +1,239 @@
+// ROBO-017: a WebSocket client and a TCP client on one server exchange the same batches; frames no browser sends, and
+// clients past the server's limit, are dropped without touching the others.
+#include "baboNet.h"
+#include "md5class.h"
+
+#ifdef _WIN32
+#	include <winsock2.h>
+#	include <ws2tcpip.h>
+#else
+#	include <arpa/inet.h>
+#	include <netinet/in.h>
+#	include <sys/socket.h>
+#	include <unistd.h>
+#endif
+#include <chrono>
+#include <cstdio>
+#include <cstring>
+#include <string>
+#include <thread>
+#include <vector>
+
+static const unsigned short tcpPort = 10211, webPort = 10212; // unused by other tests: ctest -j runs them side by side
+
+static int failures = 0;
+#define CHECK(cond)                                                     \
+	do                                                                  \
+	{                                                                   \
+		if (!(cond))                                                    \
+		{                                                               \
+			std::printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); \
+			++failures;                                                 \
+		}                                                               \
+	} while (0)
+
+struct Peer
+{
+	int fd = -1;
+	bool web = false;
+	std::string got; // raw bytes from the server
+	bool closed = false;
+	unsigned int counter = 0;
+};
+static std::vector<INT4> events; // what bb_serverUpdate reported
+
+static void closePeer(Peer& p)
+{
+#ifdef _WIN32
+	closesocket(p.fd);
+#else
+	close(p.fd);
+#endif
+}
+
+// Server frames, and what arrives at the peer in them, until it has `want` bytes, is closed, or 2 s passed
+static void run(Peer& p, size_t want)
+{
+	for (int frame = 0; frame < 200 && !p.closed && p.got.size() < want; ++frame)
+	{
+		if (INT4 r = bb_serverUpdate(1 / 30.0f, UPDATE_SEND_RECV))
+			events.push_back(r);
+		fd_set readable;
+		FD_ZERO(&readable);
+		FD_SET((unsigned int)p.fd, &readable);
+		timeval wait = {0, 10000};
+		if (select(p.fd + 1, &readable, nullptr, nullptr, &wait) < 1)
+			continue;
+		char part[4096];
+		const int n = (int)recv(p.fd, part, sizeof(part), 0);
+		if (n <= 0)
+			p.closed = true;
+		else
+			p.got.append(part, n);
+	}
+}
+
+static void put(const Peer& p, const std::string& bytes)
+{
+	CHECK(send(p.fd, bytes.data(), (int)bytes.size(), 0) == (int)bytes.size());
+}
+
+// A client's frame, masked as browsers must
+static std::string frame(int opcode, const std::string& payload, bool masked = true)
+{
+	const char mask[4] = {1, 2, 3, 4};
+	std::string out(1, (char)(0x80 | opcode));
+	if (payload.size() < 126)
+		out += (char)((masked ? 0x80 : 0) | payload.size());
+	else
+		out += (char)(0x80 | 126), out += (char)(payload.size() >> 8), out += (char)payload.size();
+	if (masked)
+		out.append(mask, 4);
+	for (size_t i = 0; i < payload.size(); ++i)
+		out += (char)(payload[i] ^ (masked ? mask[i % 4] : 0));
+	return out;
+}
+
+static std::string batch(Peer& p, int type, const std::string& data)
+{
+	CMD5 md5(std::to_string(++p.counter).c_str());
+	const char* digest = md5.getMD5Digest();
+	std::string out = std::string("RND1") + digest[1] + digest[3] + digest[5] + digest[7] + '\1';
+	for (int value : {(int)data.size(), type})
+		out += (char)value, out += (char)(value >> 8);
+	return out + data;
+}
+
+// Connects; a web peer also shakes hands. Leaves the 37-byte greeting read
+static Peer join(bool web)
+{
+	Peer p;
+	p.fd = (int)socket(AF_INET, SOCK_STREAM, 0);
+	p.web = web;
+	sockaddr_in to = {};
+	to.sin_family = AF_INET;
+	to.sin_port = htons(web ? webPort : tcpPort);
+	to.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+	CHECK(connect(p.fd, (sockaddr*)&to, sizeof(to)) == 0);
+	if (web)
+	{
+		// The request comes in two parts
+		put(p, "GET / HTTP/1.1\r\nHost: localhost\r\nupgrade: WebSocket\r\nConnection: keep-alive, Upgrade\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-");
+		for (int i = 0; i < 5; ++i)
+			bb_serverUpdate(1 / 30.0f, UPDATE_SEND_RECV);
+		put(p, "Key: AAAAAAAAAAAAAAAAAAAAAA==\r\n\r\n");
+		run(p, 1);
+		if (p.closed)
+			return p;
+		const size_t end = p.got.find("\r\n\r\n");
+		CHECK(end != std::string::npos && p.got.find("HTTP/1.1 101 ") == 0);
+		CHECK(p.got.find("Sec-WebSocket-Accept: ICX+Yqv66kxgM0FcWaLWlFLwTAI=\r\n") != std::string::npos);
+		p.got.erase(0, end + 4);
+		run(p, 2 + 37);
+		CHECK(p.got.size() == 39 && p.got[0] == (char)0x82 && p.got[1] == 37); // one binary frame
+		p.got.erase(0, 2);
+	}
+	else
+		run(p, 37);
+	if (p.got.size() == 37)
+		std::memcpy(&p.counter, p.got.data() + 33, 4);
+	p.got.clear();
+	return p;
+}
+
+static bool received(UINT4 from, int wantType, const std::string& want)
+{
+	UINT4 id = 0;
+	int type = 0, size = 0;
+	const char* data = bb_serverReceive(id, type, &size);
+	return data && id == from && type == wantType && std::string(data, size) == want;
+}
+
+int main()
+{
+	CHECK(bb_init() == 0 && bb_serverCreate(false, 3, tcpPort, webPort) == 0);
+	Peer tcp = join(false), web = join(true);
+	CHECK(events.size() == 2 && events[0] > 0 && events[1] > 0);
+	const UINT4 tcpID = events[0], webID = events[1];
+	events.clear();
+
+	// The same batch over both; the web client cuts it anywhere, with a ping in between, and one frame needs a long length
+	const std::string big(300, 'y');
+	put(tcp, batch(tcp, 42, "hello"));
+	run(tcp, 1);
+	CHECK(received(tcpID, 42, "hello"));
+	const std::string bytes = batch(web, 42, "hello");
+	put(web, frame(2, bytes.substr(0, 3)) + frame(9, "are you there") + frame(0, bytes.substr(3)) + frame(2, batch(web, 43, big)));
+	run(web, 15);
+	CHECK(web.got == std::string("\x8A\x0D", 2) + "are you there"); // the pong
+	web.got.clear();
+	CHECK(received(webID, 42, "hello"));
+	CHECK(received(webID, 43, big));
+
+	// The server's broadcast: the same bytes, in a frame for the web client
+	char text[] = "news";
+	bb_serverSend(text, 4, 44);
+	run(tcp, 17);
+	run(web, 19);
+	CHECK(tcp.got.size() == 17 && tcp.got.substr(9) == std::string("\4\0\x2C\0news", 8));
+	CHECK(web.got.size() == 19 && web.got.substr(0, 2) == "\x82\x11" && web.got.substr(11) == tcp.got.substr(9));
+	CHECK(events.empty());
+
+	// A full server turns the next clients away and keeps the others
+	Peer third = join(true);
+	CHECK(events.size() == 1 && events[0] > 0);
+	const INT4 thirdID = events[0];
+	events.clear();
+	for (bool isWeb : {true, false})
+	{
+		Peer extra = join(isWeb);
+		CHECK(extra.closed);
+		closePeer(extra);
+	}
+	// Nor does it touch what is opened next: a descriptor closed twice is somebody else's by then
+	Peer later[4];
+	for (Peer& p : later)
+		p.fd = (int)socket(AF_INET, SOCK_STREAM, 0);
+	tcp.got.clear();
+	bb_serverSend(text, 4, 44);
+	run(tcp, 17);
+	CHECK(tcp.got.size() == 17 && events.empty());
+	for (int i = 0; i < 30; ++i) // it looks at waiting connections every 0.5 s
+		bb_serverUpdate(1 / 30.0f, UPDATE_SEND_RECV);
+	for (Peer& p : later)
+	{
+		int type = 0;
+		socklen_t size = sizeof(type);
+		CHECK(getsockopt(p.fd, SOL_SOCKET, SO_TYPE, (char*)&type, &size) == 0);
+		closePeer(p);
+	}
+
+	// Not a browser: an unmasked frame, then a plain HTTP request
+	put(third, frame(2, "RND1", false));
+	third.got.clear();
+	for (int i = 0; i < 3 && !third.closed; ++i)
+		third.got.clear(), run(third, 1);
+	CHECK(third.closed && events.size() == 1 && events[0] == -thirdID);
+	events.clear();
+	Peer http;
+	http.fd = (int)socket(AF_INET, SOCK_STREAM, 0);
+	sockaddr_in to = {};
+	to.sin_family = AF_INET;
+	to.sin_port = htons(webPort);
+	to.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+	CHECK(connect(http.fd, (sockaddr*)&to, sizeof(to)) == 0);
+	put(http, "GET / HTTP/1.1\r\nHost: localhost\r\n\r\n");
+	run(http, 1);
+	CHECK(http.closed && http.got.empty() && events.empty());
+
+	// The place the dropped client left is free again, and the clients turned away left nothing behind
+	Peer last = join(false);
+	CHECK(!last.closed && events.size() == 1 && events[0] > 0);
+
+	for (Peer* p : {&tcp, &web, &third, &http, &last})
+		closePeer(*p);
+	bb_serverShutdown();
+	if (!failures)
+		std::printf("ok: WebSocket and TCP clients share a server\n");
+	return failures;
+}

@@ -382,8 +382,12 @@ INT4 cServer::ReceivePacketsFromClients()
     
 		//check if we need to accept a new connection
 		if (FD_ISSET(Listener, &read_fds))
-		{	
-			AcceptConnection(++NewConnID);
+		{
+			AcceptConnection(++NewConnID, Listener);
+		}
+		if (WebListener && FD_ISSET(WebListener, &read_fds))
+		{
+			AcceptConnection(++NewConnID, WebListener);
 		}
 
 		// check each client to see if we are ready to receive from a client
@@ -405,8 +409,12 @@ INT4 cServer::ReceivePacketsFromClients()
 				int nbytes=0;		//garde le nombre de bytes retourner par recv()
 				char buf[2048];		//buffer for client data
 
-
-				if ((nbytes = recv(c->FileDescriptor, buf, sizeof(buf), 0)) <= 0)
+				nbytes = c->Transport->Receive(c->FileDescriptor, buf, sizeof(buf));
+				if (nbytes == cTransport::NOTHING)
+				{
+					continue;
+				}
+				if (nbytes <= 0)
 				{
 					// got error or connection closed by client
 					if (nbytes == 0)
@@ -659,7 +667,7 @@ INT4 cServer::UpdateConnections(char *newIP)
 		}
 		else if(u > 0)
 		{
-			INT4 newID = CreateClient(&(c->IP),c->NewFD,c->UDPport, c->Pid);
+			INT4 newID = CreateClient(&(c->IP), c->NewFD, c->UDPport, c->Pid, std::move(c->Transport));
 			printf("New client IP : %s Socket : %i UDPport : %i",inet_ntoa(c->IP.sin_addr),c->NewFD,c->UDPport);
 
 
@@ -765,9 +773,44 @@ int cServer::CreateListener()
 	return 0;
 }
 
-void cServer::AcceptConnection(UINT4 id)
+bool cServer::ListenWebSocket(unsigned short port)
+{
+	const int fd = (int)socket(PF_INET, SOCK_STREAM, 0);
+#ifdef BV2_PLATFORM_WINDOWS
+	char yes = '1';
+#else
+	int yes = 1;
+#endif
+	sockaddr_in address = {};
+	address.sin_family = AF_INET;
+	address.sin_addr.s_addr = INADDR_ANY;
+	address.sin_port = htons(port);
+	if (fd == -1 || setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes)) == -1 ||
+		bind(fd, (sockaddr*)&address, sizeof(address)) == -1 || listen(fd, 10) == -1)
+	{
+		printf("Error : no WebSocket clients, port %i can't be opened\n", port);
+		if (fd != -1)
+			CloseSocket(fd);
+		return false;
+	}
+	WebListener = fd;
+	FD_SET((unsigned int)WebListener, &master);
+	return true;
+}
+
+void cServer::AcceptConnection(UINT4 id, int listener)
 {
 	cIncConnection *ic=0;
+
+	// A WebSocket client may take its time over the handshake: no more of them wait than there are places
+	int waiting = 0;
+	for (cIncConnection* c = PendingConnections; c; c = c->Next)
+		++waiting;
+	if (waiting >= maxClients)
+	{
+		CloseSocket((int)accept(listener, NULL, NULL));
+		return;
+	}
 
 	//ya deja des connections dans le queue ?
 	if(PendingConnections)
@@ -776,7 +819,7 @@ void cServer::AcceptConnection(UINT4 id)
 		cIncConnection *c = 0;
 		for(c = PendingConnections;c->Next;c=c->Next){}
 
-		c->Next = new cIncConnection(id,&NetBitField,UDPenabled,Listener,&nbClient,&maxClients,LastError);
+		c->Next = new cIncConnection(id, &NetBitField, UDPenabled, listener, &nbClient, &maxClients, LastError);
 		c->Next->Previous = c;
 
 		ic = c->Next;
@@ -787,9 +830,12 @@ void cServer::AcceptConnection(UINT4 id)
 		//fprintf(fp,"par une thread ak une connection id de %i\n",(int)id);
 		//fclose(fp);
 
-		PendingConnections = new cIncConnection(id,&NetBitField,UDPenabled,Listener,&nbClient,&maxClients,LastError);
+		PendingConnections = new cIncConnection(id, &NetBitField, UDPenabled, listener, &nbClient, &maxClients, LastError);
 		ic = PendingConnections;
 	}
+
+	if (WebListener && listener == WebListener)
+		ic->Transport = std::make_unique<cWebSocketTransport>();
 
 	//update the connection
 	int u = ic->Update();
@@ -814,7 +860,7 @@ void cServer::AcceptConnection(UINT4 id)
 	}
 }
 
-INT4 cServer::CreateClient(sockaddr_in *ip, int fileDescriptor,unsigned short udpPort, UINT4 pid)
+INT4 cServer::CreateClient(sockaddr_in* ip, int fileDescriptor, unsigned short udpPort, UINT4 pid, std::unique_ptr<cTransport> transport)
 {
 	//connection TCP
 	nbClient++;
@@ -837,13 +883,14 @@ INT4 cServer::CreateClient(sockaddr_in *ip, int fileDescriptor,unsigned short ud
 		Clients = new cClient(ip,fileDescriptor,++LastNetID);
 		Cli	=	Clients;
 	}
+	Cli->Transport = std::move(transport);
 
-	#ifdef BV2_PLATFORM_WINDOWS
-		char yes = '1';
-	#else
-		int yes = 1;
-	#endif
-	
+#ifdef BV2_PLATFORM_WINDOWS
+	char yes = '1';
+#else
+	int yes = 1;
+#endif
+
 	if(setsockopt(fileDescriptor, IPPROTO_TCP, TCP_NODELAY,&yes,sizeof(yes)) == -1)
 	{
 		printf(" Error : Problem on setsockopt() for the new client socket TCP_NODELAY \n");
@@ -1028,6 +1075,8 @@ int cServer::GetMaxFD()
 
 	//check the listener
 	if( Listener > max ) max = Listener;
+	if (WebListener > max)
+		max = WebListener;
 
 	for( cClient *C = Clients ; C ; C=C->Next )
 	{
@@ -1084,6 +1133,8 @@ cServer::~cServer()
 
 	//on va fermer les listener
 	CloseSocket(Listener);
+	if (WebListener)
+		CloseSocket(WebListener);
 	if(UDPenabled) CloseSocket(UDPfd);
 
 	Listener	=	0;

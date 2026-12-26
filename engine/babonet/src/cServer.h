@@ -45,7 +45,7 @@ private:
 	[[maybe_unused]] int	newfd;				// garde lindex du dernier file descriptor connecter
 	timeval			Timeout;			// garde le nombre de temps a attendre apres les fd_Set
 
-
+	int WebListener = 0; // listens for WebSocket clients, 0: off
 	int			Listener;			// file descriptor qui va ecouter pour les nouvelle connection
 	int			UDPfd;				// file descriptor qui ecoute les packets udp
 
@@ -92,8 +92,9 @@ public:
 	int		ReceiveDatagram(cPacket *packet,sockaddr_in fromIP);//permet de recevoir un packet UDP d'un client
 	int		SendPacketsToClients();								//envoyer les packet vers les clients
 	int		PrepareHosting();									//va setter les trucs par defaut quand on spawn le serveur
+	bool ListenWebSocket(unsigned short port); // accepts WebSocket clients on this port too
 	int		CreateListener();									//setup un listener, le add au master set, et le bind sur notre listen port
-	INT4		CreateClient(sockaddr_in *ip, int fileDescriptor,unsigned short udpPort,UINT4 pid);	//permet d'ajouter un client
+	INT4 CreateClient(sockaddr_in* ip, int fileDescriptor, unsigned short udpPort, UINT4 pid, std::unique_ptr<cTransport> transport); //permet d'ajouter un client
 	void		CloseSocket(int socketFD);
 
 	int 		GetQueueCount(int protocol);						//permet de savoir combien ya de packet dnas le queues
@@ -106,7 +107,7 @@ public:
 	char*		getLastMessage()	{	return LastMessage;	}		//permet dobtenir une version textuel de ce qui c passer au dernier cycle
 
 	int		RemoveClient(cClient *clientToKill);				//permet de retirer un client du serveur ( le disconnecter )
-	void		AcceptConnection(UINT4 id);					//va starter une thread pour accepter la nouvelle connection, avec son id unique
+	void AcceptConnection(UINT4 id, int listener); //va starter une thread pour accepter la nouvelle connection, avec son id unique
 	INT4		UpdateConnections(char *newIP);						//va checker si tel tel connection a terminer, retourne le new babonetID si yen a une quia reussi
 	int		GetMaxFD();							// simple function to update our max FD
 };	

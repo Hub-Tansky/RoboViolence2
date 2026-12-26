@@ -103,7 +103,7 @@ int cIncConnection::Update()
 				CloseSocket(NewFD);
 
 				isConnected = false;
-				return 0;
+				return -2; // forget it: kept, it closed the same descriptor every update, whoever had it by then
 			}
 
 			//connection a ete etablie on va voir si on est pret a negocier
@@ -121,10 +121,22 @@ int cIncConnection::Update()
 			{
 				case 0: //on doit envoyer le id dla new connection au client
 				{
+					if (!isOpen)
+					{
+						int open = Transport->Open(NewFD);
+						if (open == 0 && std::chrono::steady_clock::now() - Accepted > std::chrono::seconds(5))
+							open = -1;
+						if (open < 0)
+						{
+							CloseSocket(NewFD);
+							return -2;
+						}
+						if (open == 0)
+							return 0;
+						isOpen = true;
+					}
 					if(FD_ISSET(NewFD,&fdwrite))
 					{
-						int nbytes	=	0;
-						int	sent	=	0;
 						char udp	=	UDPenabled ? 1 : 0;
 
 						//generate random junk data
@@ -150,24 +162,16 @@ int cIncConnection::Update()
 						memcpy(buf + 33, &wirePid, 4);
 						Pid = wirePid;
 
-						while(sent < 37)
+						if (!Transport->Send(NewFD, buf, 37))
 						{
-							nbytes = bbSend(NewFD,buf + sent,37-sent);
-							if(nbytes <= 0)
-							{
-								//probleme a envoyer le id
-								printf("Problem send()ing connID to client\n");
-								//sprintf(LastError,"Problem send()ing connID to client");
+							//probleme a envoyer le id
+							printf("Problem send()ing connID to client\n");
 
-								//on elimine le client, il se reconnectera simplement
-								FD_CLR((unsigned int)(NewFD),&master);
-								CloseSocket(NewFD);
-								isConnected		=	false;
-								return -2;
-							}
-
-							sent += nbytes;
-							
+							//on elimine le client, il se reconnectera simplement
+							FD_CLR((unsigned int)(NewFD), &master);
+							CloseSocket(NewFD);
+							isConnected = false;
+							return -2;
 						}
 
 						if(UDPenabled)
