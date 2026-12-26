@@ -175,7 +175,6 @@ DLL_API void			dkpRender();
 DLL_API void			dkpReset();
 DLL_API void			dkpSetAirDensity(float airDensity);
 DLL_API void			dkpSetGravity(float *vel);
-DLL_API void			dkpSetSorting(bool sort);
 DLL_API void			dkpShutDown();
 DLL_API int				dkpUpdate(float delay);
 
@@ -210,12 +209,6 @@ public:
 
 	// La densité de l'air (en kPa)
 	static float airDensity;
-
-	// Si on doit les sorter ou pas
-	static bool sorting;
-
-	// Pour sorter où on est rendu
-	static std::vector<CParticle*>::size_type currentSortInteration;
 
 public:
 };

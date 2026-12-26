@@ -70,9 +70,6 @@ CParticle::CParticle(
 	isMultipleTexture = false;
 	textureArray = 0;
 	nbFrame = 1;
-
-	// Ici on la calcul tout suite pour pouvoir la placer tout suite à bonne place dans le array
-	if (CDkp::sorting) camDis = dot((CDkp::camPos - position),(CDkp::camPos - position));
 }
 
 CParticle::~CParticle()
@@ -130,9 +127,6 @@ int CParticle::update()
 
 		// On anim finalement sa position
 		position += vel * CDkp::delay;
-
-		// Sa distance avec notre camera
-		if (CDkp::sorting) camDis = distanceSquared(CDkp::camPos, position);
 	}
 
 	return 1;
