@@ -62,6 +62,7 @@ static unsigned int createFont(char* filename, bool naturalWidth)
 	font->fontID = ++currentIDCount;
 	if (!font->create(filename))
 	{
+		printf("dkf: cannot load %s\n", filename);
 		delete font;
 		return 0;
 	}
