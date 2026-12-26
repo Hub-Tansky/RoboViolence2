@@ -791,9 +791,6 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 						//--- We compare the time between packet (important against cheating)
 						if (validator.onCoordFrame(*game->players[playerCoordFrame.playerID], playerCoordFrame) == ServerValidator::KICKED)
 							return;
-						// Clients read the map's cells at a player's position
-						for (int i = 0; game->map && i < 2; ++i)
-							playerCoordFrame.position[i] = game->map->clampWire(i, playerCoordFrame.position[i]);
 						game->players[playerCoordFrame.playerID]->setCoordFrame(playerCoordFrame);
 
 						

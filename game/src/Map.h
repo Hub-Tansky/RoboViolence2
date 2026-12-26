@@ -366,10 +366,11 @@ public:
 	{
 		return position[0] >= 0 && position[1] >= 0 && position[0] < size[0] && position[1] < size[1];
 	}
-	// A wire coordinate (times 100) on the map, or at its edge
-	int16_t clampWire(int axis, int coordinate) const
+	// The nearest place on the map
+	void clamp(CVector3f& position) const
 	{
-		return (int16_t)std::min(std::max(coordinate, 0), size[axis] * 100 - 1);
+		for (int i = 0; i < 2; ++i)
+			position[i] = std::min(std::max(position[i], 0.0f), size[i] - 0.01f);
 	}
 
 	// Pour ajouter du dirt

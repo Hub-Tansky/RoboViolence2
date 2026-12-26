@@ -456,8 +456,6 @@ void Server::sendCoordFrame(int to, int j)
 	playerCoordFrame.position[0] = (short)(from->currentCF.position[0] * 100);
 	playerCoordFrame.position[1] = (short)(from->currentCF.position[1] * 100);
 	playerCoordFrame.position[2] = (short)(from->currentCF.position[2] * 100);
-	for (int i = 0; game->map && i < 2; ++i) // its speed may have moved it past the edge since its last frame
-		playerCoordFrame.position[i] = game->map->clampWire(i, (int)(from->currentCF.position[i] * 100));
 	playerCoordFrame.vel[0] = (char)(from->currentCF.vel[0] * 10);
 	playerCoordFrame.vel[1] = (char)(from->currentCF.vel[1] * 10);
 	playerCoordFrame.vel[2] = (char)(from->currentCF.vel[2] * 10);

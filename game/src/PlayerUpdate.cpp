@@ -237,6 +237,9 @@ void Player::update(float delay)
 		{
 			// Là on va créer une genre d'interpolation
 			currentCF.interpolate(cFProgression, netCF0, netCF1, delay);
+			// Wherever its client says it is: the map's cells are read at a player's position, by the clients too
+			if (game->map)
+				game->map->clamp(currentCF.position);
 
 			// Un ajustement obligatoire (sa hauteur)
 			currentCF.position[2] = .25f;
@@ -414,7 +417,7 @@ static bool onIce(const Player& player)
 {
 	const Map* map = player.game->map;
 	const CVector3f& position = player.currentCF.position;
-	return map->theme == THEME_SNOW && gameVar.sv_slideOnIce &&
+	return map->theme == THEME_SNOW && gameVar.sv_slideOnIce && map->contains(position) &&
 		   map->cells[(int)(position[1] - .5f) * map->size[0] + (int)(position[0] - .5f)].splater[0] > .5f;
 }
 

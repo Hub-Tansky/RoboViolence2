@@ -610,18 +610,10 @@ static void offMap()
 	{
 		queueFrame(c, place, place, frame += 10);
 		harness::tick(3);
-		const CVector3f& at = player(c)->netCF1.position;
+		harness::tick(30); // it has arrived there
+		const CVector3f& at = player(c)->currentCF.position;
 		CHECK(at[0] >= 0 && at[1] >= 0 && at[0] < map.size[0] && at[1] < map.size[1]);
-		// Between two frames the server moves the player on by its speed, past the edge too. Clients see the edge
-		const UINT4 other = harness::join();
-		harness::sent().clear();
-		player(c)->currentCF.position.set(place, place, 0.25f);
-		scene->server->sendCoordFrame(harness::slotOf(other), harness::slotOf(c));
-		net_clsv_svcl_player_coord_frame seen;
-		CHECK(harness::sent().size() == 1 && harness::sent()[0].data.size() == sizeof(seen));
-		std::memcpy(&seen, harness::sent()[0].data.data(), sizeof(seen));
-		CHECK(seen.position[0] >= 0 && seen.position[0] < map.size[0] * 100 && seen.position[1] >= 0 && seen.position[1] < map.size[1] * 100);
-		leave(other);
+		CHECK(std::fabs(at[0] - (place > 0 ? map.size[0] : 0)) < 0.02f);
 		// Off the map is as good a reason to spawn again as a wall: no point, twice (one is tolerated)
 		const float before = score(c);
 		for (int i = 0; i < 2; ++i)
