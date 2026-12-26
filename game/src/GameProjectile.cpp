@@ -510,7 +510,7 @@ void Projectile::update(float delay, Map* map)
 					{
 						stickFor = 0;
 						stickToPlayer = -1;
-						net_svcl_flame_stick_to_player flameStickToPlayer;
+						net_svcl_flame_stick_to_player flameStickToPlayer = {};
 						flameStickToPlayer.playerID = -1;
 						flameStickToPlayer.projectileID = projectileID;
 						bb_serverSend((char*)&flameStickToPlayer, sizeof(net_svcl_flame_stick_to_player), NET_SVCL_FLAME_STICK_TO_PLAYER, 0);
@@ -537,7 +537,7 @@ void Projectile::update(float delay, Map* map)
 							movementLock = true;
 							stickToPlayer = playerInRadius->playerID;
 							stickFor = 3;
-							net_svcl_flame_stick_to_player flameStickToPlayer;
+							net_svcl_flame_stick_to_player flameStickToPlayer = {};
 							flameStickToPlayer.playerID = playerInRadius->playerID;
 							flameStickToPlayer.projectileID = projectileID;
 							bb_serverSend((char*)&flameStickToPlayer, sizeof(net_svcl_flame_stick_to_player), NET_SVCL_FLAME_STICK_TO_PLAYER, 0);
@@ -655,7 +655,7 @@ void Projectile::update(float delay, Map* map)
                     needToBeDeleted = true;
 					
 					// On se cré DA explosion :P
-					net_svcl_explosion explosion;
+					net_svcl_explosion explosion = {};
 					explosion.position[0] = currentCF.position[0];
 					explosion.position[1] = currentCF.position[1];
 					explosion.position[2] = currentCF.position[2];
@@ -682,10 +682,10 @@ void Projectile::update(float delay, Map* map)
 					playerProjectile.vel[2] = 0;
 					scene->server->game->spawnProjectile(playerProjectile,true);*/
 
-				/*	for (int i=0;i<3;++i)
+					/*	for (int i=0;i<3;++i)
 					{
 					//	console->add("Creating flame");
-						net_clsv_svcl_player_projectile playerProjectile;
+						net_clsv_svcl_player_projectile playerProjectile = {};
 						playerProjectile.playerID = fromID;
 						playerProjectile.nuzzleID = 0;
 						playerProjectile.position[0] = currentCF.position[0];
@@ -734,7 +734,7 @@ void Projectile::update(float delay, Map* map)
 				// On frappe un mec !!! KKAAAABBOOOUUMM PLEIN DE SANG MOUHOUHAHAHAHHA
 				needToBeDeleted = true;
 				// On se cré DA explosion :P
-				net_svcl_explosion explosion;
+				net_svcl_explosion explosion = {};
 				explosion.position[0] = playerInRadius->currentCF.position[0];
 				explosion.position[1] = playerInRadius->currentCF.position[1];
 				explosion.position[2] = playerInRadius->currentCF.position[2];
@@ -760,7 +760,7 @@ void Projectile::update(float delay, Map* map)
 					// On frappe un mur !!! KKAAAABBOOOUUMM
 					needToBeDeleted = true;
 					// On se cré DA explosion :P
-					net_svcl_explosion explosion;
+					net_svcl_explosion explosion = {};
 					explosion.position[0] = p2[0];
 					explosion.position[1] = p2[1];
 					explosion.position[2] = p2[2];
@@ -786,10 +786,10 @@ void Projectile::update(float delay, Map* map)
 					playerProjectile.vel[2] = 0;
 					scene->server->game->spawnProjectile(playerProjectile,true);*/
 
-				/*	for (int i=0;i<3;++i)
+					/*	for (int i=0;i<3;++i)
 					{
 					//	console->add("Creating flame");
-						net_clsv_svcl_player_projectile playerProjectile;
+						net_clsv_svcl_player_projectile playerProjectile = {};
 						playerProjectile.playerID = fromID;
 						playerProjectile.nuzzleID = 0;
 						playerProjectile.position[0] = p2[0];
@@ -824,7 +824,7 @@ void Projectile::update(float delay, Map* map)
 				needToBeDeleted = true;
 
 				// On se cré DA FLAME explosion :P
-				net_svcl_play_sound playSound;
+				net_svcl_play_sound playSound = {};
 				playSound.position[0] = (unsigned char)currentCF.position[0];
 				playSound.position[1] = (unsigned char)currentCF.position[1];
 				playSound.position[2] = (unsigned char)currentCF.position[2];
@@ -834,7 +834,7 @@ void Projectile::update(float delay, Map* map)
 				bb_serverSend((char*)&playSound, sizeof(net_svcl_play_sound), NET_SVCL_PLAY_SOUND, 0);
 
 				// On spawn du feu
-				net_clsv_svcl_player_projectile playerProjectile;
+				net_clsv_svcl_player_projectile playerProjectile = {};
 				playerProjectile.playerID = fromID;
 				playerProjectile.nuzzleID = 0;
 				playerProjectile.position[0] = (short)(currentCF.position[0] * 100);
@@ -877,7 +877,7 @@ void Projectile::update(float delay, Map* map)
 					// On frappe un mur ou un plancher, Molotov Party time
 					needToBeDeleted = true;
 					// On se cré DA FLAME explosion :P
-					net_svcl_play_sound playSound;
+					net_svcl_play_sound playSound = {};
 					playSound.position[0] = (unsigned char)p2[0];
 					playSound.position[1] = (unsigned char)p2[1];
 					playSound.position[2] = (unsigned char)p2[2];
@@ -887,7 +887,7 @@ void Projectile::update(float delay, Map* map)
 					bb_serverSend((char*)&playSound, sizeof(net_svcl_play_sound), NET_SVCL_PLAY_SOUND, 0);
 
 					// On spawn du feu
-					net_clsv_svcl_player_projectile playerProjectile;
+					net_clsv_svcl_player_projectile playerProjectile = {};
 					playerProjectile.playerID = fromID;
 					playerProjectile.nuzzleID = 0;
 					playerProjectile.position[0] = (short)(currentCF.position[0] * 100);
@@ -902,22 +902,22 @@ void Projectile::update(float delay, Map* map)
 					for (int i=0;i<1;++i)
 					{
 					//	console->add("Creating flame");
-						net_clsv_svcl_player_projectile playerProjectile;
-						playerProjectile.playerID = fromID;
-						playerProjectile.nuzzleID = 0;
-						playerProjectile.position[0] = (short)(currentCF.position[0] * 100);
-						playerProjectile.position[1] = (short)(currentCF.position[1] * 100);
-						playerProjectile.position[2] = (short)(currentCF.position[2] * 100);
-						playerProjectile.weaponID = 0;//WEAPON_COCKTAIL_MOLOTOV;
-						playerProjectile.projectileType = PROJECTILE_FLAME;
-						CVector3f vel = reflect(currentCF.vel * .5f, normal);
-						vel[0] += scene->server->game->random.between(-1, 1);
-						vel[1] += scene->server->game->random.between(-1, 1);
-						vel[2] += scene->server->game->random.between(0, 1);
-						playerProjectile.vel[0] = (char)(vel[0] * 10);
-						playerProjectile.vel[1] = (char)(vel[1] * 10);
-						playerProjectile.vel[2] = (char)(vel[2] * 10);
-						scene->server->game->spawnProjectile(playerProjectile,true);
+					net_clsv_svcl_player_projectile playerProjectile = {};
+					playerProjectile.playerID = fromID;
+					playerProjectile.nuzzleID = 0;
+					playerProjectile.position[0] = (short)(currentCF.position[0] * 100);
+					playerProjectile.position[1] = (short)(currentCF.position[1] * 100);
+					playerProjectile.position[2] = (short)(currentCF.position[2] * 100);
+					playerProjectile.weaponID = 0; //WEAPON_COCKTAIL_MOLOTOV;
+					playerProjectile.projectileType = PROJECTILE_FLAME;
+					CVector3f vel = reflect(currentCF.vel * .5f, normal);
+					vel[0] += scene->server->game->random.between(-1, 1);
+					vel[1] += scene->server->game->random.between(-1, 1);
+					vel[2] += scene->server->game->random.between(0, 1);
+					playerProjectile.vel[0] = (char)(vel[0] * 10);
+					playerProjectile.vel[1] = (char)(vel[1] * 10);
+					playerProjectile.vel[2] = (char)(vel[2] * 10);
+					scene->server->game->spawnProjectile(playerProjectile, true);
 					}
 					return;
 				}
@@ -936,7 +936,7 @@ void Projectile::update(float delay, Map* map)
 				if (playerInRadius->life > projectileData::LIFE_PACK.most)
 					playerInRadius->life = projectileData::LIFE_PACK.most;
 				needToBeDeleted = true;
-				net_svcl_pickup_item pickupItem;
+				net_svcl_pickup_item pickupItem = {};
 				pickupItem.playerID = playerInRadius->playerID;
 				pickupItem.itemType = ITEM_LIFE_PACK;
 				pickupItem.itemFlag = 0;
@@ -957,7 +957,7 @@ void Projectile::update(float delay, Map* map)
 				if (playerInRadius->nbGrenadeLeft > projectileData::DROPED_GRENADE.most)
 					playerInRadius->nbGrenadeLeft = (int)projectileData::DROPED_GRENADE.most;
 				needToBeDeleted = true;
-				net_svcl_pickup_item pickupItem;
+				net_svcl_pickup_item pickupItem = {};
 				pickupItem.playerID = playerInRadius->playerID;
 				pickupItem.itemType = ITEM_GRENADE;
 				pickupItem.itemFlag = 0;

@@ -119,6 +119,7 @@ Player::Player(char pPlayerID, Map * pMap, Game * pGame): pingLogInterval(0.05f)
 	pingOverMax = 0.0f;
 	memset(pingLog, 0, sizeof(int)*PING_LOG_SIZE);
 
+	life = 0;
 	dmg = 0;
 	kills = 0;
 	deaths = 0;
@@ -203,7 +204,7 @@ Player::~Player()
 						if (scene->server->game->isServerGame)
 						{
 							// On envoit la new pos du flag aux autres
-							net_svcl_drop_flag dropFlag;
+							net_svcl_drop_flag dropFlag = {};
 							dropFlag.flagID = (char)i;
 							dropFlag.position[0] = scene->server->game->map->flagPos[i][0];
 							dropFlag.position[1] = scene->server->game->map->flagPos[i][1];
@@ -272,7 +273,7 @@ void Player::kill(bool silenceDeath)
 			if (game->isServerGame)
 			{
 				// On envoit la new pos du flag aux autres
-				net_svcl_drop_flag dropFlag;
+				net_svcl_drop_flag dropFlag = {};
 				dropFlag.flagID = (char)i;
 				dropFlag.position[0] = game->map->flagPos[i][0];
 				dropFlag.position[1] = game->map->flagPos[i][1];
@@ -317,7 +318,7 @@ void Player::SpawnMiniBotSV()
 		minibot->destination = botPos;
 
 		//--- Tell players
-		net_svcl_create_minibot miniBot;
+		net_svcl_create_minibot miniBot = {};
 		miniBot.playerID = playerID;
 		miniBot.position[0] = (short)(botPos[0] * 10.0f);
 		miniBot.position[1] = (short)(botPos[1] * 10.0f);
@@ -348,7 +349,7 @@ void Player::SpawnNukeBotSV()
 	minibot->destination = botPos;
 
 	//--- Tell players
-	net_svcl_create_minibot miniBot;
+	net_svcl_create_minibot miniBot = {};
 	miniBot.playerID = playerID;
 	miniBot.position[0] = (short)(botPos[0] * 10.0f);
 	miniBot.position[1] = (short)(botPos[1] * 10.0f);
@@ -1053,7 +1054,7 @@ void Player::hitSV(Weapon * fromWeapon, Player * from, float damage)
 				screenHit += cdamage;
 
 				//--- On doit shooter � au clients
-				net_svcl_player_hit playerHit;
+				net_svcl_player_hit playerHit = {};
 				playerHit.damage = life;
 				playerHit.playerID = playerID;
 				playerHit.fromID = (char)from->playerID;
@@ -1101,7 +1102,7 @@ void Player::hitSV(Weapon * fromWeapon, Player * from, float damage)
 				if (game->isServerGame)
 				{
 					// On spawn un pack de vie
-					net_clsv_svcl_player_projectile playerProjectile;
+					net_clsv_svcl_player_projectile playerProjectile = {};
 					playerProjectile.nuzzleID = 0;
 					playerProjectile.playerID = playerID;
 					playerProjectile.position[0] = (short)(currentCF.position[0] * 100);
@@ -1169,7 +1170,7 @@ void Player::hitSV(Weapon * fromWeapon, Player * from, float damage)
 			screenHit += cdamage;
 
 			//--- On doit shooter � au clients
-			net_svcl_player_hit playerHit;
+			net_svcl_player_hit playerHit = {};
 			playerHit.damage = life;
 			playerHit.playerID = playerID;
 			playerHit.fromID = (char)from->playerID;
@@ -1212,7 +1213,7 @@ void Player::hitSV(Weapon * fromWeapon, Player * from, float damage)
 				if (game->isServerGame)
 				{
 					// On spawn un pack de vie
-					net_clsv_svcl_player_projectile playerProjectile;
+					net_clsv_svcl_player_projectile playerProjectile = {};
 					playerProjectile.nuzzleID = 0;
 					playerProjectile.playerID = playerID;
 					playerProjectile.position[0] = (short)(currentCF.position[0] * 100);

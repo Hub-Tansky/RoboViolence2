@@ -169,7 +169,7 @@ void Game::resetGameType(int pGameType)
 	// On dit aux autres d'en faire autant
 	if (isServerGame)
 	{
-		net_svcl_change_game_type changeGameType;
+		net_svcl_change_game_type changeGameType = {};
 		changeGameType.newGameType = pGameType;
 		bb_serverSend((char*)&changeGameType, sizeof(net_svcl_change_game_type), NET_SVCL_CHANGE_GAME_TYPE, 0);
 	}
@@ -392,7 +392,7 @@ void Game::update(float delay)
 						++voting.nbActivePlayers;
 				}*/
 
-				net_svcl_vote_result voteResult;
+				net_svcl_vote_result voteResult = {};
 				voteResult.passed = (voting.votingResults[0] > (int)voting.activePlayersID.size() / 2);
 				bb_serverSend((char*)(&voteResult), sizeof(net_svcl_vote_result), NET_SVCL_VOTE_RESULT);
 				if (voteResult.passed)
@@ -823,7 +823,7 @@ void Game::update(float delay)
 				continue;
 			}
 			projectiles.erase(projectiles.begin()+i);
-			net_svcl_delete_projectile deleteProjectile;
+			net_svcl_delete_projectile deleteProjectile = {};
 			deleteProjectile.projectileID = projectile->uniqueID;
 			bb_serverSend((char*)&deleteProjectile,sizeof(net_svcl_delete_projectile),NET_SVCL_DELETE_PROJECTILE,0);
 			i--;
@@ -1115,7 +1115,7 @@ void Game::shoot(const CVector3f & position, const CVector3f & direction, float 
 		else if (projectileType == PROJECTILE_ROCKET && from->weapon)
 		{
 			// On demande au server de créer une instance d'une rocket
-			net_clsv_svcl_player_projectile playerProjectile;
+			net_clsv_svcl_player_projectile playerProjectile = {};
 			playerProjectile.playerID = from->playerID;
 			playerProjectile.nuzzleID = (char)from->weapon->firingNuzzle;
 			playerProjectile.projectileType = (char)projectileType;
@@ -1142,26 +1142,26 @@ void Game::shoot(const CVector3f & position, const CVector3f & direction, float 
 		//	for (int i=0;i<20;++i)
 		//	{
 				// On demande au server de créer une instance d'une grenade
-				net_clsv_svcl_player_projectile playerProjectile;
-				playerProjectile.playerID = from->playerID;
-				playerProjectile.nuzzleID = (char)from->weapon->firingNuzzle;
-				playerProjectile.projectileType = (char)projectileType;
-				playerProjectile.weaponID = WEAPON_GRENADE;
-				playerProjectile.position[0] = (short)(position[0] * 100.0f);
-				playerProjectile.position[1] = (short)(position[1] * 100.0f);
-				playerProjectile.position[2] = (short)(position[2] * 100.0f);
-			//	CVector3f dir = from->currentCF.mousePosOnMap - position; // Pas une bonne idée ça, trop facile
-			//	normalize(dir);
-				playerProjectile.vel[0] = (char)(direction[0] * 10.0f);
-				playerProjectile.vel[1] = (char)(direction[1] * 10.0f);
-				playerProjectile.vel[2] = (char)(direction[2] * 10.0f);
-				bb_clientSend(scene->client->uniqueClientID, (char*)&playerProjectile,sizeof(net_clsv_svcl_player_projectile),NET_CLSV_SVCL_PLAYER_PROJECTILE);
+		net_clsv_svcl_player_projectile playerProjectile = {};
+		playerProjectile.playerID = from->playerID;
+		playerProjectile.nuzzleID = (char)from->weapon->firingNuzzle;
+		playerProjectile.projectileType = (char)projectileType;
+		playerProjectile.weaponID = WEAPON_GRENADE;
+		playerProjectile.position[0] = (short)(position[0] * 100.0f);
+		playerProjectile.position[1] = (short)(position[1] * 100.0f);
+		playerProjectile.position[2] = (short)(position[2] * 100.0f);
+		//	CVector3f dir = from->currentCF.mousePosOnMap - position; // Pas une bonne idée ça, trop facile
+		//	normalize(dir);
+		playerProjectile.vel[0] = (char)(direction[0] * 10.0f);
+		playerProjectile.vel[1] = (char)(direction[1] * 10.0f);
+		playerProjectile.vel[2] = (char)(direction[2] * 10.0f);
+		bb_clientSend(scene->client->uniqueClientID, (char*)&playerProjectile, sizeof(net_clsv_svcl_player_projectile), NET_CLSV_SVCL_PLAYER_PROJECTILE);
 		//	}
 		}
 		else if (projectileType == PROJECTILE_COCKTAIL_MOLOTOV)
 		{
 			// On demande au server de créer une instance d'une grenade
-			net_clsv_svcl_player_projectile playerProjectile;
+			net_clsv_svcl_player_projectile playerProjectile = {};
 			playerProjectile.playerID = from->playerID;
 			playerProjectile.nuzzleID = (char)from->weapon->firingNuzzle;
 			playerProjectile.projectileType = (char)projectileType;
@@ -1309,7 +1309,7 @@ void Game::shootMinibotSV(CMiniBot * minibot, float imp, CVector3f p1, CVector3f
 	}
 
 	// On envoit le résultat à TOUT les joueurs y compris celui qui l'a tiré
-	net_svcl_player_shoot playerShootSV;
+	net_svcl_player_shoot playerShootSV = {};
 	if (hitPlayer)
 	{
 		playerShootSV.hitPlayerID = hitPlayer->playerID;
@@ -1507,7 +1507,7 @@ void Game::shootSV(int playerID, int nuzzleID, float imp, CVector3f p1, CVector3
 		}
 
 		// On envoit le résultat à TOUT les joueurs y compris celui qui l'a tiré
-		net_svcl_player_shoot playerShootSV;
+		net_svcl_player_shoot playerShootSV = {};
 		playerShootSV.hitPlayerID = -1;
 		playerShootSV.playerID = player->playerID;
 		playerShootSV.nuzzleID = nuzzleID;
@@ -1549,7 +1549,7 @@ void Game::shootSV(int playerID, int nuzzleID, float imp, CVector3f p1, CVector3
 		}
 
 		// On envoit le résultat à TOUT les joueurs y compris celui qui l'a tiré
-		net_svcl_player_shoot playerShootSV;
+		net_svcl_player_shoot playerShootSV = {};
 		if (hitPlayer)
 		{
 			playerShootSV.hitPlayerID = hitPlayer->playerID;
@@ -1647,7 +1647,7 @@ int Game::createNewPlayerSV(int babonetID)
 			players[i]->babonetID = babonetID;
 
 			// On envoit l'info à tout les clients (y compris lui)
-			net_svcl_newplayer newPlayer;
+			net_svcl_newplayer newPlayer = {};
 			newPlayer.newPlayerID = players[i]->playerID;
 			newPlayer.baboNetID = babonetID;
 			bb_serverSend((char*)&newPlayer, sizeof(net_svcl_newplayer), NET_SVCL_NEWPLAYER, 0);

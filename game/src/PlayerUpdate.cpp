@@ -164,7 +164,7 @@ void Player::update(float delay)
 		{
 			// On le clamp à 31 caracter
 			if (gameVar.cl_playerName.len() > 31) gameVar.cl_playerName.resize(31);
-			net_clsv_svcl_player_change_name playerChangeName;
+			net_clsv_svcl_player_change_name playerChangeName = {};
 			memcpy(playerChangeName.playerName, gameVar.cl_playerName.s, gameVar.cl_playerName.len()+1);
 			playerChangeName.playerID = playerID;
 			bb_clientSend(scene->client->uniqueClientID, (char*)&playerChangeName, sizeof(net_clsv_svcl_player_change_name), NET_CLSV_SVCL_PLAYER_CHANGE_NAME);
@@ -260,7 +260,7 @@ void Player::update(float delay)
 				if (sendPosFrame >= avgPing && sendPosFrame >= gameVar.sv_minSendInterval && status == PLAYER_STATUS_ALIVE)
 				{
 					// On essait de rester constant
-					net_clsv_svcl_player_coord_frame playerCoordFrame;
+					net_clsv_svcl_player_coord_frame playerCoordFrame = {};
 					playerCoordFrame.frameID = currentCF.frameID;
 				//	playerCoordFrame.angle = currentCF.angle;
 					playerCoordFrame.playerID = playerID;
@@ -574,7 +574,7 @@ void Player::controlIt(const PlayerCommand& command, float delay)
 				firedShowDelay = 2; // Ça c'est le ping sur la map qu'on voit quand L'autre tire
 
 				//--- On shoot ça
-				net_clsv_svcl_player_shoot_melee playerShootMelee;
+				net_clsv_svcl_player_shoot_melee playerShootMelee = {};
 				playerShootMelee.playerID = playerID;
 				bb_clientSend(scene->client->uniqueClientID, (char*)&playerShootMelee, sizeof(net_clsv_svcl_player_shoot_melee), NET_CLSV_SVCL_PLAYER_SHOOT_MELEE);
 

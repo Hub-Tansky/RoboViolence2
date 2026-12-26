@@ -329,7 +329,7 @@ bool Game::spawnProjectile(net_clsv_svcl_player_projectile & playerProjectile, b
 			Projectile * projectile = projectiles[projectiles.size()-1];
 
 			// On demande au server de créer une instance d'une flame
-			net_clsv_svcl_player_projectile playerProjectile;
+			net_clsv_svcl_player_projectile playerProjectile = {};
 			playerProjectile.playerID = projectile->fromID;
 			playerProjectile.nuzzleID = 0;
 			playerProjectile.projectileType = projectile->projectileType;

@@ -42,7 +42,7 @@ void Server::updateCTF(float delay)
 						game->map->flagState[0] = (char)i;
 
 						// On le dis au autres
-						net_svcl_change_flag_state flagState;
+						net_svcl_change_flag_state flagState = {};
 						flagState.flagID = 0;
 						flagState.newFlagState = game->map->flagState[0];
 						flagState.playerID = (char)i;
@@ -66,7 +66,7 @@ void Server::updateCTF(float delay)
 						game->map->flagState[1] = -2; // On a scoooréééé !!!!!!
 
 						// On le dis au autres
-						net_svcl_change_flag_state flagState;
+						net_svcl_change_flag_state flagState = {};
 						flagState.flagID = 1;
 						flagState.newFlagState = game->map->flagState[1];
 						flagState.playerID = (char)i;
@@ -102,7 +102,7 @@ void Server::updateCTF(float delay)
 						game->map->flagState[0] = (char)i;
 
 						// On le dis au autres
-						net_svcl_change_flag_state flagState;
+						net_svcl_change_flag_state flagState = {};
 						flagState.flagID = 0;
 						flagState.newFlagState = game->map->flagState[0];
 						flagState.playerID = (char)i;
@@ -125,7 +125,7 @@ void Server::updateCTF(float delay)
 						game->map->flagState[0] = -2;
 
 						// On le dis au autres
-						net_svcl_change_flag_state flagState;
+						net_svcl_change_flag_state flagState = {};
 						flagState.flagID = 0;
 						flagState.newFlagState = game->map->flagState[0];
 						flagState.playerID = (char)i;
@@ -160,7 +160,7 @@ void Server::updateCTF(float delay)
 						game->map->flagState[1] = (char)i;
 
 						// On le dis au autres
-						net_svcl_change_flag_state flagState;
+						net_svcl_change_flag_state flagState = {};
 						flagState.flagID = 1;
 						flagState.newFlagState = game->map->flagState[1];
 						flagState.playerID = (char)i;
@@ -184,7 +184,7 @@ void Server::updateCTF(float delay)
 						game->map->flagState[0] = -2; // On a scoooréééé !!!!!!
 
 						// On le dis au autres
-						net_svcl_change_flag_state flagState;
+						net_svcl_change_flag_state flagState = {};
 						flagState.flagID = 0;
 						flagState.newFlagState = game->map->flagState[0];
 						flagState.playerID = (char)i;
@@ -220,7 +220,7 @@ void Server::updateCTF(float delay)
 						game->map->flagState[1] = (char)i;
 
 						// On le dis au autres
-						net_svcl_change_flag_state flagState;
+						net_svcl_change_flag_state flagState = {};
 						flagState.flagID = 1;
 						flagState.newFlagState = game->map->flagState[1];
 						flagState.playerID = (char)i;
@@ -243,7 +243,7 @@ void Server::updateCTF(float delay)
 						game->map->flagState[1] = -2;
 
 						// On le dis au autres
-						net_svcl_change_flag_state flagState;
+						net_svcl_change_flag_state flagState = {};
 						flagState.flagID = 1;
 						flagState.newFlagState = game->map->flagState[1];
 						flagState.playerID = (char)i;

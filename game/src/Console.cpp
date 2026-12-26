@@ -1220,7 +1220,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 					else
 					{
 						scene->server->game->assignPlayerTeam(playerID, teamID, 0);
-						net_clsv_svcl_team_request teamRequest;
+						net_clsv_svcl_team_request teamRequest = {};
 						teamRequest.playerID = playerID;
 						teamRequest.teamRequested = teamID;
 						bb_serverSend((char*)&teamRequest, sizeof(net_clsv_svcl_team_request), NET_CLSV_SVCL_TEAM_REQUEST, 0);
@@ -1270,7 +1270,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 								}
 								scene->server->game->players[i]->currentCF.position.set(-999,-999,0);
 								scene->server->game->assignPlayerTeam(i, teamID, 0);
-								net_clsv_svcl_team_request teamRequest;
+								net_clsv_svcl_team_request teamRequest = {};
 								teamRequest.playerID = i;
 								teamRequest.teamRequested = teamID;
 								bb_serverSend((char*)&teamRequest, sizeof(net_clsv_svcl_team_request), NET_CLSV_SVCL_TEAM_REQUEST, 0);
@@ -1297,7 +1297,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 							scene->server->game->players[playerID]->currentCF.position.set(-999,-999,0);
 						}
 						scene->server->game->assignPlayerTeam(playerID, teamID, 0);
-						net_clsv_svcl_team_request teamRequest;
+						net_clsv_svcl_team_request teamRequest = {};
 						teamRequest.playerID = playerID;
 						teamRequest.teamRequested = teamID;
 						bb_serverSend((char*)&teamRequest, sizeof(net_clsv_svcl_team_request), NET_CLSV_SVCL_TEAM_REQUEST, 0);
@@ -1375,7 +1375,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 					if(scene->server->game->players[playerID])
 					{
 						scene->server->game->assignPlayerTeam(playerID, PLAYER_TEAM_SPECTATOR, 0);
-						net_clsv_svcl_team_request teamRequest;
+						net_clsv_svcl_team_request teamRequest = {};
 						teamRequest.playerID = playerID;
 						teamRequest.teamRequested = PLAYER_TEAM_SPECTATOR;
 						bb_serverSend((char*)&teamRequest, sizeof(net_clsv_svcl_team_request), NET_CLSV_SVCL_TEAM_REQUEST, 0);
@@ -1668,7 +1668,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 					//--- On send le token au server pour lancer le vote
 					if (tokenize.len() > 79)
 						tokenize.resize(79);
-					net_clsv_svcl_vote_request voteRequest;
+					net_clsv_svcl_vote_request voteRequest = {};
 					snprintf(voteRequest.vote, sizeof(voteRequest.vote), "%s", tokenize.s);
 					voteRequest.playerID = scene->client->game->thisPlayer->playerID;
 					bb_clientSend(scene->client->uniqueClientID, (char*)(&voteRequest), sizeof(net_clsv_svcl_vote_request), NET_CLSV_SVCL_VOTE_REQUEST);
@@ -1790,7 +1790,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				int playerID = tokenize.getFirstToken(' ').toInt();
 				if ((0 <= playerID) && (playerID < MAX_PLAYER) && scene->server->game->players[playerID])
 				{
-					net_clsv_svcl_chat chat_message;
+					net_clsv_svcl_chat chat_message = {};
 					chat_message.teamID = -3;// -3 == private message
 					CString message ("\x08Server: %s", tokenize.s);
 					if(message.len() > 49+80)
@@ -1917,7 +1917,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 
 				scene->server->game->players[playerid]->spawn( CVector3f( newX, newY, 0 ) );
 
-				net_svcl_player_spawn playerSpawn;
+				net_svcl_player_spawn playerSpawn = {};
 				memcpy(playerSpawn.skin, scene->server->game->players[playerid]->skin.s, 7);
 				memcpy(playerSpawn.blueDecal, scene->server->game->players[playerid]->blueDecal.s, 3);
 				memcpy(playerSpawn.greenDecal, scene->server->game->players[playerid]->greenDecal.s, 3);
@@ -1943,7 +1943,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				scene->server->game->map->flagState[1] = -2;
 
 				// On le dis au autres
-				net_svcl_change_flag_state flagState;
+				net_svcl_change_flag_state flagState = {};
 				flagState.flagID = 1;
 				flagState.newFlagState = -3;
 				flagState.playerID = playerId;
@@ -1970,7 +1970,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				scene->server->game->map->flagState[0] = -2;
 
 				// On le dis au autres
-				net_svcl_change_flag_state flagState;
+				net_svcl_change_flag_state flagState = {};
 				flagState.flagID = 0;
 				flagState.newFlagState = -3;
 				flagState.playerID = playerId;
@@ -1997,7 +1997,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				scene->server->game->map->flagState[1] = -2;
 
 				// On le dis au autres
-				net_svcl_change_flag_state flagState;
+				net_svcl_change_flag_state flagState = {};
 				flagState.flagID = 1;
 				flagState.newFlagState = -1;
 				flagState.playerID = playerId;
@@ -2024,7 +2024,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				scene->server->game->map->flagState[0] = -2;
 
 				// On le dis au autres
-				net_svcl_change_flag_state flagState;
+				net_svcl_change_flag_state flagState = {};
 				flagState.flagID = 0;
 				flagState.newFlagState = -1;
 				flagState.playerID = playerId;

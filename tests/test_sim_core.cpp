@@ -118,8 +118,7 @@ namespace
 			harness::queueMessage(input.from, input.typeID, input.data.data(), (int)input.data.size());
 	}
 
-	// Runs a tick. Returns what it did: every message's type, receiver and size, and where the match stands. Not the
-	// messages' bytes: a join carries a secret nonce, and some structs have bytes the server never sets.
+	// Runs a tick. Returns what it did: every message's type, receiver and bytes, and where the match stands.
 	std::string playTick()
 	{
 		harness::tick();
@@ -129,6 +128,8 @@ namespace
 			put(out, p.typeID);
 			put(out, p.destination);
 			put(out, (uint32_t)p.data.size());
+			if (p.typeID != NET_SVCL_JOIN_CHALLENGE) // a secret nonce
+				out.append(p.data.data(), p.data.size());
 		}
 		harness::sent().clear();
 		for (int i = 0; i < MAX_PLAYER; ++i)
