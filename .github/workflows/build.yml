@@ -263,7 +263,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v7  # the package-smoke action
+      - uses: actions/checkout@v7  # the package-smoke action and tools/package-start-check.sh
       - uses: actions/download-artifact@v8
         with:
           name: roboviolence2-win-x64-msvc.zip

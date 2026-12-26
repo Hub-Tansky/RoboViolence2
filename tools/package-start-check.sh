@@ -16,5 +16,5 @@ fi
 cat server.log
 grep "Server Created on port 3333" server.log           # printed after data root, launch script, map and network init
 for _ in $(seq 1 20); do (exec 3<>/dev/tcp/127.0.0.1/10207) 2>/dev/null && break; sleep 0.5; done
-(exec 3<>/dev/tcp/127.0.0.1/10207)                      # master listens on 10207
+(exec 3<>/dev/tcp/127.0.0.1/10207)
 if [ "$RUNNER_OS" = Windows ]; then taskkill /F /IM bv2master.exe; else kill "$pid"; fi
