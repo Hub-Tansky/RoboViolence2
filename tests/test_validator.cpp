@@ -600,7 +600,6 @@ static void rateLimits()
 	CHECK(relayed[1] == 8 && relayed[2] == 5);
 }
 
-// ROBO-322: a ping over sv_maxPing for 5 s moves the player to the spectators and tells them as a language key
 // ROBO-425: a position off the map ends at its edge, and a spawn request from there reads no cell outside the map
 static void offMap()
 {
@@ -613,17 +612,32 @@ static void offMap()
 		harness::tick(3);
 		const CVector3f& at = player(c)->netCF1.position;
 		CHECK(at[0] >= 0 && at[1] >= 0 && at[0] < map.size[0] && at[1] < map.size[1]);
-		// Between two frames the server moves the player on by its speed, past the edge too
+		// Between two frames the server moves the player on by its speed, past the edge too. Clients see the edge
+		const UINT4 other = harness::join();
+		harness::sent().clear();
 		player(c)->currentCF.position.set(place, place, 0.25f);
-		net_clsv_spawn_request spawn = {};
-		spawn.weaponID = WEAPON_SMG;
-		spawn.meleeID = WEAPON_KNIVES;
-		harness::deliver(c, NET_CLSV_SPAWN_REQUEST, spawn);
-		CHECK(harness::slotOf(c) != -1 && player(c)->status == PLAYER_STATUS_ALIVE);
+		scene->server->sendCoordFrame(harness::slotOf(other), harness::slotOf(c));
+		net_clsv_svcl_player_coord_frame seen;
+		CHECK(harness::sent().size() == 1 && harness::sent()[0].data.size() == sizeof(seen));
+		std::memcpy(&seen, harness::sent()[0].data.data(), sizeof(seen));
+		CHECK(seen.position[0] >= 0 && seen.position[0] < map.size[0] * 100 && seen.position[1] >= 0 && seen.position[1] < map.size[1] * 100);
+		leave(other);
+		// Off the map is as good a reason to spawn again as a wall: no point, twice (one is tolerated)
+		const float before = score(c);
+		for (int i = 0; i < 2; ++i)
+		{
+			player(c)->currentCF.position.set(place, place, 0.25f);
+			net_clsv_spawn_request spawn = {};
+			spawn.weaponID = WEAPON_SMG;
+			spawn.meleeID = WEAPON_KNIVES;
+			harness::deliver(c, NET_CLSV_SPAWN_REQUEST, spawn);
+		}
+		CHECK(player(c)->status == PLAYER_STATUS_ALIVE && score(c) <= before);
 	}
 	leave(c);
 }
 
+// ROBO-322: a ping over sv_maxPing for 5 s moves the player to the spectators and tells them as a language key
 static void maxPingText()
 {
 	UINT4 c = harness::spawned(WEAPON_SMG);

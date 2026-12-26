@@ -20,6 +20,7 @@
 #define MAP_H
 
 #include "Zeven.h"
+#include <algorithm>
 #include <vector>
 #include "GameVar.h"
 #include "Player.h"
@@ -361,12 +362,17 @@ public:
 	void regenTex();
 #endif
 
-	// Pour ajouter du dirt
 	bool contains(const CVector3f& position) const
 	{
 		return position[0] >= 0 && position[1] >= 0 && position[0] < size[0] && position[1] < size[1];
 	}
+	// A wire coordinate (times 100) on the map, or at its edge
+	int16_t clampWire(int axis, int coordinate) const
+	{
+		return (int16_t)std::min(std::max(coordinate, 0), size[axis] * 100 - 1);
+	}
 
+	// Pour ajouter du dirt
 	inline void setTileDirt(int x, int y, float value)
 	{
 		if (x < 0)

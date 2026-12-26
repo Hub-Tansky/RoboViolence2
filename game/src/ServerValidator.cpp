@@ -13,7 +13,7 @@ namespace
 	{
 		const char * name;
 		int tolerance; // breaks per 3 s window that don't score: lag bunches packets
-		bool drops;    // at sv_antiCheat 2 the message is dropped (never a COORD_FRAME: nothing corrects positions)
+		bool drops; // at sv_antiCheat 2 the message is dropped (never a COORD_FRAME: nothing tells the client where it stands)
 		float burst, refill; // flood rules: the message budget and its refill per second
 	};
 	// In Rule order
