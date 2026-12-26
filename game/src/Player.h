@@ -364,7 +364,7 @@ public:
 #endif
 	// Il vient de tirer, on le voit pendant 2sec sur la minimap
 	float firedShowDelay;
-	float secondsFired;
+	float secondsFired = 0; // ServerRecv.cpp sets it on each shot
 
 	// On compteur qui dit � fait combient de temps que je suis dead
 	float deadSince;

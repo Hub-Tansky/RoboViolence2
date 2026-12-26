@@ -12,6 +12,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <new>
 
 extern Scene* scene;
 
@@ -94,6 +95,17 @@ namespace
 			return done;
 		}
 	};
+
+	// ROBO-419: a new player's flamethrower range must not depend on what its memory held before
+	void newPlayerHasNotFired()
+	{
+		alignas(Player) static unsigned char memory[sizeof(Player)];
+		for (volatile unsigned char& byte : memory) // volatile: the compiler may drop a plain fill before the constructor
+			byte = 0x42;
+		Player* p = new (memory) Player(MAX_PLAYER - 1, game().map, &game());
+		CHECK(p->secondsFired == 0);
+		p->~Player();
+	}
 
 	void hitRadii(Range& range)
 	{
@@ -197,6 +209,7 @@ int main(int, char** argv)
 	const UINT4 a = harness::spawned(WEAPON_SMG), b = harness::spawned(WEAPON_SMG);
 	Range range = {game().players[harness::slotOf(a)], game().players[harness::slotOf(b)], openSpot()};
 	range.target->teamID = PLAYER_TEAM_RED;
+	newPlayerHasNotFired();
 	hitRadii(range);
 	botBarrels();
 	harness::stop();
