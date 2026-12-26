@@ -133,6 +133,35 @@ int main(int, char** argv)
 		}
 	CHECK(spawned);
 
+	// ROBO-422: a relayed text leaves without the bytes its sender had after the '\0'
+	net_clsv_svcl_chat chat;
+	std::memset(&chat, 'x', sizeof(chat));
+	chat.teamID = -2;
+	std::strcpy(chat.message, "hi");
+	net_clsv_svcl_player_update_skin skin;
+	std::memset(&skin, 'x', sizeof(skin));
+	std::strcpy(skin.skin, "a");
+	harness::sent().clear();
+	harness::deliver(b, NET_CLSV_SVCL_CHAT, chat);
+	harness::deliver(b, NET_CLSV_SVCL_PLAYER_UPDATE_SKIN, skin);
+	int relayed = 0;
+	for (const harness::SentPacket& p : harness::sent())
+	{
+		if (p.typeID == NET_CLSV_SVCL_CHAT && p.data[1] == 'h') // not the server's own welcome
+		{
+			std::memcpy(&chat, p.data.data(), sizeof(chat));
+			CHECK(std::string(chat.message, sizeof(chat.message)) == "hi" + std::string(sizeof(chat.message) - 2, '\0'));
+			++relayed;
+		}
+		if (p.typeID == NET_CLSV_SVCL_PLAYER_UPDATE_SKIN)
+		{
+			std::memcpy(&skin, p.data.data(), sizeof(skin));
+			CHECK(std::string(skin.skin, sizeof(skin.skin)) == "a" + std::string(sizeof(skin.skin) - 1, '\0'));
+			++relayed;
+		}
+	}
+	CHECK(relayed == 2);
+
 	harness::stop();
 	if (harness::failures() == 0)
 		std::printf("ok: join team\n");

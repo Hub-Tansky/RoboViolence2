@@ -45,6 +45,15 @@ namespace
 		if (logged.insert(std::make_pair(bbnetID, typeID)).second)
 			console->add(CString("\x9> Dropped message %i from client %lu: %s", typeID, bbnetID, why), true);
 	}
+
+	// Ends the text and clears what the sender left after it, before the server passes it on
+	template <size_t N>
+	void endText(char (&text)[N])
+	{
+		text[N - 1] = '\0';
+		const size_t length = strlen(text);
+		memset(text + length, 0, N - length);
+	}
 }
 
 // Runs before the recvPacket switch: rejects unknown types, wrong sizes and senders without a player slot. On success,
@@ -154,7 +163,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 			if (flood(ServerValidator::FLOOD_VOTE)) return;
 			net_clsv_svcl_vote_request voteRequest;
 			memcpy(&voteRequest, buffer, sizeof(net_clsv_svcl_vote_request));
-			voteRequest.vote[79] = '\0';
+			endText(voteRequest.vote);
 			if (game)
 			{
 				if (game->players[voteRequest.playerID])
@@ -457,7 +466,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 			memcpy(&playerInfo, buffer, sizeof(net_clsv_svcl_player_info));
 			if (game->players[playerInfo.playerID])
 			{
-				playerInfo.playerName[31] = '\0';
+				endText(playerInfo.playerName);
 				playerInfo.username[20] = '\0';
 				game->players[playerInfo.playerID]->name = playerInfo.playerName;
 				memcpy(playerInfo.playerIP,game->players[playerInfo.playerID]->playerIP, 16);
@@ -570,8 +579,8 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 		{
 			if (flood(ServerValidator::FLOOD_CHAT)) return;
 			net_clsv_svcl_chat chat;
-			memcpy(&chat, buffer, sizeof(net_clsv_svcl_chat));			
-			chat.message[129] = '\0';
+			memcpy(&chat, buffer, sizeof(net_clsv_svcl_chat));
+			endText(chat.message);
 			// On print dans console
 			console->add(CString("%s", chat.message), false, false); // R21: data, not a format
 
@@ -712,6 +721,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 					{
 						validator.onSpawned(*sender);
 						// On renvois � �tout le monde
+						endText(spawnRequest.skin);
 						net_svcl_player_spawn playerSpawn = {};
 						memcpy(playerSpawn.skin, spawnRequest.skin, 7);
 						memcpy(playerSpawn.blueDecal, spawnRequest.blueDecal, 3);
@@ -722,8 +732,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 						playerSpawn.playerID = spawnRequest.playerID;
 						playerSpawn.position[0] = (short)(game->players[spawnRequest.playerID]->currentCF.position[0]*10);
 						playerSpawn.position[1] = (short)(game->players[spawnRequest.playerID]->currentCF.position[1]*10);
-						playerSpawn.position[2] = (short)(game->players[spawnRequest.playerID]->currentCF.position[2]*10);
-						spawnRequest.skin[6] = '\0';
+						playerSpawn.position[2] = (short)(game->players[spawnRequest.playerID]->currentCF.position[2] * 10);
 						game->players[spawnRequest.playerID]->skin = spawnRequest.skin;
 						game->players[spawnRequest.playerID]->blueDecal.set(
 							((float)spawnRequest.blueDecal[0]) / 255.0f,
@@ -864,7 +873,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 				//what was this for?
 				//if (game->players[playerChangeName.playerID]->status != PLAYER_STATUS_ALIVE)
 				//	return;
-				playerChangeName.playerName[31] = '\0';
+				endText(playerChangeName.playerName);
 				console->add(CString("\x3server> Player %s changed his name for %s", game->players[playerChangeName.playerID]->name.s, playerChangeName.playerName));
 				game->players[playerChangeName.playerID]->name = playerChangeName.playerName;
 
@@ -1134,7 +1143,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 			if (flood(ServerValidator::FLOOD_SKIN)) return;
 			net_clsv_svcl_player_update_skin updateSkin;
 			memcpy(&updateSkin, buffer, sizeof(net_clsv_svcl_player_update_skin));
-			updateSkin.skin[6] = '\0';
+			endText(updateSkin.skin);
 			// Q-S7: one broadcast reaches everyone (it was sent once per connected player)
 			bb_serverSend((char*)(&updateSkin), sizeof(net_clsv_svcl_player_update_skin), NET_CLSV_SVCL_PLAYER_UPDATE_SKIN);
 			break;
