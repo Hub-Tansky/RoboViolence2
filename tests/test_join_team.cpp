@@ -115,6 +115,24 @@ int main(int, char** argv)
 	acceptVersion(b);
 	CHECK(welcomes(b) == 2);
 
+	// ROBO-422: nor is anything left after a short skin, or a short address on its way to the master
+	Player& joined = *scene->server->game->players[harness::slotOf(b)];
+	const size_t length = std::strlen(joined.playerIP);
+	CHECK(std::string(joined.playerIP + length, sizeof(joined.playerIP) - length) == std::string(sizeof(joined.playerIP) - length, '\0'));
+	joined.skin = "";
+	harness::sent().clear();
+	console->sendCommand(CString("forceplayerspawn %d 5 5", harness::slotOf(b)));
+	bool spawned = false;
+	for (const harness::SentPacket& p : harness::sent())
+		if (p.typeID == NET_SVCL_PLAYER_SPAWN)
+		{
+			net_svcl_player_spawn spawn;
+			std::memcpy(&spawn, p.data.data(), sizeof(spawn));
+			spawned = true;
+			CHECK(std::string(spawn.skin, sizeof(spawn.skin)) == std::string(sizeof(spawn.skin), '\0'));
+		}
+	CHECK(spawned);
+
 	harness::stop();
 	if (harness::failures() == 0)
 		std::printf("ok: join team\n");

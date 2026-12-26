@@ -95,7 +95,7 @@ Player::Player(char pPlayerID, Map * pMap, Game * pGame): pingLogInterval(0.05f)
 	voted = false;
 	protection = 0;
 	isAdmin = false;
-	playerIP[0] = '\0';
+	memset(playerIP, 0, sizeof(playerIP));
 	frameSinceLast = 0;
 	lastFrame = 0;
 	currentFrame = 0;

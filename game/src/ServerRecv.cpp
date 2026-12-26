@@ -509,7 +509,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 
 					if( canTest )
 					{
-						stCacheBanned banned;
+						stCacheBanned banned = {};
 						banned.ID	=	playerInfo.playerID;
 						snprintf(banned.IP, sizeof(banned.IP), "%s", playerInfo.playerIP);
 	

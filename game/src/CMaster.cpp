@@ -717,7 +717,7 @@ void CMaster::sendCacheListToMaster(const stCacheListRemote& info)
 			}
 		}
 		console->add(" remote req end");
-		stCacheListEnd cle;
+		stCacheListEnd cle = {};
 		cle.requestFromID = info.FromID;
 		sendPacket( (char*)&cle , sizeof(stCacheListEnd) , CACHE_LIST_PLAYER_END);
 	}

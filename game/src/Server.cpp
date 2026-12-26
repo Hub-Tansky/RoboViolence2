@@ -88,7 +88,7 @@ Server::~Server()
 	bb_serverShutdown();
 	ZEVEN_SAFE_DELETE(game);
 
-	stKillServ killServ;
+	stKillServ killServ = {};
 	killServ.Port = gameVar.sv_port;
 	if (master) master->sendPacket((char*)(&killServ), sizeof(stKillServ), KILL_SERV);
 }

@@ -1918,7 +1918,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				scene->server->game->players[playerid]->spawn( CVector3f( newX, newY, 0 ) );
 
 				net_svcl_player_spawn playerSpawn = {};
-				memcpy(playerSpawn.skin, scene->server->game->players[playerid]->skin.s, 7);
+				snprintf(playerSpawn.skin, sizeof(playerSpawn.skin), "%s", scene->server->game->players[playerid]->skin.s);
 				memcpy(playerSpawn.blueDecal, scene->server->game->players[playerid]->blueDecal.s, 3);
 				memcpy(playerSpawn.greenDecal, scene->server->game->players[playerid]->greenDecal.s, 3);
 				memcpy(playerSpawn.redDecal, scene->server->game->players[playerid]->redDecal.s, 3);
@@ -2305,7 +2305,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 		if (scene->server)
 		{
 			CString strFilter = tokenize.getFirstToken(' ');
-			stCacheList cl;
+			stCacheList cl = {};
 			snprintf(cl.Filter, sizeof(cl.Filter), "%s", strFilter.s);
 
 			// we have everything, tell the master server to send us the cachebanned
