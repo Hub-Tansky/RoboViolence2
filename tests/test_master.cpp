@@ -113,6 +113,17 @@ static void registerGame(UINT4 c, const char * advertised = "")
 	pump({c});
 }
 
+// The CACHE_LIST_PLAYER nicknames waiting for a client
+static std::vector<std::string> cachedNicks(UINT4 c)
+{
+	std::vector<std::string> nicks;
+	int typeID;
+	while (char* buffer = bb_clientReceive(c, &typeID))
+		if (typeID == CACHE_LIST_PLAYER)
+			nicks.push_back(((stCachePlayer*)buffer)->NickName);
+	return nicks;
+}
+
 int main(int argc, char ** argv)
 {
 	if (argc != 3)
@@ -203,6 +214,43 @@ int main(int argc, char ** argv)
 	pump({game});
 	CHECK(list().empty());
 	bb_clientDisconnect(first);
+
+	std::printf("phase: cache list\n"); // replies go to the connection that asked, from the server it asked (ROBO-394)
+	bb_clientDisconnect(game);
+	game = connectClient();
+	registerGame(game, "203.0.113.7");
+	{
+		UINT4 requester = connectClient(), other = connectClient();
+		stCacheListRemote ask = {};
+		ask.FromID = 12345; // a faked requester
+		ask.ReqNum = 7;
+		strcpy(ask.ServerIP, "203.0.113.7");
+		strcpy(ask.ServerPort, "3333");
+		bb_clientSend(requester, (char*)&ask, sizeof(ask), CACHE_LIST_REMOTE);
+		pump({game, requester, other});
+		stCacheListRemote asked = {};
+		int type;
+		while (char* buffer = bb_clientReceive(game, &type))
+			if (type == CACHE_LIST_REMOTE)
+				std::memcpy(&asked, buffer, sizeof(asked));
+		CHECK(asked.ReqNum == 7 && asked.FromID != ask.FromID);
+
+		stCachePlayer player = {};
+		player.FromID = asked.FromID;
+		player.ReqNum = asked.ReqNum;
+		stCacheListEnd end = {asked.FromID};
+		strcpy(player.NickName, "Faked"); // a connection that was not asked: neither its player nor its end counts
+		bb_clientSend(other, (char*)&player, sizeof(player), CACHE_LIST_PLAYER);
+		bb_clientSend(other, (char*)&end, sizeof(end), CACHE_LIST_PLAYER_END);
+		pump({game, requester, other});
+		strcpy(player.NickName, "Real");
+		bb_clientSend(game, (char*)&player, sizeof(player), CACHE_LIST_PLAYER);
+		pump({game, requester, other});
+		CHECK(cachedNicks(requester) == std::vector<std::string>{"Real"});
+		CHECK(cachedNicks(other).empty());
+		bb_clientDisconnect(requester);
+		bb_clientDisconnect(other);
+	}
 
 	bb_clientDisconnect(game);
 	// 6.3 (Q-S3): quotes, comments, ';' and '%' in a game's name and map and in a ban's nick and IP are stored as
