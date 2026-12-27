@@ -17,12 +17,12 @@ TCP, default port 3333.
 
 1. The server sends `NET_SVCL_NEWPLAYER` to everyone. The first one you receive is yours: `newPlayerID` is your `playerID` (your slot, 0 to 31) and `baboNetID` your `babonetID` (your connection). `NET_SVCL_JOIN_CHALLENGE` and `NET_SVCL_GAMEVERSION` follow. The version must equal yours: `GAME_VERSION_CL` in `game/src/Client.h`.
 2. Answer with `NET_CLSV_GAMEVERSION_ACCEPTED` within 10 seconds. `proof` is HMAC-SHA256 with the join password as key over `join`, a zero byte and the challenge nonce. A server without a password ignores it. Until the proof passes, the server accepts only this message, `NET_CLSV_SVCL_PLAYER_INFO` and `NET_CLSV_PONG`. After it, `NET_CLSV_ADMIN_REQUEST` proves the admin name and password the same way, with the labels `admin user` and `admin password`.
-3. Send `NET_CLSV_SVCL_PLAYER_INFO` with your name. Leave `password` zero: it travels unprotected.
+3. Send `NET_CLSV_SVCL_PLAYER_INFO` with your name. Leave `password` zero: it travels unprotected. After the version answer you may send `NET_CLSV_CAPABILITIES`: a sum of the `CAPABILITY_*` bits in `game/src/netPacket.h` you understand. The server sends the messages they name only to clients that announced them (ADR ROBO-137).
 4. The server sends the game's state: server info, game state, `sv_` variables, players, projectiles and, in CTF, flags. If you lack the map, send `NET_CLSV_MAP_REQUEST`, collect `NET_SVCL_MAP_CHUNK` until one has `size` 0, then send `NET_CLSV_GAMEVERSION_ACCEPTED` again for fresh state. The server ignores any other repeat.
 5. Ask for a team with `NET_CLSV_SVCL_TEAM_REQUEST`, then spawn with `NET_CLSV_SPAWN_REQUEST`. `NET_SVCL_PLAYER_SPAWN` answers with the position.
 6. Answer every `NET_SVCL_PING` with `NET_CLSV_PONG`.
 
-The server drops a message of the wrong size or unknown id, and replaces the `playerID` you send with your own slot. While alive, a client sends its own position in `NET_CLSV_SVCL_PLAYER_COORD_FRAME`, with its `babonetID` and a `frameID` that rises by 30 a second, at up to 3.25 map units per second (more can get it kicked); the server decides hits, damage, flags and score.
+The server drops a message of the wrong size or unknown id, and replaces the `playerID` you send with your own slot. While alive, a client sends its own position in `NET_CLSV_SVCL_PLAYER_COORD_FRAME`, with its `babonetID` and a `frameID` that rises by 30 a second, at up to 3.25 map units per second (more can get it kicked). `NET_SVCL_POSITION_CORRECTION` (capability 1) refuses a position: stand where it says, without speed. The server decides hits, damage, flags and score.
 
 ## Values
 
@@ -57,6 +57,7 @@ The server drops a message of the wrong size or unknown id, and replaces the `pl
 | 6 | `NET_CLSV_ADMIN_REQUEST` | server | 64 | `uint8[32] login`, `uint8[32] password` |
 | 7 | `NET_CLSV_VOTE` | server | 2 | `bool value`, `int8 playerID` |
 | 8 | `NET_CLSV_MAP_LIST_REQUEST` | server | 2 | `int8 playerID`, `bool all` |
+| 9 | `NET_CLSV_CAPABILITIES` | server | 4 | `uint32 capabilities` |
 | 101 | `NET_SVCL_NEWPLAYER` | client | 5 | `int8 newPlayerID`, `int32 baboNetID` |
 | 102 | `NET_SVCL_SERVER_INFO` | client | 29 | `int32 mapSeed`, `char[16] mapName`, `int8 gameType`, `int16 blueScore`, `int16 redScore`, `int16 blueWin`, `int16 redWin` |
 | 104 | `NET_SVCL_PLAYER_DISCONNECT` | client | 1 | `int8 playerID` |
@@ -90,6 +91,7 @@ The server drops a message of the wrong size or unknown id, and replaces the `pl
 | 133 | `NET_SVCL_PLAYER_UPDATE_STATS` | client | 15 | `int8 playerID`, `int16 kills`, `int16 deaths`, `int16 score`, `int16 returns`, `int16 flagAttempts`, `float timePlayedCurGame` |
 | 134 | `NET_SVCL_JOIN_CHALLENGE` | client | 16 | `uint8[16] nonce` |
 | 135 | `NET_SVCL_TEXT` | client | 248 | `char[32] key`, `char[12] arg0Name`, `char[32] arg0Value`, `char[12] arg1Name`, `char[32] arg1Value`, `char[128] fallback` |
+| 136 | `NET_SVCL_POSITION_CORRECTION` | client | 4 | `int16[2] position` |
 | 201 | `NET_CLSV_SVCL_PLAYER_INFO` | server, client | 102 | `int8 playerID`, `char[16] playerIP`, `char[32] playerName`, `char[21] username`, `char[32] password` |
 | 202 | `NET_CLSV_SVCL_CHAT` | server, client | 131 | `int8 teamID`, `char[130] message` |
 | 203 | `NET_CLSV_SVCL_TEAM_REQUEST` | server, client | 2 | `int8 playerID`, `int8 teamRequested` |

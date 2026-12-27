@@ -39,7 +39,7 @@ void Scene::createMenu()
 	menuManager.root->wide = true;
 
 	//--- Create the main tab container
-	mainTab = new CMainTab(menuManager.root);
+	mainTab = std::make_unique<CMainTab>(menuManager.root);
 	menuLanguage = gameVar.languageFile.s;
 }
 
@@ -52,7 +52,7 @@ void Scene::rebuildMenu()
 	for (CPanel* page : std::initializer_list<CPanel*>{mainTab->profile, mainTab->browser, mainTab->host, mainTab->editor, mainTab->option, mainTab->welcome})
 		delete page;
 	delete menuManager.root; // and every control under it
-	delete mainTab;
+	mainTab.reset();
 	const int welcomeRuns = gameVar.cl_welcomeRuns; // a new CMainTab counts a Welcome run
 	createMenu();
 	gameVar.cl_welcomeRuns = welcomeRuns;

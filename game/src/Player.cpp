@@ -1341,6 +1341,18 @@ void Player::setCoordFrame(net_clsv_svcl_player_coord_frame & playerCoordFrame)
 	}
 }
 
+void Player::correctPosition(const net_svcl_position_correction& correction)
+{
+	const float x = correction.position[0] / 100.0f, y = correction.position[1] / 100.0f;
+	// The map's cells are read at the position: stay a tile inside
+	if (status != PLAYER_STATUS_ALIVE || !game->map || x < 1 || y < 1 || x >= game->map->size[0] - 1 || y >= game->map->size[1] - 1)
+		return;
+	currentCF.position[0] = x;
+	currentCF.position[1] = y;
+	currentCF.vel.set(0, 0, 0);
+	lastCF.position = currentCF.position;
+}
+
 void Player::setCoordFrameMinibot(net_svcl_minibot_coord_frame & minibotCoordFrame)
 {
 	if (playerID != minibotCoordFrame.playerID) return; // Wtf c pas le bon player!? (Pas suposer arriver)

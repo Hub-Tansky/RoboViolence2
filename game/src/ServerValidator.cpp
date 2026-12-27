@@ -2,6 +2,7 @@
 #include "Console.h"
 #include "GameVar.h"
 #include "Scene.h"
+#include "WireFields.h"
 
 #include <cmath>
 
@@ -13,7 +14,7 @@ namespace
 	{
 		const char * name;
 		int tolerance; // breaks per 3 s window that don't score: lag bunches packets
-		bool drops; // at sv_antiCheat 2 the message is dropped (never a COORD_FRAME: nothing tells the client where it stands)
+		bool drops; // at sv_antiCheat 2 the message is dropped (movement rules: onMove corrects the position instead)
 		float burst, refill; // flood rules: the message budget and its refill per second
 	};
 	// In Rule order
@@ -37,6 +38,7 @@ namespace
 	static_assert(sizeof(rules) / sizeof(rules[0]) == ServerValidator::RULE_COUNT, "one setting per rule");
 
 	const float maxSpeed = 3.25f + 0.5f; // the client clamp plus a margin, units per second
+	const float correctionGrace = 0.5f; // seconds past its ping in which a client's older frames still arrive
 
 	// In the inner half of a wall cell, or off the map. The player's centre stays 0.25 from walls, so an honest
 	// position, or a short path cutting a corner, never is.
@@ -60,6 +62,19 @@ namespace
 	float sendInterval(const Player & player)
 	{
 		return fmaxf((float)player.avgPing, (float)gameVar.sv_minSendInterval) / 30.0f;
+	}
+
+	// Clients from before ROBO-137 can't be sent back: their positions are only logged, scored and kicked for
+	bool correctable(const Player& player)
+	{
+		return gameVar.sv_antiCheat >= 2 && (player.capabilities & CAPABILITY_POSITION_CORRECTION);
+	}
+
+	void hold(net_clsv_svcl_player_coord_frame& frame, float x, float y)
+	{
+		frame.position[0] = (int16_t)(x * 100);
+		frame.position[1] = (int16_t)(y * 100);
+		frame.vel[0] = frame.vel[1] = frame.vel[2] = 0;
 	}
 }
 
@@ -134,23 +149,72 @@ void ServerValidator::onDeadShot(Player & player)
 	if (player.timeDead > 2.0f) violation(player, SHOT_DEAD); // a lagged shot arrives within a stall
 }
 
-ServerValidator::Verdict ServerValidator::onMove(Player & player, const net_clsv_svcl_player_coord_frame & frame)
+// The player is at x, y from now on: for the server, for everyone else and for its own client
+void ServerValidator::correct(Player& player, net_clsv_svcl_player_coord_frame& frame, float x, float y)
+{
+	Track& t = slots[(int)player.playerID].track;
+	t.x = x;
+	t.y = y;
+	t.time = t.corrected = time;
+	hold(frame, x, y);
+	net_svcl_position_correction correction;
+	correction.position[0] = frame.position[0];
+	correction.position[1] = frame.position[1];
+	std::vector<char> message = packet::writeFields(correction);
+	bb_serverSend(message.data(), (int)message.size(), NET_SVCL_POSITION_CORRECTION, player.babonetID);
+}
+
+ServerValidator::Verdict ServerValidator::onMove(Player& player, net_clsv_svcl_player_coord_frame& frame)
 {
 	const float x = frame.position[0] / 100.0f, y = frame.position[1] / 100.0f;
 	Track & t = slots[(int)player.playerID].track;
 	// A server-side spawn (search and destroy rounds) shows as timeAlive starting over
-	if (t.known && player.timeAlive >= t.timeAlive && player.game->map)
+	bool follows = t.known && player.timeAlive >= t.timeAlive;
+	if (!follows && correctable(player))
+	{
+		// The server put the player where it stands: frames from before that are still under way
+		const CVector3f& spawn = player.currentCF.position;
+		t = Track();
+		t.known = true;
+		t.timeAlive = player.timeAlive;
+		t.x = t.startX = spawn[0];
+		t.y = t.startY = spawn[1];
+		t.time = t.corrected = time;
+		follows = true;
+	}
+	if (follows && player.game->map)
 	{
 		const float d = sqrtf((x - t.x) * (x - t.x) + (y - t.y) * (y - t.y));
 		const bool knockback = player.framesSinceKnockback <= 60; // a hit pushes the player past the speed limit
-		Verdict v = ACCEPT;
+		int broken = -1;
 		// Frames held back by lag arrive together: allow the client's send interval at least
 		if (!knockback && d > maxSpeed * fmaxf(time - t.time, sendInterval(player)) + 1.0f)
-			v = violation(player, TELEPORT);
+			broken = TELEPORT;
 		else if (inWall(*player.game->map, x, y) || (d <= 1.0f && throughWall(*player.game->map, t.x, t.y, x, y)))
-			v = violation(player, WALL); // a longer path between samples may cut a corner
-		if (v == KICKED) return KICKED;
+			broken = WALL; // a longer path between samples may cut a corner
+		if (broken >= 0)
+		{
+			const bool correcting = correctable(player);
+			// Sent before the client heard where it stands: held, and no fault of its player
+			if (correcting && time - t.corrected < player.avgPing / 30.0f + correctionGrace)
+			{
+				hold(frame, t.x, t.y);
+				return DROP;
+			}
+			if (violation(player, (Rule)broken) == KICKED)
+				return KICKED;
+			if (correcting)
+			{
+				correct(player, frame, t.x, t.y);
+				return DROP;
+			}
+		}
 		t.path += d;
+	}
+	if (!follows)
+	{
+		t.startX = x;
+		t.startY = y;
 	}
 	t.known = true;
 	t.x = x;
@@ -160,8 +224,9 @@ ServerValidator::Verdict ServerValidator::onMove(Player & player, const net_clsv
 	return ACCEPT;
 }
 
-ServerValidator::Verdict ServerValidator::onCoordFrame(Player & player, const net_clsv_svcl_player_coord_frame & frame)
+ServerValidator::Verdict ServerValidator::onCoordFrame(Player& player, net_clsv_svcl_player_coord_frame& frame)
 {
+	const float vx = frame.vel[0] / 10.0f, vy = frame.vel[1] / 10.0f; // onMove may hold the player still
 	if (onMove(player, frame) == KICKED) return KICKED;
 	if (player.lastFrame == 0) player.lastFrame = frame.frameID;
 	player.currentFrame = frame.frameID;
@@ -174,7 +239,6 @@ ServerValidator::Verdict ServerValidator::onCoordFrame(Player & player, const ne
 
 	// Speed check: horizontal speed vs the client clamp (3.25) plus the char*10 quantisation margin. Knockback from a
 	// hit legitimately exceeds the clamp, so skip it for 2 s after the server registers one.
-	float vx = frame.vel[0] / 10.0f, vy = frame.vel[1] / 10.0f;
 	bool speedHack = player.framesSinceKnockback > 60 && sqrtf(vx * vx + vy * vy) > 3.25f + 0.15f;
 
 	// Path speed: the path walked this window against the time it covers (no hit in the window). Frames held back
@@ -183,7 +247,15 @@ ServerValidator::Verdict ServerValidator::onCoordFrame(Player & player, const ne
 	const float seconds = fmaxf((float)player.frameSinceLast, (float)clientFrames) / 30.0f + sendInterval(player);
 	const bool pathSpeed = player.framesSinceKnockback > player.frameSinceLast && s.track.path > maxSpeed * seconds + 1.5f;
 	s.track.path = 0;
-	if (pathSpeed && violation(player, PATH_SPEED) == KICKED) return KICKED;
+	if (pathSpeed)
+	{
+		if (violation(player, PATH_SPEED) == KICKED)
+			return KICKED;
+		if (correctable(player))
+			correct(player, frame, s.track.startX, s.track.startY);
+	}
+	s.track.startX = s.track.x;
+	s.track.startY = s.track.y;
 
 	s.badWindows = (frameHack || speedHack) && gameVar.sv_antiCheat > 0 ? s.badWindows + 1 : 0;
 	if (s.badWindows >= gameVar.sv_speedHackKick) return kick(player, nullptr);

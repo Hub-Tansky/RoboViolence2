@@ -28,6 +28,7 @@ namespace corpus
 		{"clsv_admin_request", NET_CLSV_ADMIN_REQUEST, sizeof(net_clsv_admin_request), 0},
 		{"clsv_vote", NET_CLSV_VOTE, sizeof(net_clsv_vote), 0},
 		{"clsv_map_list_request", NET_CLSV_MAP_LIST_REQUEST, sizeof(net_clsv_map_list_request), NET_SVCL_MAP_LIST},
+		{"clsv_capabilities", NET_CLSV_CAPABILITIES, sizeof(net_clsv_capabilities), 0},
 		{"clsv_svcl_chat", NET_CLSV_SVCL_CHAT, sizeof(net_clsv_svcl_chat), NET_CLSV_SVCL_CHAT},
 		{"clsv_svcl_team_request", NET_CLSV_SVCL_TEAM_REQUEST, sizeof(net_clsv_svcl_team_request), NET_CLSV_SVCL_TEAM_REQUEST},
 		{"clsv_svcl_player_coord_frame", NET_CLSV_SVCL_PLAYER_COORD_FRAME, sizeof(net_clsv_svcl_player_coord_frame), 0},
@@ -67,6 +68,12 @@ namespace corpus
 		case NET_CLSV_ADMIN_REQUEST: { net_clsv_admin_request m = {}; memset(m.login, 1, sizeof(m.login)); return bytes(m); } // proofs (step 10)
 		case NET_CLSV_VOTE: { net_clsv_vote m = {}; m.value = true; return bytes(m); }
 		case NET_CLSV_MAP_LIST_REQUEST: { net_clsv_map_list_request m = {}; m.all = false; /* the server's map list */ return bytes(m); }
+		case NET_CLSV_CAPABILITIES:
+		{
+			net_clsv_capabilities m = {};
+			m.capabilities = CAPABILITY_POSITION_CORRECTION;
+			return bytes(m);
+		}
 		case NET_CLSV_SVCL_PLAYER_INFO: { net_clsv_svcl_player_info m = {}; strcpy(m.playerName, "Tester"); return bytes(m); }
 		case NET_CLSV_SVCL_CHAT: { net_clsv_svcl_chat m = {}; m.teamID = -2; /* everyone */ strcpy(m.message, "Tester: hello"); return bytes(m); }
 		case NET_CLSV_SVCL_TEAM_REQUEST: { net_clsv_svcl_team_request m = {}; m.teamRequested = 1; /* red */ return bytes(m); }

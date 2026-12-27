@@ -24,6 +24,7 @@
 #include "Game.h"
 #include "Server.h"
 #include "CMaster.h"
+#include <memory>
 #ifndef CONSOLE
 #include "Client.h"
 #include "Editor.h"
@@ -60,10 +61,10 @@ public:
 
 	// Le menu
 //	Menu * menu;
-	CMainTab * mainTab;
+	std::unique_ptr<CMainTab> mainTab;
 
 	// Notre intro screen (quand que lui n'est pas fini, on update ni affiche rien d'autre)
-	IntroScreen * introScreen;
+	std::unique_ptr<IntroScreen> introScreen;
 
 	// Notre curseur
 	unsigned int tex_crosshair;

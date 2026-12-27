@@ -23,6 +23,7 @@
 #include <set>
 #include "Server.h"
 #include "PacketCheck.h"
+#include "WireFields.h"
 #include "Paths.h"
 #include "netPacket.h"
 #include "Console.h"
@@ -90,6 +91,13 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 	char * buffer = checked.data();
 	switch (typeID)
 	{
+		case NET_CLSV_CAPABILITIES:
+		{
+			net_clsv_capabilities announced;
+			packet::readFields(buffer, announced);
+			sender->capabilities = announced.capabilities;
+			break;
+		}
 	case NET_CLSV_MAP_REQUEST:
 		{
 			net_clsv_map_request request;
