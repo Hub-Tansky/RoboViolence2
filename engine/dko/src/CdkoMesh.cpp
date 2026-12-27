@@ -122,7 +122,6 @@ int CdkoMesh::loadMatGroup(FILE *ficIn, _typMatGroup *matGroup)
 		case CHUNK_DKO_NB_VERTEX:
 			{
 				bv2ReadBytes(ficIn, &(matGroup->nbVertex), sizeof(matGroup->nbVertex));
-                printf("nbVertex: %ld\n", (long)matGroup->nbVertex);
 				break;
 			}
 		case CHUNK_DKO_VERTEX_ARRAY:

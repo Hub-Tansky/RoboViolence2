@@ -99,8 +99,8 @@ def make(base, out):
     return len(rows) - 2
 
 
-# Lines the client prints when an asset fails to load (engine/zeven/src/dkt.cpp, dks.cpp, game/src/AssetRegistry.cpp)
-MISSING = re.compile(r"^(Cannot open texutre file: |dks: cannot load |asset: unknown id ).*$", re.M)
+# Lines the client prints when an asset fails to load (engine/zeven/src/dkt.cpp, dks.cpp, dkf.cpp, game/src/AssetRegistry.cpp)
+MISSING = re.compile(r"^(Cannot open texutre file: |dks: cannot load |dkf: cannot load |asset: unknown id ).*$", re.M)
 
 
 def pack_dir(base, out):

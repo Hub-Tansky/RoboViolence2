@@ -105,6 +105,15 @@ struct net_clsv_map_list_request
 	bool all;
 };
 
+// What the client understands beyond protocol version 22100 (ADR ROBO-137), sent after each GAMEVERSION_ACCEPTED. A
+// server sends a newer message only to a client that announced it; a server without this message drops it.
+#define NET_CLSV_CAPABILITIES 9
+struct net_clsv_capabilities
+{
+	uint32_t capabilities; // CAPABILITY_* bits; a receiver ignores the ones it doesn't know
+};
+#define CAPABILITY_POSITION_CORRECTION 1u // NET_SVCL_POSITION_CORRECTION
+
 // Le server accept une new connection, il envoit � tout le monde le ID du joueur
 #define NET_SVCL_NEWPLAYER 101
 struct net_svcl_newplayer
@@ -424,6 +433,13 @@ struct net_svcl_text
 	char fallback[128];
 };
 
+// The server refused the client's position (ServerValidator, sv_antiCheat 2): its player stands here, without speed
+#define NET_SVCL_POSITION_CORRECTION 136
+struct net_svcl_position_correction
+{
+	int16_t position[2]; // map units times 100
+};
+
 #define NET_SVCL_PLAYER_UPDATE_STATS 133
 struct net_svcl_player_update_stats
 {
@@ -604,6 +620,8 @@ static_assert(sizeof(net_clsv_pickup_request) == 1, "net_clsv_pickup_request wir
 static_assert(sizeof(net_clsv_admin_request) == 64, "net_clsv_admin_request wire size");
 static_assert(sizeof(net_clsv_vote) == 2, "net_clsv_vote wire size");
 static_assert(sizeof(net_clsv_map_list_request) == 2, "net_clsv_map_list_request wire size");
+static_assert(sizeof(net_clsv_capabilities) == 4, "net_clsv_capabilities wire size");
+static_assert(sizeof(net_svcl_position_correction) == 4, "net_svcl_position_correction wire size");
 static_assert(sizeof(net_svcl_newplayer) == 5, "net_svcl_newplayer wire size");
 static_assert(sizeof(net_svcl_server_info) == 29, "net_svcl_server_info wire size");
 static_assert(sizeof(net_svcl_player_disconnect) == 1, "net_svcl_player_disconnect wire size");

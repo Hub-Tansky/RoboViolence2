@@ -994,7 +994,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 	{
 		if (!scene->mainTab)
 			return;
-		CMainTab* tab = scene->mainTab;
+		CMainTab* tab = scene->mainTab.get();
 		const struct
 		{
 			const char* name;
