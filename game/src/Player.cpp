@@ -1322,6 +1322,8 @@ void Player::setCoordFrame(net_clsv_svcl_player_coord_frame & playerCoordFrame)
 	netCF1.position[0] = (float)playerCoordFrame.position[0] / 100.0f;
 	netCF1.position[1] = (float)playerCoordFrame.position[1] / 100.0f;
 	netCF1.position[2] = (float)playerCoordFrame.position[2] / 100.0f;
+	if (game->map)
+		game->map->clamp(netCF1.position); // wherever its client says it is
 
 	// Sa velocity (� aussi va faloir l'interpoler jcr�ben
 	netCF1.vel[0] = (char)playerCoordFrame.vel[0] / 10.0f;

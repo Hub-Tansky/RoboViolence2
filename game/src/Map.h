@@ -20,6 +20,7 @@
 #define MAP_H
 
 #include "Zeven.h"
+#include <algorithm>
 #include <vector>
 #include "GameVar.h"
 #include "Player.h"
@@ -360,6 +361,17 @@ public:
 #ifndef CONSOLE
 	void regenTex();
 #endif
+
+	bool contains(const CVector3f& position) const
+	{
+		return position[0] >= 0 && position[1] >= 0 && position[0] < size[0] && position[1] < size[1];
+	}
+	// The nearest place on the map
+	void clamp(CVector3f& position) const
+	{
+		for (int i = 0; i < 2; ++i)
+			position[i] = std::min(std::max(position[i], 0.0f), size[i] - 0.01f);
+	}
 
 	// Pour ajouter du dirt
 	inline void setTileDirt(int x, int y, float value)

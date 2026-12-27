@@ -103,6 +103,7 @@ public:
 	CString sv_gameName;
 	CString sv_publicAddress; // sent to the master as this server's address (PNS-44)
 	int sv_port;
+	int sv_webSocketPort;
 	int sv_maxPlayer;
 	int sv_banDays;
    int sv_maxPlayerInGame;

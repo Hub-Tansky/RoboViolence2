@@ -30,6 +30,10 @@
 
 #include "md5class.h"
 #include "CThread.h"
+#include "cTransport.h"
+
+#include <chrono>
+#include <memory>
 
 class cIncConnection
 {
@@ -56,6 +60,9 @@ public:
 	unsigned short	UDPport;
 	sockaddr_in		IP;
 	int				NewFD;			//TCP new file descriptor
+	std::unique_ptr<cTransport> Transport = std::make_unique<cTcpTransport>();
+	bool isOpen = false; // Transport is ready for the greeting
+	std::chrono::steady_clock::time_point Accepted = std::chrono::steady_clock::now();
 
 	int				*NbClients;
 	int				*MaxClients;
