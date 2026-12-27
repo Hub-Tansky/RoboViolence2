@@ -899,7 +899,7 @@ void GameVar::sendOne(char * varName, UINT4 babonetID)
 	}
 
 	if (varCom.len() > 79) varCom.resize(79);
-	net_svcl_sv_change svChange;
+	net_svcl_sv_change svChange = {};
 	memcpy(svChange.svChange, varCom.s, varCom.len()+1);
 	bb_serverSend((char*)&svChange,sizeof(net_svcl_sv_change),NET_SVCL_SV_CHANGE,babonetID);
 }

@@ -37,7 +37,7 @@ void Server::updateSnD(float delay)
 		const Player* player = game->players[i];
 		if (!player || (player->teamID != PLAYER_TEAM_BLUE && player->teamID != PLAYER_TEAM_RED))
 			continue;
-		net_svcl_player_hit playerHit;
+		net_svcl_player_hit playerHit = {};
 		playerHit.damage = -100;
 		playerHit.playerID = player->playerID;
 		playerHit.fromID = (char)player->playerID;

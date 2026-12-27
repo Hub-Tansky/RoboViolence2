@@ -46,6 +46,15 @@ namespace
 		if (logged.insert(std::make_pair(bbnetID, typeID)).second)
 			console->add(CString("\x9> Dropped message %i from client %lu: %s", typeID, bbnetID, why), true);
 	}
+
+	// Ends the text and clears what the sender left after it, before the server passes it on
+	template <size_t N>
+	void endText(char (&text)[N])
+	{
+		text[N - 1] = '\0';
+		const size_t length = strlen(text);
+		memset(text + length, 0, N - length);
+	}
 }
 
 // Runs before the recvPacket switch: rejects unknown types, wrong sizes and senders without a player slot. On success,
@@ -148,7 +157,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 						}
 
 						//--- Give the vote update to others
-						net_svcl_update_vote updateVote;
+						net_svcl_update_vote updateVote = {};
 						updateVote.nbYes = (char)game->voting.votingResults[0];
 						updateVote.nbNo = (char)game->voting.votingResults[1];
 						bb_serverSend((char*)(&updateVote), sizeof(net_svcl_update_vote), NET_SVCL_UPDATE_VOTE);
@@ -162,7 +171,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 			if (flood(ServerValidator::FLOOD_VOTE)) return;
 			net_clsv_svcl_vote_request voteRequest;
 			memcpy(&voteRequest, buffer, sizeof(net_clsv_svcl_vote_request));
-			voteRequest.vote[79] = '\0';
+			endText(voteRequest.vote);
 			if (game)
 			{
 				if (game->players[voteRequest.playerID])
@@ -328,7 +337,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 				game->players[gameVersionAccepted.playerID]->currentPingFrame = 0;
 
 				// On envoi �CE player l'info sur la game
-				net_svcl_server_info serverInfo;
+				net_svcl_server_info serverInfo = {};
 				serverInfo.mapSeed = 0; // Pour l'instant on mettra rien (on va mettre le non dla map bientot)
 				memcpy(serverInfo.mapName, game->mapName.s, game->mapName.len()+1);
 				serverInfo.blueScore = game->blueScore;
@@ -339,7 +348,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 				bb_serverSend((char*)&serverInfo, sizeof(net_svcl_server_info), NET_SVCL_SERVER_INFO, game->players[gameVersionAccepted.playerID]->babonetID);
 
 				// On lui envoit l'info sur le round
-				net_svcl_round_state roundState;
+				net_svcl_round_state roundState = {};
 				roundState.newState = game->roundState;
 				roundState.reInit = false;
 				bb_serverSend((char*)&roundState, sizeof(net_svcl_round_state), NET_SVCL_GAME_STATE, game->players[gameVersionAccepted.playerID]->babonetID);
@@ -352,7 +361,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 				{
 					if (game->players[i] && i != gameVersionAccepted.playerID)
 					{
-						net_svcl_player_enum_state playerState;
+						net_svcl_player_enum_state playerState = {};
 						playerState.playerID = (char)i;
 						snprintf(playerState.playerName, sizeof(playerState.playerName), "%s", game->players[i]->name.s);
 						memset(playerState.playerIP, 0, sizeof(playerState.playerIP)); // a player's IP stays on the server (privacy)
@@ -394,7 +403,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 				{
 					Projectile * projectile = game->projectiles[i];
 
-					net_clsv_svcl_player_projectile playerProjectile;
+					net_clsv_svcl_player_projectile playerProjectile = {};
 					playerProjectile.nuzzleID = 0; // Ici on s'en caliss
 					playerProjectile.playerID = projectile->fromID;
 					playerProjectile.position[0] = (short)(projectile->currentCF.position[0] * 100);
@@ -434,7 +443,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 				// Envoyer l'etat des flags
 				if (game->mode().flags())
 				{
-					net_svcl_flag_enum flagEnum;
+					net_svcl_flag_enum flagEnum = {};
 					flagEnum.flagState[0] = game->map->flagState[0];
 					flagEnum.positionBlue[0] = game->map->flagPos[0][0];
 					flagEnum.positionBlue[1] = game->map->flagPos[0][1];
@@ -451,7 +460,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 				Player* joiner = game->players[gameVersionAccepted.playerID];
 				if (joiner->teamID != PLAYER_TEAM_SPECTATOR)
 				{
-					net_clsv_svcl_team_request ownTeam;
+					net_clsv_svcl_team_request ownTeam = {};
 					ownTeam.playerID = (int8_t)gameVersionAccepted.playerID;
 					ownTeam.teamRequested = joiner->teamID;
 					bb_serverSend((char*)&ownTeam, sizeof(net_clsv_svcl_team_request), NET_CLSV_SVCL_TEAM_REQUEST, joiner->babonetID);
@@ -465,7 +474,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 			memcpy(&playerInfo, buffer, sizeof(net_clsv_svcl_player_info));
 			if (game->players[playerInfo.playerID])
 			{
-				playerInfo.playerName[31] = '\0';
+				endText(playerInfo.playerName);
 				playerInfo.username[20] = '\0';
 				game->players[playerInfo.playerID]->name = playerInfo.playerName;
 				memcpy(playerInfo.playerIP,game->players[playerInfo.playerID]->playerIP, 16);
@@ -517,7 +526,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 
 					if( canTest )
 					{
-						stCacheBanned banned;
+						stCacheBanned banned = {};
 						banned.ID	=	playerInfo.playerID;
 						snprintf(banned.IP, sizeof(banned.IP), "%s", playerInfo.playerIP);
 	
@@ -578,8 +587,8 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 		{
 			if (flood(ServerValidator::FLOOD_CHAT)) return;
 			net_clsv_svcl_chat chat;
-			memcpy(&chat, buffer, sizeof(net_clsv_svcl_chat));			
-			chat.message[129] = '\0';
+			memcpy(&chat, buffer, sizeof(net_clsv_svcl_chat));
+			endText(chat.message);
 			// On print dans console
 			console->add(CString("%s", chat.message), false, false); // R21: data, not a format
 
@@ -685,7 +694,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 			{
 				net_clsv_spawn_request spawnRequest;
 				memcpy(&spawnRequest, buffer, sizeof(net_clsv_spawn_request));
-				spawnRequest.skin[6] = '\0';
+				endText(spawnRequest.skin);
 				if (!packet::knownWeapon(spawnRequest.weaponID) || !packet::knownWeapon(spawnRequest.meleeID)) // Q-S2
 				{
 					logRejected(bbnetID, typeID, "weapon");
@@ -720,7 +729,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 					{
 						validator.onSpawned(*sender);
 						// On renvois � �tout le monde
-						net_svcl_player_spawn playerSpawn;
+						net_svcl_player_spawn playerSpawn = {};
 						memcpy(playerSpawn.skin, spawnRequest.skin, 7);
 						memcpy(playerSpawn.blueDecal, spawnRequest.blueDecal, 3);
 						memcpy(playerSpawn.greenDecal, spawnRequest.greenDecal, 3);
@@ -730,8 +739,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 						playerSpawn.playerID = spawnRequest.playerID;
 						playerSpawn.position[0] = (short)(game->players[spawnRequest.playerID]->currentCF.position[0]*10);
 						playerSpawn.position[1] = (short)(game->players[spawnRequest.playerID]->currentCF.position[1]*10);
-						playerSpawn.position[2] = (short)(game->players[spawnRequest.playerID]->currentCF.position[2]*10);
-						spawnRequest.skin[6] = '\0';
+						playerSpawn.position[2] = (short)(game->players[spawnRequest.playerID]->currentCF.position[2] * 10);
 						game->players[spawnRequest.playerID]->skin = spawnRequest.skin;
 						game->players[spawnRequest.playerID]->blueDecal.set(
 							((float)spawnRequest.blueDecal[0]) / 255.0f,
@@ -872,7 +880,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 				//what was this for?
 				//if (game->players[playerChangeName.playerID]->status != PLAYER_STATUS_ALIVE)
 				//	return;
-				playerChangeName.playerName[31] = '\0';
+				endText(playerChangeName.playerName);
 				console->add(CString("\x3server> Player %s changed his name for %s", game->players[playerChangeName.playerID]->name.s, playerChangeName.playerName));
 				game->players[playerChangeName.playerID]->name = playerChangeName.playerName;
 
@@ -1087,7 +1095,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 							if (dis <= .5f*.5f)
 							{
 								// On drope l'autre
-								net_clsv_svcl_player_projectile playerProjectile;
+								net_clsv_svcl_player_projectile playerProjectile = {};
 								playerProjectile.nuzzleID = 0;
 								playerProjectile.playerID = game->players[pickupRequest.playerID]->playerID;
 								playerProjectile.position[0] = (short)(game->players[pickupRequest.playerID]->currentCF.position[0] * 100);
@@ -1105,7 +1113,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 								// On pickup � !!
 								game->players[pickupRequest.playerID]->switchWeapon(projectile->fromID);
 								validator.onPickup(*game->players[pickupRequest.playerID], playerProjectile.weaponID);
-								net_svcl_pickup_item pickupItem;
+								net_svcl_pickup_item pickupItem = {};
 								pickupItem.playerID = pickupRequest.playerID;
 								pickupItem.itemType = ITEM_WEAPON;
 								pickupItem.itemFlag = projectile->fromID;
@@ -1127,7 +1135,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 			if (game->players[maplRequest.playerID])
 			{
 				std::vector<CString> maps = populateMapList(maplRequest.all);
-				net_svcl_map_list mapl;
+				net_svcl_map_list mapl = {};
 				for (int i = 0; i < (int)maps.size(); i++)
 				{
 					memset(mapl.mapName, 0, 16);
@@ -1142,7 +1150,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 			if (flood(ServerValidator::FLOOD_SKIN)) return;
 			net_clsv_svcl_player_update_skin updateSkin;
 			memcpy(&updateSkin, buffer, sizeof(net_clsv_svcl_player_update_skin));
-			updateSkin.skin[6] = '\0';
+			endText(updateSkin.skin);
 			// Q-S7: one broadcast reaches everyone (it was sent once per connected player)
 			bb_serverSend((char*)(&updateSkin), sizeof(net_clsv_svcl_player_update_skin), NET_CLSV_SVCL_PLAYER_UPDATE_SKIN);
 			break;

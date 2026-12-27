@@ -9,6 +9,7 @@
 #include "Server.h"
 
 #include <cstdio>
+#include <cstring>
 
 extern Scene* scene;
 
@@ -91,7 +92,7 @@ int main(int, char** argv)
 	harness::tick();
 	acceptVersion(b); // the download has started, not ended
 	CHECK(welcomes(b) == 1);
-	bool ended = false;
+	bool ended = false, isPadded = true;
 	size_t seen = 0;
 	for (int i = 0; i < 3000 && !ended; ++i)
 	{
@@ -99,13 +100,67 @@ int main(int, char** argv)
 		for (; seen < harness::sent().size(); ++seen)
 		{
 			const harness::SentPacket& p = harness::sent()[seen];
-			ended |= p.typeID == NET_SVCL_MAP_CHUNK && ((const net_svcl_map_chunk*)p.data.data())->size == 0;
+			if (p.typeID != NET_SVCL_MAP_CHUNK)
+				continue;
+			net_svcl_map_chunk chunk;
+			std::memcpy(&chunk, p.data.data(), sizeof(chunk));
+			ended |= chunk.size == 0;
+			for (size_t k = chunk.size; k < sizeof(chunk.data); ++k)
+				isPadded &= chunk.data[k] == 0;
 		}
 	}
 	CHECK(ended);
+	CHECK(isPadded); // ROBO-422: nothing after the map's last bytes
 	acceptVersion(b);
 	acceptVersion(b);
 	CHECK(welcomes(b) == 2);
+
+	// ROBO-422: nor is anything left after a short skin, or a short address on its way to the master
+	Player& joined = *scene->server->game->players[harness::slotOf(b)];
+	const size_t length = std::strlen(joined.playerIP);
+	CHECK(std::string(joined.playerIP + length, sizeof(joined.playerIP) - length) == std::string(sizeof(joined.playerIP) - length, '\0'));
+	joined.skin = "";
+	harness::sent().clear();
+	console->sendCommand(CString("forceplayerspawn %d 5 5", harness::slotOf(b)));
+	bool spawned = false;
+	for (const harness::SentPacket& p : harness::sent())
+		if (p.typeID == NET_SVCL_PLAYER_SPAWN)
+		{
+			net_svcl_player_spawn spawn;
+			std::memcpy(&spawn, p.data.data(), sizeof(spawn));
+			spawned = true;
+			CHECK(std::string(spawn.skin, sizeof(spawn.skin)) == std::string(sizeof(spawn.skin), '\0'));
+		}
+	CHECK(spawned);
+
+	// ROBO-422: a relayed text leaves without the bytes its sender had after the '\0'
+	net_clsv_svcl_chat chat;
+	std::memset(&chat, 'x', sizeof(chat));
+	chat.teamID = -2;
+	std::strcpy(chat.message, "hi");
+	net_clsv_svcl_player_update_skin skin;
+	std::memset(&skin, 'x', sizeof(skin));
+	std::strcpy(skin.skin, "a");
+	harness::sent().clear();
+	harness::deliver(b, NET_CLSV_SVCL_CHAT, chat);
+	harness::deliver(b, NET_CLSV_SVCL_PLAYER_UPDATE_SKIN, skin);
+	int relayed = 0;
+	for (const harness::SentPacket& p : harness::sent())
+	{
+		if (p.typeID == NET_CLSV_SVCL_CHAT && p.data[1] == 'h') // not the server's own welcome
+		{
+			std::memcpy(&chat, p.data.data(), sizeof(chat));
+			CHECK(std::string(chat.message, sizeof(chat.message)) == "hi" + std::string(sizeof(chat.message) - 2, '\0'));
+			++relayed;
+		}
+		if (p.typeID == NET_CLSV_SVCL_PLAYER_UPDATE_SKIN)
+		{
+			std::memcpy(&skin, p.data.data(), sizeof(skin));
+			CHECK(std::string(skin.skin, sizeof(skin.skin)) == "a" + std::string(sizeof(skin.skin) - 1, '\0'));
+			++relayed;
+		}
+	}
+	CHECK(relayed == 2);
 
 	harness::stop();
 	if (harness::failures() == 0)

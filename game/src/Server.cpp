@@ -88,7 +88,7 @@ Server::~Server()
 	bb_serverShutdown();
 	ZEVEN_SAFE_DELETE(game);
 
-	stKillServ killServ;
+	stKillServ killServ = {};
 	killServ.Port = gameVar.sv_port;
 	if (master) master->sendPacket((char*)(&killServ), sizeof(stKillServ), KILL_SERV);
 }
@@ -195,7 +195,7 @@ void Server::changeMap(CString & mapName)
 			clearStatsCache();
 			nextMap = mapName;
 			changeMapDelay = gameVar.sv_scoreTableTime;
-			net_svcl_round_state roundState;
+			net_svcl_round_state roundState = {};
 			game->roundState = GAME_MAP_CHANGE;
 			roundState.newState = game->roundState;
 			roundState.reInit = false;
@@ -370,13 +370,13 @@ void Server::updateNet(float delay, bool send)
 			validator.join(*game->players[playerID]);
 
 			// A fresh password challenge, then the game version
-			net_svcl_join_challenge challenge;
+			net_svcl_join_challenge challenge = {};
 			credentials::nonce(joinNonce[playerID]);
 			adminFails[playerID] = 0;
 			joinWait[playerID] = 0.0f;
 			memcpy(challenge.nonce, joinNonce[playerID], sizeof(challenge.nonce));
 			bb_serverSend((char*)&challenge, sizeof(net_svcl_join_challenge), NET_SVCL_JOIN_CHALLENGE, clientID);
-			net_svcl_gameversion gameVersion;
+			net_svcl_gameversion gameVersion = {};
 			gameVersion.gameVersion = GAME_VERSION_SV;
 			bb_serverSend((char*)&gameVersion, sizeof(net_svcl_gameversion), NET_SVCL_GAMEVERSION, clientID);
 			if (gameVar.c_netlog)
@@ -446,7 +446,7 @@ void Server::sendServerInfo()
 void Server::sendCoordFrame(int to, int j)
 {
 	const Player* from = game->players[j];
-	net_clsv_svcl_player_coord_frame playerCoordFrame;
+	net_clsv_svcl_player_coord_frame playerCoordFrame = {};
 	playerCoordFrame.playerID = (char)j;
 	playerCoordFrame.babonetID = from->babonetID;
 	playerCoordFrame.frameID = from->currentCF.frameID;
@@ -518,7 +518,7 @@ void Server::update(float delay)
 							{
 								ps->MergeStats(game->players[id]);
 
-								net_svcl_player_update_stats playerStats;
+								net_svcl_player_update_stats playerStats = {};
 								playerStats.playerID = (char)id;
 								playerStats.kills = (short)game->players[id]->kills;
 								playerStats.deaths = (short)game->players[id]->deaths;
@@ -653,13 +653,13 @@ void Server::update(float delay)
 				else
 				{
 					// On le dit au autres
-					net_svcl_map_change mapChange;
+					net_svcl_map_change mapChange = {};
 					memcpy(mapChange.mapName, game->map->mapName.s, strlen(game->map->mapName.s)+1);
 					mapChange.gameType = gameVar.sv_gameType;
 					bb_serverSend((char*)&mapChange, sizeof(net_svcl_map_change), NET_SVCL_MAP_CHANGE, 0);
 
 					// On change le round �playing
-					net_svcl_round_state roundState;
+					net_svcl_round_state roundState = {};
 					game->roundState = GAME_PLAYING;
 					roundState.newState = game->roundState;
 					roundState.reInit = true; // On remets tout �0, les scores etc
@@ -721,7 +721,7 @@ void Server::update(float delay)
 
 				changeMapDelay = gameVar.sv_scoreTableTime; // Pour dire qu'on change de map apres le round
 				nextMap = queryNextMap();
-				net_svcl_round_state roundState;
+				net_svcl_round_state roundState = {};
 				roundState.newState = game->roundState;
 				roundState.reInit = false;
 				bb_serverSend((char*)&roundState, sizeof(net_svcl_round_state), NET_SVCL_GAME_STATE, 0);
@@ -867,7 +867,7 @@ void Server::update(float delay)
 		// On check pour sender les coordframes des players au autres players s'il en ont le temps
 		if (game->roundState == GAME_PLAYING)
 		{
-			net_svcl_minibot_coord_frame minibotCoordFrame;
+			net_svcl_minibot_coord_frame minibotCoordFrame = {};
 			// ROBO-360: each human gets every other living player's position every tick, bots included, whatever
 			// the population or its ping. The schedule below keeps minibots, ping reports and timer sync.
 			if (gameVar.sv_positionEveryTick)
@@ -923,7 +923,7 @@ void Server::update(float delay)
 								}
 
 								// On shoot aussi le ping de ce joueur
-								net_svcl_player_ping playerPing;
+								net_svcl_player_ping playerPing = {};
 								playerPing.playerID = (char)j;
 								playerPing.ping = (short)game->players[j]->ping;
 								bb_serverSend((char*)&playerPing,sizeof(net_svcl_player_ping),NET_SVCL_PLAYER_PING, game->players[i]->babonetID, NET_UDP);
@@ -954,7 +954,7 @@ void Server::update(float delay)
 						}*/
 
 						// On shoot les info sur les horloges du server
-						net_svcl_synchronize_timer synchronizeTimer;
+						net_svcl_synchronize_timer synchronizeTimer = {};
 						synchronizeTimer.frameID = frameID;
 						synchronizeTimer.gameTimeLeft = game->gameTimeLeft;
 						synchronizeTimer.roundTimeLeft = game->roundTimeLeft;
@@ -1049,24 +1049,24 @@ void Server::update(float delay)
 
             if (fic)
             {
-                net_svcl_map_chunk chunk;
+				net_svcl_map_chunk chunk = {};
 
-                // Read in a chunk
-                fseek(fic, 250 * mapTransfers[i].chunkNum, SEEK_SET);
-                chunk.size = (unsigned short)fread(chunk.data, 1, 250, fic);
+				// Read in a chunk
+				fseek(fic, 250 * mapTransfers[i].chunkNum, SEEK_SET);
+				chunk.size = (unsigned short)fread(chunk.data, 1, 250, fic);
 
-                // Send chunk
-                bb_serverSend((char*)&chunk, sizeof(net_svcl_map_chunk), NET_SVCL_MAP_CHUNK, mapTransfers[i].uniqueClientID);
+				// Send chunk
+				bb_serverSend((char*)&chunk, sizeof(net_svcl_map_chunk), NET_SVCL_MAP_CHUNK, mapTransfers[i].uniqueClientID);
 
-                // Accumulate bytes sent
-                bytesSent += 250;
+				// Accumulate bytes sent
+				bytesSent += 250;
 
-                // If some data was sent, keep this transfer
-                if(chunk.size != 0) 
-                {
-                    mapTransfers[i].chunkNum++;
-                    temp.push_back(mapTransfers[i]);
-                }
+				// If some data was sent, keep this transfer
+				if (chunk.size != 0)
+				{
+					mapTransfers[i].chunkNum++;
+					temp.push_back(mapTransfers[i]);
+				}
 				else if (joined.count(mapTransfers[i].uniqueClientID)) // still connected
 					mapSent.insert(mapTransfers[i].uniqueClientID);
 				fclose(fic); // R1: only a file that opened (a missing map ends the transfer)
@@ -1143,7 +1143,7 @@ void Server::autoBalance()
 			from.erase(from.begin() + switchID);
 			player->teamID = game->assignPlayerTeam(player->playerID, toTeam);
 			//--- Switch him team: on l'envoit a tout le monde
-			net_clsv_svcl_team_request teamRequest;
+			net_clsv_svcl_team_request teamRequest = {};
 			teamRequest.playerID = player->playerID;
 			teamRequest.teamRequested = player->teamID;
 			bb_serverSend((char*)&teamRequest, sizeof(net_clsv_svcl_team_request), NET_CLSV_SVCL_TEAM_REQUEST, 0);
@@ -1172,7 +1172,7 @@ void Server::sendSVChange(CString varCom)
 	char name[64];
 	if (sscanf(varCom.s, "set %63s", name) == 1 && dksvarIsSecret(name)) return; // passwords never go to clients (Q-S5)
 	if (varCom.len() > 79) varCom.resize(79); // svChange holds 79 characters and the '\0'
-	net_svcl_sv_change svChange;
+	net_svcl_sv_change svChange = {};
 	memcpy(svChange.svChange, varCom.s, varCom.len()+1);
 	bb_serverSend((char*)&svChange,sizeof(net_svcl_sv_change),NET_SVCL_SV_CHANGE,0);
 }
@@ -1183,7 +1183,7 @@ void Server::nukeAll()
 	{
 		if(game->players[i] && (game->players[i]->teamID == PLAYER_TEAM_RED || game->players[i]->teamID == PLAYER_TEAM_BLUE))
 		{
-			net_svcl_explosion explosion;
+			net_svcl_explosion explosion = {};
 			explosion.position[0] = game->players[i]->currentCF.position[0];
 			explosion.position[1] = game->players[i]->currentCF.position[1];
 			explosion.position[2] = game->players[i]->currentCF.position[2];
@@ -1213,7 +1213,7 @@ void Server::freeSlot(int i)
 	joined.erase(game->players[i]->babonetID);
 	mapSent.erase(game->players[i]->babonetID);
 	ZEVEN_SAFE_DELETE(game->players[i]);
-	net_svcl_player_disconnect playerDisconnect;
+	net_svcl_player_disconnect playerDisconnect = {};
 	playerDisconnect.playerID = (char)i;
 	bb_serverSend((char*)&playerDisconnect, sizeof(net_svcl_player_disconnect), NET_SVCL_PLAYER_DISCONNECT, 0);
 }
@@ -1229,7 +1229,7 @@ void Server::cancelVoteOn(int i)
 	if (!(byName && textColorLess(target) == textColorLess(game->players[i]->name)) && !(byID && target.toInt() == i))
 		return;
 	game->voting.votingInProgress = false;
-	net_svcl_vote_result voteResult;
+	net_svcl_vote_result voteResult = {};
 	voteResult.passed = false;
 	bb_serverSend((char*)&voteResult, sizeof(net_svcl_vote_result), NET_SVCL_VOTE_RESULT);
 }
@@ -1374,7 +1374,7 @@ void Server::nukePlayer(int i)
 {
 	if(game->players[i] && (game->players[i]->teamID == PLAYER_TEAM_RED || game->players[i]->teamID == PLAYER_TEAM_BLUE))
 	{
-		net_svcl_explosion explosion;
+		net_svcl_explosion explosion = {};
 		explosion.position[0] = game->players[i]->currentCF.position[0];
 		explosion.position[1] = game->players[i]->currentCF.position[1];
 		explosion.position[2] = game->players[i]->currentCF.position[2];
@@ -1408,9 +1408,9 @@ void Server::sayall(CString message)
 	if (game && isRunning)
 	{
 		// On send � sur la network oui messieur
-		net_clsv_svcl_chat chat_message;
+		net_clsv_svcl_chat chat_message = {};
 
-	//	chat_message.fromID = game->thisPlayer->playerID;
+		//	chat_message.fromID = game->thisPlayer->playerID;
 		chat_message.teamID = PLAYER_TEAM_SPECTATOR - 1; // All player!
 
 		// On insert la couleur d�endament du team 

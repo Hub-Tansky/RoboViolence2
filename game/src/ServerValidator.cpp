@@ -157,7 +157,7 @@ void ServerValidator::correct(Player& player, net_clsv_svcl_player_coord_frame& 
 	t.y = y;
 	t.time = t.corrected = time;
 	hold(frame, x, y);
-	net_svcl_position_correction correction;
+	net_svcl_position_correction correction = {};
 	correction.position[0] = frame.position[0];
 	correction.position[1] = frame.position[1];
 	std::vector<char> message = packet::writeFields(correction);
