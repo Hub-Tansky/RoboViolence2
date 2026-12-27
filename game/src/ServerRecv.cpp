@@ -694,7 +694,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 			{
 				net_clsv_spawn_request spawnRequest;
 				memcpy(&spawnRequest, buffer, sizeof(net_clsv_spawn_request));
-				spawnRequest.skin[6] = '\0';
+				endText(spawnRequest.skin);
 				if (!packet::knownWeapon(spawnRequest.weaponID) || !packet::knownWeapon(spawnRequest.meleeID)) // Q-S2
 				{
 					logRejected(bbnetID, typeID, "weapon");
@@ -729,7 +729,6 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 					{
 						validator.onSpawned(*sender);
 						// On renvois � �tout le monde
-						endText(spawnRequest.skin);
 						net_svcl_player_spawn playerSpawn = {};
 						memcpy(playerSpawn.skin, spawnRequest.skin, 7);
 						memcpy(playerSpawn.blueDecal, spawnRequest.blueDecal, 3);
