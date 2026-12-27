@@ -31,8 +31,10 @@ public:
 	void onDeadShot(Player & player);
 	// Every coord frame from a living player. Step 8: at the end of each 3 s window (Player::frameSinceLast >= 90) it
 	// compares client frames with server ticks and checks the reported speed; sv_speedHackKick bad windows in a row
-	// kick (sv_antiCheat 1 and 2). Step 9: TELEPORT, WALL and PATH_SPEED.
-	Verdict onCoordFrame(Player & player, const net_clsv_svcl_player_coord_frame & frame);
+	// kick (sv_antiCheat 1 and 2). Step 9: TELEPORT, WALL and PATH_SPEED; at sv_antiCheat 2 a position that breaks one
+	// is replaced in `frame` by the player's last good one, and a client that understands it is sent back there (ADR
+	// ROBO-137).
+	Verdict onCoordFrame(Player& player, net_clsv_svcl_player_coord_frame& frame);
 	// A dead player: the step 8 windows and the movement rules start over
 	void reset(Player & player);
 	// A new player in the slot: everything starts over
@@ -53,6 +55,8 @@ private:
 	{
 		bool known = false;
 		float x = 0, y = 0, time = 0, timeAlive = 0, path = 0;
+		float startX = 0, startY = 0; // where the window's path starts
+		float corrected = -10; // when the client was last put somewhere (a spawn or a correction)
 	};
 	struct Slot
 	{
@@ -69,5 +73,6 @@ private:
 	float window = 0, time = 0;
 
 	Verdict kick(Player & player, const char * why);
-	Verdict onMove(Player & player, const net_clsv_svcl_player_coord_frame & frame);
+	Verdict onMove(Player& player, net_clsv_svcl_player_coord_frame& frame);
+	void correct(Player& player, net_clsv_svcl_player_coord_frame& frame, float x, float y);
 };
