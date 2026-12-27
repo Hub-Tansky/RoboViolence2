@@ -893,22 +893,11 @@ int cClient::Send(UINT4 &nbByte)
 			//on copie le nombre de packet qui sen vient
 			memcpy(&(buf[8]),&NbPacket,sizeof(char));
 
-			int sent	=	0;
-			
-			while(sent < packed)
+			if (!Transport->Send(FileDescriptor, buf, packed))
 			{
-				int iSent=0;
-				iSent = bbSend(FileDescriptor,buf + sent,packed - sent);
-
-				if(iSent <= 0)
-				{
-					printf("Problem sending packets in cClient::Send() \n");
-					//snprintf(LastError, sizeof(LastError), "Problem sending packets in cClient::Send()");
-					delete [] buf;
-					return 1;
-				}
-
-				sent += iSent;
+				printf("Problem sending packets in cClient::Send() \n");
+				delete[] buf;
+				return 1;
 			}
 			nbByte += packed;
 			packed = 0;
@@ -931,22 +920,11 @@ int cClient::Send(UINT4 &nbByte)
 
 		memcpy(&(buf[8]),&NbPacket,sizeof(char));
 
-		int sent	=	0;
-		
-		while(sent < packed)
+		if (!Transport->Send(FileDescriptor, buf, packed))
 		{
-			int iSent=0;
-			iSent = bbSend(FileDescriptor,buf + sent,packed - sent);
-
-			if(iSent <= 0)
-			{
-				printf("Problem sending packets in cClient::Send() \n");
-				//snprintf(LastError, sizeof(LastError), "Problem sending packets in cClient::Send()");
-				delete [] buf;
-				return 1;
-			}
-
-			sent += iSent;
+			printf("Problem sending packets in cClient::Send() \n");
+			delete[] buf;
+			return 1;
 		}
 
 		nbByte += packed;

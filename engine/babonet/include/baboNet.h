@@ -117,7 +117,8 @@
 
 	//Server functions
 	BBNET_DLL_API(INT4)			bb_serverUpdate(float elapsed,int updateMsg=0,char* NewIP=0);									//donne de l'attention au serveur, retourne -baboNetID dun client disconnecter, retourne baboNetID si un client s'est connecter, retourne 0 on succes, retourn -999999999 on error, le updateMSG : 0=Send/Receive 1=Send 2=Receive
-	BBNET_DLL_API(int)			bb_serverCreate(bool UDPenabled=false,int maxClients=64,unsigned short listenPort=11112);		//permet de spawner un serveur, premier param pour si on est UDP/TCP ou TCP only
+	BBNET_DLL_API(int)
+	bb_serverCreate(bool UDPenabled = false, int maxClients = 64, unsigned short listenPort = 11112, unsigned short webSocketPort = 0); //permet de spawner un serveur, premier param pour si on est UDP/TCP ou TCP only; webSocketPort 0: no WebSocket
 	BBNET_DLL_API(int)			bb_serverSend(char* dataToSend,int dataSize,int typeID,INT4 destination=0,int protocol=0);		//permet d'envoyer des donnees du serveur vers les clients, destination 0 = tout le monde, n = client n, protocol 0 = tcp(safe) 1=Udp(unsafe)
 	BBNET_DLL_API(char*)		bb_serverReceive(UINT4 & babonetID,int & typeID, int * size=NULL);							//permet de recevoir le data disponible pour le server
 	BBNET_DLL_API(char*)		bb_serverGetLastError();																		//retourne une version textuel de la derniere erreur, cote serveur

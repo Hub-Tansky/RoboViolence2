@@ -30,6 +30,9 @@
 #include "md5class.h"
 #include "cPacket.h"
 #include "cConnection.h"
+#include "cTransport.h"
+
+#include <memory>
 
 #define		BBNET_ERROR			-999999999
 
@@ -117,6 +120,7 @@ public:
 	char			LastMessage[256];	// garde le dernier message cote serveur
 	
 	int				UDPfd;			// garde le file descriptor pour communiquer en udp
+	std::unique_ptr<cTransport> Transport = std::make_unique<cTcpTransport>(); // carries the stream over FileDescriptor
 	int				FileDescriptor;	// garde le file descriptor creer par le socket pour communiquer avec ce client
 	int				FileDescriptorS;// garde le file descriptor creer par le socket pour communiquer avec ce client, persu du serveur
 	UINT4	NetID;			// un id unique du client

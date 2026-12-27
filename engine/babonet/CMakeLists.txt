@@ -9,6 +9,7 @@ add_library(babonet STATIC
   src/cPeer.cpp
   src/cPeer2Peer.cpp
   src/cServer.cpp
+  src/cTransport.cpp
   src/cUDPpacket.cpp
   src/md5c.c
   src/md5class.cpp

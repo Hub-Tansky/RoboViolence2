@@ -358,6 +358,12 @@ bv2_target_defaults(test_babonet_bad_key)
 add_test(NAME babonet_bad_partial_key COMMAND test_babonet_bad_key)
 set_tests_properties(babonet_bad_partial_key PROPERTIES TIMEOUT 60)
 
+add_executable(test_babonet_websocket test_babonet_websocket.cpp)
+target_link_libraries(test_babonet_websocket PRIVATE babonet)
+bv2_target_defaults(test_babonet_websocket)
+add_test(NAME babonet_websocket COMMAND test_babonet_websocket)
+set_tests_properties(babonet_websocket PROPERTIES TIMEOUT 60)
+
 add_executable(test_babonet_udp test_babonet_udp.cpp)
 target_link_libraries(test_babonet_udp PRIVATE babonet)
 bv2_target_defaults(test_babonet_udp)

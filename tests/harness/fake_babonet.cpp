@@ -49,7 +49,10 @@ INT4 bb_serverUpdate(float, int, char * NewIP)
 	if (NewIP && id > 0) strcpy(NewIP, localIP);
 	return id;
 }
-int bb_serverCreate(bool, int, unsigned short) { return 0; }
+int bb_serverCreate(bool, int, unsigned short, unsigned short)
+{
+	return 0;
+}
 int bb_serverSend(char * dataToSend, int dataSize, int typeID, INT4 destination, int)
 {
 	sentPackets.push_back({typeID, destination, std::vector<char>(dataToSend, dataToSend + dataSize)});
