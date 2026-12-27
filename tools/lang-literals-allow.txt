@@ -406,7 +406,7 @@ game/src/GameVar.cpp	s_maxSoftwareChannels [int : (default 16)]
 game/src/GameVar.cpp	s_mixRate [int : 22050 | 44100 (default 22050)]
 game/src/GameVar.cpp	s_musicVolume [float : 0-1 (default 0.24)]
 game/src/GameVar.cpp	set 
-game/src/GameVar.cpp	sv_antiCheat [int : 0 off, 1 log violations, 2 enforce: drop and warn/kick by score (default 1)]
+game/src/GameVar.cpp	sv_antiCheat [int : 0 off, 1 log violations, 2 enforce: drop, correct positions and warn/kick by score (default 1)]
 game/src/GameVar.cpp	sv_antiCheatKick [int : anti-cheat score that kicks at sv_antiCheat 2 (default 10)]
 game/src/GameVar.cpp	sv_antiCheatWarn [int : anti-cheat score that warns the player at sv_antiCheat 2 (default 5)]
 game/src/GameVar.cpp	sv_autoBalance [bool : true | false (default true)]
@@ -770,6 +770,7 @@ game/src/netPacket.h	challenge size
 game/src/netPacket.h	net_clsv_admin_request wire size
 game/src/netPacket.h	net_clsv_broadcast_query wire size
 game/src/netPacket.h	net_clsv_gameversion_accepted wire size
+game/src/netPacket.h	net_clsv_capabilities wire size
 game/src/netPacket.h	net_clsv_map_list_request wire size
 game/src/netPacket.h	net_clsv_map_request wire size
 game/src/netPacket.h	net_clsv_pickup_request wire size
@@ -813,6 +814,7 @@ game/src/netPacket.h	net_svcl_player_ping wire size
 game/src/netPacket.h	net_svcl_player_shoot wire size
 game/src/netPacket.h	net_svcl_player_spawn wire size
 game/src/netPacket.h	net_svcl_player_update_stats wire size
+game/src/netPacket.h	net_svcl_position_correction wire size
 game/src/netPacket.h	net_svcl_projectile_coord_frame wire size
 game/src/netPacket.h	net_svcl_round_state wire size
 game/src/netPacket.h	net_svcl_server_info wire size

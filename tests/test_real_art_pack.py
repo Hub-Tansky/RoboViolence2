@@ -82,6 +82,7 @@ with tempfile.TemporaryDirectory() as d:
 # Each MISSING prefix is still printed by the client (a fixed typo there would blind the check), and missing_assets
 # reports load failures only on the real pack
 sources = {"Cannot open texutre file: ": "engine/zeven/src/dkt.cpp", "dks: cannot load ": "engine/zeven/src/dks.cpp",
+           "dkf: cannot load ": "engine/zeven/src/dkf.cpp",
            "asset: unknown id ": "game/src/AssetRegistry.cpp"}
 for prefix, src in sources.items():
     check(f"{prefix!r} in the MISSING pattern", prefix in art_pack_fixture.MISSING.pattern)

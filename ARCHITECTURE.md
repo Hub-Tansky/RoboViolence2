@@ -32,7 +32,6 @@ Robo Violence 2: a free top-down multiplayer arena shooter (C++), built on the G
 - **OGG** needs `stb_vorbis.c` (vcpkg `stb`, found in CI builds); `test_dks` opens an OGG as an effect and as music, but the placeholders have no music and playback was never heard. Without `stb_vorbis.c` (Linux `libstb-dev` lacks it) the OGG test is skipped. PNG textures and TTF fonts need `stb_image.h` and `stb_truetype.h` (required).
 - **Frame pacing:** the main loop never waits on its own; vsync (`cl_enableVSync`, default on) paces a visible focused window, `main.cpp` sleeps when the window is unfocused or hidden.
 - **HiDPI:** `dkwGetResolution()` is the pixel size; the UI math assumes nothing else. Untested on a Retina display.
-- **Dead code:** 16 old-menu `.cpp` files in `game/src` are not built (see [game/README.md](game/README.md)).
 - **Warnings:** every target except `glad` builds with `-Werror` / `/WX`. Cosmetic classes (unused names, signed compares, initialiser order) are off for `game` and `masterserver` (`bv2_target_legacy_strict`); about 4800 string-literal-to-`char*` warnings are suppressed.
 - **clang-tidy** runs in CI as a non-required job.
 
