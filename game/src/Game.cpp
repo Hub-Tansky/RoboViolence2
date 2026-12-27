@@ -682,7 +682,7 @@ void Game::update(float delay)
 				{
 					if (players[i]->status == PLAYER_STATUS_ALIVE)
 					{
-						if (map->cells[(int)(players[i]->currentCF.position[1] - .5f) * map->size[0] + (int)(players[i]->currentCF.position[0] - .5f)].splater[0] > .5f)
+						if (map->contains(players[i]->currentCF.position) && map->cells[(int)(players[i]->currentCF.position[1] - .5f) * map->size[0] + (int)(players[i]->currentCF.position[0] - .5f)].splater[0] > .5f)
 						{
 							if (players[i]->currentCF.vel.length() >= 2.25f)
 							{
@@ -710,7 +710,7 @@ void Game::update(float delay)
 				{
 					if (players[i]->status == PLAYER_STATUS_ALIVE && rand()%50 == 5)
 					{
-						if (map->cells[(int)(players[i]->currentCF.position[1] - .5f) * map->size[0] + (int)(players[i]->currentCF.position[0] - .5f)].splater[0] > .5f)
+						if (map->contains(players[i]->currentCF.position) && map->cells[(int)(players[i]->currentCF.position[1] - .5f) * map->size[0] + (int)(players[i]->currentCF.position[0] - .5f)].splater[0] > .5f)
 						{
 							//--- Spawn da smoke psssiiii
 							for (int j=0;j<4;++j)

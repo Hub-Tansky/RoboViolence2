@@ -601,6 +601,37 @@ static void rateLimits()
 	CHECK(relayed[1] == 8 && relayed[2] == 5);
 }
 
+// ROBO-425: a position off the map ends at its edge, and a spawn request from there reads no cell outside the map
+static void offMap()
+{
+	const UINT4 c = harness::spawned(WEAPON_SMG);
+	const Map& map = *scene->server->game->map;
+	int frame = 100;
+	for (float place : {327.0f, -327.0f})
+	{
+		queueFrame(c, place, place, frame += 10);
+		harness::tick(3);
+		const CVector3f& last = player(c)->netCF1.position; // taken over as it is when pings stay unanswered
+		CHECK(map.contains(last));
+		harness::tick(30); // it has arrived there
+		const CVector3f& at = player(c)->currentCF.position;
+		CHECK(map.contains(at));
+		CHECK(std::fabs(at[0] - (place > 0 ? map.size[0] : 0)) < 0.02f);
+		// Off the map is as good a reason to spawn again as a wall: no point, twice (one is tolerated)
+		const float before = score(c);
+		for (int i = 0; i < 2; ++i)
+		{
+			player(c)->currentCF.position.set(place, place, 0.25f);
+			net_clsv_spawn_request spawn = {};
+			spawn.weaponID = WEAPON_SMG;
+			spawn.meleeID = WEAPON_KNIVES;
+			harness::deliver(c, NET_CLSV_SPAWN_REQUEST, spawn);
+		}
+		CHECK(player(c)->status == PLAYER_STATUS_ALIVE && score(c) <= before);
+	}
+	leave(c);
+}
+
 // ROBO-322: a ping over sv_maxPing for 5 s moves the player to the spectators and tells them as a language key
 static void maxPingText()
 {
@@ -789,6 +820,7 @@ int main(int, char ** argv)
 	maxPingText();
 	positionCorrection();
 	correctionOnClient();
+	offMap();
 	harness::stop();
 	if (harness::failures() == 0) std::printf("ok: validator\n");
 	return harness::failures() ? 1 : 0;
