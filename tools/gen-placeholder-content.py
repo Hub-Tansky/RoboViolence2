@@ -3,10 +3,10 @@
 
 Reads the base pack manifest content/base-pack.tsv (the files the game loads at startup, ADR 0065) and writes, under <out>/:
   - a solid-colour PNG (same size and depth) for every required texture,
-  - a short silent WAV (same format) for every required sound,
+  - a short silent OGG (tools/silence.ogg) for every required sound,
   - an empty but valid .DKO model for every required model,
   - the manifest itself as <out>/pack.tsv, so the placeholder data root is the base pack.
-No maps: the game's own maps (content/maps) serve tests and CI too (ROBO-330). Music (.ogg) is not generated: only the client plays it, and no encoder is available here.
+No maps: the game's own maps (content/maps) serve tests and CI too (ROBO-330). Music is not generated: only the client plays it.
 Usage: gen-placeholder-content.py <out-dir> [--manifest FILE]
 Python 3, stdlib only.
 """
@@ -18,6 +18,7 @@ import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_MANIFEST = os.path.join(ROOT, "content", "base-pack.tsv")
+SILENCE = os.path.join(ROOT, "tools", "silence.ogg")
 
 
 def colour(name):
@@ -34,14 +35,6 @@ def png(name, w, h, bpp):
     header = struct.pack(">IIBBBBB", w, h, 8, 2 if bpp == 24 else 6, 0, 0, 0)
     return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress((b"\0" + px * w) * h))
             + chunk(b"IEND", b""))
-
-
-def wav(ch, rate, bits):
-    frames = max(1, rate // 20)
-    silence = (b"\x80" if bits == 8 else b"\x00" * (bits // 8)) * (frames * ch)
-    fmt = struct.pack("<HHIIHH", 1, ch, rate, rate * ch * bits // 8, ch * bits // 8, bits)
-    body = b"WAVE" + b"fmt " + struct.pack("<I", len(fmt)) + fmt + b"data" + struct.pack("<I", len(silence)) + silence
-    return b"RIFF" + struct.pack("<I", len(body)) + body
 
 
 def dko():
@@ -91,9 +84,9 @@ def main():
         if ext == ".png":
             m = re.match(r"PNG (\d+)×(\d+)×(\d+)", typ)
             data = png(name, int(m[1]), int(m[2]), int(m[3]))
-        elif ext == ".wav":
-            m = re.match(r"WAV (\d+)ch (\d+) Hz (\d+)-bit", typ)
-            data = wav(int(m[1]), int(m[2]), int(m[3]))
+        elif ext == ".ogg":
+            with open(SILENCE, "rb") as f:
+                data = f.read()
         elif ext == ".dko":
             data = dko()
         else:
