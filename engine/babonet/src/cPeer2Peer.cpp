@@ -103,7 +103,12 @@ int cPeer2Peer::PrepareSockets()
         return 1;
     }
 
-/*	int Tio = 10;
+#ifdef __APPLE__
+	// macOS shares the LAN port between processes only with this one (ADR ROBO-396)
+	setsockopt(BCfd, SOL_SOCKET, SO_REUSEPORT, &yes, sizeof(yes));
+#endif
+
+	/*	int Tio = 10;
 
 	if(setsockopt(UDPfd, SOL_SOCKET, SO_SNDTIMEO,(const char*)&Tio,sizeof(Tio)) == -1)
 	{
@@ -134,7 +139,7 @@ int cPeer2Peer::PrepareSockets()
     ipAdress.sin_port			=	htons(BB_BROADCAST_PORT);
     memset(&(ipAdress.sin_zero), '\0', 8);
 
-	// Another babonet process on this host (a local server or client) may hold the LAN port. Then only LAN discovery
+	// Another process on this host may hold the LAN port and not share it. Then only LAN discovery
 	// is lost: the unicast socket still sends and answers server-browser pings (PNS-56)
 	// The LAN socket is in `master` only when bound; SendTo(-1) reads that
 	bool lanBound = bind(BCfd, (sockaddr *)&ipAdress, sizeof(sockaddr_in)) == 0;
