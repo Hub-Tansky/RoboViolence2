@@ -221,7 +221,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 			{
 				if (game->players[playerShootMelee.playerID]->status == PLAYER_STATUS_ALIVE)
 				{
-					if (game->players[playerShootMelee.playerID]->meleeWeapon)
+					if (game->players[playerShootMelee.playerID]->meleeWeapon && gameVar.sv_enableSecondary)
 					{
 						game->players[playerShootMelee.playerID]->meleeWeapon->shootMeleeSV(game->players[playerShootMelee.playerID]);
 						//--- Shoot � aux autres

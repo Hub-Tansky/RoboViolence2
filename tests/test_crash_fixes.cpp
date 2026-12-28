@@ -245,6 +245,28 @@ static void r12()
 	CHECK(game->map->flagState[0] == -2); // returned
 }
 
+// ROBO-389: with sv_enableSecondary off the server ignores the secondary, also from bots and modified clients
+static void secondaryOff()
+{
+	const UINT4 c = harness::spawned(WEAPON_SMG);
+	net_clsv_svcl_player_shoot_melee melee = {};
+	melee.playerID = (char)harness::slotOf(c);
+	for (bool on : {true, false})
+	{
+		gameVar.sv_enableSecondary = on;
+		harness::sent().clear();
+		harness::deliver(c, NET_CLSV_SVCL_PLAYER_SHOOT_MELEE, melee);
+		harness::tick();
+		bool used = false;
+		for (const harness::SentPacket& p : harness::sent())
+			used = used || p.typeID == NET_CLSV_SVCL_PLAYER_SHOOT_MELEE;
+		CHECK(used == on);
+	}
+	gameVar.sv_enableSecondary = true;
+	harness::disconnect(c); // leave room for the cases below
+	harness::tick();
+}
+
 // R15: a steady ping of 10 averages 10 once the 60-sample window is full (it read 9: 590 / 60)
 static void r15()
 {
@@ -331,6 +353,7 @@ int main(int, char ** argv)
 	r13();
 	r8();
 	r12();
+	secondaryOff();
 	r15();
 	minibotKillsItsOwner();
 	r18(bv2::userFile("").c_str());

@@ -316,7 +316,7 @@ CHost::CHost(CControl* in_parent, CControl* in_alignTo)
 	const auto secondary = [&](int x, int y, const char* name, bool on)
 	{
 		CControl* box = new CControl(pnl_advanced, CVector2i(x, ly + u(y)), CVector2i(vw, u(27)), lang::tr(name), this, "CHECK");
-		box->check = on;
+		box->check = on && gameVar.sv_enableSecondary;
 		return box;
 	};
 	chk_knives = secondary(vx, 286, "lang_weapon_popupKnives", gameVar.sv_enableKnives);
@@ -409,6 +409,7 @@ void CHost::Click(CControl * control)
 		gameVar.sv_enableShield = chk_shield->check;
 		gameVar.sv_enableNuclear = chk_nukeBot->check;
 		gameVar.sv_enableMinibot = chk_miniBot->check;
+		// all four off: the fallback is still the knives (SecondaryMenu.h)
 		gameVar.sv_enableSecondary = chk_knives->check || chk_shield->check || chk_nukeBot->check || chk_miniBot->check;
 		gameVar.sv_friendlyFire = chk_ff->check;
 		gameVar.sv_reflectedDamage = chk_ffReflect->check;
