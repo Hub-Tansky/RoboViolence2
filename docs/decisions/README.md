@@ -112,7 +112,7 @@ What we do, in one or two sentences.
 | [ROBO-251-2](ROBO-251-2-bot-pr-ci-on-reopen.md) | The owner starts CI on the bot's vcpkg PR by closing and reopening it | Accepted |
 | [ROBO-253](ROBO-253-weekly-workflow-metrics.md) | A weekly workflow appends PR and CI numbers to a CSV in rv2-docs | Accepted |
 | [ROBO-254](ROBO-254-regenerate-goldens-in-ci.md) | A workflow run by hand on a branch regenerates its screenshot goldens and shows before and after | Accepted |
-| [ROBO-256](ROBO-256-claude-code-guard-hooks.md) | A Claude Code hook refuses forbidden commands and a commit hook refuses Claude trailers | Accepted (amended by ROBO-257) |
+| [ROBO-256](ROBO-256-claude-code-guard-hooks.md) | A Claude Code hook refuses forbidden commands and a commit hook refuses Claude trailers | Accepted (amended by ROBO-257, ROBO-446) |
 | [ROBO-258](ROBO-258-full-colour-skins-with-team-mask.md) | Full-colour ball skins from the art pack take team colour on a mask; BV2 skins stay the fallback | Accepted (fallback removed by ROBO-285) |
 | [ROBO-259](ROBO-259-four-map-looks-alias-theme-ids.md) | Four map looks; the 23 theme ids map files store are aliases, unknown ids get Wasteland | Accepted (amended by ROBO-285) |
 | [ROBO-260](ROBO-260-art-pack-downloads-beside-the-gpl-game.md) | The proprietary art pack downloads in the background into robo_art/ and stacks over the base pack, with no restart | Accepted (folder amended by ROBO-281; amended by ROBO-380) |
@@ -175,5 +175,6 @@ What we do, in one or two sentences.
 | [ROBO-012](ROBO-012-headless-rules-player-commands-seeded-random.md) | Movement in the rules, player commands and one random generator per game | Accepted |
 | [ROBO-017](ROBO-017-transport-seam-and-websocket.md) | The server's byte stream has a transport seam, with WebSocket beside TCP | Accepted |
 | [ROBO-137](ROBO-137-server-corrects-illegal-moves.md) | The server corrects illegal moves, for clients that say they understand it | Accepted |
-| [ROBO-257](ROBO-257-report-guard-files-changed-through-bash.md) | The Claude Code hook reports guard files changed through Bash | Accepted |
+| [ROBO-257](ROBO-257-report-guard-files-changed-through-bash.md) | The Claude Code hook reports guard files changed through Bash | Accepted (amended by ROBO-446) |
 | [ROBO-018](ROBO-018-render-module-then-sdl-gpu.md) | Draw through an independent `engine/render` module, then move it to SDL_GPU | Accepted |
+| [ROBO-446](ROBO-446-agent-guard-checks-worktrees.md) | The agent guard checks the worktree a session works in, and runs only on the Mac | Accepted |
