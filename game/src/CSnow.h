@@ -41,7 +41,7 @@ public:
 	}
 	void render()
 	{
-		glColor4f(1, 1, 1,((pos[2] > 2)?2:pos[2]) / 2.0f);
+		draw::color(1, 1, 1, ((pos[2] > 2) ? 2 : pos[2]) / 2.0f);
 		draw::texCoord(0, 1);
 		draw::vertex(pos[0] - .05f, pos[1] + .05f, pos[2]);
 		draw::texCoord(0, 0);
