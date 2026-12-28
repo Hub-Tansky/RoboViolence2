@@ -24,6 +24,10 @@ namespace robo::draw
 	void vertexf(float x, float y, float z);
 	void end();
 
+	// Around the origin, poles on z, with normals; the texture wraps once around z
+	void sphere(float radius, int slices, int stacks);
+	void sphereWire(float radius, int slices, int stacks);
+
 	// Callers mix int and float
 	template <class U, class V>
 	void texCoord(U u, V v)

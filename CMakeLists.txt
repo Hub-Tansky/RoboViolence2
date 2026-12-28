@@ -48,8 +48,6 @@ endif()
 string(REGEX REPLACE "^v" "" ROBOVIOLENCE2_VERSION_TEXT "${BV2_VERSION}")
 
 find_package(Threads REQUIRED)
-# GL entry points come from glad; GLU (headers and library) is still the system's (see ARCHITECTURE.md).
-find_package(OpenGL REQUIRED COMPONENTS OpenGL OPTIONAL_COMPONENTS GLU)
 find_package(SQLite3 REQUIRED)
 include(cmake/RV2Sodium.cmake)  # credential HMAC and nonces (ADR 0014)
 # CMake 4.x renames the imported target; keep one name for both.

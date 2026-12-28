@@ -39,7 +39,6 @@ CUserLogin::CUserLogin(CControl * in_parent, CControl * in_alignTo)
 	m_sfxClic = dksCreateSoundFromFile(bv2::assetPath("sounds/Button"), false);
 	m_sfxOver = dksCreateSoundFromFile(bv2::assetPath("sounds/ControlOver"), false);
 
-	qObj = gluNewQuadric();
 	tex_baboShadow = dktCreateTextureFromFile(bv2::assetPath("textures/BaboShadow"), DKT_FILTER_BILINEAR);
 
 	parent = in_parent;
@@ -99,14 +98,11 @@ CUserLogin::CUserLogin(CControl * in_parent, CControl * in_alignTo)
 
 CUserLogin::~CUserLogin()
 {
-	gluDeleteQuadric(qObj);
 	dktDeleteTexture(&tex_baboShadow);
 	dksDeleteSound(m_sfxClic);
 	dksDeleteSound(m_sfxOver);
 	dktDeleteTexture(&tex_skin);
 }
-
-
 
 void CUserLogin::updateSkin()
 {
@@ -284,7 +280,7 @@ void CUserLogin::Paint(CControl* control)
 					glColor3f(1,1,1);
 
 					//--- Camera
-					gluLookAt(-4, -12, 7, 0, 0, 5, 0, 0, 1);
+					dkglLookAt(-4, -12, 7, 0, 0, 5, 0, 0, 1);
 
 					//--- Shadow
 					glColor4f(1,1,1,.75f);
@@ -301,7 +297,7 @@ void CUserLogin::Paint(CControl* control)
 					dkglSetPointLight(1, -1000, -500, 2000, 1, 1, 1);
 					glPushMatrix();
 						glTranslatef(0, 0, 5);
-						// The skin's poles (gluSphere's z) stay vertical so its faces stand upright while it turns (ROBO-344)
+						// The skin's poles (z) stay vertical so its faces stand upright while it turns (ROBO-344)
 						glRotatef(rollingAngle, 0, 0, 1);
 
 
@@ -311,15 +307,14 @@ void CUserLogin::Paint(CControl* control)
 
 						glColor3f(1,1,1);
 						glPolygonMode(GL_FRONT, GL_FILL);
-						gluQuadricTexture(qObj, true);
-						gluSphere(qObj, 5, 24, 24);
-					glPopMatrix();
-					
-				glPopAttrib();
-			glPopMatrix();
-			glMatrixMode(GL_PROJECTION);
-		glPopMatrix();
-		glMatrixMode(GL_MODELVIEW);
+						draw::sphere(5, 24, 24);
+						glPopMatrix();
+
+						glPopAttrib();
+						glPopMatrix();
+						glMatrixMode(GL_PROJECTION);
+						glPopMatrix();
+						glMatrixMode(GL_MODELVIEW);
 	}
 }
 
