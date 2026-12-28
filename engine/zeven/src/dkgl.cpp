@@ -33,46 +33,6 @@ void dkglEnableVsync(bool vsync)
 	SDL_GL_SetSwapInterval(vsync ? 1 : 0);
 }
 
-bool CheckExtension( char *m_szSupportedGLExtensions, char* szExtensionName )
-{
-	unsigned int uiNextExtension;
-	char*		 szSupExt= m_szSupportedGLExtensions;
-	char*		 cEndExtensions;
-
-	//find the end of the extension list
-	cEndExtensions= szSupExt+strlen( m_szSupportedGLExtensions );
-
-	//search through the entire list
-	while( szSupExt<cEndExtensions )
-	{
-		//find the next extension in the list
-		uiNextExtension= (unsigned int)(strcspn( szSupExt, " " ));
-
-		//check the extension to the one given in the argument list
-		if( ( strlen( szExtensionName )==uiNextExtension ) && 
-			( strncmp( szExtensionName, szSupExt, uiNextExtension )==0 ) )
-		{
-			return true;
-		}
-
-		//move to the nexte extension in the list
-		szSupExt+= ( uiNextExtension+1 );
-	}
-	return false;
-}
-
-
-//
-// Pour vérifier une extension de la carte
-//
-bool			 dkglCheckExtension(char * extension)
-{
-	char * exts = (char*)glGetString(GL_EXTENSIONS);
-	return !(strstr(exts, extension) == 0);
-}
-
-
-
 //
 // Pour créer le context openGL (rendering context)
 //
@@ -112,103 +72,6 @@ void			 dkglSwapBuffers()
 		SDL_GL_SwapWindow(window);
 }
 
-
-
-//
-// Pour dessiner le system de coordonnée
-//
-void			 dkglDrawCoordSystem()
-{
-	glPushAttrib(GL_ENABLE_BIT | GL_LINE_BIT | GL_CURRENT_BIT);
-		glLineWidth(2);
-		glDisable(GL_CULL_FACE);
-		glDisable(GL_TEXTURE_2D);
-		glDisable(GL_LIGHTING);
-		glColor3f(1,0,0);
-		glBegin(GL_LINES);
-			glVertex3f(0,0,0);
-			glVertex3f(1,0,0);
-
-			glVertex3f(1,0,0);
-			glVertex3f(.9f,.1f,.1f);
-			glVertex3f(1,0,0);
-			glVertex3f(.9f,-.1f,.1f);
-			glVertex3f(1,0,0);
-			glVertex3f(.9f,-.1f,-.1f);
-			glVertex3f(1,0,0);
-			glVertex3f(.9f,.1f,-.1f);
-		glEnd();
-		glColor3f(0,1,0);
-		glBegin(GL_LINES);
-			glVertex3f(0,0,0);
-			glVertex3f(0,1,0);
-
-			glVertex3f(0,1,0);
-			glVertex3f(.1f,.9f,.1f);
-			glVertex3f(0,1,0);
-			glVertex3f(-.1f,.9f,.1f);
-			glVertex3f(0,1,0);
-			glVertex3f(-.1f,.9f,-.1f);
-			glVertex3f(0,1,0);
-			glVertex3f(.1f,.9f,-.1f);
-		glEnd();
-		glColor3f(0,0,1);
-		glBegin(GL_LINES);
-			glVertex3f(0,0,0);
-			glVertex3f(0,0,1);
-
-			glVertex3f(0,0,1);
-			glVertex3f(.1f,.1f,.9f);
-			glVertex3f(0,0,1);
-			glVertex3f(-.1f,.1f,.9f);
-			glVertex3f(0,0,1);
-			glVertex3f(-.1f,-.1f,.9f);
-			glVertex3f(0,0,1);
-			glVertex3f(.1f,-.1f,.9f);
-		glEnd();
-	glPopAttrib();
-}
-
-
-
-//
-// Draw wire cube
-//
-void			 dkglDrawWireCube()
-{
-	glPushAttrib(GL_ENABLE_BIT | GL_LINE_BIT | GL_CURRENT_BIT);
-		glLineWidth(2);
-		glDisable(GL_CULL_FACE);
-		glDisable(GL_TEXTURE_2D);
-		glDisable(GL_LIGHTING);
-		glColor3f(1,1,0);
-		glBegin(GL_LINE_LOOP);
-			glVertex3f(-1,-1,-1);
-			glVertex3f(-1,1,-1);
-			glVertex3f(1,1,-1);
-			glVertex3f(1,-1,-1);
-		glEnd();
-		glBegin(GL_LINE_LOOP);
-			glVertex3f(-1,1,1);
-			glVertex3f(-1,-1,1);
-			glVertex3f(1,-1,1);
-			glVertex3f(1,1,1);
-		glEnd();
-		glBegin(GL_LINES);
-			glVertex3f(-1,1,1);
-			glVertex3f(-1,1,-1);
-			glVertex3f(-1,-1,1);
-			glVertex3f(-1,-1,-1);
-			glVertex3f(1,-1,1);
-			glVertex3f(1,-1,-1);
-			glVertex3f(1,1,1);
-			glVertex3f(1,1,-1);
-		glEnd();
-	glPopAttrib();
-}
-
-
-
 //
 // Pour revenir en vue 3D
 //
@@ -247,32 +110,6 @@ void			 dkglPushOrtho(float mWidth, float mHeight)
 		glPushMatrix();
 			glLoadIdentity();
 }
-
-
-
-//
-// Pour setter la fonction de blending
-//
-void			 dkglSetBlendingFunc(int blending)
-{
-	switch (blending)
-	{
-	case DKGL_BLENDING_ADD_SATURATE:
-		glBlendFunc(GL_ONE, GL_ONE);
-		break;
-	case DKGL_BLENDING_ADD:
-		glBlendFunc(GL_SRC_ALPHA, GL_ONE);
-		break;
-	case DKGL_BLENDING_MULTIPLY:
-		glBlendFunc(GL_DST_COLOR, GL_ZERO);
-		break;
-	case DKGL_BLENDING_ALPHA:
-		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-		break;
-	}
-}
-
-
 
 //
 // Pour rapidement créer une lumière dans votre scene (très basic)
