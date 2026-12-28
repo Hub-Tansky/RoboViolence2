@@ -209,6 +209,9 @@ rv2_fetch_assets(KINDS ${RV2_ASSETS} OUT "${BV2_RUNTIME_DIR}/packs" CACHE "${RV2
                  SOURCE "${CMAKE_SOURCE_DIR}" URL "${RV2_ASSETS_URL}" PYTHON "${rv2_assets_python}")
 
 add_subdirectory(engine/zeven)
+if(BV2_BUILD_CLIENT)
+  add_subdirectory(engine/render)
+endif()
 add_subdirectory(engine/babonet)
 add_subdirectory(engine/dko)
 add_subdirectory(engine/credentials)
