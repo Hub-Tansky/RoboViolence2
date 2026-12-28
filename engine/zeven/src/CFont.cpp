@@ -20,6 +20,7 @@
 
 
 #include "CFont.h"
+#include "draw.h"
 #include "dkf_ttf.h"
 #include "FontCodes.h"
 
@@ -30,7 +31,6 @@ CFont::CFont()
 {
 	nbInstance = 1;
 	textureID = 0;
-	baseFont = 0;
 	fontID = 0;
 	for (int i = 0; i < 256; i++)
 	{
@@ -40,20 +40,7 @@ CFont::CFont()
 
 CFont::~CFont()
 {
-	destroy();
 	dktDeleteTexture(&textureID);
-}
-
-
-
-//
-// On détruir la police et la réinit
-//
-void CFont::destroy()
-{
-	if (baseFont)
-		glDeleteLists(baseFont, 256); // reloadIt makes 256
-	baseFont = 0;
 }
 
 //
@@ -98,100 +85,53 @@ int CFont::create(CString filename)
 }
 
 //
-// On la construit :
-// On construit la display list à l'aide des propriétées de chaque lettre
-//
-void CFont::reloadIt()
-{
-	// On détruit l'encien avant
-	destroy();
-
-	// On génère 256 display list pour stocker tout les caractères
-	baseFont = glGenLists(256);
-
-	// Bytes 32-255 (ROBO-238: 160-255 are FontCodes.h letters)
-	int i = 0;
-	while (i < bv2::FONT_BYTE_COUNT)
-	{
-		// Ensuite on crée notre display list pour ce caractère
-		glNewList(baseFont + i + 32 /* on commence au charatère 32, "Space" */, GL_COMPILE);
-
-		// On dessine un quad de 16x16 avec la lettre affiché dedans
-		glBegin(GL_QUADS);
-		glTexCoord2f(characterProp[i + 32].u1, characterProp[i + 32].v1);
-		glVertex2f(0, 0);
-
-		glTexCoord2f(characterProp[i + 32].u1, characterProp[i + 32].v2);
-		glVertex2f(0, 1);
-
-		glTexCoord2f(characterProp[i + 32].u2, characterProp[i + 32].v2);
-		glVertex2f(characterProp[i + 32].w, 1);
-
-		glTexCoord2f(characterProp[i + 32].u2, characterProp[i + 32].v1);
-		glVertex2f(characterProp[i + 32].w, 0);
-		glEnd();
-
-		// On le déplace de 10 pour prévoir l'espace entre deux lettres
-		glTranslatef(characterProp[i + 32].w, 0, 0);
-		glEndList();
-
-		// On incrémente pour le charactère suivant
-		i++;
-	}
-
-	// On cré les charatères spéciaux (le enter)
-	glNewList(baseFont + 1, GL_COMPILE);
-	glColor3f(.25f, .25f, 1);
-	glEndList();
-	glNewList(baseFont + 2, GL_COMPILE);
-	glColor3f(.25f, 1, .25f);
-	glEndList();
-	glNewList(baseFont + 3, GL_COMPILE);
-	glColor3f(.25f, 1, 1);
-	glEndList();
-	glNewList(baseFont + 4, GL_COMPILE);
-	glColor3f(1, .25f, .25f);
-	glEndList();
-	glNewList(baseFont + 5, GL_COMPILE);
-	glColor3f(1, .25f, 1);
-	glEndList();
-	glNewList(baseFont + 6, GL_COMPILE);
-	glColor3f(1, .7f, 0);
-	glEndList();
-	glNewList(baseFont + 7, GL_COMPILE);
-	glColor3f(.5f, .5f, .5f);
-	glEndList();
-	glNewList(baseFont + 8, GL_COMPILE);
-	glColor3f(1, 1, 1);
-	glEndList();
-	glNewList(baseFont + 9, GL_COMPILE);
-	glColor3f(1, 1, 0);
-	glEndList();
-	glNewList(baseFont + 10, GL_COMPILE);
-	glPopMatrix();
-	glTranslatef(0, 1, 0);
-	glPushMatrix();
-	glEndList();
-}
-
-
-
-//
 // On imprime le text à l'écran en utilisant cette police
 //
-void CFont::printText(float size, float x, float y, float z, char *text)
+void CFont::printText(float size, float x, float y, float z, char* text)
 {
+	// Bytes 1 to 9 set the colour, 10 starts a new line
+	static const float COLORS[10][3] = {{}, {.25f, .25f, 1}, {.25f, 1, .25f}, {.25f, 1, 1}, {1, .25f, .25f}, {1, .25f, 1}, {1, .7f, 0}, {.5f, .5f, .5f}, {1, 1, 1}, {1, 1, 0}};
+
 	glPushMatrix();
-		glTranslatef(x,y,z);
-		glScalef(size,size,size);
-		glPushMatrix();
-			// On dessine ici la chaine avec CallLists
-			glPushAttrib(GL_CURRENT_BIT | GL_ENABLE_BIT | GL_LIST_BIT | GL_TEXTURE_BIT);
-				glBindTexture(GL_TEXTURE_2D, textureID);
-				glEnable(GL_TEXTURE_2D);
-				glListBase(baseFont);
-				glCallLists(GLsizei(strlen(text)), GL_UNSIGNED_BYTE, text);
-			glPopAttrib();
-		glPopMatrix();
+	glTranslatef(x, y, z);
+	glScalef(size, size, size);
+	glPushAttrib(GL_CURRENT_BIT | GL_ENABLE_BIT | GL_TEXTURE_BIT);
+	glBindTexture(GL_TEXTURE_2D, textureID);
+	glEnable(GL_TEXTURE_2D);
+
+	float left = 0, top = 0;
+	draw::begin(draw::QUADS);
+	for (const char* s = text; *s; ++s)
+	{
+		const unsigned char c = (unsigned char)*s;
+		if (c >= bv2::FONT_FIRST_BYTE)
+		{
+			const typ_characterProp& glyph = characterProp[c];
+			draw::texCoord(glyph.u1, glyph.v1);
+			draw::vertex(left, top);
+			draw::texCoord(glyph.u1, glyph.v2);
+			draw::vertex(left, top + 1);
+			draw::texCoord(glyph.u2, glyph.v2);
+			draw::vertex(left + glyph.w, top + 1);
+			draw::texCoord(glyph.u2, glyph.v1);
+			draw::vertex(left + glyph.w, top);
+			left += glyph.w;
+		}
+		else if (c == 10)
+		{
+			left = 0;
+			top += 1;
+		}
+		else if (c < 10)
+		{
+			// The letters before the first colour byte keep the caller's colour, so the new one starts a new block
+			draw::end();
+			draw::begin(draw::QUADS);
+			draw::color(COLORS[c][0], COLORS[c][1], COLORS[c][2]);
+		}
+	}
+	draw::end();
+
+	glPopAttrib();
 	glPopMatrix();
 }

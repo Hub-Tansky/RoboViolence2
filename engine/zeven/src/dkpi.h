@@ -200,7 +200,6 @@ public:
 	static CVector3f camPos;
 
 	// La DP pour une particle
-//	static unsigned int dpSprite;
 	static float* vertexArray;
 	static float* normalArray;
 	static float* texCoordArray;

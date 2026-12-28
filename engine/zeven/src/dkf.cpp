@@ -67,9 +67,6 @@ static unsigned int createFont(char* filename, bool naturalWidth)
 		return 0;
 	}
 
-	// On construit le tout
-	font->reloadIt();
-
 	fonts.push_back(font);
 	return font->fontID;
 }
