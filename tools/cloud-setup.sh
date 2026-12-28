@@ -97,11 +97,11 @@ install_claude_guard() {
 import json, os, sys
 repo, path = sys.argv[1], sys.argv[2]
 project = json.load(open(os.path.join(repo, ".claude", "settings.json")))
-entry = project["hooks"]["PreToolUse"][0]
-entry = dict(entry, hooks=[dict(entry["hooks"][0], command=f'python3 "{repo}/.claude/hooks/guard.py"')])
 user = json.load(open(path)) if os.path.exists(path) else {}
-pre = user.setdefault("hooks", {}).setdefault("PreToolUse", [])
-pre[:] = [e for e in pre if f"{repo}/.claude/hooks/guard.py" not in json.dumps(e)] + [entry]
+for event, (entry,) in project["hooks"].items():
+    entry = dict(entry, hooks=[dict(entry["hooks"][0], command=f'python3 "{repo}/.claude/hooks/guard.py"')])
+    installed = user.setdefault("hooks", {}).setdefault(event, [])
+    installed[:] = [e for e in installed if f"{repo}/.claude/hooks/guard.py" not in json.dumps(e)] + [entry]
 deny = user.setdefault("permissions", {}).setdefault("deny", [])
 deny += [d for d in project["permissions"]["deny"] if d not in deny]
 with open(path + ".tmp", "w") as f:

@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
-"""Claude Code PreToolUse guard (ROBO-256, ADR ROBO-256). Reads the hook's JSON on stdin.
+"""Claude Code guard hook (ROBO-256, ADR ROBO-256). Reads the hook's JSON on stdin.
 
 Bash: denies the commands in RULES, naming the rule (the list is in ADR ROBO-256). Edit and Write: asks before a
 change to a guard file (the GUARDS pattern of tools/merge-risk.py) or to this hook and its settings. Anything else: no
 output, so the normal permission flow applies. Fails closed: any error denies the call. Python 3, stdlib only.
+After a Bash command (PostToolUse, PostToolUseFailure): names the guard files it changed, on stderr with exit 2, which
+Claude Code shows to the agent (ROBO-257). An error there is shown the same way.
 """
 import importlib.util
 import json
 import os
 import re
+import subprocess
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SELF = re.compile(r"^\.claude/(hooks/|settings\.json$)")  # the guard and its wiring: ask too, without changing merge tiers
@@ -49,6 +53,38 @@ def guards():
     return risk.GUARDS
 
 
+def dirty():
+    """Changed and untracked paths of this checkout"""
+    out = subprocess.run(["git", "--no-optional-locks", "status", "--porcelain", "-z", "--no-renames"], cwd=ROOT, capture_output=True, check=True).stdout
+    return [entry[3:] for entry in out.decode("utf-8", "replace").split("\0") if entry]
+
+
+def before_file(event):
+    """Holds dirty() from before this Bash command"""
+    return os.path.join(tempfile.gettempdir(), f"rv2-guard-{event['tool_use_id']}.json")
+
+
+def changed_guards(event):
+    """Guard files that are dirty after the command and were not before it"""
+    with open(before_file(event), encoding="utf-8") as f:
+        before = json.load(f)
+    os.remove(before_file(event))
+    new = [p for p in dirty() if p not in before]
+    return [p for p in new if SELF.match(p) or guards().match(p)]
+
+
+def after_bash(event):
+    """Exit code: 2 shows stderr to the agent"""
+    try:
+        files = changed_guards(event)
+    except Exception as e:
+        print(f"ROBO-257 guard: the check for changed guard files failed ({type(e).__name__}: {e}); stop and tell the owner", file=sys.stderr)
+        return 2
+    if files:
+        print(f"ROBO-257 guard: this command changed {', '.join(files)}: guard files; stop and ask the owner to approve the change (REVIEW.md)", file=sys.stderr)
+    return 2 if files else 0
+
+
 def decide(event):
     """(decision, reason) or None"""
     tool, data = event.get("tool_name", ""), event.get("tool_input", {}) or {}
@@ -65,12 +101,22 @@ def decide(event):
 
 def main():
     try:
-        verdict = decide(json.load(sys.stdin))
+        event = json.load(sys.stdin)
+        if event.get("hook_event_name", "").startswith("PostToolUse"):
+            return after_bash(event)
+        verdict = decide(event)
     except Exception as e:  # fail closed: an exit 1 would let the call run
         verdict = ("deny", f"ROBO-256 guard: the hook failed ({type(e).__name__}: {e}); refusing")
     if verdict:
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": verdict[0], "permissionDecisionReason": verdict[1]}}))
+    elif event.get("tool_name") == "Bash":
+        try:
+            with open(before_file(event), "w", encoding="utf-8") as f:
+                json.dump(dirty(), f)
+        except Exception as e:  # not a deny: Bash may be needed to repair the checkout, and after_bash reports the missing file
+            print(f"ROBO-257 guard: {type(e).__name__}: {e}", file=sys.stderr)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
