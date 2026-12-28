@@ -14,9 +14,10 @@ import re
 import subprocess
 import sys
 import tempfile
+import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SELF = re.compile(r"^\.claude/(hooks/|settings\.json$)")  # the guard and its wiring: ask too, without changing merge tiers
+SELF = re.compile(r"^(\.claude/(hooks/|settings\.json$)|tools/merge-risk\.py$)")  # the guard, its wiring and its list: ask too, without changing merge tiers
 
 RULES = [
     ("no --no-verify: hooks are never bypassed (AGENTS.md)", r"\bgit\b.*\s--no-ver\w*\b"),  # review: allow this rule refuses --no-verify
@@ -55,20 +56,20 @@ def guards():
 
 def dirty():
     """Changed and untracked paths of this checkout"""
-    out = subprocess.run(["git", "--no-optional-locks", "status", "--porcelain", "-z", "--no-renames"], cwd=ROOT, capture_output=True, check=True).stdout
+    out = subprocess.run(["git", "--no-optional-locks", "status", "--porcelain", "-z", "--no-renames", "--untracked-files=all"], cwd=ROOT, capture_output=True, check=True).stdout
     return [entry[3:] for entry in out.decode("utf-8", "replace").split("\0") if entry]
 
 
 def before_file(event):
-    """Holds dirty() from before this Bash command"""
-    return os.path.join(tempfile.gettempdir(), f"rv2-guard-{event['tool_use_id']}.json")
+    """Holds dirty() from before this Bash command. Never deleted: a session can run the hook twice, from the managed and
+    the project settings"""
+    return os.path.join(tempfile.gettempdir(), f"rv2-guard-{zlib.crc32(ROOT.encode())}-{event['tool_use_id']}.json")
 
 
 def changed_guards(event):
     """Guard files that are dirty after the command and were not before it"""
     with open(before_file(event), encoding="utf-8") as f:
         before = json.load(f)
-    os.remove(before_file(event))
     new = [p for p in dirty() if p not in before]
     return [p for p in new if SELF.match(p) or guards().match(p)]
 

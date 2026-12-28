@@ -142,6 +142,7 @@ with tempfile.TemporaryDirectory() as tmp:
         check("nothing said before the command", (before.returncode, before.stdout, before.stderr) == (0, "", ""), before)
         open(os.path.join(tmp, change[0]), "w").write(change[1])
         after = hook(post)
+        check("the hook registered twice says the same", hook(post).stderr == after.stderr)
         return after.returncode, after.stderr
 
     for name, change, post, code, text in [
@@ -149,7 +150,8 @@ with tempfile.TemporaryDirectory() as tmp:
         ("guard file", ("REVIEW.md", "b\n"), "PostToolUse", 2, "changed REVIEW.md: guard files; stop and ask the owner"),
         ("guard file already changed before", ("REVIEW.md", "c\n"), "PostToolUse", 0, ""),
         ("guard file, command failed", (".claude/settings.json", "{}"), "PostToolUseFailure", 2, "changed .claude/settings.json"),
-        ("broken merge-risk.py", ("tools/merge-risk.py", "GUARDS = (\n"), "PostToolUse", 2, "check for changed guard files failed (SyntaxError"),
+        ("merge-risk.py", ("tools/merge-risk.py", "GUARDS = (\n"), "PostToolUse", 2, "changed tools/merge-risk.py"),
+        ("broken merge-risk.py", ("game/src/b.cpp", "b\n"), "PostToolUse", 2, "check for changed guard files failed (SyntaxError"),
     ]:
         got = bash(change, post)
         check(f"Bash: {name}", got[0] == code and (text in got[1] if text else got[1] == ""), got)

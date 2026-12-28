@@ -12,5 +12,5 @@ The guard hook asks before Edit and Write on a guard file, but `sed -i`, `>` or 
 
 ## Consequences
 - The hook can't undo the command; the merge gate stays the hard stop.
-- Not seen: a change that the same command commits, a background command's later changes, and other checkouts.
+- Not seen: another change to a guard file that was already changed before the command, a change that the same command commits, a background command's later changes, and other checkouts.
 - An error while saving the paths doesn't deny the command, since Bash may be needed to repair the checkout; the check after it then fails and is reported.

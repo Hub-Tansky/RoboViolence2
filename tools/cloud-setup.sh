@@ -99,7 +99,7 @@ repo, path = sys.argv[1], sys.argv[2]
 project = json.load(open(os.path.join(repo, ".claude", "settings.json")))
 user = json.load(open(path)) if os.path.exists(path) else {}
 for event, (entry,) in project["hooks"].items():
-    entry = dict(entry, hooks=[dict(entry["hooks"][0], command=f'python3 "{repo}/.claude/hooks/guard.py"')])
+    entry = dict(entry, hooks=[dict(entry["hooks"][0], command=entry["hooks"][0]["command"].replace("$CLAUDE_PROJECT_DIR", repo))])
     installed = user.setdefault("hooks", {}).setdefault(event, [])
     installed[:] = [e for e in installed if f"{repo}/.claude/hooks/guard.py" not in json.dumps(e)] + [entry]
 deny = user.setdefault("permissions", {}).setdefault("deny", [])
