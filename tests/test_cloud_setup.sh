@@ -34,8 +34,8 @@ expect "existing settings kept" "x" "$(python3 -c 'import json,sys; print(json.l
 expect "deny rules added after the existing one" '["Read(//tmp/a)", "Read(**/.env*)", "Read(~/.ssh/**)", "Read(//etc/rv2-prod.env)"]' \
 	"$(python3 -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))["permissions"]["deny"]))' "$settings")"
 CLAUDE_GUARD_SETTINGS="$scratch/etc/claude-code/managed-settings.json" PATH="$scratch/bin:$PATH" bash "$script" "$scratch/game" > /dev/null
-expect "a second run adds nothing" '1 4' \
-	"$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(len(d["hooks"]["PreToolUse"]), len(d["permissions"]["deny"]))' "$settings")"
+expect "a second run adds nothing" '1 1 1 4' \
+	"$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(*(len(d["hooks"][e]) for e in ("PreToolUse", "PostToolUse", "PostToolUseFailure")), len(d["permissions"]["deny"]))' "$settings")"
 expect "default target is the managed settings, not ~/.claude (ROBO-256 post-deploy failure)" 1 \
 	"$(grep -c 'CLAUDE_GUARD_SETTINGS:-/etc/claude-code/managed-settings.json}' "$script")"
 expect "every line is a step line" 0 "$(grep -vc '^cloud-setup: ' <<< "$out")"

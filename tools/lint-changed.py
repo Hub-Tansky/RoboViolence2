@@ -62,7 +62,7 @@ def ruff(files):
 
 
 def shellcheck(files):
-    for f in run_json(["shellcheck", "--format=json", *files]):
+    for f in run_json(["shellcheck", "--norc", "--format=json", *files]):
         yield f["file"], f["line"], f["endLine"], f"SC{f['code']} {f['message']}", shell_parse_error(f["code"], f["level"])
 
 

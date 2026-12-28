@@ -1,4 +1,4 @@
-glad 2.0.8 generated loader: WTFPL OR CC0-1.0.
+glad 2.0.8 generated loader: (WTFPL OR CC0-1.0) AND Apache-2.0.
 
 KHR/khrplatform.h:
 /*

@@ -57,7 +57,7 @@ jobs:
       - uses: ./.github/actions/setup-vcpkg
         if: steps.base.outputs.skip != 'true'
         with:
-          cache-key: linux-x64-baseline-bump  # its own cache: binaries from an unreviewed baseline stay out of the others
+          cache-key: baseline-bump-linux-x64  # its own cache, no other key's restore prefix: binaries from an unreviewed baseline stay out of the others
       - name: Configure (installs the ports at the new baseline)
         if: steps.base.outputs.skip != 'true'
         run: cmake --preset linux-x64

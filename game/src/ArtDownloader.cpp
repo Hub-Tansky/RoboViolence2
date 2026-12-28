@@ -114,12 +114,12 @@ namespace
 		}
 		glDisable(GL_TEXTURE_2D);
 		glColor3f(0.9f, 0.63f, 0.16f);
-		glBegin(GL_QUADS);
-		glVertex2f(0, 596);
-		glVertex2f(0, 600);
-		glVertex2f(800 * (float)fraction, 600);
-		glVertex2f(800 * (float)fraction, 596);
-		glEnd();
+		draw::begin(draw::QUADS);
+		draw::vertex(0, 596);
+		draw::vertex(0, 600);
+		draw::vertex(800 * (float)fraction, 600);
+		draw::vertex(800 * (float)fraction, 596);
+		draw::end();
 		glPopAttrib();
 		dkglPopOrtho();
 		dkglSwapBuffers();
@@ -146,8 +146,8 @@ namespace bv2
 
 	void artDownloadStart(int argc, char** argv)
 	{
-		if (*ART_PACK_VERSION == 0 || g_buildArt || artPackInstalled(artPackDir(), ART_PACK_VERSION) ||
-			artDownloadOff(argc, (const char* const*)argv, prefDir()))
+		if (*ART_PACK_VERSION == 0 || !artDownloadWanted(argc, (const char* const*)argv, prefDir(),
+														 g_buildArt || artPackInstalled(artPackDir(), ART_PACK_VERSION)))
 			return;
 		g_archive = artArchivePath(artPackDir() + ".partial");
 		g_state = RUNNING;

@@ -142,66 +142,54 @@ unsigned int loadMapPreview(CString mapFilename)
 		return 0;
 
 	// On cré l'espace pour la texture
-	//--- Est-ce qu'on a une minimap possible de ça?
-	FileIO* fileTGA = new FileIO(CString("main/modelmaps___/") + mapFilename + "/minimap.tga", "rb");
 	unsigned int texMap = 0;
-	if (fileTGA->isValid())
+	g_sizeReal[0] = 1.0f;
+	g_sizeReal[1] = 1.0f;
+	int width = 1;
+	while (width < g_size[0])
 	{
-		delete fileTGA;
-		texMap = dktCreateTextureFromFile((CString("main/modelmaps___/") + mapFilename + "/minimap.tga").s, DKT_FILTER_NEAREST);
+		width *= 2;
 	}
-	else
+	if (width != g_size[0])
 	{
-		delete fileTGA;
-		g_sizeReal[0] = 1.0f;
-		g_sizeReal[1] = 1.0f;
-		int width = 1;
-		while(width < g_size[0])
-		{
-			width *= 2;
-		}
-		if(width != g_size[0])
-		{
-			g_sizeReal[0] = float(g_size[0]) / float(width);
-		}
-		int height = 1;
-		while(height < g_size[1])
-		{
-			height *= 2;
-		}
-		if(height != g_size[1])
-		{
-			g_sizeReal[1] = float(g_size[1]) / float(height);
-		}
-		texMap = dktCreateEmptyTexture(width, height, 3, DKT_FILTER_NEAREST);
+		g_sizeReal[0] = float(g_size[0]) / float(width);
+	}
+	int height = 1;
+	while (height < g_size[1])
+	{
+		height *= 2;
+	}
+	if (height != g_size[1])
+	{
+		g_sizeReal[1] = float(g_size[1]) / float(height);
+	}
+	texMap = dktCreateEmptyTexture(width, height, 3, DKT_FILTER_NEAREST);
 
-		const size_t textureDataSize = (size_t)width*height*3; // R18
-		unsigned char * textureData = new unsigned char [textureDataSize];
-		memset(textureData, 100, textureDataSize);
+	const size_t textureDataSize = (size_t)width * height * 3; // R18
+	unsigned char* textureData = new unsigned char[textureDataSize];
+	memset(textureData, 100, textureDataSize);
 
-		// On rempli le data dans la texture
-		for (int j=0;j<height;++j)
+	// On rempli le data dans la texture
+	for (int j = 0; j < height; ++j)
+	{
+		for (int i = 0; i < width; ++i)
 		{
-			for (int i=0;i<width;++i)
+			if ((i < g_size[0]) && (j < g_size[1]))
 			{
-				if((i < g_size[0]) && (j < g_size[1]))
+				if (!cells[j * g_size[0] + i].passable)
 				{
-					if (!cells[j*g_size[0]+i].passable)
-					{
-						textureData[(j*width+i)*3+0] = 200;
-						textureData[(j*width+i)*3+1] = 200;
-						textureData[(j*width+i)*3+2] = 200;
-					}
+					textureData[(j * width + i) * 3 + 0] = 200;
+					textureData[(j * width + i) * 3 + 1] = 200;
+					textureData[(j * width + i) * 3 + 2] = 200;
 				}
 			}
 		}
-
-		dktCreateTextureFromBuffer(&texMap, textureData, width, height, 3, DKT_FILTER_NEAREST);
-
-		// On efface notre data tempon
-		delete [] textureData;
 	}
 
+	dktCreateTextureFromBuffer(&texMap, textureData, width, height, 3, DKT_FILTER_NEAREST);
+
+	// On efface notre data tempon
+	delete[] textureData;
 
 	ZEVEN_SAFE_DELETE_ARRAY(cells);
 	return texMap;

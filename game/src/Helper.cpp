@@ -117,17 +117,17 @@ void renderTexturedQuad(int x, int y, int w, int h, unsigned int texture)
 	glPushAttrib(GL_ENABLE_BIT);
 		glEnable(GL_TEXTURE_2D);
 		glBindTexture(GL_TEXTURE_2D, texture);
-		glBegin(GL_QUADS);
-			glTexCoord2i(0,1);
-			glVertex2i(x,y);
-			glTexCoord2i(0,0);
-			glVertex2i(x,y+h);
-			glTexCoord2i(1,0);
-			glVertex2i(x+w,y+h);
-			glTexCoord2i(1,1);
-			glVertex2i(x+w,y);
-		glEnd();
-	glPopAttrib();
+		draw::begin(draw::QUADS);
+		draw::texCoord(0, 1);
+		draw::vertex(x, y);
+		draw::texCoord(0, 0);
+		draw::vertex(x, y + h);
+		draw::texCoord(1, 0);
+		draw::vertex(x + w, y + h);
+		draw::texCoord(1, 1);
+		draw::vertex(x + w, y);
+		draw::end();
+		glPopAttrib();
 }
 
 void renderTexturedQuadSmooth(int x, int y, int w, int h, unsigned int texture)
@@ -138,106 +138,106 @@ void renderTexturedQuadSmooth(int x, int y, int w, int h, unsigned int texture)
 	glPushAttrib(GL_ENABLE_BIT);
 		glEnable(GL_TEXTURE_2D);
 		glBindTexture(GL_TEXTURE_2D, texture);
-		glBegin(GL_QUAD_STRIP);
-			glColor4f(curColor[0],curColor[1],curColor[2],0);
-			glTexCoord2i(0,1);
-			glVertex2i(x,y);
+		draw::begin(draw::QUAD_STRIP);
+		draw::color(curColor[0], curColor[1], curColor[2], 0);
+		draw::texCoord(0, 1);
+		draw::vertex(x, y);
 
-			glColor4f(curColor[0],curColor[1],curColor[2],0);
-			glTexCoord2i(0,1);
-			glVertex2i(x,y+10);
+		draw::color(curColor[0], curColor[1], curColor[2], 0);
+		draw::texCoord(0, 1);
+		draw::vertex(x, y + 10);
 
-			glColor4f(curColor[0],curColor[1],curColor[2],0);
-			glTexCoord2i(0,1);
-			glVertex2i(x+10,y);
+		draw::color(curColor[0], curColor[1], curColor[2], 0);
+		draw::texCoord(0, 1);
+		draw::vertex(x + 10, y);
 
-			glColor4f(curColor[0],curColor[1],curColor[2],1);
-			glTexCoord2i(0,1);
-			glVertex2i(x+10,y+10);
+		draw::color(curColor[0], curColor[1], curColor[2], 1);
+		draw::texCoord(0, 1);
+		draw::vertex(x + 10, y + 10);
 
-			glColor4f(curColor[0],curColor[1],curColor[2],0);
-			glTexCoord2i(1,1);
-			glVertex2i(x+w-10,y);
+		draw::color(curColor[0], curColor[1], curColor[2], 0);
+		draw::texCoord(1, 1);
+		draw::vertex(x + w - 10, y);
 
-			glColor4f(curColor[0],curColor[1],curColor[2],1);
-			glTexCoord2i(1,1);
-			glVertex2i(x+w-10,y+10);
+		draw::color(curColor[0], curColor[1], curColor[2], 1);
+		draw::texCoord(1, 1);
+		draw::vertex(x + w - 10, y + 10);
 
-			glColor4f(curColor[0],curColor[1],curColor[2],0);
-			glTexCoord2i(1,1);
-			glVertex2i(x+w,y);
+		draw::color(curColor[0], curColor[1], curColor[2], 0);
+		draw::texCoord(1, 1);
+		draw::vertex(x + w, y);
 
-			glColor4f(curColor[0],curColor[1],curColor[2],0);
-			glTexCoord2i(1,1);
-			glVertex2i(x+w,y+10);
-		glEnd();
-		glBegin(GL_QUAD_STRIP);
-			glColor4f(curColor[0],curColor[1],curColor[2],0);
-			glTexCoord2i(0,1);
-			glVertex2i(x,y+10);
+		draw::color(curColor[0], curColor[1], curColor[2], 0);
+		draw::texCoord(1, 1);
+		draw::vertex(x + w, y + 10);
+		draw::end();
+		draw::begin(draw::QUAD_STRIP);
+		draw::color(curColor[0], curColor[1], curColor[2], 0);
+		draw::texCoord(0, 1);
+		draw::vertex(x, y + 10);
 
-			glColor4f(curColor[0],curColor[1],curColor[2],0);
-			glTexCoord2i(0,0);
-			glVertex2i(x,y+h-10);
+		draw::color(curColor[0], curColor[1], curColor[2], 0);
+		draw::texCoord(0, 0);
+		draw::vertex(x, y + h - 10);
 
-			glColor4f(curColor[0],curColor[1],curColor[2],1);
-			glTexCoord2i(0,1);
-			glVertex2i(x+10,y+10);
+		draw::color(curColor[0], curColor[1], curColor[2], 1);
+		draw::texCoord(0, 1);
+		draw::vertex(x + 10, y + 10);
 
-			glColor4f(curColor[0],curColor[1],curColor[2],1);
-			glTexCoord2i(0,0);
-			glVertex2i(x+10,y+h-10);
+		draw::color(curColor[0], curColor[1], curColor[2], 1);
+		draw::texCoord(0, 0);
+		draw::vertex(x + 10, y + h - 10);
 
-			glColor4f(curColor[0],curColor[1],curColor[2],1);
-			glTexCoord2i(1,1);
-			glVertex2i(x+w-10,y+10);
+		draw::color(curColor[0], curColor[1], curColor[2], 1);
+		draw::texCoord(1, 1);
+		draw::vertex(x + w - 10, y + 10);
 
-			glColor4f(curColor[0],curColor[1],curColor[2],1);
-			glTexCoord2i(1,0);
-			glVertex2i(x+w-10,y+h-10);
+		draw::color(curColor[0], curColor[1], curColor[2], 1);
+		draw::texCoord(1, 0);
+		draw::vertex(x + w - 10, y + h - 10);
 
-			glColor4f(curColor[0],curColor[1],curColor[2],0);
-			glTexCoord2i(1,1);
-			glVertex2i(x+w,y+10);
+		draw::color(curColor[0], curColor[1], curColor[2], 0);
+		draw::texCoord(1, 1);
+		draw::vertex(x + w, y + 10);
 
-			glColor4f(curColor[0],curColor[1],curColor[2],0);
-			glTexCoord2i(1,0);
-			glVertex2i(x+w,y+h-10);
-		glEnd();
-		glBegin(GL_QUAD_STRIP);
-			glColor4f(curColor[0],curColor[1],curColor[2],0);
-			glTexCoord2i(0,0);
-			glVertex2i(x,y+h-10);
+		draw::color(curColor[0], curColor[1], curColor[2], 0);
+		draw::texCoord(1, 0);
+		draw::vertex(x + w, y + h - 10);
+		draw::end();
+		draw::begin(draw::QUAD_STRIP);
+		draw::color(curColor[0], curColor[1], curColor[2], 0);
+		draw::texCoord(0, 0);
+		draw::vertex(x, y + h - 10);
 
-			glColor4f(curColor[0],curColor[1],curColor[2],0);
-			glTexCoord2i(0,0);
-			glVertex2i(x,y+h);
+		draw::color(curColor[0], curColor[1], curColor[2], 0);
+		draw::texCoord(0, 0);
+		draw::vertex(x, y + h);
 
-			glColor4f(curColor[0],curColor[1],curColor[2],1);
-			glTexCoord2i(0,0);
-			glVertex2i(x+10,y+h-10);
+		draw::color(curColor[0], curColor[1], curColor[2], 1);
+		draw::texCoord(0, 0);
+		draw::vertex(x + 10, y + h - 10);
 
-			glColor4f(curColor[0],curColor[1],curColor[2],0);
-			glTexCoord2i(0,0);
-			glVertex2i(x+10,y+h);
+		draw::color(curColor[0], curColor[1], curColor[2], 0);
+		draw::texCoord(0, 0);
+		draw::vertex(x + 10, y + h);
 
-			glColor4f(curColor[0],curColor[1],curColor[2],1);
-			glTexCoord2i(1,0);
-			glVertex2i(x+w-10,y+h-10);
+		draw::color(curColor[0], curColor[1], curColor[2], 1);
+		draw::texCoord(1, 0);
+		draw::vertex(x + w - 10, y + h - 10);
 
-			glColor4f(curColor[0],curColor[1],curColor[2],0);
-			glTexCoord2i(1,0);
-			glVertex2i(x+w-10,y+h);
+		draw::color(curColor[0], curColor[1], curColor[2], 0);
+		draw::texCoord(1, 0);
+		draw::vertex(x + w - 10, y + h);
 
-			glColor4f(curColor[0],curColor[1],curColor[2],0);
-			glTexCoord2i(1,0);
-			glVertex2i(x+w,y+h-10);
+		draw::color(curColor[0], curColor[1], curColor[2], 0);
+		draw::texCoord(1, 0);
+		draw::vertex(x + w, y + h - 10);
 
-			glColor4f(curColor[0],curColor[1],curColor[2],0);
-			glTexCoord2i(1,0);
-			glVertex2i(x+w,y+h);
-		glEnd();
-	glPopAttrib();
+		draw::color(curColor[0], curColor[1], curColor[2], 0);
+		draw::texCoord(1, 0);
+		draw::vertex(x + w, y + h);
+		draw::end();
+		glPopAttrib();
 }
 
 void renderMenuQuad(int x, int y, int w, int h)
@@ -248,161 +248,67 @@ void renderMenuQuad(int x, int y, int w, int h)
 		CVector4f color4;
 		glGetFloatv(GL_CURRENT_COLOR, color4.s);
 
-	/*	if (gameVar.r_highDetailMenu)
-		{
-			glBegin(GL_QUAD_STRIP);
-				glColor4fv((color4*.8f).s);
-				glVertex2i(x,y+5);
-				glColor4fv((color4*1.2f).s);
-				glVertex2i(x,y+h-5);
-				glColor4fv((color4*.8f).s);
-				glVertex2i(x+1,y+3);
-				glColor4fv((color4*1.2f).s);
-				glVertex2i(x+1,y+h-3);
-				glColor4fv((color4*.8f).s);
-				glVertex2i(x+3,y+1);
-				glColor4fv((color4*1.2f).s);
-				glVertex2i(x+3,y+h-1);
-				glColor4fv((color4*.8f).s);
-				glVertex2i(x+5,y);
-				glColor4fv((color4*1.2f).s);
-				glVertex2i(x+5,y+h);
-				glColor4fv((color4*.8f).s);
-				glVertex2i(x+w-5,y);
-				glColor4fv((color4*1.2f).s);
-				glVertex2i(x+w-5,y+h);
-				glColor4fv((color4*.8f).s);
-				glVertex2i(x+w-3,y+1);
-				glColor4fv((color4*1.2f).s);
-				glVertex2i(x+w-3,y+h-1);
-				glColor4fv((color4*.8f).s);
-				glVertex2i(x+w-1,y+3);
-				glColor4fv((color4*1.2f).s);
-				glVertex2i(x+w-1,y+h-3);
-				glColor4fv((color4*.8f).s);
-				glVertex2i(x+w,y+5);
-				glColor4fv((color4*1.2f).s);
-				glVertex2i(x+w,y+h-5);
-			glEnd();
-		}
-		else
-		{
-		}*/
 		if (gameVar.r_highDetailMenu)
 		{
-			glBegin(GL_QUADS);
-				glColor4f(0, 0, 0, .25f);
-				
-				glVertex2i(x - 1, y);
-				glVertex2i(x - 1, y + h);
-				glVertex2i(x + w, y + h);
-				glVertex2i(x + w, y);
+			draw::begin(draw::QUADS);
+			draw::color(0, 0, 0, .25f);
 
-				glVertex2i(x, y - 1);
-				glVertex2i(x, y + h);
-				glVertex2i(x + w, y + h);
-				glVertex2i(x + w, y - 1);
+			draw::vertex(x - 1, y);
+			draw::vertex(x - 1, y + h);
+			draw::vertex(x + w, y + h);
+			draw::vertex(x + w, y);
 
-				glVertex2i(x, y);
-				glVertex2i(x, y + h + 1);
-				glVertex2i(x + w, y + h + 1);
-				glVertex2i(x + w, y);
+			draw::vertex(x, y - 1);
+			draw::vertex(x, y + h);
+			draw::vertex(x + w, y + h);
+			draw::vertex(x + w, y - 1);
 
-				glVertex2i(x, y);
-				glVertex2i(x, y + h);
-				glVertex2i(x + w + 1, y + h);
-				glVertex2i(x + w + 1, y);
-			glEnd();
+			draw::vertex(x, y);
+			draw::vertex(x, y + h + 1);
+			draw::vertex(x + w, y + h + 1);
+			draw::vertex(x + w, y);
 
-			glBegin(GL_QUADS);
-				glColor4fv((color4*1.2f).s);
-				glVertex2i(x,y);
-				glColor4fv((color4 * 1).s);
-				glVertex2i(x,y+h / 2);
-				glColor4fv((color4 * 1).s);
-				glVertex2i(x+w,y+h / 2);
-				glColor4fv((color4*1.2f).s);
-				glVertex2i(x+w,y);
+			draw::vertex(x, y);
+			draw::vertex(x, y + h);
+			draw::vertex(x + w + 1, y + h);
+			draw::vertex(x + w + 1, y);
+			draw::end();
 
-				glColor4fv((color4*.9f).s);
-				glVertex2i(x,y + h / 2);
-				glColor4fv((color4*0.6f).s);
-				glVertex2i(x,y+h);
-				glColor4fv((color4*0.6f).s);
-				glVertex2i(x+w,y+h);
-				glColor4fv((color4*.9f).s);
-				glVertex2i(x+w,y + h / 2);
-			glEnd();
+			draw::begin(draw::QUADS);
+			draw::color((color4 * 1.2f).s);
+			draw::vertex(x, y);
+			draw::color((color4 * 1).s);
+			draw::vertex(x, y + h / 2);
+			draw::color((color4 * 1).s);
+			draw::vertex(x + w, y + h / 2);
+			draw::color((color4 * 1.2f).s);
+			draw::vertex(x + w, y);
+
+			draw::color((color4 * .9f).s);
+			draw::vertex(x, y + h / 2);
+			draw::color((color4 * 0.6f).s);
+			draw::vertex(x, y + h);
+			draw::color((color4 * 0.6f).s);
+			draw::vertex(x + w, y + h);
+			draw::color((color4 * .9f).s);
+			draw::vertex(x + w, y + h / 2);
+			draw::end();
 		}
 		else
 		{
-			glBegin(GL_QUADS);
-				glColor4fv((color4*1.2f).s);
-				glVertex2i(x,y);
-				glColor4fv((color4 * 0.6f).s);
-				glVertex2i(x,y+h);
-				glColor4fv((color4 * 0.6f).s);
-				glVertex2i(x+w,y+h);
-				glColor4fv((color4*1.2f).s);
-				glVertex2i(x+w,y);
-			glEnd();
+			draw::begin(draw::QUADS);
+			draw::color((color4 * 1.2f).s);
+			draw::vertex(x, y);
+			draw::color((color4 * 0.6f).s);
+			draw::vertex(x, y + h);
+			draw::color((color4 * 0.6f).s);
+			draw::vertex(x + w, y + h);
+			draw::color((color4 * 1.2f).s);
+			draw::vertex(x + w, y);
+			draw::end();
 		}
 	glPopAttrib();
 }
-
-/*void renderMenuQuad(int x, int y, int w, int h)
-{
-	//--- Round corner of 5 units
-	CVector4f color4;
-	glGetFloatv(GL_CURRENT_COLOR, color4.s);
-	CVector3f color(color4[0], color4[1], color4[2]);
-
-/*	glBegin(GL_QUAD_STRIP);
-		glColor3fv((color*.8f).s);
-		glVertex2i(x,y+5);
-		glColor3fv((color*1.2f).s);
-		glVertex2i(x,y+h-5);
-		glColor3fv((color*.8f).s);
-		glVertex2i(x+1,y+3);
-		glColor3fv((color*1.2f).s);
-		glVertex2i(x+1,y+h-3);
-		glColor3fv((color*.8f).s);
-		glVertex2i(x+3,y+1);
-		glColor3fv((color*1.2f).s);
-		glVertex2i(x+3,y+h-1);
-		glColor3fv((color*.8f).s);
-		glVertex2i(x+5,y);
-		glColor3fv((color*1.2f).s);
-		glVertex2i(x+5,y+h);
-		glColor3fv((color*.8f).s);
-		glVertex2i(x+w-5,y);
-		glColor3fv((color*1.2f).s);
-		glVertex2i(x+w-5,y+h);
-		glColor3fv((color*.8f).s);
-		glVertex2i(x+w-3,y+1);
-		glColor3fv((color*1.2f).s);
-		glVertex2i(x+w-3,y+h-1);
-		glColor3fv((color*.8f).s);
-		glVertex2i(x+w-1,y+3);
-		glColor3fv((color*1.2f).s);
-		glVertex2i(x+w-1,y+h-3);
-		glColor3fv((color*.8f).s);
-		glVertex2i(x+w,y+5);
-		glColor3fv((color*1.2f).s);
-		glVertex2i(x+w,y+h-5);
-	glEnd();*/
-/*
-	glBegin(GL_QUADS);
-		glColor3fv((color*.8f).s);
-		glVertex2i(x,y);
-		glColor3fv((color*1.2f).s);
-		glVertex2i(x,y+h);
-		glColor3fv((color*.8f).s);
-		glVertex2i(x+w,y+h);
-		glColor3fv((color*1.2f).s);
-		glVertex2i(x+w,y);
-	glEnd();
-}*/
 
 #endif
 

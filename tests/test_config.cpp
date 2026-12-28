@@ -109,6 +109,30 @@ int main(int argc, char ** argv)
 	dksvarLoadConfig((char *)longName.c_str());
 	CHECK(kept == 9);
 
+	// ROBO-414: a float keeps its value when the new one is not a finite number, and the lines after it still load
+	float speed = 1.0f;
+	dksvarRegister(CString("test_speed [float : (default 1)]"), &speed, 0.0f, 10.0f, LIMIT_MIN | LIMIT_MAX, true);
+	float free = 1.0f;
+	dksvarRegister(CString("test_free [float : (default 1)]"), &free, 0.0f, 0.0f, 0, true);
+	const std::string notFinite = dir + "/not-finite.cfg";
+	for (const char* bad : {"nan", "-nan", "inf", "-inf", "1e999"})
+	{
+		speed = free = 2.5f;
+		kept = 0;
+		for (const char* name : {"test_speed", "test_free"})
+		{
+			std::string command = std::string("set ") + name + " " + bad;
+			CHECK(dksvarCommand(&command[0]) == CR_INVALIDARGS);
+		}
+		CHECK(speed == 2.5f && free == 2.5f);
+		write(notFinite, std::string("test_speed ") + bad + "\n\ntest_free " + bad + "\n\ntest_kept 9\n\n");
+		dksvarLoadConfig((char*)notFinite.c_str());
+		CHECK(speed == 2.5f && free == 2.5f && kept == 9);
+	}
+	write(notFinite, "test_speed 3.5\n\ntest_free -1e3\n\n");
+	dksvarLoadConfig((char*)notFinite.c_str());
+	CHECK(speed == 3.5f && free == -1000.0f);
+
 	if (failures == 0)
 		std::printf("ok: config layering, transient, secrets\n");
 	return failures ? 1 : 0;

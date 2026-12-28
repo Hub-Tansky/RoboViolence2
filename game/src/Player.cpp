@@ -397,16 +397,17 @@ void Player::render()
 			glLineWidth(2);
 			glDisable(GL_TEXTURE_2D);
 			glDisable(GL_LIGHTING);
-			glBegin(GL_LINE_STRIP);
-				CPathNode * searchFrom = game->map->aStar->GetNodeAt((int)minibot->currentCF.position[0], (int)minibot->currentCF.position[1]);
-				CPathNode * searchTo = game->map->aStar->GetNodeAt((int)currentCF.position[0], (int)currentCF.position[1]);
-				CPathNode * pathList = game->map->aStar->FindPath(searchFrom, searchTo);
-				for (CPathNode * p = pathList;p;p = p->parentNode)
-				{
-					if (p->parentNode) glVertex3f(p->m_centerX, p->m_centerY, .15f);
-				}
-				glVertex3fv(minibot->currentCF.position.s);
-			glEnd();
+			draw::begin(draw::LINE_STRIP);
+			CPathNode* searchFrom = game->map->aStar->GetNodeAt((int)minibot->currentCF.position[0], (int)minibot->currentCF.position[1]);
+			CPathNode* searchTo = game->map->aStar->GetNodeAt((int)currentCF.position[0], (int)currentCF.position[1]);
+			CPathNode* pathList = game->map->aStar->FindPath(searchFrom, searchTo);
+			for (CPathNode* p = pathList; p; p = p->parentNode)
+			{
+				if (p->parentNode)
+					draw::vertex(p->m_centerX, p->m_centerY, .15f);
+			}
+			draw::vertex(minibot->currentCF.position.s);
+			draw::end();
 		}
 			// On render son shadow :)
 			if (gameVar.r_playerShadow)
@@ -420,34 +421,34 @@ void Player::render()
 				glDepthMask(GL_FALSE);
 				glPushMatrix();
 					glTranslatef(currentCF.position[0]+.1f, currentCF.position[1]-.1f, .025f);
-					glBegin(GL_QUADS);
-						glTexCoord2f(0,1);
-						glVertex2f(-.5f, .5f);
-						glTexCoord2f(0,0);
-						glVertex2f(-.5f, -.5f);
-						glTexCoord2f(1,0);
-						glVertex2f(.5f, -.5f);
-						glTexCoord2f(1,1);
-						glVertex2f(.5f, .5f);
-					glEnd();
-				glPopMatrix();
-				//--- Mini bot shadow :D
-				if (minibot)
-				{
-					glPushMatrix();
-						glTranslatef(minibot->currentCF.position[0]+.06f, minibot->currentCF.position[1]-.06f, .025f);
-						glBegin(GL_QUADS);
-							glTexCoord2f(0,1);
-							glVertex2f(-.25f, .25f);
-							glTexCoord2f(0,0);
-							glVertex2f(-.25f, -.25f);
-							glTexCoord2f(1,0);
-							glVertex2f(.25f, -.25f);
-							glTexCoord2f(1,1);
-							glVertex2f(.25f, .25f);
-						glEnd();
+					draw::begin(draw::QUADS);
+					draw::texCoord(0, 1);
+					draw::vertex(-.5f, .5f);
+					draw::texCoord(0, 0);
+					draw::vertex(-.5f, -.5f);
+					draw::texCoord(1, 0);
+					draw::vertex(.5f, -.5f);
+					draw::texCoord(1, 1);
+					draw::vertex(.5f, .5f);
+					draw::end();
 					glPopMatrix();
-				}
+					//--- Mini bot shadow :D
+					if (minibot)
+					{
+						glPushMatrix();
+						glTranslatef(minibot->currentCF.position[0] + .06f, minibot->currentCF.position[1] - .06f, .025f);
+						draw::begin(draw::QUADS);
+						draw::texCoord(0, 1);
+						draw::vertex(-.25f, .25f);
+						draw::texCoord(0, 0);
+						draw::vertex(-.25f, -.25f);
+						draw::texCoord(1, 0);
+						draw::vertex(.25f, -.25f);
+						draw::texCoord(1, 1);
+						draw::vertex(.25f, .25f);
+						draw::end();
+						glPopMatrix();
+					}
 			}
 			if (game->mode().teams() && (gameVar.cl_teamIndicatorType == 1 || (gameVar.cl_teamIndicatorType == 2 && teamID == game->thisPlayer->teamID) || (gameVar.cl_teamIndicatorType > 0 && game->thisPlayer->teamID == PLAYER_TEAM_SPECTATOR)))
 			{
@@ -482,16 +483,16 @@ void Player::render()
 				glPushMatrix();
 				glTranslatef(currentCF.position[0], currentCF.position[1], currentCF.position[2]);
 				glBindTexture(GL_TEXTURE_2D, tex_baboHalo);
-				glBegin(GL_QUADS);
-				glTexCoord2f(0,1);
-				glVertex3f(a[0], a[1], a[2]);
-				glTexCoord2f(0,0);
-				glVertex3f(b[0], b[1], b[2]);
-				glTexCoord2f(1,0);
-				glVertex3f(c[0], c[1], c[2]);
-				glTexCoord2f(1,1);
-				glVertex3f(d[0], d[1], d[2]);
-				glEnd();
+				draw::begin(draw::QUADS);
+				draw::texCoord(0, 1);
+				draw::vertex(a[0], a[1], a[2]);
+				draw::texCoord(0, 0);
+				draw::vertex(b[0], b[1], b[2]);
+				draw::texCoord(1, 0);
+				draw::vertex(c[0], c[1], c[2]);
+				draw::texCoord(1, 1);
+				draw::vertex(d[0], d[1], d[2]);
+				draw::end();
 				glPopMatrix();
 				if(minibot)
 				{
@@ -501,16 +502,16 @@ void Player::render()
 					d = d*0.5f;
 					glPushMatrix();
 					glTranslatef(minibot->currentCF.position[0], minibot->currentCF.position[1], minibot->currentCF.position[2]);
-					glBegin(GL_QUADS);
-					glTexCoord2f(0,1);
-					glVertex3f(a[0], a[1], a[2]);
-					glTexCoord2f(0,0);
-					glVertex3f(b[0], b[1], b[2]);
-					glTexCoord2f(1,0);
-					glVertex3f(c[0], c[1], c[2]);
-					glTexCoord2f(1,1);
-					glVertex3f(d[0], d[1], d[2]);
-					glEnd();
+					draw::begin(draw::QUADS);
+					draw::texCoord(0, 1);
+					draw::vertex(a[0], a[1], a[2]);
+					draw::texCoord(0, 0);
+					draw::vertex(b[0], b[1], b[2]);
+					draw::texCoord(1, 0);
+					draw::vertex(c[0], c[1], c[2]);
+					draw::texCoord(1, 1);
+					draw::vertex(d[0], d[1], d[2]);
+					draw::end();
 					glPopMatrix();
 				}
 			}

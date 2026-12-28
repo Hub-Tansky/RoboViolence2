@@ -19,7 +19,7 @@
 #ifndef BV2_GLHEADERS_H
 #define BV2_GLHEADERS_H
 
-// The only place that includes OpenGL headers. GL 2.1 (compatibility) entry points come from glad
+// The only place that includes OpenGL headers besides engine/render/src/draw.cpp. GL 2.1 (compatibility) entry points come from glad
 // (engine/zeven/third_party/glad); GLU stays on the system library until the renderer is replaced.
 #include "platform.h"
 

@@ -14,7 +14,7 @@
 
 namespace bv2
 {
-	// The code point a font byte bakes: its own, or when the font lacks it, the plain letter babo.tga draws for it (ROBO-265)
+	// The code point a font byte bakes: its own, or when the font lacks it, the plain letter of FONT_EXTRA (ROBO-265)
 	static int bakedCodepoint(const stbtt_fontinfo& info, int b)
 	{
 		const int cp = (int)fontByteCodepoint(b);
@@ -32,10 +32,10 @@ namespace bv2
 		stbtt_GetFontVMetrics(&info, &ascent, &descent, &gap);
 		if (ascent - descent <= 0)
 			return false;
-		// The whole ascent-to-descent span fills one line, as the babo.tga letters fill their 64-pixel rows
+		// The whole ascent-to-descent span fills one line
 		const float scaleY = (float)lineHeight / (float)(ascent - descent);
 		const int baseline = (int)std::lround((float)ascent * scaleY); // from the top of the line
-		// Narrow the letters, never widen them, so a-z average the babo.tga width and text keeps its length (D1)
+		// Narrow the letters, never widen them, so a-z average BV2_LOWERCASE_ADVANCE and text keeps its length (D1)
 		float lowerAdvance = 0;
 		for (int c = 'a'; c <= 'z'; ++c)
 		{
@@ -105,7 +105,7 @@ namespace bv2
 			const float advancePx = (float)advance * scaleX;
 			g.w = advancePx / (float)lineHeight;
 			// texture rectangle: the advance box, top of the line to the bottom; rows are stored bottom-up. Ink left of
-			// the pen (a negative left bearing, as in j) is baked but not drawn, as babo.tga glyphs have none
+			// the pen (a negative left bearing, as in j) is baked but not drawn
 			const int originX = cellX[b], top = cellY[b];
 			g.u1 = (float)originX / (float)atlas;
 			g.u2 = ((float)originX + advancePx) / (float)atlas;

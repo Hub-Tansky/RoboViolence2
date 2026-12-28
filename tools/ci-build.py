@@ -11,7 +11,7 @@ import subprocess
 import sys
 import time
 
-LOCKED = "being used by another process"
+LOCKED = ("being used by another process", "Access is denied.")  # the second is a guess at the same cause (ROBO-430)
 STATUS = re.compile(r"\[\d+/\d+\] (.*)")  # Ninja's line for a finished step; a failed step's FAILED line follows it
 WAIT = 5  # seconds for the other process to let go
 
@@ -37,7 +37,7 @@ def only_locked_links(lines):
         elif line.startswith("FAILED: "):
             failed.append([step.startswith("Linking "), False])
             step, in_failed = "", True
-        elif in_failed and LOCKED in line:
+        elif in_failed and any(message in line for message in LOCKED):
             failed[-1][1] = True
     return bool(failed) and all(link and locked for link, locked in failed)
 

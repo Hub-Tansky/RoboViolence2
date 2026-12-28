@@ -263,6 +263,41 @@ int main(int, char ** argv)
 	harness::sent().clear();
 	console->sendCommand("blueTeamScore -1");
 	CHECK(harness::sent().empty());
+	console->sendCommand("forceplayerspawn -1 5 5"); // ROBO-397
+	CHECK(harness::sent().empty());
+	// ROBO-427: the spawn message carries the player's own colours
+	game()->players[slotT]->blueDecal.set(1, 0, 0);
+	game()->players[slotT]->greenDecal.set(0, 1, 0);
+	game()->players[slotT]->redDecal.set(0, 0, 1);
+	console->sendCommand(CString("forceplayerspawn %i 5 5", slotT));
+	CHECK(sentOfType(NET_SVCL_PLAYER_SPAWN) == 1);
+	for (const harness::SentPacket& p : harness::sent())
+		if (p.typeID == NET_SVCL_PLAYER_SPAWN)
+		{
+			net_svcl_player_spawn sentSpawn;
+			memcpy(&sentSpawn, p.data.data(), sizeof(sentSpawn));
+			CHECK(memcmp(sentSpawn.blueDecal, "\xff\0\0", 3) == 0);
+			CHECK(memcmp(sentSpawn.greenDecal, "\0\xff\0", 3) == 0);
+			CHECK(memcmp(sentSpawn.redDecal, "\0\0\xff", 3) == 0);
+		}
+	size_t events = console->events().size();
+	console->sendCommand("playerinfo -1");
+	CHECK(console->events().size() == events + 1 && strstr(console->events().back().s, "not valid"));
+
+	// ROBO-397: for moveid and nukeid -1 is everyone, whatever lies before the player table
+	for (const char* team : {"1", "0"})
+	{
+		console->sendCommand(CString("moveid %s -1", team));
+		for (int i = 0; i < MAX_PLAYER; ++i)
+			CHECK(!game()->players[i] || game()->players[i]->teamID == atoi(team));
+	}
+	harness::sent().clear();
+	console->sendCommand("nukeid -1");
+	CHECK(sentOfType(NET_SVCL_EXPLOSION) > 0);
+	console->sendCommand("moveid 0 -2");
+	CHECK(strstr(console->events().back().s, "Bad player ID"));
+	console->sendCommand("nukeid -2");
+	CHECK(strstr(console->events().back().s, "Bad player ID"));
 
 	// ROBO-198: the admin score commands send flag state -3, then -2, so clients count the capture; the client
 	// dropped the -3 and the score never showed

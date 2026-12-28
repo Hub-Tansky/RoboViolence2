@@ -60,10 +60,7 @@ DLL_API void			 dktGetTextureData(unsigned int textureID, unsigned char * data);
 DLL_API CVector2i				 dktGetTextureSize(unsigned int textureID);
 DLL_API void			 dktInit();
 DLL_API void			 dktRenderToTexture(unsigned int textureID, int x, int y, int w, int h, unsigned int internalFormat);
-DLL_API void			 dktShutDown();
-DLL_API void			 dktUpdate();
-
-
+DLL_API void dktShutDown();
 
 // La class pour tenir une texture, son ID et son filename
 class CTexture
@@ -113,9 +110,6 @@ public:
 
 	// Le vector de nos textures initialisé
 	static std::vector<CTexture*> textures;
-
-	// La texture qu'on check pour le auto updating
-	static int checkingUpdate;
 
 public:
 	// Pour updater l'erreur

@@ -29,7 +29,7 @@ struct sqlite3;
 //
 //   content (read-only)  <dataRoot>/main/...   found by bv2PathsInit(); the process then chdir()s to dataRoot,
 //                                              so the code's "main/..." paths keep working
-//   package content      <packageRoot>/main/...  launch scripts, languages, bv2.example.cfg; see contentFile() (ADR 0016);
+//   package content      <packageRoot>/main/...  launch scripts, languages, roboviolence.defaults.cfg; see contentFile() (ADR 0016);
 //                                              the game's own maps, see mapFileForRead() (ADR 0054)
 //   user data (writable) <prefDir>/...         roboviolence.cfg, roboviolence.db, banlist, console.log, screenshots (fallback),
 //                                              saved maps (ROBO-281: was BaboViolent2/bv2/)
@@ -73,6 +73,9 @@ namespace bv2
 	// $XDG_DATA_HOME (~/.local/share). BV2_PREF_DIR overrides it (read-only installs, tests, servers).
 	const std::string & prefDir();
 
+	// path with a leading "~/" replaced by the home folder ($HOME, %USERPROFILE% on Windows); unchanged when that isn't set
+	std::string expandHome(const std::string& path);
+
 	// prefDir() + name, creating missing parent directories
 	std::string userFile(const std::string & name);
 
@@ -101,7 +104,7 @@ namespace bv2
 	std::string mapFileForWrite(const std::string & name);
 
 	// Loads the config layers, later ones overriding earlier ones:
-	//   1. main/bv2.example.cfg        defaults shipped with the game
+	//   1. main/roboviolence.defaults.cfg  defaults shipped with the game (or an old bv2.example.cfg, with a warning, ROBO-060)
 	//   2. prefDir()/roboviolence.cfg  the user's saved settings (created from the defaults on first run; copied from an
 	//                                  old bv2.cfg in the same folder, ROBO-281)
 	//   3. config/local/*.cfg and --config <file> (argv)   server and local overrides, never saved back
