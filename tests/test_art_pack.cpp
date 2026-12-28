@@ -128,22 +128,25 @@ int main(int argc, char** argv)
 		write(pref / "VERSION", "7\n");
 		const std::string b = build.generic_string() + "/", p = pref.generic_string();
 		bv2::PackStack s = bv2::assetPackStack(b, true, p, "7", "data/", "pkg/");
-		check(s.roots.size() == 3 && s.roots[0] == p && s.cwdPack == 1 && !s.buildArt, "no build packs: the player's art pack");
+		check(s.roots.size() == 3 && s.roots[0] == "data/" && s.roots[1] == p && s.cwdPack == 0 && !s.buildArt,
+			  "no build packs: the theme pack over the player's art pack");
+		s = bv2::assetPackStack(b, true, p, "7", "pkg/", "pkg/");
+		check(s.roots == std::vector<std::string>{p, "pkg/"} && s.cwdPack == 1, "no theme pack: the art pack over the base pack");
 		write(build / "robo_art" / "main" / "pack.tsv", "id\n");
 		write(build / "robo_art" / "VERSION", "6\n");
 		s = bv2::assetPackStack(b, true, p, "7", "data/", "pkg/");
-		check(s.roots[0] == p && !s.buildArt, "the build's art pack of another version is stacked");
+		check(s.roots[1] == p && !s.buildArt, "the build's art pack of another version is stacked");
 		write(build / "robo_art" / "VERSION", "7\n");
 		write(build / "url" / "main" / "pack.tsv", "id\n");
 		s = bv2::assetPackStack(b, true, p, "7", "data/", "pkg/");
 		check(s.roots.size() == 4 && s.roots[0] == (build / "url").generic_string() &&
-				  s.roots[1] == (build / "robo_art").generic_string() && s.roots[2] == "data/" && s.roots[3] == "pkg/" &&
-				  s.cwdPack == 2 && s.buildArt,
-			  "url over the build's art pack over the data root over the base pack");
+				  s.roots[1] == "data/" && s.roots[2] == (build / "robo_art").generic_string() && s.roots[3] == "pkg/" &&
+				  s.cwdPack == 1 && s.buildArt,
+			  "url over the theme pack over the build's art pack over the base pack");
 		s = bv2::assetPackStack(b, false, p, "7", "data/", "pkg/");
-		check(s.roots.size() == 3 && s.roots[0] == p && s.cwdPack == 1 && !s.buildArt, "--placeholders leaves the build's packs out");
+		check(s.roots.size() == 3 && s.roots[1] == p && s.cwdPack == 0 && !s.buildArt, "--placeholders leaves the build's packs out");
 		s = bv2::assetPackStack("", true, (dir / "none").generic_string(), "7", "data/", "pkg/");
-		check(s.roots.size() == 2 && s.cwdPack == 0, "no art pack at all: data root over base pack");
+		check(s.roots.size() == 2 && s.cwdPack == 0, "no art pack at all: theme pack over base pack");
 	}
 
 	// replaceDir rolls back: a failed move is reported and keeps the old install (was in test_data_download)

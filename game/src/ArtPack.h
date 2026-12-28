@@ -29,7 +29,8 @@ namespace bv2
 	// The asset pack stack (ADR 0069, ROBO-260, ROBO-261), top first, and the index of the data root (the working
 	// directory). buildPacks is buildPacksDir() ("" when none); it is used only when useBuildPacks (not under
 	// --placeholders): its url/ pack goes on top when it holds main/pack.tsv, and its robo_art/ replaces artDir when it
-	// holds version. Then the art pack (when installed), the data root and the base pack. buildArt says the build's art
+	// holds version. Then the theme pack (the data root, when it isn't the package, ROBO-280), the art pack (when
+	// installed) and the base pack. buildArt says the build's art
 	// pack is stacked, so nothing needs downloading.
 	struct PackStack
 	{

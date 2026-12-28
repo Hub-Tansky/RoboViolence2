@@ -20,6 +20,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import wave
 import zlib
 
 
@@ -97,6 +98,38 @@ def make(base, out):
     with open(os.path.join(out, "main", "pack.tsv"), "w", encoding="utf-8") as f:
         f.write("\n".join(rows) + "\n")
     return len(rows) - 2
+
+
+def make_theme(out):
+    """A theme pack (ROBO-280): a red skins/skin10 without its mask, a white HUD flag icon and a silent sounds/Music"""
+    main = os.path.join(out, "main")
+    png(os.path.join(main, "skin10.png"), SKIN_W, SKIN_H, PAINT_RED, False)
+    png(os.path.join(main, "flag.png"), 64, 64, [255, 255, 255, 255], True)
+    with wave.open(os.path.join(main, "music.wav"), "wb") as f:
+        f.setparams((1, 2, 44100, 0, "NONE", ""))
+        f.writeframes(bytes(88200))
+    rows = [("id", "file", "type", "format", "author", "tool", "licence", "source")]
+    rows += [(i, file, kind, "", "RV2 tests", "", "GPL-3.0-or-later", "generated fixture") for i, file, kind in (
+        ("skins/skin10", "skin10.png", "texture"), ("textures/BlueFlag", "flag.png", "texture"),
+        ("sounds/Music", "music.wav", "sound"))]
+    with open(os.path.join(main, "pack.tsv"), "w", encoding="utf-8") as f:
+        f.write("".join("\t".join(row) + "\n" for row in rows))
+    return out
+
+
+def theme_pref_files(base, scratch):
+    """Pref dir files (run_client) with the fixture art pack installed in assets/ and the theme pack as packs/theme"""
+    shutil.rmtree(scratch, ignore_errors=True)
+    make(base, os.path.join(scratch, "assets"))
+    make_theme(os.path.join(scratch, "packs", "theme"))
+    source = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "game", "src", "ArtPack.cpp")
+    pin = re.search(r'RV2_ART_PACK_VERSION "(.+)"', open(source, encoding="utf-8").read())[1]
+    files = {"assets/VERSION": pin.encode() + b"\n"}
+    for folder, _, names in os.walk(scratch):
+        for name in names:
+            path = os.path.join(folder, name)
+            files[os.path.relpath(path, scratch)] = open(path, "rb").read()
+    return files
 
 
 # Lines the client prints when an asset fails to load (engine/zeven/src/dkt.cpp, dks.cpp, dkf.cpp, game/src/AssetRegistry.cpp)
