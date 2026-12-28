@@ -308,7 +308,8 @@ if(TARGET zeven_client)
   target_link_libraries(test_text_fit PRIVATE zeven_client)
   bv2_target_defaults(test_text_fit)
   add_test(NAME text_fit COMMAND test_text_fit "${CMAKE_SOURCE_DIR}/content/languages/en.pot"
-    "${CMAKE_CURRENT_SOURCE_DIR}/data/Teko-SemiBold-subset.ttf" "${CMAKE_CURRENT_SOURCE_DIR}/data/Teko-Bold-subset.ttf")
+    "${CMAKE_CURRENT_SOURCE_DIR}/data/Teko-SemiBold-subset.ttf" "${CMAKE_CURRENT_SOURCE_DIR}/data/Teko-Bold-subset.ttf"
+    "${CMAKE_SOURCE_DIR}/content/fonts/Teko-Medium.ttf")
   # ROBO-319: boxed labels (en.pot `#. box:`, ROBO-318) fit their box in English and every shipped translation; the
   # pseudo-locale must overflow some, which shows the check measures
   add_executable(test_box_fit test_box_fit.cpp ${CMAKE_SOURCE_DIR}/game/src/Lang.cpp)

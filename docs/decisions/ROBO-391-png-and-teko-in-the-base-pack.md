@@ -15,5 +15,6 @@
 
 ## Consequences
 - Text looks the same before and after the art pack arrives, except for titles and body text, which then switch to the art pack's other weights and Barlow.
+- The generated textures change colour, because the file name with its extension seeds it.
 - Packages grow by 174 KB. A third-party pack with TGA textures no longer works.
 - Rejected: a generated TTF (a font writer to maintain, for a worse-looking font); DejaVu Sans (another look for the first screens).
