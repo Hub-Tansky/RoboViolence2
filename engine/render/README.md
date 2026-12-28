@@ -4,4 +4,4 @@ Takes geometry from the client and hands it to the graphics system: OpenGL 2.1 t
 
 - **API:** `include/draw.h`, namespace `robo::draw` (alias `draw`): `begin`, `color`, `normal`, `texCoord`, `vertex`, `end`; `sphere`, `sphereWire`. Every begin/end block is one batch.
 - **Depends on:** glad (its target is defined in `engine/zeven/CMakeLists.txt`). No other engine module, and no graphics header in `include/`.
-- **Used by:** `bv2`.
+- **Used by:** `bv2`, `zeven_client` (text).

@@ -33,6 +33,13 @@
 char *CDkt::lastErrorString = 0;
 std::vector<CTexture*> CDkt::textures;
 
+// Into the bound texture; the driver makes the smaller levels
+static void uploadWithMipmaps(int internalFormat, int width, int height, GLenum format, const unsigned char* pixels)
+{
+	glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, GL_TRUE);
+	glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, width, height, 0, format, GL_UNSIGNED_BYTE, pixels);
+}
+
 //
 // Pour blurer la texture
 //
@@ -83,9 +90,8 @@ void			 dktBlurTexture(unsigned int textureID, int nbPass)
 			if (texture->bpp == 1) level = GL_LUMINANCE;
 			if (texture->bpp == 3) level = GL_RGB;
 			if (texture->bpp == 4) level = GL_RGBA;
-			(void)level; // gluBuild2DMipmaps below always gets GL_RGB (kept as is)
-			gluBuild2DMipmaps(GL_TEXTURE_2D, texture->bpp, texture->size[0], texture->size[1],
-							  GL_RGB, GL_UNSIGNED_BYTE, imageData);
+			(void)level; // uploadWithMipmaps below always gets GL_RGB (kept as is)
+			uploadWithMipmaps(texture->bpp, texture->size[0], texture->size[1], GL_RGB, imageData);
 
 			// On efface le data temporaire
 			delete [] imageData;
@@ -225,8 +231,7 @@ static unsigned int createTextureFromImage(char* filename, int filter)
 		}
 
 		// On construit les mipmaps
-		gluBuild2DMipmaps(GL_TEXTURE_2D, bytesPerPixel, width, height,
-						  Level, GL_UNSIGNED_BYTE, imageData);
+		uploadWithMipmaps(bytesPerPixel, width, height, Level, imageData);
 
 		// On se cré notre nouvelle texture
 		CTexture *texture = new CTexture;
@@ -313,8 +318,7 @@ unsigned int	 dktCreateEmptyTexture(int w, int h, int bpp, int filter)
 	}
 
 	// On construit la texture et ses mipmap
-	gluBuild2DMipmaps(GL_TEXTURE_2D, bpp, w, h,
-					  level, GL_UNSIGNED_BYTE, buffer);
+	uploadWithMipmaps(bpp, w, h, level, buffer);
 
 	delete [] buffer;
 
@@ -387,8 +391,7 @@ void			 dktCreateTextureFromBuffer(unsigned int *textureID, unsigned char *buffe
 	texture->bpp = bpp;
 
 	// On construit la texture et ses mipmap
-	gluBuild2DMipmaps(GL_TEXTURE_2D, bpp, w, h,
-					  level, GL_UNSIGNED_BYTE, buffer);
+	uploadWithMipmaps(bpp, w, h, level, buffer);
 }
 
 
