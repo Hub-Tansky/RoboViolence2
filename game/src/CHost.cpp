@@ -307,16 +307,22 @@ CHost::CHost(CControl* in_parent, CControl* in_alignTo)
 	const int vx = ax + u(24), vw = (w - ax - u(48) - u(26)) / 2, c2 = vx + vw + u(26);
 	fld_ruleset = cycle(pnl_advanced, CVector2i(vx, ly + u(30)), vw, this);
 	spn_bots = spin(pnl_advanced, CVector2i(vx, ly + u(128)), vw, gameVar.sv_bots, 0, 32, this);
-	spn_timeToSpawn = spin(pnl_advanced, CVector2i(vx, ly + u(226)), vw, (int)gameVar.sv_timeToSpawn, 0, 60, this);
-	chk_forceRespawn = new CControl(pnl_advanced, CVector2i(vx, ly + u(308)), CVector2i(w - ax - u(48), u(27)), lang::tr("lang_host_respawnAutomaticallyWhenOffPress"), this, "CHECK");
+	spn_timeToSpawn = spin(pnl_advanced, CVector2i(c2, ly + u(128)), vw, (int)gameVar.sv_timeToSpawn, 0, 60, this);
+	chk_forceRespawn = new CControl(pnl_advanced, CVector2i(vx, ly + u(218)), CVector2i(w - ax - u(48), u(27)), lang::tr("lang_host_respawnAutomaticallyWhenOffPress"), this, "CHECK");
 	chk_forceRespawn->check = gameVar.sv_forceRespawn;
 	spn_port = spin(pnl_advanced, CVector2i(c2, ly + u(30)), vw, gameVar.sv_port, 1000, 65000, this);
-	chk_public = new CControl(pnl_advanced, CVector2i(c2, ly + u(112)), CVector2i(vw, u(27)), lang::tr("lang_host_listInGameBrowser"), this, "CHECK");
+	chk_public = new CControl(pnl_advanced, CVector2i(vx, ly + u(186)), CVector2i(vw, u(27)), lang::tr("lang_host_listInGameBrowser"), this, "CHECK");
 	chk_public->check = gameVar.sv_gamePublic;
-	chk_nukeBot = new CControl(pnl_advanced, CVector2i(c2, ly + u(230)), CVector2i(vw, u(27)), lang::tr("lang_weapon_nukeBot"), this, "CHECK");
-	chk_nukeBot->check = gameVar.sv_enableNuclear;
-	chk_miniBot = new CControl(pnl_advanced, CVector2i(c2, ly + u(268)), CVector2i(vw, u(27)), lang::tr("lang_weapon_miniBot"), this, "CHECK");
-	chk_miniBot->check = gameVar.sv_enableMinibot;
+	const auto secondary = [&](int x, int y, const char* name, bool on)
+	{
+		CControl* box = new CControl(pnl_advanced, CVector2i(x, ly + u(y)), CVector2i(vw, u(27)), lang::tr(name), this, "CHECK");
+		box->check = on;
+		return box;
+	};
+	chk_knives = secondary(vx, 286, "lang_weapon_popupKnives", gameVar.sv_enableKnives);
+	chk_shield = secondary(c2, 286, "lang_weapon_instantShield", gameVar.sv_enableShield);
+	chk_nukeBot = secondary(vx, 318, "lang_weapon_nukeBot", gameVar.sv_enableNuclear);
+	chk_miniBot = secondary(c2, 318, "lang_weapon_miniBot", gameVar.sv_enableMinibot);
 	// Team rules across both columns, in team modes only; spawn protection keeps its default (sv_spawnImmunityTime 2 s)
 	const int teamW = w - ax - u(48);
 	chk_ff = new CControl(pnl_advanced, CVector2i(vx, ly + u(388)), CVector2i(teamW, u(27)), lang::tr("lang_host_hitsCanDamageTeammates"), this, "CHECK");
@@ -399,8 +405,11 @@ void CHost::Click(CControl * control)
 		gameVar.sv_timeToSpawn = (float)spn_timeToSpawn->value;
 		gameVar.sv_bots = std::min(spn_bots->value, spn_maxPlayer->value); // bots fill up to the player slots
 		gameVar.sv_gamePublic = chk_public->check;
+		gameVar.sv_enableKnives = chk_knives->check;
+		gameVar.sv_enableShield = chk_shield->check;
 		gameVar.sv_enableNuclear = chk_nukeBot->check;
 		gameVar.sv_enableMinibot = chk_miniBot->check;
+		gameVar.sv_enableSecondary = chk_knives->check || chk_shield->check || chk_nukeBot->check || chk_miniBot->check;
 		gameVar.sv_friendlyFire = chk_ff->check;
 		gameVar.sv_reflectedDamage = chk_ffReflect->check;
 		gameVar.sv_autoBalance = chk_autoBalance->check;
@@ -450,9 +459,9 @@ void CHost::Paint(CControl* control)
 			block(ax, y + 167 * R, w - 454 * R, 570 * R, lang::tr("lang_host_advancedSettings"));
 			k::text(lang::tr("lang_host_ruleset"), vx, ly, 22 * R);
 			k::text(lang::tr("lang_host_fillSlotsWithBots"), vx, ly + 98 * R, 22 * R);
-			k::text(lang::tr("lang_host_respawnDelayS"), vx, ly + 196 * R, 22 * R);
+			k::text(lang::tr("lang_host_respawnDelayS"), c2, ly + 98 * R, 22 * R);
 			k::text(lang::tr("lang_host_serverPort"), c2, ly, 22 * R);
-			k::text(lang::tr("lang_match_secondaryAbility"), c2, ly + 196 * R, 22 * R);
+			k::text(lang::tr("lang_match_secondaryAbility"), vx, ly + 256 * R, 22 * R);
 			if (gameMode(gameVar.sv_gameType).hostsTeamRules())
 				k::text(lang::tr("lang_host_teamRules"), vx, ly + 356 * R, 22 * R);
 		}

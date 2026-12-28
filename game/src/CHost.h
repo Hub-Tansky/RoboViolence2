@@ -79,6 +79,8 @@ public:
 	CControl* spn_timeToSpawn;
 	CControl* chk_forceRespawn;
 	CControl* chk_public;
+	CControl* chk_knives;
+	CControl* chk_shield;
 	CControl* chk_nukeBot;
 	CControl* chk_miniBot;
 	CControl* spn_port;
