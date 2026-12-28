@@ -111,8 +111,6 @@ Map::Map(CString mapFilename, Game* _game, unsigned int font, bool editor, int s
 
 	if (!isServer)
 	{
-		qObj = gluNewQuadric();
-
 		// reloadTheme loads the look's textures
 		tex_grass = tex_dirt = tex_wall = 0;
 
@@ -666,13 +664,6 @@ Map::~Map()
 #endif
 	if (dko_mapLM) dkoDeleteModel(&dko_mapLM);
 
-#ifndef CONSOLE
-	if (!isServer)
-	{
-		gluDeleteQuadric(qObj);
-	}
-
-#endif
 	if (isValid)
 	{
 		ZEVEN_SAFE_DELETE_ARRAY(cells);

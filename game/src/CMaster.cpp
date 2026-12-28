@@ -318,19 +318,18 @@ void CMaster::ReceivePeersPacket()
 				memcpy( &lanGame , buf , sizeof(net_svcl_broadcast_game_info));
 				lanGame.key[sizeof(lanGame.key) - 1] = '\0';
 
-				if( !stricmp( lanGame.key , "3333113333" ) )
+#ifndef CONSOLE // a dedicated server has no lobby to list the game in
+				if (lobby && !stricmp(lanGame.key, "3333113333"))
 				{
-
 					SBrowsableGame* browsableGame = new SBrowsableGame();
 					//--- Add that BV2 to the GUIs
 					browsableGame->bv2Row = receivedRow(&lanGame.GameInfo);
 					browsableGame->ping = 0;
-			
-					#ifndef CONSOLE
-						//--- Push it into the lobby
-						if (lobby) lobby->pushGame(browsableGame);
-					#endif
+
+					//--- Push it into the lobby
+					lobby->pushGame(browsableGame);
 				}
+#endif
 
 				break;
 			}

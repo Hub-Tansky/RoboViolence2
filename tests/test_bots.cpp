@@ -268,6 +268,9 @@ namespace
 		w.pos[1] = aside;
 		CHECK(!bots::holdsForTeammate(w, 0, me, enemy, WEAPON_SMG));
 		CHECK(bots::holdsForTeammate(w, 0, me, enemy, WEAPON_GRENADE) && bots::holdsForTeammate(w, 0, me, enemy, WEAPON_COCKTAIL_MOLOTOV));
+		w.pos[1] = CVector3f(5, 5.4f, 0); // clear of the centre line, on a barrel's line
+		CHECK(!bots::holdsForTeammate(w, 0, me, enemy, WEAPON_SMG));
+		CHECK(bots::holdsForTeammate(w, 0, me, enemy, WEAPON_DUAL_MACHINE_GUN));
 		w.pos[1] = behind;
 		CHECK(!bots::holdsForTeammate(w, 0, me, enemy, WEAPON_SMG)); // behind the target: the bullet stops at it
 		CHECK(bots::holdsForTeammate(w, 0, me, enemy, WEAPON_PHOTON_RIFLE)); // the beam goes through

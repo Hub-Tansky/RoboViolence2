@@ -2,9 +2,9 @@
 """bv2dedicated keeps running when UDP packets on its game port don't hold what their type needs (ROBO-407, ROBO-410).
 
 Usage: test_server_udp.py <bv2dedicated> <scratch pref dir>
-Every packet comes from its own socket, so the server sees a new peer each time; they stay open to the end, so no port
-is used twice. A server-browser ping (game/src/CPing.cpp) before and after them has to be confirmed, and `quit` has to
-end the server with exit code 0.
+Each of these packets comes from its own socket, so the server sees a new peer each time; they stay open to the end, so
+no port is used twice. Then its memory must not grow with floods of LAN packets (ROBO-411). A server-browser ping
+(game/src/CPing.cpp) before and after them has to be confirmed, and `quit` has to end the server with exit code 0.
 """
 import os
 import socket
@@ -52,6 +52,37 @@ def ping():
     return False
 
 
+def memory(pid):
+    """Resident memory in bytes; None where there is no /proc, or in a sanitizer run, which keeps freed memory."""
+    if "ASAN_OPTIONS" in os.environ:
+        return None
+    try:
+        with open(f"/proc/{pid}/statm") as f:
+            return int(f.read().split()[1]) * os.sysconf("SC_PAGE_SIZE")
+    except OSError:
+        return None
+
+
+def flood_grows_memory(pid, datagram, warmup, count):
+    """Sends warmup, then count datagrams from four peers; an error text when memory grows by over 1 MB after the warmup."""
+    peers = [new_socket() for _ in range(4)]
+    for s in peers:
+        s.sendto(packet(USER, 1, 7), ("127.0.0.1", PORT))
+    before = None
+    for i in range(warmup + count):
+        if i == warmup:
+            before = memory(pid)
+        peers[i % 4].sendto(datagram, ("127.0.0.1", PORT))
+        if i % 20 == 19:
+            time.sleep(1 / 60)  # the server reads up to 29 datagrams per update
+    if not ping():
+        return "no answer to a ping after a flood"
+    after = memory(pid)
+    if before and after - before > 1024 * 1024:
+        return f"memory grew by {(after - before) // 1024} KB"
+    return None
+
+
 def main():
     exe, pref = sys.argv[1], sys.argv[2]
     os.makedirs(pref, exist_ok=True)
@@ -83,6 +114,11 @@ def main():
                 failure = "the server stopped"
             elif not ping():
                 failure = "no answer to a ping after the packets"
+            else:
+                key = b"3333113333"
+                game = packet(USER, 0, LAN_GAME, key.ljust(148, b"\0")) * 6
+                query = packet(USER, 0, LAN_QUERY, key.ljust(12, b"\0")) * 48
+                failure = flood_grows_memory(server.pid, game, 1000, 5000) or flood_grows_memory(server.pid, query, 7000, 3000)
         if server.poll() is None:
             server.stdin.write(b"quit\n")
             server.stdin.flush()
