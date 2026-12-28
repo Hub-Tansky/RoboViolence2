@@ -177,3 +177,4 @@ What we do, in one or two sentences.
 | [ROBO-017](ROBO-017-transport-seam-and-websocket.md) | The server's byte stream has a transport seam, with WebSocket beside TCP | Accepted |
 | [ROBO-137](ROBO-137-server-corrects-illegal-moves.md) | The server corrects illegal moves, for clients that say they understand it | Accepted |
 | [ROBO-257](ROBO-257-report-guard-files-changed-through-bash.md) | The Claude Code hook reports guard files changed through Bash | Accepted |
+| [ROBO-018](ROBO-018-render-module-then-sdl-gpu.md) | Draw through an independent `engine/render` module, then move it to SDL_GPU | Accepted |

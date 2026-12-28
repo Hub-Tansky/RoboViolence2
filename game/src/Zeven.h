@@ -69,6 +69,8 @@
 	#include "CVector.h"
 	#include "CMatrix.h"
 	#include "CString.h"
+
+#	include "draw.h"
 #endif
 
 

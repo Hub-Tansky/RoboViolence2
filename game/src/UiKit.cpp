@@ -88,12 +88,12 @@ namespace ui
 				return;
 			glDisable(GL_TEXTURE_2D);
 			colour(c, alpha);
-			glBegin(GL_QUADS);
-			glVertex2f(x, y);
-			glVertex2f(x, y + h);
-			glVertex2f(x + w, y + h);
-			glVertex2f(x + w, y);
-			glEnd();
+			draw::begin(draw::QUADS);
+			draw::vertex(x, y);
+			draw::vertex(x, y + h);
+			draw::vertex(x + w, y + h);
+			draw::vertex(x + w, y);
+			draw::end();
 		}
 
 		void border(float x, float y, float w, float h, const Colour& c)
@@ -259,16 +259,16 @@ namespace ui
 			glEnable(GL_TEXTURE_2D);
 			glBindTexture(GL_TEXTURE_2D, tex);
 			glColor4f(1, 1, 1, alpha);
-			glBegin(GL_QUADS);
-			glTexCoord2f(0, 1);
-			glVertex2f(x, y);
-			glTexCoord2f(0, 0);
-			glVertex2f(x, y + h);
-			glTexCoord2f(1, 0);
-			glVertex2f(x + w, y + h);
-			glTexCoord2f(1, 1);
-			glVertex2f(x + w, y);
-			glEnd();
+			draw::begin(draw::QUADS);
+			draw::texCoord(0, 1);
+			draw::vertex(x, y);
+			draw::texCoord(0, 0);
+			draw::vertex(x, y + h);
+			draw::texCoord(1, 0);
+			draw::vertex(x + w, y + h);
+			draw::texCoord(1, 1);
+			draw::vertex(x + w, y);
+			draw::end();
 		}
 
 		void imagePart(unsigned int tex, float x, float y, float w, float h, float u0, float v0, float u1, float v1)
@@ -278,16 +278,16 @@ namespace ui
 			glEnable(GL_TEXTURE_2D);
 			glBindTexture(GL_TEXTURE_2D, tex);
 			glColor4f(1, 1, 1, 1);
-			glBegin(GL_QUADS);
-			glTexCoord2f(u0, 1 - v0);
-			glVertex2f(x, y);
-			glTexCoord2f(u0, 1 - v1);
-			glVertex2f(x, y + h);
-			glTexCoord2f(u1, 1 - v1);
-			glVertex2f(x + w, y + h);
-			glTexCoord2f(u1, 1 - v0);
-			glVertex2f(x + w, y);
-			glEnd();
+			draw::begin(draw::QUADS);
+			draw::texCoord(u0, 1 - v0);
+			draw::vertex(x, y);
+			draw::texCoord(u0, 1 - v1);
+			draw::vertex(x, y + h);
+			draw::texCoord(u1, 1 - v1);
+			draw::vertex(x + w, y + h);
+			draw::texCoord(u1, 1 - v0);
+			draw::vertex(x + w, y);
+			draw::end();
 		}
 
 		void glyph(const char* name, float x, float y, float size, const Colour& c)
@@ -298,16 +298,16 @@ namespace ui
 			glEnable(GL_TEXTURE_2D);
 			glBindTexture(GL_TEXTURE_2D, tex);
 			colour(c);
-			glBegin(GL_QUADS);
-			glTexCoord2f(0, 1);
-			glVertex2f(x, y);
-			glTexCoord2f(0, 0);
-			glVertex2f(x, y + size);
-			glTexCoord2f(1, 0);
-			glVertex2f(x + size, y + size);
-			glTexCoord2f(1, 1);
-			glVertex2f(x + size, y);
-			glEnd();
+			draw::begin(draw::QUADS);
+			draw::texCoord(0, 1);
+			draw::vertex(x, y);
+			draw::texCoord(0, 0);
+			draw::vertex(x, y + size);
+			draw::texCoord(1, 0);
+			draw::vertex(x + size, y + size);
+			draw::texCoord(1, 1);
+			draw::vertex(x + size, y);
+			draw::end();
 		}
 
 		void tile(float x, float y, float size, bool amber)
@@ -325,20 +325,20 @@ namespace ui
 			glEnable(GL_TEXTURE_2D);
 			glBindTexture(GL_TEXTURE_2D, tex);
 			glColor4f(1, 1, 1, 1);
-			glBegin(GL_QUADS);
+			draw::begin(draw::QUADS);
 			for (int i = 0; i < 3; ++i)
 				for (int j = 0; j < 3; ++j)
 				{
-					glTexCoord2f(cut[i], 1 - cut[j]);
-					glVertex2f(x + at[i], y + at[j]);
-					glTexCoord2f(cut[i], 1 - cut[j + 1]);
-					glVertex2f(x + at[i], y + at[j + 1]);
-					glTexCoord2f(cut[i + 1], 1 - cut[j + 1]);
-					glVertex2f(x + at[i + 1], y + at[j + 1]);
-					glTexCoord2f(cut[i + 1], 1 - cut[j]);
-					glVertex2f(x + at[i + 1], y + at[j]);
+					draw::texCoord(cut[i], 1 - cut[j]);
+					draw::vertex(x + at[i], y + at[j]);
+					draw::texCoord(cut[i], 1 - cut[j + 1]);
+					draw::vertex(x + at[i], y + at[j + 1]);
+					draw::texCoord(cut[i + 1], 1 - cut[j + 1]);
+					draw::vertex(x + at[i + 1], y + at[j + 1]);
+					draw::texCoord(cut[i + 1], 1 - cut[j]);
+					draw::vertex(x + at[i + 1], y + at[j]);
 				}
-			glEnd();
+			draw::end();
 		}
 
 		void button(const char* label, float x, float y, float w, float h, Kind kind, State state, const char* icon)

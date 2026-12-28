@@ -13,22 +13,31 @@ namespace bv2
 {
 	namespace editor
 	{
-		const int MAX_WALL_HEIGHT = 5; // the tallest wall tool
-
-		// The first cell on the ray from `from` (above the map) through `to` (below it) whose wall reaches the ray, seen
-		// one wall unit at a time; else the floor cell the ray ends on, moved onto the map when it lies outside. V is any
-		// point with operator[] for x, y, z (CVector3f).
+		// The first cell on the ray from `from` (above the walls) through `to` (below the floor) whose wall the ray meets,
+		// walked cell by cell; else the floor cell the ray ends on, moved onto the map when it lies outside. V is any point
+		// with operator[] for x, y, z (CVector3f).
 		template <class V>
 		void pickDecorCell(const decor::Grid& g, const V& from, const V& to, int& x, int& y)
 		{
-			for (int z = MAX_WALL_HEIGHT; z >= 0; --z)
+			const float dx = to[0] - from[0], dy = to[1] - from[1], drop = from[2] - to[2];
+			const float floorT = from[2] / drop; // where the ray meets the floor
+			x = (int)std::floor(from[0]);
+			y = (int)std::floor(from[1]);
+			for (;;)
 			{
-				const float t = (from[2] - (float)z) / (from[2] - to[2]);
-				x = (int)std::floor(from[0] + (to[0] - from[0]) * t);
-				y = (int)std::floor(from[1] + (to[1] - from[1]) * t);
+				// where the ray leaves this cell; it falls, so that is its lowest point over the cell
+				const float tx = dx == 0 ? floorT : ((float)(dx > 0 ? x + 1 : x) - from[0]) / dx;
+				const float ty = dy == 0 ? floorT : ((float)(dy > 0 ? y + 1 : y) - from[1]) / dy;
+				const float t = std::min(tx, ty);
 				const int h = g.at(x, y);
-				if (z > 0 && h != decor::BORDER && h >= z)
+				if (h > 0 && h != decor::BORDER && from[2] - drop * std::min(t, floorT) <= (float)h)
 					return;
+				if (t >= floorT)
+					break;
+				if (tx <= ty)
+					x += dx > 0 ? 1 : -1;
+				else
+					y += dy > 0 ? 1 : -1;
 			}
 			x = std::max(0, std::min(x, g.w - 1));
 			y = std::max(0, std::min(y, g.h - 1));

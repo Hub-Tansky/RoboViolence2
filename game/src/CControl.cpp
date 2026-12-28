@@ -918,16 +918,16 @@ void CControl::renderLook()
 			glPushAttrib(GL_ENABLE_BIT);
 			glEnable(GL_TEXTURE_2D);
 			glBindTexture(GL_TEXTURE_2D, texture);
-			glBegin(GL_QUADS);
-			glTexCoord2f(0.0f, textureCorner[1]);
-			glVertex2i(pos[0], pos[1]);
-			glTexCoord2f(0.0f, 0.0f);
-			glVertex2i(pos[0], pos[1] + size[1]);
-			glTexCoord2f(textureCorner[0], 0.0f);
-			glVertex2i(pos[0] + size[0], pos[1] + size[1]);
-			glTexCoord2f(textureCorner[0], textureCorner[1]);
-			glVertex2i(pos[0] + size[0], pos[1]);
-			glEnd();
+			draw::begin(draw::QUADS);
+			draw::texCoord(0.0f, textureCorner[1]);
+			draw::vertex(pos[0], pos[1]);
+			draw::texCoord(0.0f, 0.0f);
+			draw::vertex(pos[0], pos[1] + size[1]);
+			draw::texCoord(textureCorner[0], 0.0f);
+			draw::vertex(pos[0] + size[0], pos[1] + size[1]);
+			draw::texCoord(textureCorner[0], textureCorner[1]);
+			draw::vertex(pos[0] + size[0], pos[1]);
+			draw::end();
 			glPopAttrib();
 		}
 		else
