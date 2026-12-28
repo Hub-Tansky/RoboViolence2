@@ -36,10 +36,10 @@ What we do, in one or two sentences.
 |---|---|---|
 | [0001](0001-ninja-generator-on-all-presets.md) | Use the Ninja generator on all presets, MSVC included | Accepted |
 | [0002](0002-compile-out-libcurl.md) | Compile out libcurl in Phase A | Accepted |
-| [0003](0003-keep-opengl-2.1-then-sdl-gpu.md) | Keep OpenGL 2.1 for Phase A; isolate the renderer, then move it to SDL_GPU | Accepted (target re-checked per 0062) |
+| [0003](0003-keep-opengl-2.1-then-sdl-gpu.md) | Keep OpenGL 2.1 for Phase A; isolate the renderer, then move it to SDL_GPU | Done (ROBO-441) |
 | [0004](0004-project-name-roboviolence2.md) | Name the project RoboViolence 2, an unofficial fork of BaboViolent 2 | Superseded by 0008 |
 | [0005](0005-runtime-main-data-root.md) | Keep the `main/` data root; the runtime dir assembles it | Accepted (amended by 0016) |
-| [0006](0006-sdl3-miniaudio-glad-platform-layer.md) | SDL3, miniaudio and glad behind the unchanged dk* APIs | Accepted (amended by ROBO-435) |
+| [0006](0006-sdl3-miniaudio-glad-platform-layer.md) | SDL3, miniaudio and glad behind the unchanged dk* APIs | Accepted (amended by ROBO-435, ROBO-441) |
 | [0007](0007-data-root-pref-dir-config-layers.md) | Data root, per-user pref dir and layered config | Accepted (amended by 0016, 0028, ROBO-281; layer 1 renamed by ROBO-060) |
 | [0008](0008-display-name-robo-violence-2.md) | Spell the display name "Robo Violence 2" | Accepted (identifier timing amended by 0009; Linux app ID by ROBO-378; in-game name by 0017; fork wording dropped by ROBO-346) |
 | [0009](0009-rename-internal-identifiers-continuously.md) | Rename internal identifiers continuously; interface names wait for §H | Accepted (refactor items only since 0058; prefix and timing amended by ROBO-278) |
@@ -172,7 +172,7 @@ What we do, in one or two sentences.
 | [ROBO-203](ROBO-203-repeated-handshake-only-after-a-map-download.md) | The server answers a repeated join handshake only after a map download | Accepted |
 | [ROBO-398](ROBO-398-screenshots-in-the-pictures-folder.md) | P and L screenshots are PNGs in the pictures folder, with the user folder as fallback | Accepted |
 | [ROBO-413](ROBO-413-narrower-hits-and-side-barrels.md) | Narrower hits per gun and dual machine gun side barrels keep the original balance | Accepted |
-| [ROBO-069](ROBO-069-windows-ci-draws-on-mesa-llvmpipe.md) | Windows CI draws on a pinned Mesa llvmpipe build | Accepted |
+| [ROBO-069](ROBO-069-windows-ci-draws-on-mesa-llvmpipe.md) | Windows CI draws on a pinned Mesa llvmpipe build | Superseded by ROBO-441 |
 | [ROBO-012](ROBO-012-headless-rules-player-commands-seeded-random.md) | Movement in the rules, player commands and one random generator per game | Accepted |
 | [ROBO-017](ROBO-017-transport-seam-and-websocket.md) | The server's byte stream has a transport seam, with WebSocket beside TCP | Accepted |
 | [ROBO-137](ROBO-137-server-corrects-illegal-moves.md) | The server corrects illegal moves, for clients that say they understand it | Accepted |
@@ -180,3 +180,4 @@ What we do, in one or two sentences.
 | [ROBO-018](ROBO-018-render-module-then-sdl-gpu.md) | Draw through an independent `engine/render` module, then move it to SDL_GPU | Accepted |
 | [ROBO-155](ROBO-155-installer-without-privacy-link-and-server-list-option.md) | The Windows installer has no privacy link and no server list option; an upgrade keeps an old opt-out | Accepted |
 | [ROBO-435](ROBO-435-driver-mipmaps-no-glu.md) | The driver makes the mipmaps, and nothing uses GLU | Accepted |
+| [ROBO-441](ROBO-441-fixed-function-interface-on-sdl-gpu.md) | The game keeps its fixed-function calls; `engine/render` implements them on SDL_GPU | Accepted |
