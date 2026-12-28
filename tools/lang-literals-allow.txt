@@ -648,7 +648,7 @@ game/src/Paths.cpp	empty
 game/src/Paths.cpp	empty tool
 game/src/Paths.cpp	id and file must stay inside the pack
 game/src/Paths.cpp	no column 
-game/src/Paths.cpp	no main/pack.tsv there
+game/src/Paths.cpp	no such pack, or its main/pack.tsv is missing
 game/src/Paths.cpp	pack.tsv has no header row
 game/src/Paths.cpp	pack.tsv line 
 game/src/Paths.cpp	the number of columns differs from the header
