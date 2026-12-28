@@ -346,6 +346,16 @@ namespace bv2
 	const std::string & packageRoot() { return g_packageRoot; }
 	const std::string & prefDir() { return g_prefDir; }
 
+	std::string expandHome(const std::string& path)
+	{
+#ifdef BV2_PLATFORM_WINDOWS
+		const std::string home = getEnv("USERPROFILE");
+#else
+		const std::string home = getEnv("HOME");
+#endif
+		return path.compare(0, 2, "~/") == 0 && !home.empty() ? home + path.substr(1) : path;
+	}
+
 	std::string userFile(const std::string & name)
 	{
 		fs::path p = fs::path(g_prefDir) / name;

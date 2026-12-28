@@ -24,10 +24,11 @@
 #include "AudioLevels.h"
 #include "netPacket.h"
 #ifndef CONSOLE
-#include "KeyManager.h"
-#include "Lang.h"
-#include <SDL3/SDL_locale.h>
-#include <SDL3/SDL_stdinc.h>
+#	include "Console.h"
+#	include "KeyManager.h"
+#	include "Lang.h"
+#	include <SDL3/SDL_locale.h>
+#	include <SDL3/SDL_stdinc.h>
 #endif
 #include "sqlite3.h"
 
@@ -1146,9 +1147,17 @@ bool GameVar::reloadLanguage()
 		file = lang::pickFile(dirs, osLocales());
 	}
 	else
-		file = bv2::contentFile(file); // a saved "main/languages/<ll>.po" is the package's, as in pickFile
+		file = bv2::contentFile(bv2::expandHome(file)); // a saved "main/languages/<ll>.po" is the package's, as in pickFile
 	lang::Catalog catalog;
 	languageLoaded = lang::load(dir, file, catalog);
+	if (!languageLoaded && languageFile != "") // ROBO-336: a bad path must not stop the game
+	{
+		languageWarning = "\x4> Can't load languageFile \"" + std::string(languageFile.s) + "\", using the system language";
+		languageFile = "";
+		catalog = lang::Catalog();
+		languageLoaded = lang::load(dir, lang::pickFile(dirs, osLocales()), catalog);
+	}
+	showLanguageWarning();
 	if (!languageLoaded) return false;
 	lang::use(catalog);
 	for (int i = 0; i < (int)langs.size(); ++i)
@@ -1169,6 +1178,14 @@ bool GameVar::reloadLanguage()
 	weapons[WEAPON_SHIELD]->weaponName = lang::tr("lang_weapon_instantShield");
 	weapons[WEAPON_MINIBOT]->weaponName = lang::tr("lang_weapon_miniBot");
 	return true;
+}
+
+void GameVar::showLanguageWarning()
+{
+	if (!console || languageWarning.empty())
+		return;
+	console->add(CString("%s", languageWarning.c_str()));
+	languageWarning.clear();
 }
 
 bool GameVar::isLanguageLoaded()
