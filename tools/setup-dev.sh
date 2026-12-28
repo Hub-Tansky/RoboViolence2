@@ -5,7 +5,8 @@ set -e
 cd "$(dirname "$0")/.."
 
 if [ "$1" = "--linux-runtime-packages" ]; then
-  # Ubuntu 24.04. The client loads OpenGL at run time; the servers don't. SDL3 loads the X11/Wayland and audio libraries at run time, and every Ubuntu desktop has them.
+  # Ubuntu 24.04. The client loads OpenGL at run time; the servers don't. SDL3 loads the
+  # X11/Wayland and audio libraries at run time, and every Ubuntu desktop has them.
   # CI's package-check installs exactly these and checks that docs/build/linux.md lists them.
   echo "libgl1"
   exit 0

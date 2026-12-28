@@ -28,7 +28,7 @@ Robo Violence 2: a free top-down multiplayer arena shooter (C++), built on the G
 ### Open items
 
 - **Master server:** `MasterClient` is reconstructed (the original class is missing from the source release); its timeout is an assumption. See [masterserver/README.md](masterserver/README.md).
-- **OpenGL:** the client still draws with fixed-function GL 2.1 (ADR ROBO-018). SDL loads the system library at run time; nothing links it, and the server needs none.
+- **OpenGL:** the client still draws with fixed-function GL 2.1 (ADR ROBO-018). SDL loads the system library at run time; nothing links it, and the server needs none (ADR ROBO-435).
 - **OGG** needs `stb_vorbis.c` (vcpkg `stb`, found in CI builds); `test_dks` opens an OGG as an effect and as music, but the placeholders have no music and playback was never heard. Without `stb_vorbis.c` (Linux `libstb-dev` lacks it) the OGG test is skipped. PNG textures and TTF fonts need `stb_image.h` and `stb_truetype.h` (required).
 - **Frame pacing:** the main loop never waits on its own; vsync (`cl_enableVSync`, default on) paces a visible focused window, `main.cpp` sleeps when the window is unfocused or hidden.
 - **HiDPI:** `dkwGetResolution()` is the pixel size; the UI math assumes nothing else. Untested on a Retina display.
