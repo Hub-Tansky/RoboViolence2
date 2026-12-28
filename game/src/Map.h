@@ -202,10 +202,6 @@ public:
 	int weather;
 	CWeather* m_weather;
 
-	// [NUV] Display Lists
-	bool listCreated[3];
-	unsigned int displayList[3];
-
 	// Spec Cam Controls
 	float zoom;
 
