@@ -91,7 +91,7 @@ Or the owner accepts it unchecked ([ADR ROBO-356](../../docs/decisions/ROBO-356-
 
 - `languageFile ""` (the default): the OS languages in preference order; for each, `<ll>_<CC>.po` then `<ll>.po`; English if none matches. An English locale (`en`, `en_*`) earlier in the list picks English (`en.pot`) and ends the search; a regional English PO needs `languageFile`.
 - Options > Video & audio > Language: "System default" (`languageFile ""`), then English (`main/languages/en.pot`) and each `.po` under its own `lang_options_languageName`; a click applies it at once (the menus are rebuilt).
-- `languageFile "main/languages/<file>.po"` in the config always wins. A saved `.lang` path (the old format) counts as `""` and is saved back empty (PNS-47). A leading `~/` is the home folder. A file that is missing or invalid also counts as `""` and is saved back empty, with a console warning (ROBO-336).
+- `languageFile "main/languages/<file>.po"` in the config wins when it loads. A saved `.lang` path (the old format) counts as `""` and is saved back empty (PNS-47). A leading `~/` is the home folder. A file that is missing or invalid also counts as `""` and is saved back empty, with a console warning (ROBO-336).
 - Every key or plural form missing from the chosen file shows in English.
 - The files are read from the package's `main/languages/`, then from the data root's; for the same name the package wins ([ADR 0016](../../docs/decisions/0016-player-data-lookup-and-package-content.md)).
 

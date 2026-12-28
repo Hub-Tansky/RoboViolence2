@@ -2,7 +2,8 @@
 # CTest passes bad-language.cfg.
 expect-console Can't load languageFile "~/no-such-language.po", using the system language
 expect-scene menu
-set languageFile "no-such-either.po"
-expect-console Can't load languageFile "no-such-either.po", using the system language
-getvar languageFile
-expect-console > languageFile 
+# A folder doesn't load either. The setting was emptied, so the same value is new again and warns again
+set languageFile "main"
+expect-console Can't load languageFile "main", using the system language
+set languageFile "main"
+expect-console Can't load languageFile "main", using the system language
