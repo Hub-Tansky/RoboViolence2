@@ -1243,7 +1243,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				{
 					add(CString("Error: team ID must be one of the following:\n    -1 for spectator, 0 for blue or 1 for red."), true);
 				}
-				else if ((playerID < -1) || (playerID >= MAX_PLAYER) || !scene->server->game->players[playerID])
+				else if ((playerID < -1) || (playerID >= MAX_PLAYER) || (playerID != -1 && !scene->server->game->players[playerID]))
 				{
 					add(CString("Error: Bad player ID (use playerlist command to obtain the correct ID)"), true);
 				}
@@ -1345,7 +1345,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			if(scene->server->game)
 			{
 				int playerID = tokenize.getFirstToken(' ').toInt();
-				if ((playerID < -1) || (playerID >= MAX_PLAYER) || !scene->server->game->players[playerID])
+				if ((playerID < -1) || (playerID >= MAX_PLAYER) || (playerID != -1 && !scene->server->game->players[playerID]))
 				{
 					add(CString("Error: Bad player ID (use playerlist command to obtain the correct ID)"), true);
 				}
@@ -1832,7 +1832,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 	commands["playerinfo"] = [&]
 	{
 		int playerId = tokenize.toInt();
-		if( playerId < MAX_PLAYER )
+		if (playerId >= 0 && playerId < MAX_PLAYER)
 		{
 			if( scene->server->game->players[playerId] )
 			{
@@ -1889,7 +1889,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 	{
 		CString strID = tokenize.getFirstToken(' ');
 		int playerid = strID.toInt();
-		if( playerid < MAX_PLAYER )
+		if (playerid >= 0 && playerid < MAX_PLAYER)
 		{
 			if( scene->server->game->players[playerid] )
 			{
