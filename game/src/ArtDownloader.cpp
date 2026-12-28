@@ -146,8 +146,8 @@ namespace bv2
 
 	void artDownloadStart(int argc, char** argv)
 	{
-		if (*ART_PACK_VERSION == 0 || g_buildArt || artPackInstalled(artPackDir(), ART_PACK_VERSION) ||
-			artDownloadOff(argc, (const char* const*)argv, prefDir()))
+		if (*ART_PACK_VERSION == 0 || !artDownloadWanted(argc, (const char* const*)argv, prefDir(),
+														 g_buildArt || artPackInstalled(artPackDir(), ART_PACK_VERSION)))
 			return;
 		g_archive = artArchivePath(artPackDir() + ".partial");
 		g_state = RUNNING;
