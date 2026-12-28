@@ -1,6 +1,6 @@
 # 0034: Player IPs stay on the server, personal data on disk expires, and a privacy policy says so
 
-- Status: Accepted
+- Status: Accepted (installer link and option dropped by [ROBO-155](ROBO-155-installer-without-privacy-link-and-server-list-option.md))
 - Date: 2026-10-23
 - Affects: `game/src/ServerRecv.cpp`, `game/src/Retention.*`, `game/src/Server.cpp`, `game/src/SceneNet.cpp`, `game/src/AdminApi.cpp`, `website/privacy.html`, `packaging/windows/roboviolence2.iss`, `packaging/make_deb.py`; owner request in the project thread "Player data the game collects" (2026-10-23)
 
