@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-28
-- Affects: ROBO-391, `content/base-pack.tsv`, `content/fonts/`, `tools/gen-placeholder-content.py`, `tools/check-pack.py`, `engine/zeven/src/{CFont,dkt,dkt_image}.cpp`; amends [0065](0065-asset-pack-manifest.md), [0067](0067-font-bytes-and-ttf-baking.md), [ROBO-275](ROBO-275-free-splash-in-content-textures.md) and [ROBO-278](ROBO-278-drop-bv2-asset-compatibility.md) decision 1
+- Affects: ROBO-391, `content/base-pack.tsv`, `content/fonts/`, `tools/gen-placeholder-content.py`, `tools/check-pack.py`, `engine/zeven/src/{CFont,dkt,dkt_image}.cpp`; amends [0065](0065-asset-pack-manifest.md), [0067](0067-font-bytes-and-ttf-baking.md), [ROBO-263](ROBO-263-noir-ui-kit.md), [ROBO-275](ROBO-275-free-splash-in-content-textures.md) and [ROBO-278](ROBO-278-drop-bv2-asset-compatibility.md) decision 1
 
 ## Context
 - Only the generated placeholders still used TGA and the 512 x 512 bitmap font. The art pack has PNG and TTF only.
@@ -10,7 +10,8 @@
 
 ## Decision
 - Placeholder textures are generated as PNG. `fonts/babo` in the base pack is Teko Medium (OFL-1.1), the file the art pack ships under the same id, tracked in `content/fonts/` with its licence. Ids are unchanged.
-- PNG is the only texture format and TTF the only font format: the TGA reader, the bitmap font and the unused `.fnt` reader are removed, with the `minimap.tga` lookups for 3D maps the game never had. `tools/check-pack.py` refuses a TGA.
+- PNG is the only texture format and TTF the only font format: the TGA reader, the bitmap font and the unused `.fnt` reader are removed, with the `minimap.tga` lookups for 3D maps the game never had. `tools/check-pack.py --base` refuses a TGA.
+- Asset file names keep matching their ids (`textures/BaboHalo.png`), which are fixed; only the font file takes its real name.
 - The generator writes only rows whose source is `generated placeholder`.
 
 ## Consequences
