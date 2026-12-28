@@ -153,7 +153,7 @@ int main(int argc, char ** argv)
 	{
 		writePack(named, text);
 		fs::current_path(pkg); // the package is found through the working directory
-		bv2::pathsInit(argv[0], "", "xmas");
+		bv2::pathsInit(argv[0], "7", "xmas"); // an art version: the client
 		return bv2::dataRoot() == root(named) && bv2::packRefusal().empty();
 	};
 	setEnv("BV2_DATA_DIR", content.string());
@@ -164,6 +164,8 @@ int main(int argc, char ** argv)
 								   PACK_HEADER + std::string("b\ta.png\tmovie\t\tme\t\tCC0-1.0\t\n"),
 								   PACK_HEADER + std::string("b\ta.png\ttexture\t\t\t\tCC0-1.0\t\n")})
 		check(!start(bad) && bv2::dataRoot() == root(pkg) && !bv2::packRefusal().empty(), ("refused pack: " + bad).c_str());
+	fs::current_path(pkg);
+	check(bv2::pathsInit(argv[0], "", "xmas") && bv2::dataRoot() == root(named), "a server keeps a pack with a bad row, for its maps");
 	check(fs::exists(base / "pref" / "data-dir.txt"), "the old data-dir.txt is left in place");
 	check(fs::exists(base / "pref" / "original" / "main" / "textures" / "x.tga"), "the old original/ folder is left in place");
 

@@ -308,7 +308,9 @@ namespace bv2
 			fs::path themeRoot = findPack((fs::path(g_prefDir) / "packs" / chosen).string());
 			if (themeRoot.empty())
 				themeRoot = findPack(chosen);
-			const std::string problem = themeRoot.empty() ? "no main/pack.tsv there" : packProblem(themeRoot);
+			// A server (no artVersion) may take a pack only for its maps: a bad row must not lose them
+			const std::string problem = themeRoot.empty() ? "no main/pack.tsv there" : artVersion.empty() ? ""
+																										  : packProblem(themeRoot);
 			if (problem.empty())
 				return setDataRoot(themeRoot.generic_string());
 			g_packRefusal = "theme pack " + chosen + " is refused, playing on the default art: " + problem;

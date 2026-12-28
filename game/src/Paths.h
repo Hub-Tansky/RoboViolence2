@@ -38,7 +38,7 @@ namespace bv2
 	// Finds packageRoot (the app bundle, <exe>/../share/bv2, next to the exe, the working directory, in that order;
 	// the first with a main/ folder wins) and dataRoot (the theme pack: pack, else BV2_DATA_DIR, as a name in
 	// prefDir()/packs/ or a folder, itself or its main/; else packageRoot; a pack whose main/pack.tsv is missing or
-	// fails the rules of tools/check-pack.py is refused, see packRefusal(), ADR ROBO-280), creates prefDir and changes
+	// (client only) fails the rules of tools/check-pack.py is refused, see packRefusal(), ADR ROBO-280), creates prefDir and changes
 	// into dataRoot. An old data-dir.txt (ADR 0042) is ignored with a log line. The first start after the move copies the old user folder (see
 	// migrateUserFolder); artVersion is the art pack this build pins ("" for servers: no art pack is copied).
 	// Returns false when no main/ folder exists anywhere (the game can still run servers without content).

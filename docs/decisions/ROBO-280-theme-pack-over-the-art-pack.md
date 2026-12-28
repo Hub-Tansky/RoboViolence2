@@ -11,8 +11,8 @@
 ## Decision
 - **Stack:** base pack < art pack < theme pack < a build's `url` pack. The theme pack is still the data root and the working directory.
 - **Choice:** `--pack <name or folder>` on the client, else `BV2_DATA_DIR`. The value is first a name in `packs/` in the user folder, then a folder.
-- **Check:** `pathsInit` applies the rules `tools/check-pack.py` applies without `--base` and stops at the first problem. The game then starts on the default art; the reason goes to stdout and the console. A rule changed in one place changes in the other.
-- The dedicated server has no `--pack`; it still takes `BV2_DATA_DIR`, for maps.
+- **Check:** on the client, `pathsInit` applies the rules `tools/check-pack.py` applies without `--base` and stops at the first problem (it doesn't check that the file is valid UTF-8). The game then starts on the default art; the reason goes to stdout and the console. A rule changed in one place changes in the other.
+- The dedicated server has no `--pack`; it still takes `BV2_DATA_DIR`, for maps, and only needs `main/pack.tsv` there, so a bad art row never costs a server its maps.
 
 ## Consequences
 - An id the theme lacks comes from the art pack. A skin without its `_mask` gets the art pack's mask for that skin.
