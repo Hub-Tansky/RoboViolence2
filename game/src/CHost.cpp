@@ -197,8 +197,6 @@ unsigned int loadMapPreview(CString mapFilename)
 
 namespace
 {
-	const char* const MODES[4] = {"lang_welcome_freeForAll", "lang_welcome_teamDeathmatch", "lang_welcome_captureTheFlag", "lang_browser_champion"};
-	const char* const SCORE_LABELS[4] = {"lang_host_playerScoreLimit", "lang_host_teamScoreLimit", "lang_host_captureLimit", "lang_host_playerScoreLimit"};
 	const char* const RULESETS[2] = {"lang_host_normal", "lang_host_pro"};
 
 	// A round 7 block: a plate with a heading and a rule (as in COption.cpp)
@@ -358,7 +356,9 @@ void CHost::Click(CControl * control)
 	const int step = menuManager.mousePos[0] < control->pos[0] + control->size[0] / 3 ? -1 : 1;
 	if (control == fld_mode)
 	{
-		gameVar.sv_gameType = (gameVar.sv_gameType + step + 3) % 3; // Champion is not offered (ROBO-263)
+		do
+			gameVar.sv_gameType = (gameVar.sv_gameType + step + gameModeCount()) % gameModeCount();
+		while (!gameMode(gameVar.sv_gameType).hosted());
 		showModeFields();
 	}
 	if (control == fld_ruleset)
@@ -439,7 +439,7 @@ void CHost::Paint(CControl* control)
 		block(x, y + 167 * R, 430 * R, 503 * R, lang::tr("lang_host_match"));
 		const float lx = x + 24 * R, ly = y + 245 * R;
 		k::text(lang::tr("lang_browser_mode"), lx, ly, 22 * R);
-		k::text(lang::tr(SCORE_LABELS[gameVar.sv_gameType]), lx, ly + 97 * R, 22 * R);
+		k::text(lang::tr(gameMode(gameVar.sv_gameType).scoreLabel()), lx, ly + 97 * R, 22 * R);
 		k::text(lang::tr("lang_host_timeLimitMin"), lx, ly + 192 * R, 22 * R);
 		const float sessionW = 406 * R, ax = x + 454 * R;
 		if (advanced)
@@ -490,7 +490,7 @@ void CHost::Paint(CControl* control)
 		}
 	const char* value = nullptr;
 	if (control == fld_mode)
-		value = lang::tr(MODES[gameVar.sv_gameType]);
+		value = lang::tr(gameMode(gameVar.sv_gameType).title);
 	if (control == fld_ruleset)
 		value = lang::tr(RULESETS[gameVar.sv_serverType]);
 	if (value)

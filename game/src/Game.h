@@ -37,7 +37,7 @@ class Client;
 #ifndef CONSOLE
 #define MAX_FLOOR_MARK 500
 #endif
-#define GAME_TYPE_COUNT 4
+#define GAME_TYPE_COUNT 4 // the per-mode sections of a map file, not the modes: gameModeCount()
 #define GAME_TYPE_DM 0
 #define GAME_TYPE_TDM 1
 #define GAME_TYPE_CTF 2

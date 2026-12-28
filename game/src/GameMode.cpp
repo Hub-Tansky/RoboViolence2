@@ -41,7 +41,7 @@ namespace
 	class Deathmatch : public GameMode
 	{
 	public:
-		Deathmatch() : GameMode("DM") {}
+		Deathmatch() : GameMode("DM", "lang_welcome_freeForAll", "lang_deathmatchD") {}
 
 		int result(const Game& game) const override
 		{
@@ -57,8 +57,9 @@ namespace
 	class TeamDeathmatch : public GameMode
 	{
 	public:
-		TeamDeathmatch() : GameMode("TDM") {}
+		TeamDeathmatch() : GameMode("TDM", "lang_welcome_teamDeathmatch", "lang_teamDeathmatchD") {}
 		bool teams() const override { return true; }
+		const char* scoreLabel() const override { return "lang_host_teamScoreLimit"; }
 
 		int result(const Game& game) const override
 		{
@@ -75,9 +76,10 @@ namespace
 	class CaptureTheFlag : public GameMode
 	{
 	public:
-		CaptureTheFlag() : GameMode("CTF") {}
+		CaptureTheFlag() : GameMode("CTF", "lang_welcome_captureTheFlag", "lang_captureTheFlagD") {}
 		bool teams() const override { return true; }
 		bool flags() const override { return true; }
+		const char* scoreLabel() const override { return "lang_host_captureLimit"; }
 
 		int teamScore(const Game& game, int team) const override { return team == PLAYER_TEAM_RED ? game.redWin : game.blueWin; }
 		int scoreLimit() const override { return gameVar.sv_winLimit; }
@@ -113,7 +115,8 @@ namespace
 	class Champion : public GameMode
 	{
 	public:
-		Champion() : GameMode("SND") {}
+		Champion() : GameMode("SND", "lang_browser_champion", "") {}
+		bool hosted() const override { return false; } // ROBO-263
 		bool roundClock() const override { return true; }
 		bool hostsTeamRules() const override { return true; }
 		int result(const Game& game) const override { return roundsResult(game); }
@@ -229,13 +232,27 @@ bool GameMode::mapValid(const Map& map) const
 	return !map.dm_spawns.empty();
 }
 
+namespace
+{
+	// In sv_gameType order
+	const std::vector<const GameMode*>& modeTable()
+	{
+		static const Deathmatch deathmatch;
+		static const TeamDeathmatch teamDeathmatch;
+		static const CaptureTheFlag captureTheFlag;
+		static const Champion champion;
+		static const std::vector<const GameMode*> modes = {&deathmatch, &teamDeathmatch, &captureTheFlag, &champion};
+		return modes;
+	}
+}
+
+int gameModeCount()
+{
+	return (int)modeTable().size();
+}
+
 const GameMode& gameMode(int gameType)
 {
-	static const Deathmatch deathmatch;
-	static const TeamDeathmatch teamDeathmatch;
-	static const CaptureTheFlag captureTheFlag;
-	static const Champion champion;
-	static const GameMode* const modes[GAME_TYPE_COUNT] = {&deathmatch, &teamDeathmatch, &captureTheFlag, &champion};
 	// A server's packet can hold any number. An unknown mode is a team mode: teammates aren't hit, no flags to draw
-	return *modes[gameType >= 0 && gameType < GAME_TYPE_COUNT ? gameType : GAME_TYPE_TDM];
+	return *modeTable()[gameType >= 0 && gameType < gameModeCount() ? gameType : GAME_TYPE_TDM];
 }

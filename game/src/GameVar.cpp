@@ -20,6 +20,7 @@
 #include "AssetRegistry.h"
 #include "Paths.h"
 #include "GameVar.h"
+#include "GameMode.h"
 #include "GameData.h"
 #include "AudioLevels.h"
 #include "netPacket.h"
@@ -108,16 +109,12 @@ GameVar::GameVar()
 	langs.push_back(SLangText("lang_changingMap", &lang_changingMap));
 
 	langs.push_back(SLangText("lang_deathmatchC", &lang_deathmatchC));
-	langs.push_back(SLangText("lang_deathmatchD", &lang_deathmatchD));
 	langs.push_back(SLangText("lang_teamDeathmatchC", &lang_teamDeathmatchC));
-	langs.push_back(SLangText("lang_teamDeathmatchD", &lang_teamDeathmatchD));
 	langs.push_back(SLangText("lang_captureTheFlagC", &lang_captureTheFlagC));
-	langs.push_back(SLangText("lang_captureTheFlagD", &lang_captureTheFlagD));
 	langs.push_back(SLangText("lang_counterBaboristC", &lang_counterBaboristC));
 	langs.push_back(SLangText("lang_counterBaboristD", &lang_counterBaboristD));
 #ifdef _PRO
 	langs.push_back(SLangText("lang_championC", &lang_championC));
-	langs.push_back(SLangText("lang_championD", &lang_championD));
 #endif
 
 	langs.push_back(SLangText("lang_connectingC", &lang_connectingC));
@@ -337,7 +334,7 @@ GameVar::GameVar()
 
 	sv_gameType = 1;
 	dksvarRegister(CString("sv_gameType [int : 0=Deathmatch, 1=Team Deathmatch, 2=Capture The Flag, 3=Champion]"),
-		&sv_gameType, 0, 3, LIMIT_MIN | LIMIT_MAX, true);
+				   &sv_gameType, 0, gameModeCount() - 1, LIMIT_MIN | LIMIT_MAX, true);
 
 	sv_subGameType = 0;
 	dksvarRegister(CString("sv_subGameType [int : 0=Normal, 1=Instagib, 2=RandomWeapon]"),
