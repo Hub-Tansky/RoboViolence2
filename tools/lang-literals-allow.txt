@@ -514,6 +514,8 @@ game/src/GameVar.cpp	zsv_adminApiPort [int : admin HTTP API port behind a TLS pr
 game/src/GameVar.cpp	zsv_adminApiProxy [string : host of the TLS proxy whose X-Forwarded-For names the client (default none)]
 game/src/GameVar.cpp	zsv_adminPass [string : \"\"
 game/src/GameVar.cpp	zsv_adminUser [string : \"\"
+game/src/GameVar.cpp	\", using the system language
+game/src/GameVar.cpp	\x4> Can't load languageFile \"
 game/src/KeyManager.cpp	ABNT C1
 game/src/KeyManager.cpp	ABNT C2
 game/src/KeyManager.cpp	Apps

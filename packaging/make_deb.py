@@ -62,6 +62,11 @@ Comment: The game's art pack is not in this package. On first start the game
  The names and logo are covered by
  /usr/share/doc/{PACKAGE}/licenses/TRADEMARKS.md.
 
+Files: */main/fonts/*
+Copyright: 2023 The Teko Project Authors
+License: OFL-1.1
+ SIL Open Font License 1.1. Full text in OFL.txt beside the font.
+
 License: LicenseRef-RV2-Art
  Robo Violence 2 Art Licence, version 1.0. Not a free software licence; it
  covers only the downloaded art pack, not the files in this package. Full text

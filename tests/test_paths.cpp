@@ -87,11 +87,18 @@ int main(int argc, char ** argv)
 	check(bv2::contentFile("main/LaunchScript/TDM.cfg") == "main/LaunchScript/TDM.cfg", "a script only the data has");
 	check(bv2::contentFile("main/languages/en.lang") == root(pkg) + "main/languages/en.lang", "saved languageFile resolves to the package");
 
+	setEnv("USERPROFILE", home.string()); // Windows
+	check(bv2::expandHome("~/x.po") == home.string() + "/x.po", "a leading ~/ is the home folder");
+	check(bv2::expandHome("a~/x.po") == "a~/x.po", "~ elsewhere stays");
+
 	// config/local beside the package still applies when the data root is the player's
 	Sink sink;
 	dksvarInit(&sink);
 	int local = 1;
 	dksvarRegister(CString("test_local [int : (default 1)]"), &local, 0, 100, 0, true);
+	int shipped = 1;
+	dksvarRegister(CString("test_shipped [int : (default 1)]"), &shipped, 0, 100, 0, true);
+	std::ofstream(pkg / "main" / "bv2.example.cfg") << "test_shipped 5\n\n";
 	// ADR 0028: the built-in master wins over an old bv2.cfg that saved cl_masterServers "", and is never saved
 	CString masters("master.example.invalid:10207");
 	dksvarRegister(CString("cl_masterServers [string : (default master.example.invalid:10207)]"), &masters, true);
@@ -101,6 +108,7 @@ int main(int argc, char ** argv)
 	const char * args[1] = { argv[0] };
 	bv2::loadConfigLayers(1, args);
 	check(local == 5, "config/local beside the package");
+	check(shipped == 5, "the shipped defaults load under their old name bv2.example.cfg (ROBO-060)");
 	check(masters == CString("master.example.invalid:10207"), "bv2.cfg cannot pin the master list");
 	dksvarSaveConfig((char *)bv2::configFile().c_str());
 	{
@@ -127,6 +135,10 @@ int main(int argc, char ** argv)
 		check(saved.find("boss") == std::string::npos, "BV2_ADMIN_USER is not saved");
 	}
 	setEnv("BV2_ADMIN_USER", "");
+	std::ofstream(pkg / "main" / "roboviolence.defaults.cfg") << "test_shipped 6\n\n";
+	fs::remove(bv2::configFile());
+	bv2::loadConfigLayers(1, args);
+	check(shipped == 6, "roboviolence.defaults.cfg wins over the old name");
 	check(bv2::parseHostPorts("none,127.0.0.1:10207").size() == 1, "a none entry beside a master is skipped");
 	std::vector<bv2::HostPort> hp = bv2::parseHostPorts("master.roboviolence.com:10207, other.invalid");
 	check(hp.size() == 2 && hp[0].host == "master.roboviolence.com" && hp[0].port == 10207 && hp[1].port == 11112,

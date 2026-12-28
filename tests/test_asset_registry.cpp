@@ -61,7 +61,7 @@ static void packStacking(const std::string& scratch)
 	bv2::setAssetPacks({bare, base});
 	same(bv2::assetPath("models/Rocket"), base + "main/models/Rocket.DKO", "a folder without pack.tsv holds nothing");
 	same(bv2::assetPath("sounds/Siren"), base + "main/sounds/Siren.WAV", "the base placeholder shows through");
-	same(bv2::assetPath("fonts/babo"), "main/fonts/babo.tga", "no pack holds the file: the old missing path");
+	same(bv2::assetPath("fonts/babo"), "main/fonts/Teko-Medium.ttf", "no pack holds the file: the old missing path");
 	check(!bv2::assetKnown("models/Extra"), "an id only in an unstacked pack is known");
 
 	bv2::setAssetPacks({mod, base});
@@ -88,7 +88,7 @@ int main(int argc, char** argv)
 {
 	check(bv2::assetCount() >= 200, "the compiled-in manifest has fewer than 200 ids");
 	check(std::strcmp(bv2::assetPath("models/Rocket"), "main/models/Rocket.DKO") == 0, "models/Rocket");
-	check(std::strcmp(bv2::assetPath("fonts/babo"), "main/fonts/babo.tga") == 0, "fonts/babo");
+	check(std::strcmp(bv2::assetPath("fonts/babo"), "main/fonts/Teko-Medium.ttf") == 0, "fonts/babo");
 	check(std::strcmp(bv2::assetPath(CString("sounds/%s", "Siren")), "main/sounds/Siren.WAV") == 0,
 		  "sounds/Siren keeps the file's own case");
 	check(bv2::assetKnown("sounds/Menu"), "a row with source missing is still an id");

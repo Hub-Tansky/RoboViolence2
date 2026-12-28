@@ -703,6 +703,7 @@ int main(int argc, char* argv[])
 	console->init();
 	if (!bv2::packRefusal().empty())
 		console->add(CString("%s", bv2::packRefusal().c_str())); // a windowed client has no stdout to read
+	gameVar.showLanguageWarning();
 
 	// Create the status manager
 	status = new CStatus();

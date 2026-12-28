@@ -32,9 +32,6 @@
 //
 char *CDkt::lastErrorString = 0;
 std::vector<CTexture*> CDkt::textures;
-int CDkt::checkingUpdate = 0;
-
-
 
 //
 // Pour blurer la texture
@@ -150,91 +147,8 @@ void			 dktChangeFilter(int filter)
 	}
 }
 
-
-
 //
-// Pour simplement reloader un TGA
-//
-void reloadTGA(CTexture * texture)
-{
-	// Les variables utilisé pour tenir l'information loadé du Targa
-	unsigned char TGAcompare[12];
-	unsigned char header[6];
-	unsigned int bytesPerPixel;
-	unsigned int imageSize;
-	unsigned char temp;
-	unsigned char *imageData;
-	unsigned int bpp;
-	unsigned int width;
-	unsigned int height;
-
-	// On ouvre le fichier targa
-	FILE *file = fopen(texture->filename.s, "rb");
-
-	// Si ça marche pas, oups, on returne 0 comme texture.
-	if (file == NULL) 
-	{
-		// on écris l'erreur dans le log
-		CDkt::updateLastError(CString("ERROR > Can not read file : \"%s\"", texture->filename.s).s);
-		return;
-	}
-
-	// On li le header du fichier (12 premiers byte)
-	bv2ReadBytes(file, TGAcompare, sizeof(TGAcompare));
-
-	// On li la suite du header
-	bv2ReadBytes(file, header, sizeof(header));
-
-	// On prend le width et le height du header
-	width  = header[1] * 256 + header[0];
-	height = header[3] * 256 + header[2];
-	texture->size.set(width, height);
-
-	// On prend le bbp (24bit ou 32bit)
-	bpp	= header[4];
-
-	// On le divise par 8 pour avoir 3 ou 4 bytes (RGB ou RGBA)
-	bytesPerPixel	= bpp/8;
-	texture->bpp = bytesPerPixel;
-
-	// On calcul la grandeur de l'image en byte
-	imageSize		= width * height * bytesPerPixel;
-
-	// On alou alors autant de bytes qu'il faut pour tenir l'image
-	imageData = new unsigned char [imageSize];
-
-	// On li maintenant le gros bloc de données
-	bv2ReadBytes(file, imageData, imageSize);
-
-	// On défini si c'est RGB ou RGBA
-	GLint Level = (bytesPerPixel == 3) ? GL_RGB : GL_RGBA;
-
-	// Ici c'est con, mais faut switcher le rouge avec le bleu
-	for(unsigned int i=0; i<imageSize; i+=bytesPerPixel){
-
-		temp=imageData[i];
-		imageData[i] = imageData[i + 2];
-		imageData[i + 2] = temp;
-	}
-
-	// On ferme maintenant le fichier
-	fclose (file);
-
-	// On bind cette texture au context
-	glBindTexture(GL_TEXTURE_2D, texture->oglID);
-
-	// On construit les mipmaps
-	gluBuild2DMipmaps(GL_TEXTURE_2D, bytesPerPixel, width, height,
-					  Level, GL_UNSIGNED_BYTE, imageData);
-
-	// On delete notre Data qu'on n'a pus besoin
-	delete [] imageData;
-}
-
-
-
-//
-// Loader une image (TGA ou PNG, ROBO-233): décodée par dkt_image, puis montée comme avant
+// Loader une image PNG (ROBO-233): décodée par dkt_image, puis montée comme avant
 //
 static unsigned int createTextureFromImage(char* filename, int filter)
 {
@@ -485,14 +399,14 @@ void			 dktCreateTextureFromBuffer(unsigned int *textureID, unsigned char *buffe
 unsigned int	 dktCreateTextureFromFile(char *mFilename, int filter)
 {
 	const size_t n = strlen(mFilename);
-	if (n >= 3 && (strnicmp(&(mFilename[n - 3]), "TGA", 3) == 0 || strnicmp(&(mFilename[n - 3]), "PNG", 3) == 0))
+	if (n >= 3 && strnicmp(&(mFilename[n - 3]), "PNG", 3) == 0)
 	{
 		return createTextureFromImage(mFilename, filter);
 	}
 	else
 	{
-		// Doit être un TGA ou un PNG
-		CDkt::updateLastError("DKT : The image is not a TGA or PNG");
+		// Doit être un PNG
+		CDkt::updateLastError("DKT : The image is not a PNG");
 		return 0;
 	}
 }
@@ -642,33 +556,4 @@ void			 dktShutDown()
 	}
 	CDkt::textures.clear();
 	CDkt::updateLastError(0);
-}
-
-
-
-//
-// Pour updater, ça check si une texture a été modifié à l'extérieur du programme pis ça la replace si cest le cas
-//
-void			 dktUpdate()
-{
-/*	if (CDkt::checkingUpdate >= (int)CDkt::textures.size()) CDkt::checkingUpdate = 0;
-
-	if (CDkt::textures.size() > 0)
-	{
-		CTexture *texture = CDkt::textures.at(CDkt::checkingUpdate);
-
-		struct stat attrib;
-		stat(texture->filename.s, &attrib);
-		INT4 tmpModifDate = INT4(attrib.st_mtime);
-
-		// Ça fonctionne juste avec les .tga notre affaire
-		if (texture->filename.checkExtension("tga"))
-		{
-			reloadTGA(texture);
-		}
-
-		texture->modifDate = tmpModifDate;
-	}
-
-	CDkt::checkingUpdate++;*/
 }
