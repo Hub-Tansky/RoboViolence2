@@ -18,10 +18,10 @@ apt installs the libraries it needs. Start **Robo Violence 2** from the applicat
 
 ### The .tar.gz (any distribution)
 
-1. Install the runtime libraries: the client and `bv2dedicated` link GL and GLU; `bv2master` needs nothing extra. On Ubuntu 24.04:
+1. Install the runtime libraries: the client loads OpenGL; `bv2dedicated` and `bv2master` need nothing extra. On Ubuntu 24.04:
 
    ```bash
-   sudo apt install libgl1 libglu1-mesa
+   sudo apt install libgl1
    ```
 
    The client also needs the X11 or Wayland and audio libraries that every desktop install has. CI installs exactly these packages (from `tools/setup-dev.sh --linux-runtime-packages`) in a clean `ubuntu:24.04` and starts the server and master from the package (`package-check` job).
@@ -90,7 +90,7 @@ When vcpkg can't download its ports (for example a proxy that blocks the gnu.org
 1. Packages:
 
    ```bash
-   sudo apt-get install build-essential cmake ninja-build python3 git libsodium-dev libsqlite3-dev libstb-dev libgl-dev libglu1-mesa-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libxfixes-dev libxtst-dev libgl1-mesa-dri xauth xvfb
+   sudo apt-get install build-essential cmake ninja-build python3 git libsodium-dev libsqlite3-dev libstb-dev libgl-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libxfixes-dev libxtst-dev libgl1-mesa-dri xauth xvfb
    ```
 
 2. SDL3 at the tag that matches the vcpkg baseline, into a prefix (here `/opt/rv2deps`):
@@ -147,7 +147,6 @@ SDL3 picks Wayland or X11 automatically; force one with `SDL_VIDEODRIVER=x11` or
 
 | Symptom | Fix |
 |---|---|
-| `error while loading shared libraries: libGLU.so.1` | Install the runtime packages above |
 | vcpkg port fails to build (autoconf, libtool) | Install the full `--linux-packages` line |
 | No window under Wayland | Try `SDL_VIDEODRIVER=x11` |
 | Placeholder graphics | The art pack is not installed yet: it downloads on start unless `--no-art-download` turned it off (delete `art-download-off` in the user folder) or the download failed (it retries on the next start) |

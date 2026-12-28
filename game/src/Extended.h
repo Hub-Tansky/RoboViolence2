@@ -28,9 +28,6 @@ public:
 	Button * btn_greenDecal[6];
 	Button * btn_blueDecal[6];
 
-	// Pour dessiner notre sphere
-	GLUquadricObj* qObj;
-
 	//--- Animer la sphere
 	float animSphere;
 

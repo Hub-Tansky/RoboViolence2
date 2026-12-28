@@ -147,9 +147,6 @@ public:
 
 	// La destination de la camera
 	CVector3f camDest;
-	// Pour dessiner notre sphere
-	GLUquadricObj* qObj;
-
 	CVector4f fogColor;
 	float fogDensity;
 	float fogStart;

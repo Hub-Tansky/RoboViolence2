@@ -7,13 +7,6 @@ target_include_directories(glad PUBLIC third_party/glad/include)
 target_link_libraries(glad PUBLIC ${CMAKE_DL_LIBS})
 bv2_target_defaults(glad)
 
-# GLU stays on the system library for now (gluPerspective, gluBuild2DMipmaps, quadrics); GL itself comes from glad.
-add_library(bv2_glu INTERFACE)
-target_link_libraries(bv2_glu INTERFACE OpenGL::GL)
-if(TARGET OpenGL::GLU)
-  target_link_libraries(bv2_glu INTERFACE OpenGL::GLU)
-endif()
-
 # Shared by every executable.
 add_library(zeven_core STATIC
   src/dkc.cpp
@@ -66,7 +59,7 @@ if(BV2_BUILD_CLIENT)
     src/dks.cpp
   )
   target_include_directories(zeven_client PUBLIC include PRIVATE src "${BV2_MINIAUDIO_INCLUDE_DIR}")
-  target_link_libraries(zeven_client PUBLIC zeven_core bv2_glu SDL3::SDL3 ${CMAKE_DL_LIBS})
+  target_link_libraries(zeven_client PUBLIC zeven_core render SDL3::SDL3 ${CMAKE_DL_LIBS})
   # SYSTEM: the stb_image and stb_truetype implementations compile in dkt_image.cpp and dkf_ttf.cpp; their warnings
   # are not ours.
   target_include_directories(zeven_client SYSTEM PRIVATE "${BV2_STB_IMAGE_DIR}")

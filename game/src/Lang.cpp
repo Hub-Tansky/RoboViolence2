@@ -15,7 +15,7 @@ namespace lang
 {
 	namespace
 	{
-		// Colour tags for the font's colour bytes 1-9 (CFont display lists); {reset} is white, the default text colour
+		// Colour tags for the font's colour bytes 1-9 (CFont); {reset} is white, the default text colour
 		const char* const TAGS[9] = {"blue", "green", "cyan", "red", "pink", "orange", "grey", "reset", "yellow"};
 
 		int tagByte(const std::string& name)
