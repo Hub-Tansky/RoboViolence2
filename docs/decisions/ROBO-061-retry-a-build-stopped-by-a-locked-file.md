@@ -1,6 +1,6 @@
 # ROBO-061: CI repeats a build once when only link steps on locked files failed
 
-- Status: Accepted (ROBO-430 adds the message `Access is denied.`)
+- Status: Accepted (ROBO-430 adds the message `Access is denied.`; the same cause is assumed, not confirmed)
 - Date: 2026-12-25
 - Affects: `tools/ci-build.py`, `.github/workflows/build.yml`; ROBO-061
 
