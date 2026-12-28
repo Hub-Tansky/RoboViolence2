@@ -221,8 +221,9 @@ void Player::update(float delay)
 				// Un ajustement obligatoire (sa hauteur)
 				minibot->currentCF.position[2] = .15f;
 			}
-			minibot->m_seekingTime -= delay;
-			if(minibot->m_seekingTime <= 0 && minibot->owner->meleeWeapon && minibot->owner->meleeWeapon->weaponID == WEAPON_MINIBOT)
+			if (minibot) // Think can kill the owner (reflected damage), and the minibot with it
+				minibot->m_seekingTime -= delay;
+			if (minibot && minibot->m_seekingTime <= 0 && minibot->owner->meleeWeapon && minibot->owner->meleeWeapon->weaponID == WEAPON_MINIBOT)
 			{
 #ifndef CONSOLE
 				dksPlay3DSound(dksCreateSoundFromFile(bv2::assetPath("sounds/BaboCreve3"), false), -1, 5, minibot->currentCF.position, 64);

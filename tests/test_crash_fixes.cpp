@@ -283,6 +283,42 @@ static void consoleCommands()
 	CHECK(printed(from, "Unknown variable"));
 }
 
+// ROBO-389: a Mini Bot hits its owner's teammate and the reflected damage kills the owner, which deletes the Mini Bot
+// inside its own Think
+static void minibotKillsItsOwner()
+{
+	Game* game = scene->server->game;
+	std::vector<Player*> players; // the earlier cases filled the server
+	for (int i = 0; i < MAX_PLAYER && players.size() < 3; ++i)
+		if (game->players[i])
+		{
+			game->players[i]->teamID = PLAYER_TEAM_BLUE;
+			CHECK(game->spawnPlayer(i));
+			players.push_back(game->players[i]);
+		}
+	Player *enemy = players[0], *mate = players[1], *owner = players[2]; // enemy first: the last player on the line is hit
+	const bool reflected = gameVar.sv_reflectedDamage;
+	gameVar.sv_reflectedDamage = true;
+	enemy->teamID = PLAYER_TEAM_RED;
+	owner->life = .01f;
+	owner->immuneTime = mate->immuneTime = 0;
+	for (int angle = 0; angle < 360 && !owner->minibot; angle += 10) // a way in front of the owner without a wall
+	{
+		CVector3f at = owner->currentCF.position, dir = rotateAboutAxis(CVector3f(1, 0, 0), (float)angle, CVector3f(0, 0, 1));
+		CVector3f end = at + dir * 3.5f, normal;
+		if (game->map->rayTest(at, end, normal))
+			continue;
+		owner->currentCF.mousePosOnMap = at + dir;
+		mate->currentCF.position = at + dir * 1.5f;
+		enemy->currentCF.position = at + dir * 3;
+		owner->SpawnMiniBotSV();
+	}
+	CHECK(owner->minibot);
+	owner->update(.001f);
+	CHECK(owner->status == PLAYER_STATUS_DEAD && !owner->minibot);
+	gameVar.sv_reflectedDamage = reflected;
+}
+
 int main(int, char ** argv)
 {
 	if (!harness::start(argv[0])) return 1;
@@ -296,6 +332,7 @@ int main(int, char ** argv)
 	r8();
 	r12();
 	r15();
+	minibotKillsItsOwner();
 	r18(bv2::userFile("").c_str());
 	r29(bv2::userFile("").c_str());
 	consoleCommands();
