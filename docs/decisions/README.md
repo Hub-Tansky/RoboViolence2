@@ -180,4 +180,5 @@ What we do, in one or two sentences.
 | [ROBO-018](ROBO-018-render-module-then-sdl-gpu.md) | Draw through an independent `engine/render` module, then move it to SDL_GPU | Accepted |
 | [ROBO-155](ROBO-155-installer-without-privacy-link-and-server-list-option.md) | The Windows installer has no privacy link and no server list option; an upgrade keeps an old opt-out | Accepted |
 | [ROBO-435](ROBO-435-driver-mipmaps-no-glu.md) | The driver makes the mipmaps, and nothing uses GLU | Accepted |
+| [ROBO-411](ROBO-411-udp-peer-limits.md) | The UDP layer limits peers and waiting packets | Accepted |
 | [ROBO-426](ROBO-426-the-proxy-names-browser-players.md) | The TLS proxy names each browser player's address; nobody else reaches the WebSocket port | Accepted |

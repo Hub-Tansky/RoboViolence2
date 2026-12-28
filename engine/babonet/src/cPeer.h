@@ -60,6 +60,7 @@ public:
 	int				nbAcks;					//garde le nombre de ack a envoyer
 	static const int MAX_ACKS = 100;
 	UINT4 AcksToSend[MAX_ACKS]; //array des acks a envoyer
+	static const int MAX_RECEIVED = 128; // packets held for bb_peerReceive, besides the next one it waits for
 
 	UINT4	LastPacketID;			//garde le dernier ID de packet
 	UINT4	PendingID;				//le ID du prochain packet attendu
