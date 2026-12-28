@@ -895,8 +895,8 @@ namespace
 		{
 			float uv[2];
 			atlasUV(cell, rot, corner[k][0], corner[k][1], uv);
-			glTexCoord2f(uv[0], uv[1]);
-			glVertex3f(p[k][0], p[k][1], p[k][2]);
+			draw::texCoord(uv[0], uv[1]);
+			draw::vertex(p[k][0], p[k][1], p[k][2]);
 		}
 	}
 }
@@ -921,11 +921,11 @@ void Map::renderGlows()
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_ONE, GL_ONE); // light on black: black adds nothing
 
-	glBegin(GL_QUADS);
+	draw::begin(draw::QUADS);
 	for (const Glow& G : lights.glows)
 	{
 		const float k = L.glowStrength * flicker(G, lightTime);
-		glColor3f(G.colour.r * k, G.colour.g * k, G.colour.b * k);
+		draw::color(G.colour.r * k, G.colour.g * k, G.colour.b * k);
 		if (G.place == ON_FLOOR)
 		{
 			const float s = 1.3f, x0 = G.x + 0.5f - s / 2, y0 = G.y + 0.5f - s / 2, zz = 0.01f;
@@ -950,12 +950,12 @@ void Map::renderGlows()
 			glowQuad(G.cell, 0, p);
 			// and its spill on the floor cell in front, the art's bottom toward the wall
 			const int fx = G.x + DIR_X[G.face], fy = G.y + DIR_Y[G.face];
-			glColor3f(G.colour.r * k * 0.5f, G.colour.g * k * 0.5f, G.colour.b * k * 0.5f);
+			draw::color(G.colour.r * k * 0.5f, G.colour.g * k * 0.5f, G.colour.b * k * 0.5f);
 			const float q[4][3] = {{(float)fx, (float)fy, 0.01f}, {fx + 1.0f, (float)fy, 0.01f}, {fx + 1.0f, fy + 1.0f, 0.01f}, {(float)fx, fy + 1.0f, 0.01f}};
 			glowQuad(GC_SPILL, (G.face + 2) & 3, q);
 		}
 	}
-	glEnd();
+	draw::end();
 	glPopAttrib();
 }
 
@@ -993,7 +993,7 @@ void Map::renderProps()
 	{
 		// props::RUN_INSET covers no smaller level (ROBO-399); loose props use them all (1000 is OpenGL's default)
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, runs ? bv2::props::RUN_MAX_LEVEL : 1000);
-		glBegin(GL_QUADS);
+		draw::begin(draw::QUADS);
 		for (const bv2::props::Prop& P : props)
 		{
 			if ((P.cell < bv2::props::PC_LOOSE_FIRST) != runs)
@@ -1009,11 +1009,11 @@ void Map::renderProps()
 				if (P.mirror)
 					u = 1 - u;
 				bv2::decor::rotateUV(u, v, (4 - P.rot) & 3);
-				glTexCoord2fv(uv);
-				glVertex3f(x0 + u * s, y0 + v * s, z);
+				draw::texCoord(uv[0], uv[1]);
+				draw::vertex(x0 + u * s, y0 + v * s, z);
 			}
 		}
-		glEnd();
+		draw::end();
 	}
 	glPopAttrib();
 }
@@ -1033,7 +1033,7 @@ void Map::renderPropSmoke()
 	glDepthMask(GL_FALSE); // tested against the walls, writes nothing
 	glColor4f(1, 1, 1, 1);
 	static const float corner[4][2] = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
-	glBegin(GL_QUADS);
+	draw::begin(draw::QUADS);
 	for (const bv2::props::Prop& P : props)
 	{
 		if (!bv2::props::smokes(mapLook(), P))
@@ -1045,11 +1045,11 @@ void Map::renderPropSmoke()
 		{
 			float uv[2];
 			bv2::props::smokeUV(frame, corner[k][0], corner[k][1], uv);
-			glTexCoord2fv(uv);
-			glVertex3f(x0 + corner[k][0] * s, y0 + corner[k][1] * s, z);
+			draw::texCoord(uv[0], uv[1]);
+			draw::vertex(x0 + corner[k][0] * s, y0 + corner[k][1] * s, z);
 		}
 	}
-	glEnd();
+	draw::end();
 	glPopAttrib();
 }
 
@@ -1127,8 +1127,8 @@ namespace
 			const float uv[4][2] = {{cu, cv}, {cu + 0.25f * t, cv}, {cu + 0.25f * t, cv + 0.5f}, {cu, cv + 0.5f}};
 			for (int k = 0; k < 4; ++k)
 			{
-				glTexCoord2fv(uv[k]);
-				glVertex3fv(p[k]);
+				draw::texCoord(uv[k][0], uv[k][1]);
+				draw::vertex(p[k]);
 			}
 		}
 	}
@@ -1206,13 +1206,13 @@ void Map::renderSprays()
 			sprayPoint(S, u0 + MARK_SIZE, za + MARK_SIZE, LIFT, p[2]);
 			sprayPoint(S, u0, za + MARK_SIZE, LIFT, p[3]);
 			const float uv[4][2] = {{cu, cv}, {cu + 0.25f, cv}, {cu + 0.25f, cv + 0.25f}, {cu, cv + 0.25f}};
-			glBegin(GL_QUADS);
+			draw::begin(draw::QUADS);
 			for (int k = 0; k < 4; ++k)
 			{
-				glTexCoord2fv(uv[k]);
-				glVertex3fv(p[k]);
+				draw::texCoord(uv[k][0], uv[k][1]);
+				draw::vertex(p[k]);
 			}
-			glEnd();
+			draw::end();
 			continue;
 		}
 		if (S.line < 0 || S.line >= (int)lines.size() || !sprayFont())
@@ -1230,13 +1230,13 @@ void Map::renderSprays()
 		if (tex_sprayPaint)
 		{
 			glBindTexture(GL_TEXTURE_2D, tex_sprayPaint);
-			glBegin(GL_QUADS);
-			glColor4f(rgb[0], rgb[1], rgb[2], 0.55f);
+			draw::begin(draw::QUADS);
+			draw::color(rgb[0], rgb[1], rgb[2], 0.55f);
 			sprayBand(S, S.overspray, S.start, S.start + S.length, zBottom - 0.12f, zTop + 0.12f, LIFT);
-			glColor4f(rgb[0], rgb[1], rgb[2], 0.8f);
+			draw::color(rgb[0], rgb[1], rgb[2], 0.8f);
 			const float dripH = 0.45f;
 			sprayBand(S, S.drips, textU0, textU1, zBottom + 0.3f * dripH - dripH, zBottom + 0.3f * dripH, LIFT);
-			glEnd();
+			draw::end();
 		}
 
 		// the letters: wear multiplied in on unit 1 (texture coordinates from wall position, eye-linear so the pattern
@@ -1415,12 +1415,12 @@ void Map::renderGround()
 		{
 			for (int i = 0; i < size[0]; ++i)
 			{
-				glBegin(GL_LINE_LOOP);
-				glVertex2i(i, j + 1);
-				glVertex2i(i, j);
-				glVertex2i(i + 1, j);
-				glVertex2i(i + 1, j + 1);
-				glEnd();
+				draw::begin(draw::LINE_LOOP);
+				draw::vertex(i, j + 1);
+				draw::vertex(i, j);
+				draw::vertex(i + 1, j);
+				draw::vertex(i + 1, j + 1);
+				draw::end();
 			}
 		}
 		// A line from the DM spawn farthest from the blue spawns to each blue spawn (red lines), and the same for red
@@ -1430,18 +1430,18 @@ void Map::renderGround()
 		for (int i = 0; fromBlue >= 0 && i < (int)blue_spawns.size(); i++)
 		{
 			glColor3f(1.0, 0.0, 0.0);
-			glBegin(GL_LINES);
-			glVertex2f(dm_spawns[fromBlue][0], dm_spawns[fromBlue][1]);
-			glVertex2f(blue_spawns[i][0], blue_spawns[i][1]);
-			glEnd();
+			draw::begin(draw::LINES);
+			draw::vertex(dm_spawns[fromBlue][0], dm_spawns[fromBlue][1]);
+			draw::vertex(blue_spawns[i][0], blue_spawns[i][1]);
+			draw::end();
 		}
 		for (int i = 0; fromRed >= 0 && i < (int)red_spawns.size(); i++)
 		{
 			glColor3f(0.0, 0.0, 1.0);
-			glBegin(GL_LINES);
-			glVertex2f(dm_spawns[fromRed][0], dm_spawns[fromRed][1]);
-			glVertex2f(red_spawns[i][0], red_spawns[i][1]);
-			glEnd();
+			draw::begin(draw::LINES);
+			draw::vertex(dm_spawns[fromRed][0], dm_spawns[fromRed][1]);
+			draw::vertex(red_spawns[i][0], red_spawns[i][1]);
+			draw::end();
 		}
 	}
 
@@ -1457,12 +1457,12 @@ void Map::renderGround()
 		for (CPathNode* p = aStar->GetNodes(); p; p = p->next)
 		{
 			glColor3f(1, 1, 0);
-			glBegin(GL_LINE_LOOP);
-			glVertex2f(p->m_centerX - (float)p->m_sizeX * .45f, p->m_centerY + (float)p->m_sizeY * .45f);
-			glVertex2f(p->m_centerX - (float)p->m_sizeX * .45f, p->m_centerY - (float)p->m_sizeY * .45f);
-			glVertex2f(p->m_centerX + (float)p->m_sizeX * .45f, p->m_centerY - (float)p->m_sizeY * .45f);
-			glVertex2f(p->m_centerX + (float)p->m_sizeX * .45f, p->m_centerY + (float)p->m_sizeY * .45f);
-			glEnd();
+			draw::begin(draw::LINE_LOOP);
+			draw::vertex(p->m_centerX - (float)p->m_sizeX * .45f, p->m_centerY + (float)p->m_sizeY * .45f);
+			draw::vertex(p->m_centerX - (float)p->m_sizeX * .45f, p->m_centerY - (float)p->m_sizeY * .45f);
+			draw::vertex(p->m_centerX + (float)p->m_sizeX * .45f, p->m_centerY - (float)p->m_sizeY * .45f);
+			draw::vertex(p->m_centerX + (float)p->m_sizeX * .45f, p->m_centerY + (float)p->m_sizeY * .45f);
+			draw::end();
 		}
 		glPopAttrib();
 	}
@@ -1487,12 +1487,12 @@ void Map::renderWalls()
 
 	// Tout est fini, on peut maintenant renderer le plancher dans le zbuffer
 	glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
-	glBegin(GL_QUADS);
-	glVertex2i(0, size[1] + 1);
-	glVertex2i(0, 0);
-	glVertex2i(size[0] + 1, 0);
-	glVertex2i(size[0] + 1, size[1] + 1);
-	glEnd();
+	draw::begin(draw::QUADS);
+	draw::vertex(0, size[1] + 1);
+	draw::vertex(0, 0);
+	draw::vertex(size[0] + 1, 0);
+	draw::vertex(size[0] + 1, size[1] + 1);
+	draw::end();
 	glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
 
 	// glows last: the floor is in the depth buffer now, so players and walls in front hide them
@@ -1838,12 +1838,6 @@ void Map::renderFlag(int i)
 			glColor3f(0,0,1);
 		else
 			glColor3f(1,0,0);*/
-	/*		glDisable(GL_LIGHTING);
-		glDisable(GL_TEXTURE_2D);
-		glBegin(GL_LINES);
-			glVertex3f(0,0,0);
-			glVertex3f(flagBendOffset[i][0], flagBendOffset[i][1], 1.0f);
-		glEnd();*/
 	glRotatef(flagAngle[i], 0, 0, 1);
 	glScalef(.005f, .005f, .005f);
 	dkoRender(dko_flag[i], flagAnim);

@@ -29,7 +29,6 @@ CVector3f CDkp::gravity = CVector3f(0,0,-9.8f);
 float CDkp::delay = 0;
 float CDkp::modelView[16] = {0};
 CVector3f CDkp::camPos;
-//unsigned int CDkp::dpSprite = 0;
 float* CDkp::vertexArray = 0;
 float* CDkp::normalArray = 0;
 float* CDkp::texCoordArray = 0;
@@ -283,35 +282,6 @@ void			dkpInit()
 
 	CDkp::texCoordArray[10] = 0;
 	CDkp::texCoordArray[11] = 1;
-
-/*	CDkp::dpSprite = glGenLists(1);
-	glNewList(CDkp::dpSprite, GL_COMPILE);
-		glBegin(GL_TRIANGLE_FAN);
-			glTexCoord2f(.5f, .5f);
-			glNormal3f(0,0,1);
-			glVertex3f(0,0,0);
-
-			glTexCoord2f(0, 1);
-			glNormal3f(-1,1,0);
-			glVertex3f(-1,1,0);
-
-			glTexCoord2f(0, 0);
-			glNormal3f(-1,-1,0);
-			glVertex3f(-1,-1,0);
-
-			glTexCoord2f(1, 0);
-			glNormal3f(1,-1,0);
-			glVertex3f(1,-1,0);
-
-			glTexCoord2f(1, 1);
-			glNormal3f(1,1,0);
-			glVertex3f(1,1,0);
-
-			glTexCoord2f(0, 1);
-			glNormal3f(-1,1,0);
-			glVertex3f(-1,1,0);
-		glEnd();
-	glEndList();*/
 }
 
 
@@ -432,9 +402,6 @@ void			dkpShutDown()
 		if (particle) delete particle;
 	}
 	CDkp::particles.clear();
-
-	// On efface la display list
-//	glDeleteLists(CDkp::dpSprite, 1);
 
 	if (CDkp::vertexArray) { delete [] CDkp::vertexArray; }
 	CDkp::vertexArray = 0;
