@@ -124,7 +124,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${BV2_RUNTIME_DIR}")
 foreach(cfg DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
   set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_${cfg} "${BV2_RUNTIME_DIR}")
 endforeach()
-# <runtime>/main is the game's data root: content/ entries are linked in, bv2.example.cfg is copied from config/, and placeholder assets are generated next to them (nothing is ever written into content/).
+# <runtime>/main is the game's data root: content/ entries are linked in, roboviolence.defaults.cfg is copied from config/, and placeholder assets are generated next to them (nothing is ever written into content/).
 set(BV2_DATA_DIR "${BV2_RUNTIME_DIR}/main")
 file(MAKE_DIRECTORY "${BV2_DATA_DIR}")
 function(bv2_link_dir src dst)
@@ -160,7 +160,7 @@ foreach(texture ${bv2_own_textures})
   configure_file("${texture}" "${BV2_DATA_DIR}/textures/${texture_file}" COPYONLY)
 endforeach()
 # Defaults only: the game keeps the user's settings in its pref directory (ADR 0007).
-configure_file("${CMAKE_SOURCE_DIR}/config/bv2.example.cfg" "${BV2_DATA_DIR}/bv2.example.cfg" COPYONLY)
+configure_file("${CMAKE_SOURCE_DIR}/config/roboviolence.defaults.cfg" "${BV2_DATA_DIR}/roboviolence.defaults.cfg" COPYONLY)
 
 option(BV2_PLACEHOLDER_CONTENT "Generate placeholder textures, sounds and models (the originals are not in the repo)" ON)
 if(BV2_PLACEHOLDER_CONTENT)
@@ -225,7 +225,7 @@ if(BV2_BUILD_TESTS)
 endif()
 
 # Install layout (FHS; the game looks for <prefix>/share/bv2/main next to <prefix>/bin): the binaries and the data root
-# as the build's runtime/main holds it (content/ entries, bv2.example.cfg, generated placeholders). On macOS the bundle
+# as the build's runtime/main holds it (content/ entries, roboviolence.defaults.cfg, generated placeholders). On macOS the bundle
 # holds the content in Contents/Resources instead. The Linux .deb is this install (packaging/make_deb.py, ADR 0031):
 # the default component and icons, without the master (component master).
 include(GNUInstallDirs)
