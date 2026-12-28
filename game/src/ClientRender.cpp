@@ -113,16 +113,16 @@ void Client::render(float & alphaScope)
 					glColor4f(1,1,1,game->thisPlayer->screenHit*3);
 					glEnable(GL_TEXTURE_2D);
 					glBindTexture(GL_TEXTURE_2D, tex_screenHit);
-					glBegin(GL_QUADS);
-						glTexCoord2i(0,1);
-						glVertex2f(gridL, 0);
-						glTexCoord2i(0,0);
-						glVertex2f(gridL, 600);
-						glTexCoord2i(1,0);
-						glVertex2f(gridR, 600);
-						glTexCoord2i(1,1);
-						glVertex2f(gridR, 0);
-						glEnd();
+					draw::begin(draw::QUADS);
+					draw::texCoord(0, 1);
+					draw::vertex(gridL, 0);
+					draw::texCoord(0, 0);
+					draw::vertex(gridL, 600);
+					draw::texCoord(1, 0);
+					draw::vertex(gridR, 600);
+					draw::texCoord(1, 1);
+					draw::vertex(gridR, 0);
+					draw::end();
 				}
 
 
@@ -139,28 +139,28 @@ void Client::render(float & alphaScope)
 					float height = 40;
 					float scaledHeight = height / 1000.0f;
 					glDisable(GL_TEXTURE_2D);
-					glBegin(GL_QUADS);
-						glColor4f(0.7f, 0.7f, 0.7f, 0.4f);
-						glVertex2f(left, bottom-height);
-						glVertex2f(left, bottom);
-						glVertex2f(left+PING_LOG_SIZE, bottom);
-						glVertex2f(left+PING_LOG_SIZE, bottom-height);
-					glEnd();
+					draw::begin(draw::QUADS);
+					draw::color(0.7f, 0.7f, 0.7f, 0.4f);
+					draw::vertex(left, bottom - height);
+					draw::vertex(left, bottom);
+					draw::vertex(left + PING_LOG_SIZE, bottom);
+					draw::vertex(left + PING_LOG_SIZE, bottom - height);
+					draw::end();
 
 					glLineWidth(1.0f);
-					glBegin(GL_LINES);
+					draw::begin(draw::LINES);
 
-					glColor4f(1.0f, 0.0f, 0.0f, 0.6f);
-					glVertex3f(left-1, bottom, 0.0f);
-					glVertex3f(left-1, bottom-height, 0.0f);
+					draw::color(1.0f, 0.0f, 0.0f, 0.6f);
+					draw::vertex(left - 1, bottom, 0.0f);
+					draw::vertex(left - 1, bottom - height, 0.0f);
 
-					glColor4f(1.0f, 1.0f, 0.0f, 0.6f);
-					glVertex3f(left-1, bottom, 0.0f);
-					glVertex3f(left-1, bottom-200*scaledHeight, 0.0f);
+					draw::color(1.0f, 1.0f, 0.0f, 0.6f);
+					draw::vertex(left - 1, bottom, 0.0f);
+					draw::vertex(left - 1, bottom - 200 * scaledHeight, 0.0f);
 
-					glColor4f(0.0f, 1.0f, 0.0f, 0.6f);
-					glVertex3f(left-1, bottom, 0.0f);
-					glVertex3f(left-1, bottom-100*scaledHeight, 0.0f);
+					draw::color(0.0f, 1.0f, 0.0f, 0.6f);
+					draw::vertex(left - 1, bottom, 0.0f);
+					draw::vertex(left - 1, bottom - 100 * scaledHeight, 0.0f);
 
 					int j = game->thisPlayer->pingLogID;//, k = 0;
 					int ping;
@@ -172,24 +172,17 @@ void Client::render(float & alphaScope)
 						if (ping > 1000 || ping < 0)
 							ping = 1000;
 						if (ping <= 100)
-							glColor4f(0.0f, 1.0f, 0.0f, 0.5f);
+							draw::color(0.0f, 1.0f, 0.0f, 0.5f);
 						else if (ping <= 200)
-							glColor4f(1.0f, 1.0f, 0.0f, 0.5f);
+							draw::color(1.0f, 1.0f, 0.0f, 0.5f);
 						else
-							glColor4f(1.0f, 0.0f, 0.0f, 0.5f);
-						glVertex3f(left+i, bottom, 0.0f);
-						glVertex3f(left+i, bottom-1-ping*scaledHeight, 0.0f);
+							draw::color(1.0f, 0.0f, 0.0f, 0.5f);
+						draw::vertex(left + i, bottom, 0.0f);
+						draw::vertex(left + i, bottom - 1 - ping * scaledHeight, 0.0f);
 					}
-					glEnd();
-					/*glColor4f(0.0f, 0.0f, 0.0f, 0.8f);
-					glBegin(GL_LINES);
-						glVertex3f(left, bottom-game->thisPlayer->avgPing*(height/1000.0f), 0.0f);
-						glVertex3f(left+PING_LOG_SIZE, bottom-game->thisPlayer->avgPing*(height/1000.0f), 0.0f);
-					glEnd();
-					glColor4f(1.0f, 1.0f, 1.0f, 0.7f);
-					printLeftText(left, bottom + 5, 20, CString("Ang. ping: %d", game->thisPlayer->avgPing));*/
-				glPopAttrib();
-			dkglPopOrtho();
+					draw::end();
+					glPopAttrib();
+					dkglPopOrtho();
 			}
 
 			// Scores, health, counters, chat and the event feed (ROBO-262, ClientHud.cpp)
