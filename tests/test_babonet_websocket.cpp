@@ -326,7 +326,7 @@ int main()
 	CHECK(bb_serverCreate(false, 3, tcpPort, webPort, "127.0.0.1") == 0);
 	Peer one = join(true, "X-Forwarded-For: 198.51.100.1, 203.0.113.5\r\n");
 	CHECK(std::string(newIP) == "203.0.113.5");
-	Peer two = join(true, "X-Forwarded-For: 203.0.113.6\r\n");
+	Peer two = join(true, "X-Forwarded-For: 198.51.100.1\r\nX-Forwarded-For: 203.0.113.6\r\n");
 	CHECK(std::string(newIP) == "203.0.113.6");
 	Peer six = join(true, "X-Forwarded-For: 2001:db8::1\r\n");
 	CHECK(six.closed && std::string(newIP) == "203.0.113.6");

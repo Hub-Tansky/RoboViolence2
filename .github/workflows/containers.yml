@@ -124,6 +124,7 @@ jobs:
         if: env.DOCS_ONLY != 'true'
         run: |
           for path in play tdm/play ffa/play; do # the connection stays open: curl ends it after 3 s
+            rm -f ws.txt
             curl -sk -i -N --http1.1 --max-time 3 -o ws.txt -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' \
               -H 'Sec-WebSocket-Key: AAAAAAAAAAAAAAAAAAAAAA==' "https://localhost:8443/$path" || true
             head -1 ws.txt

@@ -17,4 +17,5 @@
 ## Consequences
 - Bans, admin lockouts and master bans work per browser player, with no change in the game code.
 - A program on the server's own machine can still claim any address while `sv_webSocketProxy` is empty.
+- The lookup of the proxy's name blocks the game loop, once per connection to the port. Only hosts that reach the port can cause it, so never publish it.
 - Rejected: the PROXY protocol: Caddy needs extra settings for it, and the admin API already reads `X-Forwarded-For` ([ADR 0015](0015-admin-http-api-behind-tls-proxy.md)).

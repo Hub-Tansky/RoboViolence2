@@ -119,11 +119,12 @@ namespace
 		return select(fd + 1, toWrite ? NULL : &set, toWrite ? &set : NULL, NULL, &now) == 1;
 	}
 
-	// The value of a header in an HTTP request, without the spaces around it; "" without one
+	// The value of a header in an HTTP request, without the spaces around it; "" without one. The last one counts: a
+	// proxy may add its X-Forwarded-For after the client's
 	std::string headerValue(const std::string& request, const char* name)
 	{
 		const std::string start = "\r\n" + std::string(name) + ":";
-		const size_t at = lower(request).find(lower(start));
+		const size_t at = lower(request).rfind(lower(start));
 		if (at == std::string::npos)
 			return "";
 		const std::string value = request.substr(at + start.size(), request.find("\r\n", at + 2) - at - start.size());
