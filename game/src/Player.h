@@ -326,9 +326,6 @@ public:
 	// To send the position at each x frame
 	int sendPosFrame;
 #ifndef CONSOLE
-	// Pour dessiner notre sphere
-	GLUquadricObj* qObj;
-
 	// Si on est le joueur controll�
 	bool isThisPlayer;
 #endif

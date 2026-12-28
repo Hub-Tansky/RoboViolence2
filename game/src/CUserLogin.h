@@ -37,9 +37,6 @@ public:
 	// Client options
 	CControl * txt_playerName;
 
-	// Pour dessiner notre sphere
-	GLUquadricObj* qObj;
-
 	// Son shadow
 	unsigned int tex_baboShadow;
 	unsigned int tex_skin;
