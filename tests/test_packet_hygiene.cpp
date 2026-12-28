@@ -5,6 +5,7 @@
 #include "Console.h"
 #include "Game.h"
 #include "PacketCheck.h"
+#include "Paths.h"
 #include "GameVar.h"
 #include "Scene.h"
 #include "Server.h"
@@ -90,6 +91,20 @@ int main(int, char ** argv)
 	deliver(a, NET_CLSV_MAP_REQUEST, map);
 	harness::tick(5);
 	CHECK(sentOfType(NET_SVCL_MAP_CHUNK) > 0);
+
+	// ROBO-404: more requests don't add transfers; the newest one replaces the pending one and starts at its first chunk
+	strcpy(map.mapName, "Relay");
+	for (int i = 0; i < 20; ++i)
+		deliver(a, NET_CLSV_MAP_REQUEST, map);
+	CHECK(sentOfType(NET_SVCL_MAP_CHUNK) == 1);
+	FILE* relay = fopen(bv2::mapFileForRead("Relay").c_str(), "rb");
+	char start[250] = {};
+	CHECK(relay && fread(start, 1, sizeof(start), relay) == sizeof(start));
+	if (relay)
+		fclose(relay);
+	for (const harness::SentPacket& p : harness::sent())
+		if (p.typeID == NET_SVCL_MAP_CHUNK)
+			CHECK(memcmp(((const net_svcl_map_chunk*)p.data.data())->data, start, sizeof(start)) == 0);
 
 	// Q-S7: a skin update is broadcast once, not once per player
 	net_clsv_svcl_player_update_skin skin = {};

@@ -125,9 +125,14 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 			if (gameVar.c_netlog)
 				console->add(CString("server> [net] MAP_REQUEST map=\"%s\" bbnetID=%lu", mtrans.mapName.s, (unsigned long)bbnetID), true);
 
-			// Add to list, server will send chunks on each update
-			mapTransfers.push_back(mtrans);
-            
+			// The server sends chunks on each update. One transfer per connection: a new request replaces the old one (ROBO-404)
+			auto pending = std::find_if(mapTransfers.begin(), mapTransfers.end(), [&](const SMapTransfer& t)
+										{ return t.uniqueClientID == mtrans.uniqueClientID; });
+			if (pending != mapTransfers.end())
+				*pending = mtrans;
+			else
+				mapTransfers.push_back(mtrans);
+
 			break;
 		};
 	case NET_CLSV_VOTE:
