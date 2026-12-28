@@ -2,8 +2,8 @@
 #define ROBO_DRAW_H
 
 // Every begin/end block goes to the graphics system as one batch, and only src/draw.cpp knows how (ADR ROBO-018).
-// Works like glBegin: set the colour, texture coordinate and normal before the first vertex they apply to. One that a
-// block never sets keeps the current OpenGL value, and the last one set stays current after end().
+// Set the colour, texture coordinate and normal before the first vertex they apply to. One that a
+// block never sets keeps the current one, and the last one set stays current after end().
 namespace robo::draw
 {
 	enum Primitive

@@ -44,7 +44,7 @@ One row per module directory. `tools/check-architecture.sh` fails when a directo
 | `engine/babonet/` | Networking library: `bb_*` API, `CThread` on `std::thread`; see [README](engine/babonet/README.md) |
 | `engine/credentials/` | Password HMAC proofs and signed master ban packets (libsodium, ADR 0014, 0038); see [README](engine/credentials/README.md) |
 | `engine/dko/` | `.DKO` model loader; see [README](engine/dko/README.md) |
-| `engine/render/` | Drawing: the only module that hands geometry to the graphics system (ADR ROBO-018); see [README](engine/render/README.md) |
+| `engine/render/` | Drawing: takes geometry and hands it to the graphics system; menus and HUD so far (ADR ROBO-018); see [README](engine/render/README.md) |
 | `engine/zeven/` | Engine utilities: `zeven_core` (`dkc dksvar`, `CString/CVector/CMatrix`), `zeven_console` (no-op `dkt` for the server), `zeven_client` (`dkw dki dkgl dkt dkf dkp dks`); generated glad in `third_party/glad`; see [README](engine/zeven/README.md) |
 | `game/` | Targets `bv2`, `bv2dedicated`, `bv2server_lib`; [README](game/README.md), glossary [CONTEXT.md](game/CONTEXT.md) |
 | `game/src/` | Client, server and editor sources; `netPacket.h` is the wire format, `CONSOLE` builds the headless server |
