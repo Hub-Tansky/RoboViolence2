@@ -14,7 +14,15 @@
     "client": {
       "description": "bv2 client: SDL3 window and input, miniaudio audio, stb_image for PNG textures, stb_vorbis for OGG sounds and music",
       "dependencies": [
-        "sdl3",
+        {
+          "name": "sdl3",
+          "features": [
+            {
+              "name": "vulkan",
+              "platform": "!osx"
+            }
+          ]
+        },
         "miniaudio",
         "stb"
       ]

@@ -38,7 +38,7 @@ jobs:
         with:
           cache-key: linux-x64-asan
       - name: Extra packages
-        run: sudo apt-get install -y xvfb libgl1-mesa-dri
+        run: sudo apt-get install -y xvfb mesa-vulkan-drivers
       - name: The pinned art pack matches its pin and passes check-pack.py
         id: pack
         timeout-minutes: 15  # step timeouts fail the step, so the ping still runs (a job timeout would skip it)
