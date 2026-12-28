@@ -439,7 +439,7 @@ namespace bv2
 	std::string loadConfigLayers(int argc, const char * const * argv)
 	{
 		// 1. defaults shipped with the game
-		applyFile(contentFile("main/bv2.example.cfg"), false);
+		applyFile(contentFile("main/roboviolence.defaults.cfg"), false);
 
 		// 2. the user's saved settings; the first run writes them out from the defaults
 		std::string cfg = configFile();
