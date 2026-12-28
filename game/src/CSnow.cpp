@@ -95,16 +95,16 @@ void CSnow::render()
 		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 		glBindTexture(GL_TEXTURE_2D, tex_snow);
 		glEnable(GL_TEXTURE_2D);
-		glBegin(GL_QUADS);
-			for (int i=0;i<100;++i)
+		draw::begin(draw::QUADS);
+		for (int i = 0; i < 100; ++i)
+		{
+			if (rains[i].pos[2] > 0)
 			{
-				if (rains[i].pos[2] > 0)
-				{
-					rains[i].render();
-				}
+				rains[i].render();
 			}
-		glEnd();
-	glPopAttrib();
+		}
+		draw::end();
+		glPopAttrib();
 }
 
 

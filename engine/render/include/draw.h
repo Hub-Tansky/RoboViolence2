@@ -9,6 +9,8 @@ namespace robo::draw
 	enum Primitive
 	{
 		LINES,
+		LINE_LOOP,
+		LINE_STRIP,
 		QUADS,
 		QUAD_STRIP
 	};
