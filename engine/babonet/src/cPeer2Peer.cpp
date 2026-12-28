@@ -231,12 +231,15 @@ int cPeer2Peer::CreatePeer(struct sockaddr_in ip,bool *exist)
 
 }
 
-bool cPeer2Peer::PeerListFull() const
+bool cPeer2Peer::PeerListFull(in_addr from) const
 {
-	int peers = 0;
+	int peers = 0, sameAddress = 0;
 	for (const cPeer* P = PeerList; P; P = P->Next)
+	{
 		++peers;
-	return peers >= MAX_REMOTE_PEERS;
+		sameAddress += P->IpAdress.sin_addr.s_addr == from.s_addr;
+	}
+	return peers >= MAX_REMOTE_PEERS || sameAddress >= MAX_PEERS_PER_ADDRESS;
 }
 
 cPeer* cPeer2Peer::broadcastPeer()
@@ -498,7 +501,7 @@ void cPeer2Peer::ReceiveDatagram(cUDPpacket *packet,sockaddr_in fromIP)
 	}
 	else //ici le peer ne fais pas partie dla liste des peer
 	{
-		if (packet->ID == 1 && !PeerListFull()) //si c le premier packet qu'on recoit, on va creer un peer et commencer a parler avec
+		if (packet->ID == 1 && !PeerListFull(fromIP.sin_addr)) //si c le premier packet qu'on recoit, on va creer un peer et commencer a parler avec
 		{
 			bool exist=false;
 			int newID = CreatePeer(fromIP,&exist);
@@ -664,36 +667,7 @@ void cPeer2Peer::AnalyzeSystemDatagram(cUDPpacket *packet,cPeer *fromPeer)
 		}
 		case TYPE_PEER:
 		{
-			if(fromPeer->Need2Delete) return;
-			if (packet->Size < 18)
-				return; // 16 bytes of address text, 2 of port
-
-			fromPeer->AddAck(packet->ID);
-
-			//on va creer un nouveau peer quia besoin d'etre publisher
-			char ip[16];
-			unsigned short port;
-			memcpy(ip,packet->Data,16);
-			ip[15] = '\0';
-			memcpy(&port,packet->Data + 16,2);
-
-			sockaddr_in ipAdress;
-			
-			ipAdress.sin_family			=	AF_INET;
-			ipAdress.sin_addr.s_addr	=	inet_addr(ip);
-			ipAdress.sin_port			=	htons(port);
-			memset(&(ipAdress.sin_zero), '\0', 8);
-
-			if (PeerListFull())
-				return;
-
-			bool exist = false;
-            int newID = CreatePeer(ipAdress,&exist);
-
-			cPeer *P = GetPeerByID(newID);
-
-			P->Need2Publish = true;
-
+			// Nothing sends it (NET_PUBLISH_PEERS is never set), and one datagram could name dozens of made-up peers
 			break;
 		}
 		case TYPE_DEMAND:

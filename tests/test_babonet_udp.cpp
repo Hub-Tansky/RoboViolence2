@@ -52,12 +52,22 @@ static std::string packet(char interfaceID, UINT4 id, unsigned short type, const
 struct Remote
 {
 	int fd = (int)socket(AF_INET, SOCK_DGRAM, 0);
+	bool bound = true;
 	std::set<UINT4> acked;
 	int userPackets = 0;
 	size_t largest = 0;
 
-	Remote()
+	// host > 0: from 127.0.0.<1 + host>, which macOS doesn't have
+	explicit Remote(int host = 0)
 	{
+		if (host)
+		{
+			sockaddr_in from;
+			std::memset(&from, 0, sizeof(from));
+			from.sin_family = AF_INET;
+			from.sin_addr.s_addr = htonl(INADDR_LOOPBACK + host);
+			bound = bind(fd, (sockaddr*)&from, sizeof(from)) == 0;
+		}
 #ifdef _WIN32
 		u_long on = 1;
 		ioctlsocket(fd, FIONBIO, &on);
@@ -113,13 +123,25 @@ struct Received
 	int newPeer = 0;
 };
 
+static std::vector<int> livePeers; // the game deletes a peer after 5 s, the test between its parts
+
+static void deletePeers()
+{
+	for (int id : livePeers)
+		bb_peerDelete(id, true);
+	livePeers.clear();
+}
+
 static void frame(Remote& remote, Received& got)
 {
 	std::this_thread::sleep_for(std::chrono::milliseconds(5));
 	bool isNew = false;
 	int id = bb_peerUpdate(0.2f, isNew);
 	if (id > 0 && isNew)
+	{
 		got.newPeer = id;
+		livePeers.push_back(id);
+	}
 	INT4 from;
 	while (char* data = bb_peerReceive(&from, &got.lastType, &got.lastSize))
 	{
@@ -160,6 +182,7 @@ static void dropped(const char* what, const std::string& datagram)
 	next.send(packet(USER, 1, 50, "hello"));
 	got = runUntilPackets(next, 1);
 	check(got.packets == 1 && got.lastData == "hello", what);
+	deletePeers();
 }
 
 int main()
@@ -264,46 +287,45 @@ int main()
 		check(got.packets == 100, "a dropped packet arrives when its sender repeats it");
 	}
 	bb_peerShutdown();
-	for (const bool introduced : {false, true}) // by their own packet, or by addresses another peer sends
+	livePeers.clear();
+	bb_peerBindPort(PORT);
 	{
-		bb_peerBindPort(PORT);
-		std::vector<Remote> remotes(introduced ? 1 : 300);
-		std::string addresses;
-		std::set<int> peers;
-		auto collect = [&](int frames)
+		Remote remote; // addresses another peer names are not taken
+		std::string address("192.0.2.1");
+		address.resize(18, '1');
+		for (int i = 0; i < 20; ++i)
+			remote.send(packet(SYSTEM, 1, PEER, address));
+		Received got;
+		for (int i = 0; i < 30; ++i)
+			frame(remote, got);
+		check(livePeers.size() == 1, "a peer can't add others");
+		deletePeers();
+	}
+	for (const bool sameAddress : {true, false})
+	{
+		std::vector<Remote> remotes;
+		for (int i = 0; i < 160; ++i)
+			remotes.emplace_back(sameAddress ? 0 : 1 + i / 20);
+		if (!remotes.back().bound)
+			continue;
+		Received got;
+		for (size_t i = 0; i < remotes.size(); ++i)
 		{
-			for (int i = 0; i < frames; ++i)
-			{
-				Received got;
+			remotes[i].send(packet(USER, 1, 7, ""));
+			if (i % 20 == 19) // one update reads up to 29 datagrams
 				frame(remotes[0], got);
-				if (got.newPeer)
-					peers.insert(got.newPeer);
-			}
-		};
-		for (unsigned short i = 0; i < 300; ++i)
-		{
-			if (!introduced)
-				remotes[i].send(packet(USER, 1, 7, ""));
-			else
-			{
-				std::string address("192.0.2.1");
-				address.resize(16);
-				const unsigned short port = 20000 + i;
-				address.append((const char*)&port, 2);
-				remotes[0].send(packet(SYSTEM, 1, PEER, address));
-			}
-			if (i % 20 == 19)
-				collect(1); // one update reads up to 29 datagrams
 		}
-		collect(300); // reports one new peer per update
-		check(peers.size() == 128, introduced ? "at most 128 peers from sent addresses" : "at most 128 peers");
-		bb_peerDelete(*peers.begin(), true);
+		for (int i = 0; i < 180; ++i) // reports one new peer per update
+			frame(remotes[0], got);
+		check(livePeers.size() == (sameAddress ? 32u : 128u), sameAddress ? "at most 32 peers from one address" : "at most 128 peers");
+		deletePeers();
 		Remote next;
 		next.send(packet(USER, 1, 50, "hello"));
-		Received got = runUntilPackets(next, 1);
-		check(got.packets == 1 && got.lastData == "hello", "a deleted peer makes room for a new one");
-		bb_peerShutdown();
+		got = runUntilPackets(next, 1);
+		check(got.packets == 1 && got.lastData == "hello", "deleted peers make room for a new one");
+		deletePeers();
 	}
+	bb_peerShutdown();
 
 	if (failures)
 		return 1;
