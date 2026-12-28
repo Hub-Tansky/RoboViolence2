@@ -372,7 +372,7 @@ add_executable(test_babonet_udp test_babonet_udp.cpp)
 target_link_libraries(test_babonet_udp PRIVATE babonet)
 bv2_target_defaults(test_babonet_udp)
 add_test(NAME babonet_udp_packets COMMAND test_babonet_udp)
-set_tests_properties(babonet_udp_packets PROPERTIES TIMEOUT 60)
+set_tests_properties(babonet_udp_packets PROPERTIES TIMEOUT 60 RESOURCE_LOCK bv2_lan_port)
 
 add_executable(test_babonet_ping test_babonet_ping.cpp)
 target_link_libraries(test_babonet_ping PRIVATE babonet)

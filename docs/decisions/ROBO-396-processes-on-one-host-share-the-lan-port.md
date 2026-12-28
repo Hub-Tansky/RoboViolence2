@@ -6,7 +6,7 @@
 
 ## Context
 - LAN discovery is a UDP broadcast to port 11111, which every babonet process binds. With a server and a client on one Mac, the second one got no port and no LAN discovery.
-- The socket already sets `SO_REUSEADDR`. What two processes need to bind one UDP port and all receive a broadcast differs:
+- The socket already sets `SO_REUSEADDR` (`engine/babonet/src/cPeer2Peer.cpp:100`). What two processes need to bind one UDP port and all receive a broadcast differs:
 
 | System | Needs | Checked by |
 |---|---|---|
