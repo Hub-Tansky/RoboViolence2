@@ -179,17 +179,17 @@ def main():
     os.makedirs(l10n)
     shutil.copy(os.path.join(ROOT, "packaging", "l10n", "installer.pot"), l10n)
     pack = FakeModel()
-    pack.bad = "inno_noMaster"
+    pack.bad = "desktop_comment"
     code = tool.main(["pl", "--catalog", "installer", "--lang-dir", lang_dir, "--l10n-dir", l10n, "--report", report],
                      ask=pack)
     po = os.path.join(l10n, "pl", "installer.po")
     expect(code == 0 and os.path.exists(po), "no packaging/l10n/pl/installer.po")
     pack_first = [c for c in pack.calls if "translations" in c["output_config"]["format"]["schema"]["properties"]]
     expect(all(len(c["messages"][0]["content"]) == 1 for c in pack_first), "a screenshot with an installer text")
-    tries = [e for c in pack_first for e in sent(c) if e["key"] == "inno_noMaster"]
+    tries = [e for c in pack_first for e in sent(c) if e["key"] == "desktop_comment"]
     expect(len(tries) == 3 and "Inno Setup" in tries[-1]["rejected"][-1]["error"], f"installer rule: {tries}")
     pack_out = {e["msgctxt"]: e for e in check.read_po(po) if "msgctxt" in e}
-    expect(pack_out["inno_noMaster"].get("flags", [])[-1:] == ["fuzzy"], "an installer text with % is not fuzzy")
+    expect(pack_out["desktop_comment"].get("flags", [])[-1:] == ["fuzzy"], "an installer text with % is not fuzzy")
     # --box-fit: a too-wide text goes back with test_box_fit's error, then stays fuzzy; a box_fit run that fails
     # without naming keys stops the tool; a key the review skips is fuzzy; a raw control character never reaches the PO
     os.remove(os.path.join(lang_dir, "pl.po"))
