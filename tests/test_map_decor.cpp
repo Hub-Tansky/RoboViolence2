@@ -152,6 +152,11 @@ int main()
 			last = x, ++pillars;
 		}
 	check(pillars >= 4, "a 19-cell run has 4 pillars or more");
+	// ROBO-368: a pillar set by hand on a wall with a drop only on its diagonal leaves that inner corner's rim free
+	const char* corner[] = {"333", "333", ".33"};
+	const Grid notch = grid(corner, 3);
+	const PillarHead head = pillarHead(notch, pickWall(notch, 1, 1), 1, 1);
+	check(head.u0 > 0 && head.u1 == 1 && head.v0 == 0 && head.v1 == 1, "a pillar head keeps off an inner corner's rim");
 
 	if (!g_fail)
 		std::printf("ok: map decor\n");
