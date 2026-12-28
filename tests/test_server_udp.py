@@ -53,7 +53,9 @@ def ping():
 
 
 def memory(pid):
-    """Resident memory in bytes; None where there is no /proc."""
+    """Resident memory in bytes; None where there is no /proc, or in a sanitizer run, which keeps freed memory."""
+    if "ASAN_OPTIONS" in os.environ:
+        return None
     try:
         with open(f"/proc/{pid}/statm") as f:
             return int(f.read().split()[1]) * os.sysconf("SC_PAGE_SIZE")
@@ -61,23 +63,23 @@ def memory(pid):
         return None
 
 
-def lan_games_grow_memory(pid):
-    """Sends 60,000 LAN game infos with the right key from one address; an error text when the server keeps them."""
-    s = new_socket()
-    s.sendto(packet(USER, 1, 7), ("127.0.0.1", PORT))
-    datagram = packet(USER, 0, LAN_GAME, b"3333113333".ljust(148, b"\0")) * 6
+def flood_grows_memory(pid, datagram, warmup, count):
+    """Sends warmup, then count datagrams from four peers; an error text when memory grows by over 1 MB after the warmup."""
+    peers = [new_socket() for _ in range(4)]
+    for s in peers:
+        s.sendto(packet(USER, 1, 7), ("127.0.0.1", PORT))
     before = None
-    for i in range(12000):
-        if i == 2000:  # the first ones settle the allocator
+    for i in range(warmup + count):
+        if i == warmup:
             before = memory(pid)
-        s.sendto(datagram, ("127.0.0.1", PORT))
+        peers[i % 4].sendto(datagram, ("127.0.0.1", PORT))
         if i % 20 == 19:
             time.sleep(1 / 60)  # the server reads up to 29 datagrams per update
     if not ping():
-        return "no answer to a ping after the LAN game infos"
+        return "no answer to a ping after a flood"
     after = memory(pid)
-    if before and after - before > 2 * 1024 * 1024:
-        return f"memory grew by {(after - before) // 1024} KB with LAN game infos"
+    if before and after - before > 1024 * 1024:
+        return f"memory grew by {(after - before) // 1024} KB"
     return None
 
 
@@ -85,8 +87,6 @@ def main():
     exe, pref = sys.argv[1], sys.argv[2]
     os.makedirs(pref, exist_ok=True)
     env = dict(os.environ, BV2_PREF_DIR=pref, BV2_MASTER_SERVERS="none")
-    # a sanitizer build keeps freed memory for a while: not growth
-    env["ASAN_OPTIONS"] = env.get("ASAN_OPTIONS", "") + ":quarantine_size_mb=1"
     server = subprocess.Popen([exe], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env,
                               cwd=os.path.dirname(os.path.abspath(exe)))
     output = []
@@ -115,7 +115,10 @@ def main():
             elif not ping():
                 failure = "no answer to a ping after the packets"
             else:
-                failure = lan_games_grow_memory(server.pid)
+                key = b"3333113333"
+                game = packet(USER, 0, LAN_GAME, key.ljust(148, b"\0")) * 6
+                query = packet(USER, 0, LAN_QUERY, key.ljust(12, b"\0")) * 48
+                failure = flood_grows_memory(server.pid, game, 1000, 5000) or flood_grows_memory(server.pid, query, 7000, 3000)
         if server.poll() is None:
             server.stdin.write(b"quit\n")
             server.stdin.flush()

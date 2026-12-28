@@ -10,6 +10,7 @@ A datagram from a new address adds a peer that lives for about 5 s, and a peer k
 
 - At most 128 peers from datagrams, at most 32 of them from one address. A new peer past a limit is refused.
 - A peer holds at most 128 received packets, plus the next one in order.
+- At most one LAN broadcast of each type waits to be sent.
 - `TYPE_PEER` packets, which name other peers, are ignored: nothing sends them.
 
 ## Consequences

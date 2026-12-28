@@ -268,6 +268,13 @@ int cPeer2Peer::SendTo(INT4 peerID,cUDPpacket *newPacket,UINT4 exception)
 			delete newPacket;
 			return 0;
 		}
+		// One waiting packet of a type is enough: every LAN query makes the server queue the same answer
+		for (const cUDPpacket* P = broadcastPeer()->PacketsToSend; P; P = P->Next)
+			if (P->TypeID == newPacket->TypeID)
+			{
+				delete newPacket;
+				return 0;
+			}
 		newPacket->Safe = false; //on force le broadcast packet a etre unsafe
 		newPacket->InterfaceID	=	INTERFACE_P2P;
 		broadcastPeer()->CreatePacket(newPacket);
