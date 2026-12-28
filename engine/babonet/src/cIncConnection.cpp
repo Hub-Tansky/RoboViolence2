@@ -19,7 +19,7 @@
 #include "socket_compat.h"
 #include "cIncConnection.h"
 
-
+#include <random>
 
 cIncConnection::cIncConnection(UINT4 id,unsigned char *netBitField,bool udpenabled,int tcpListener,int *nbClient,int *maxClient, char *lastError)
 {
@@ -157,8 +157,7 @@ int cIncConnection::Update()
 						memcpy(buf + 5, &junk, 32);
 
 						//random starting packetID (4 bytes on wire)
-						srand((unsigned int)(time(0)));
-						unsigned int wirePid = (unsigned int)(rand() % 32000);
+						unsigned int wirePid = std::random_device{}() % 32000;
 						memcpy(buf + 33, &wirePid, 4);
 						Pid = wirePid;
 

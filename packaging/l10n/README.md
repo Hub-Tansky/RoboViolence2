@@ -4,7 +4,7 @@ English sources and translations of the texts outside the game ([ADR ROBO-320](.
 
 | File | Holds |
 |---|---|
-| `installer.pot` | Windows installer texts (`{cm:...}` in `packaging/windows/roboviolence2.iss`), the `.desktop` comment, the `.deb` summary |
+| `installer.pot` | The `.desktop` comment, the `.deb` summary; also the Windows installer's own texts (`{cm:...}` in `packaging/windows/roboviolence2.iss`), none today (ADR ROBO-155) |
 | `store.pot` | Store and website texts, among them the Linux store page (`packaging/linux/*.metainfo.xml`); `#, max-length:N` is a hard limit |
 | `<ll>/installer.po`, `<ll>/store.po` | Translations, `ll` or `ll_CC` as in `content/languages` |
 
