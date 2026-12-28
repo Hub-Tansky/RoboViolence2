@@ -1919,9 +1919,12 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 
 				net_svcl_player_spawn playerSpawn = {};
 				snprintf(playerSpawn.skin, sizeof(playerSpawn.skin), "%s", scene->server->game->players[playerid]->skin.s);
-				memcpy(playerSpawn.blueDecal, scene->server->game->players[playerid]->blueDecal.s, 3);
-				memcpy(playerSpawn.greenDecal, scene->server->game->players[playerid]->greenDecal.s, 3);
-				memcpy(playerSpawn.redDecal, scene->server->game->players[playerid]->redDecal.s, 3);
+				for (int c = 0; c < 3; ++c)
+				{
+					playerSpawn.blueDecal[c] = (uint8_t)(scene->server->game->players[playerid]->blueDecal[c] * 255.0f);
+					playerSpawn.greenDecal[c] = (uint8_t)(scene->server->game->players[playerid]->greenDecal[c] * 255.0f);
+					playerSpawn.redDecal[c] = (uint8_t)(scene->server->game->players[playerid]->redDecal[c] * 255.0f);
+				}
 				playerSpawn.weaponID = newWeaponId;
 				playerSpawn.meleeID = newSecondaryId;
 				playerSpawn.playerID = scene->server->game->players[playerid]->playerID;
