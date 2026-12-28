@@ -26,8 +26,16 @@ runs:
       if: runner.os == 'macOS'
       shell: bash
       run: brew install ninja autoconf autoconf-archive automake libtool
+    # vcpkg reuses a package only with the same cl.exe, and one image name covers several (ROBO-400)
+    - name: Compiler in the cache key
+      id: msvc
+      if: runner.os == 'Windows'
+      shell: bash
+      run: |
+        hash=$(cat "/c/Program Files/Microsoft Visual Studio"/*/*/VC/Tools/MSVC/*/bin/Hostx64/x64/cl.exe | sha256sum | cut -c1-12)
+        echo "key=$hash-" >> "$GITHUB_OUTPUT"
     - uses: actions/cache@v6
       with:
         path: .vcpkg-bin
-        key: vcpkg-${{ inputs.cache-key }}-${{ hashFiles('vcpkg.json', 'tools/vcpkg-triplets/**') }}
+        key: vcpkg-${{ inputs.cache-key }}-${{ steps.msvc.outputs.key }}${{ hashFiles('vcpkg.json', 'tools/vcpkg-triplets/**') }}
         restore-keys: vcpkg-${{ inputs.cache-key }}-
