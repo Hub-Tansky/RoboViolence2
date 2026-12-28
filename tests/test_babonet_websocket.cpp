@@ -322,7 +322,7 @@ int main()
 	for (Peer* p : {&tcp, &web, &third, &http, &last})
 		closePeer(*p);
 
-	// ROBO-426: the proxy names each browser player, so a ban of one leaves the others; its own word is the last address
+	// ROBO-426: the proxy names each browser player; its own word is the last address
 	CHECK(bb_serverCreate(false, 3, tcpPort, webPort, "127.0.0.1") == 0);
 	Peer one = join(true, "X-Forwarded-For: 198.51.100.1, 203.0.113.5\r\n");
 	CHECK(std::string(newIP) == "203.0.113.5");
