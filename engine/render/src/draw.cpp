@@ -1,5 +1,6 @@
 #include "draw.h"
 
+#include <cmath>
 #include <glad/gl.h>
 #include <vector>
 
@@ -19,6 +20,19 @@ namespace robo::draw
 		Vertex s_current;
 		GLenum s_mode;
 		bool s_hasTexCoord, s_hasNormal, s_hasColor;
+
+		constexpr float PI = 3.14159265f;
+
+		void sphereVertex(float radius, int slice, int slices, int stack, int stacks)
+		{
+			const float around = slice == slices ? 0 : 2 * PI * slice / slices; // the seam closes exactly
+			const float down = PI * stack / stacks;
+			const float ring = stack == 0 || stack == stacks ? 0 : std::sin(down);
+			const float x = std::sin(around) * ring, y = std::cos(around) * ring, z = std::cos(down);
+			normal(x, y, z);
+			texCoord(1 - static_cast<float>(slice) / slices, 1 - static_cast<float>(stack) / stacks);
+			vertex(x * radius, y * radius, z * radius);
+		}
 	} // namespace
 
 	void begin(Primitive primitive)
@@ -106,6 +120,38 @@ namespace robo::draw
 		{
 			glDisableClientState(GL_COLOR_ARRAY);
 			glColor4fv(s_current.color);
+		}
+	}
+
+	void sphere(float radius, int slices, int stacks)
+	{
+		for (int stack = 0; stack < stacks; ++stack)
+		{
+			begin(QUAD_STRIP);
+			for (int slice = 0; slice <= slices; ++slice)
+			{
+				sphereVertex(radius, slice, slices, stack + 1, stacks);
+				sphereVertex(radius, slice, slices, stack, stacks);
+			}
+			end();
+		}
+	}
+
+	void sphereWire(float radius, int slices, int stacks)
+	{
+		for (int stack = 1; stack < stacks; ++stack)
+		{
+			begin(LINE_LOOP);
+			for (int slice = 0; slice < slices; ++slice)
+				sphereVertex(radius, slice, slices, stack, stacks);
+			end();
+		}
+		for (int slice = 0; slice < slices; ++slice)
+		{
+			begin(LINE_STRIP);
+			for (int stack = 0; stack <= stacks; ++stack)
+				sphereVertex(radius, slice, slices, stack, stacks);
+			end();
 		}
 	}
 } // namespace robo::draw

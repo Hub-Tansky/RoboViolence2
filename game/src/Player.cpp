@@ -132,7 +132,6 @@ Player::Player(char pPlayerID, Map * pMap, Game * pGame): pingLogInterval(0.05f)
 	waitForPong = false;
 	sendPosFrame=0;
 #ifndef CONSOLE
-	qObj = gluNewQuadric();
 	isThisPlayer = false;
 #endif
 	timeToSpawn = gameVar.sv_timeToSpawn;
@@ -180,7 +179,6 @@ Player::Player(char pPlayerID, Map * pMap, Game * pGame): pingLogInterval(0.05f)
 Player::~Player()
 {
 #ifndef CONSOLE
-	gluDeleteQuadric(qObj);
 	ZEVEN_SAFE_DELETE(weapon);
 	dktDeleteTexture(&tex_baboShadow);
 	dktDeleteTexture(&tex_baboHalo);
@@ -531,8 +529,7 @@ void Player::render()
 				glBindTexture(GL_TEXTURE_2D, tex_skin);
 				glColor3f(1,1,1);
 				glPolygonMode(GL_FRONT, GL_FILL);
-				gluQuadricTexture(qObj, true);
-				gluSphere(qObj, .25f, 16, 16);
+				draw::sphere(.25f, 16, 16);
 
 				//--- On pogne la position sur l'�ran
 				CVector3f screenPos = dkglProject(CVector3f(0,0,0));
@@ -572,11 +569,10 @@ void Player::render()
 					glBindTexture(GL_TEXTURE_2D, tex_skin);
 					glColor3f(1,1,1);
 					glPolygonMode(GL_FRONT, GL_FILL);
-					gluQuadricTexture(qObj, true);
-					gluSphere(qObj, .15f, 8, 8);
-				glPopMatrix();
+					draw::sphere(.15f, 8, 8);
+					glPopMatrix();
 
-				glPushMatrix();
+					glPushMatrix();
 					// Draw the gun (SMG) + little antena too
 					glPolygonMode(GL_FRONT, GL_FILL);
 					glTranslatef(minibot->currentCF.position[0], minibot->currentCF.position[1], 0);
