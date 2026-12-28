@@ -60,6 +60,25 @@ static bool saneMapSize(int x, int y)
 	return x >= 1 && x <= 256 && y >= 1 && y <= 256;
 }
 
+// The size and the cells of a map file, each cell's dirt in its own splater[1]; null when the size is wrong (R5)
+static map_cell* readCells(FileIO& file, CVector2i& size)
+{
+	size[0] = file.getInt();
+	size[1] = file.getInt();
+	if (!saneMapSize(size[0], size[1]))
+		return nullptr;
+	const int count = size[0] * size[1];
+	map_cell* cells = new map_cell[count];
+	for (int i = 0; i < count; ++i)
+	{
+		const unsigned char data = file.getUByte();
+		cells[i].passable = (data & 128) != 0;
+		cells[i].height = data & 127;
+		cells[i].splater[1] = (float)file.getUByte() / 255.0f;
+	}
+	return cells;
+}
+
 Map::Map(CString mapFilename, Game* _game, unsigned int font, bool editor, int sizeX, int sizeY)
 #ifndef CONSOLE
 	: groundMesh(0), shadowMesh(0), wallMesh(0), lightFloorMesh(0), lightWallMesh(0), texMap(0) // texMap: ~Map deletes it, also after an early R5 return
@@ -216,20 +235,11 @@ Map::Map(CString mapFilename, Game* _game, unsigned int font, bool editor, int s
 					author_name = gameVar.cl_mapAuthorName;
 				}
 #endif
-				size[0] = file.getInt();
-				size[1] = file.getInt();
-				if (!saneMapSize(size[0], size[1])) { isValid = false; return; } // R5
-				cells = new map_cell[size[0]*size[1]];
-				for (j=0;j<size[1];++j)
+				cells = readCells(file, size);
+				if (!cells)
 				{
-					for (i=0;i<size[0];++i)
-					{
-						unsigned char data = file.getUByte();
-						cells[j*size[0]+i].passable = (data & 128)?true:false;
-						cells[j*size[0]+i].height = (data & 127);
-						data = file.getUByte();
-						setTileDirt(i,j,((float)data)/255.0f);
-					}
+					isValid = false;
+					return;
 				}
 				break;
 			}
@@ -242,20 +252,11 @@ Map::Map(CString mapFilename, Game* _game, unsigned int font, bool editor, int s
 					author_name = gameVar.cl_mapAuthorName;
 				}
 #endif
-				size[0] = file.getInt();
-				size[1] = file.getInt();
-				if (!saneMapSize(size[0], size[1])) { isValid = false; return; } // R5
-				cells = new map_cell[size[0]*size[1]];
-				for (j=0;j<size[1];++j)
+				cells = readCells(file, size);
+				if (!cells)
 				{
-					for (i=0;i<size[0];++i)
-					{
-						unsigned char data = file.getUByte();
-						cells[j*size[0]+i].passable = (data & 128)?true:false;
-						cells[j*size[0]+i].height = (data & 127);
-						data = file.getUByte();
-						setTileDirt(i,j,((float)data)/255.0f);
-					}
+					isValid = false;
+					return;
 				}
 
 				// Les flag
@@ -297,20 +298,11 @@ Map::Map(CString mapFilename, Game* _game, unsigned int font, bool editor, int s
 				theme = file.getInt();
 				int weather = file.getInt();
 #endif
-				size[0] = file.getInt();
-				size[1] = file.getInt();
-				if (!saneMapSize(size[0], size[1])) { isValid = false; return; } // R5
-				cells = new map_cell[size[0]*size[1]];
-				for (j=0;j<size[1];++j)
+				cells = readCells(file, size);
+				if (!cells)
 				{
-					for (i=0;i<size[0];++i)
-					{
-						unsigned char data = file.getUByte();
-						cells[j*size[0]+i].passable = (data & 128)?true:false;
-						cells[j*size[0]+i].height = (data & 127);
-						data = file.getUByte();
-						setTileDirt(i,j,((float)data)/255.0f);
-					}
+					isValid = false;
+					return;
 				}
 
 				// Les flag
@@ -359,20 +351,11 @@ Map::Map(CString mapFilename, Game* _game, unsigned int font, bool editor, int s
 
 				int i=0;
 
-				size[0] = file.getInt();
-				size[1] = file.getInt();
-				if (!saneMapSize(size[0], size[1])) { isValid = false; return; } // R5
-				cells = new map_cell[size[0]*size[1]];
-				for (j=0;j<size[1];++j)
+				cells = readCells(file, size);
+				if (!cells)
 				{
-					for (i=0;i<size[0];++i)
-					{
-						unsigned char data = file.getUByte();
-						cells[j*size[0]+i].passable = (data & 128)?true:false;
-						cells[j*size[0]+i].height = (data & 127);
-						data = file.getUByte();
-						setTileDirt(i,j,((float)data)/255.0f);
-					}
+					isValid = false;
+					return;
 				}
 				// common spawns
 				int nbSpawn = file.getInt();
@@ -428,6 +411,9 @@ Map::Map(CString mapFilename, Game* _game, unsigned int font, bool editor, int s
 			isValid = false;
 			return;
 		}
+		for (j = 0; j < size[1]; ++j) // the corners a tile shares with its neighbours
+			for (i = 0; i < size[0]; ++i)
+				setTileDirt(i, j, cells[j * size[0] + i].splater[1]);
 	}
 
 
@@ -1234,55 +1220,16 @@ bool GetMapData(CString name, unsigned int & texture, CVector2i & textureSize, C
 		switch (mapVersion)
 		{
 		case 10010:
-			size[0] = file.getInt();
-			size[1] = file.getInt();
-			if (!saneMapSize(size[0], size[1])) return false; // R5
-			cells = new map_cell[size[0] * size[1]];
-			for (int j = 0; j < size[1]; ++j)
-			{
-				for (int i = 0; i < size[0]; ++i)
-				{
-					unsigned char data = file.getUByte();
-					cells[j * size[0] + i].passable = (data & 128) ? true : false;
-					cells[j * size[0] + i].height = (data & 127);
-					data = file.getUByte();
-				}
-			}
+			cells = readCells(file, size);
 			break;
 		case 10011:
-			size[0] = file.getInt();
-			size[1] = file.getInt();
-			if (!saneMapSize(size[0], size[1])) return false; // R5
-			cells = new map_cell[size[0] * size[1]];
-			for (int j = 0; j < size[1]; ++j)
-			{
-				for (int i = 0; i < size[0]; ++i)
-				{
-					unsigned char data = file.getUByte();
-					cells[j * size[0] + i].passable = (data & 128) ? true : false;
-					cells[j * size[0] + i].height = (data & 127);
-					data = file.getUByte();
-				}
-			}
+			cells = readCells(file, size);
 			break;
 		case 20201:
 			{
 				int theme = file.getInt();
 				int weather = file.getInt();
-				size[0] = file.getInt();
-				size[1] = file.getInt();
-				if (!saneMapSize(size[0], size[1])) return false; // R5
-				cells = new map_cell[size[0] * size[1]];
-				for (int j = 0; j < size[1]; ++j)
-				{
-					for (int i = 0; i < size[0]; ++i)
-					{
-						unsigned char data = file.getUByte();
-						cells[j * size[0] + i].passable = (data & 128) ? true : false;
-						cells[j * size[0] + i].height = (data & 127);
-						data = file.getUByte();
-					}
-				}
+				cells = readCells(file, size);
 				break;
 			}
 		case 20202:
@@ -1293,25 +1240,14 @@ bool GetMapData(CString name, unsigned int & texture, CVector2i & textureSize, C
 				delete[] author_name_buffer;
 				int theme = file.getInt();
 				int weather = file.getInt();
-				size[0] = file.getInt();
-				size[1] = file.getInt();
-				if (!saneMapSize(size[0], size[1])) return false; // R5
-				cells = new map_cell[size[0] * size[1]];
-				for (int j = 0; j < size[1]; ++j)
-				{
-					for (int i = 0; i < size[0]; ++i)
-					{
-						unsigned char data = file.getUByte();
-						cells[j * size[0] + i].passable = (data & 128) ? true : false;
-						cells[j * size[0] + i].height = (data & 127);
-						data = file.getUByte();
-					}
-				}
+				cells = readCells(file, size);
 				break;
 			}
 		default: // unknown version: nothing to show
 			return false;
 		}
+		if (!cells)
+			return false;
 
 		textureSize.set(1, 1);
 		while(textureSize[0] < size[0])
