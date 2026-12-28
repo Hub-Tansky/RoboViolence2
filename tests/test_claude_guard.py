@@ -122,7 +122,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 # ROBO-257: guard files changed through Bash, in a small repository with the real guard.py and merge-risk.py
 with tempfile.TemporaryDirectory() as tmp:
-    copy = os.path.join(tmp, ".claude", "hooks", "guard.py")
+    SETTINGS = json.load(open(os.path.join(ROOT, ".claude", "settings.json")))
     for path in (".claude/hooks/guard.py", "tools/merge-risk.py"):
         os.makedirs(os.path.dirname(os.path.join(tmp, path)), exist_ok=True)
         shutil.copy(os.path.join(ROOT, path), os.path.join(tmp, path))
@@ -137,7 +137,8 @@ with tempfile.TemporaryDirectory() as tmp:
         """The hook's (exit code, stderr) after a command that writes `change` = (path, text)"""
         def hook(event):
             data = {"hook_event_name": event, "tool_name": "Bash", "tool_use_id": f"test-{os.getpid()}", "tool_input": {"command": "x"}}
-            return subprocess.run([sys.executable, "-B", copy], input=json.dumps(data), capture_output=True, text=True)
+            command = SETTINGS["hooks"][event][0]["hooks"][0]["command"].replace("python3", f'"{sys.executable}" -B'.replace(os.sep, "/"))
+            return subprocess.run(["sh", "-c", command], env=dict(os.environ, CLAUDE_PROJECT_DIR=tmp), input=json.dumps(data), capture_output=True, text=True)
         before = hook("PreToolUse")
         check("nothing said before the command", (before.returncode, before.stdout, before.stderr) == (0, "", ""), before)
         open(os.path.join(tmp, change[0]), "w").write(change[1])
@@ -152,6 +153,7 @@ with tempfile.TemporaryDirectory() as tmp:
         ("guard file, command failed", (".claude/settings.json", "{}"), "PostToolUseFailure", 2, "changed .claude/settings.json"),
         ("merge-risk.py", ("tools/merge-risk.py", "GUARDS = (\n"), "PostToolUse", 2, "changed tools/merge-risk.py"),
         ("broken merge-risk.py", ("game/src/b.cpp", "b\n"), "PostToolUse", 2, "check for changed guard files failed (SyntaxError"),
+        ("emptied guard.py", (".claude/hooks/guard.py", ""), "PostToolUse", 2, "no clean result from guard.py"),
     ]:
         got = bash(change, post)
         check(f"Bash: {name}", got[0] == code and (text in got[1] if text else got[1] == ""), got)

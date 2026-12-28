@@ -4,8 +4,9 @@
 Bash: denies the commands in RULES, naming the rule (the list is in ADR ROBO-256). Edit and Write: asks before a
 change to a guard file (the GUARDS pattern of tools/merge-risk.py) or to this hook and its settings. Anything else: no
 output, so the normal permission flow applies. Fails closed: any error denies the call. Python 3, stdlib only.
-After a Bash command (PostToolUse, PostToolUseFailure): names the guard files it changed, on stderr with exit 2, which
-Claude Code shows to the agent (ROBO-257). An error there is shown the same way.
+After a Bash command (PostToolUse, PostToolUseFailure): names the guard files it changed on stderr (ROBO-257). Exit 10 means
+checked and nothing changed; .claude/settings.json turns any other exit into 2, whose stderr Claude Code shows to the agent,
+so a command that breaks or empties this file is reported too.
 """
 import importlib.util
 import json
@@ -75,7 +76,7 @@ def changed_guards(event):
 
 
 def after_bash(event):
-    """Exit code: 2 shows stderr to the agent"""
+    """Exit code: 10 for nothing changed, else 2"""
     try:
         files = changed_guards(event)
     except Exception as e:
@@ -83,7 +84,7 @@ def after_bash(event):
         return 2
     if files:
         print(f"ROBO-257 guard: this command changed {', '.join(files)}: guard files; stop and ask the owner to approve the change (REVIEW.md)", file=sys.stderr)
-    return 2 if files else 0
+    return 2 if files else 10
 
 
 def decide(event):

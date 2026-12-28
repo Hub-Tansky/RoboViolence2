@@ -9,13 +9,13 @@
     "PostToolUse": [
       {
         "matcher": "Bash",
-        "hooks": [{"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.py\" || exit 2"}]
+        "hooks": [{"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.py\"; [ $? -eq 10 ] || { echo 'ROBO-257 guard: no clean result from guard.py after this command; stop and ask the owner' >&2; exit 2; }"}]
       }
     ],
     "PostToolUseFailure": [
       {
         "matcher": "Bash",
-        "hooks": [{"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.py\" || exit 2"}]
+        "hooks": [{"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.py\"; [ $? -eq 10 ] || { echo 'ROBO-257 guard: no clean result from guard.py after this command; stop and ask the owner' >&2; exit 2; }"}]
       }
     ]
   },

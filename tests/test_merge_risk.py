@@ -22,6 +22,7 @@ CASES = [
     ("credentials", ["engine/credentials/a.cpp"], 3, "", "", "HIGH"),
     ("packaging", ["packaging/linux/a.sh"], 3, "", "", "HIGH"),
     ("guard file", ["tools/review.sh"], 3, "", "", "HIGH"),
+    ("the tier script", ["tools/merge-risk.py"], 3, "", "", "HIGH"),
     ("guard workflow", [".github/workflows/build.yml"], 3, "", "", "HIGH"),
     ("REVIEW.md", ["REVIEW.md"], 3, "", "", "HIGH"),
     ("GAME_VERSION_SV", ["game/src/Server.h"], 1, "+#define GAME_VERSION_SV 20\n", "", "HIGH"),
