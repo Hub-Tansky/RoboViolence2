@@ -94,7 +94,7 @@ for command in ALLOW:
     check(f"allow {command}", got is None, got)
 
 for path, ask in [(".github/workflows/build.yml", True), (".githooks/commit-msg", True), ("REVIEW.md", True), ("tools/review.sh", True),
-                  (".claude/hooks/guard.py", True), (".claude/settings.json", True), (".claude/skills/rv2-code-review/SKILL.md", False), ("game/src/Game.cpp", False), ("tools/merge-risk.py", False), ("docs/build/README.md", False), ("../rv2-docs/REVIEW.md", False)]:
+                  (".claude/hooks/guard.py", True), (".claude/settings.json", True), (".claude/skills/rv2-code-review/SKILL.md", False), ("game/src/Game.cpp", False), ("tools/merge-risk.py", True), ("docs/build/README.md", False), ("../rv2-docs/REVIEW.md", False)]:
     for tool in ("Edit", "Write"):
         got = guard.decide({"tool_name": tool, "tool_input": {"file_path": os.path.join(ROOT, path)}})
         check(f"{tool} {path}", (got is not None and got[0] == "ask" and path in got[1]) if ask else got is None, got)
