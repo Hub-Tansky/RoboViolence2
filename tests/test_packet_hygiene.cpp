@@ -92,11 +92,18 @@ int main(int, char ** argv)
 	harness::tick(5);
 	CHECK(sentOfType(NET_SVCL_MAP_CHUNK) > 0);
 
-	// ROBO-404: more requests don't add transfers; the newest one replaces the pending one and starts at its first chunk
+	// ROBO-404: a connection has one transfer. The newest request replaces it and starts at the first chunk
+	auto chunksTo = [](UINT4 id)
+	{
+		int n = 0;
+		for (const harness::SentPacket& p : harness::sent())
+			n += p.typeID == NET_SVCL_MAP_CHUNK && p.destination == (INT4)id;
+		return n;
+	};
 	strcpy(map.mapName, "Relay");
 	for (int i = 0; i < 20; ++i)
 		deliver(a, NET_CLSV_MAP_REQUEST, map);
-	CHECK(sentOfType(NET_SVCL_MAP_CHUNK) == 1);
+	CHECK(chunksTo(a) == 1);
 	FILE* relay = fopen(bv2::mapFileForRead("Relay").c_str(), "rb");
 	char start[250] = {};
 	CHECK(relay && fread(start, 1, sizeof(start), relay) == sizeof(start));
@@ -105,6 +112,23 @@ int main(int, char ** argv)
 	for (const harness::SentPacket& p : harness::sent())
 		if (p.typeID == NET_SVCL_MAP_CHUNK)
 			CHECK(memcmp(((const net_svcl_map_chunk*)p.data.data())->data, start, sizeof(start)) == 0);
+	// Two connections that keep asking don't stop a third one's download
+	const UINT4 third = harness::join();
+	harness::deliver(b, NET_CLSV_MAP_REQUEST, map);
+	harness::deliver(third, NET_CLSV_MAP_REQUEST, map);
+	harness::sent().clear();
+	for (int i = 0; i < 10; ++i)
+	{
+		harness::queueMessage(a, NET_CLSV_MAP_REQUEST, &map, sizeof(map));
+		harness::deliver(b, NET_CLSV_MAP_REQUEST, map);
+	}
+	CHECK(chunksTo(third) >= 9);
+	// A client that left gets no more chunks
+	harness::disconnect(third);
+	harness::tick();
+	harness::sent().clear();
+	harness::tick(5);
+	CHECK(chunksTo(third) == 0 && chunksTo(a) > 0);
 
 	// Q-S7: a skin update is broadcast once, not once per player
 	net_clsv_svcl_player_update_skin skin = {};
