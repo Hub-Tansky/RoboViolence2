@@ -177,4 +177,4 @@ What we do, in one or two sentences.
 | [ROBO-137](ROBO-137-server-corrects-illegal-moves.md) | The server corrects illegal moves, for clients that say they understand it | Accepted |
 | [ROBO-257](ROBO-257-report-guard-files-changed-through-bash.md) | The Claude Code hook reports guard files changed through Bash | Accepted (amended by ROBO-446) |
 | [ROBO-018](ROBO-018-render-module-then-sdl-gpu.md) | Draw through an independent `engine/render` module, then move it to SDL_GPU | Accepted |
-| [ROBO-446](ROBO-446-agent-guard-checks-worktrees.md) | The agent guard checks the worktree a session works in, and runs only on the Mac | Accepted |
+| [ROBO-446](ROBO-446-agent-guard-checks-worktrees.md) | The agent guard checks the worktree a session works in | Accepted |
