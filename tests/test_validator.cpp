@@ -11,6 +11,7 @@
 #include <cstdio>
 #include <cmath>
 #include <cstring>
+#include <map>
 #include <vector>
 
 extern Scene * scene;
@@ -265,6 +266,33 @@ static void throwProjectile(UINT4 c, int weaponID, int type, int count = 1)
 	projectile.vel[0] = 10;
 	for (int i = 0; i < count; ++i) harness::queueMessage(c, NET_CLSV_SVCL_PLAYER_PROJECTILE, &projectile, sizeof(projectile));
 	harness::tick();
+}
+
+// ROBO-382: a player who joins sees the projectiles in flight at the server's speed
+static void joinWithProjectilesInFlight()
+{
+	UINT4 c = harness::spawned(WEAPON_BAZOOKA);
+	throwProjectile(c, WEAPON_BAZOOKA, PROJECTILE_ROCKET);
+	throwProjectile(c, WEAPON_GRENADE, PROJECTILE_GRENADE);
+	throwProjectile(c, WEAPON_COCKTAIL_MOLOTOV, PROJECTILE_COCKTAIL_MOLOTOV);
+	std::map<int, CVector3f> vel; // on the server, by unique id, as the join message goes out
+	for (const Projectile* p : scene->server->game->projectiles)
+		vel[(int)p->uniqueID] = p->currentCF.vel;
+	harness::sent().clear();
+	const UINT4 late = harness::join();
+	int seen = 0;
+	for (const harness::SentPacket& p : harness::sent())
+		if (p.typeID == NET_CLSV_SVCL_PLAYER_PROJECTILE && p.destination == (INT4)late)
+		{
+			const net_clsv_svcl_player_projectile& m = *(const net_clsv_svcl_player_projectile*)p.data.data();
+			CVector3f position, sent(m.vel[0] / 10.0f, m.vel[1] / 10.0f, m.vel[2] / 10.0f); // as Game::spawnProjectile reads it
+			const Projectile shown(position, sent, m.playerID, m.projectileType, true, m.uniqueID);
+			CHECK((shown.currentCF.vel - vel[m.uniqueID]).length() < 1); // the message rounds to 0.1, the constructor scales that up
+			++seen;
+		}
+	CHECK(seen == 3);
+	leave(late);
+	leave(c);
 }
 
 // 9.2 weapon rules: each cheat scores, normal play (with jitter and lag) does not
@@ -815,6 +843,7 @@ int main(int, char ** argv)
 	speedHackKickVar();
 	antiCheatLevels();
 	weaponRules();
+	joinWithProjectilesInFlight();
 	movementRules();
 	rateLimits();
 	maxPingText();
