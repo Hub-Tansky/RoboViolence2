@@ -696,6 +696,7 @@ int main(int argc, char* argv[])
 	// On init la console
 	console = new Console();
 	console->init();
+	gameVar.showLanguageWarning();
 
 	// Create the status manager
 	status = new CStatus();

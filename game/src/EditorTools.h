@@ -35,8 +35,7 @@ public:
 	virtual void NotifyActivate(bool active);
 	virtual void ValidateCursor(CVector2i & cursor, const CVector2i & size) const;
 protected:
-	unsigned int MapCellIndex(Map * map, const CVector2i & cell) const;
-	void RegenerateTextures(Map * map, const CVector2i & cell) const;
+	unsigned int MapCellIndex(Map* map, const CVector2i& cell) const;
 };
 
 class ToolGround : public ITool

@@ -50,20 +50,6 @@ unsigned int ITool::MapCellIndex(Map * map, const CVector2i & cell) const
 	return cell[1] * map->size[0] + cell[0];
 }
 
-void ITool::RegenerateTextures(Map * map, const CVector2i & cell) const
-{
-	map->regenTex();
-	map->regenCell(cell[0]-1, cell[1]+1);
-	map->regenCell(cell[0]-1, cell[1]);
-	map->regenCell(cell[0]-1, cell[1]-1);
-	map->regenCell(cell[0],   cell[1]-1);
-	map->regenCell(cell[0]+1, cell[1]-1);
-	map->regenCell(cell[0]+1, cell[1]);
-	map->regenCell(cell[0]+1, cell[1]+1);
-	map->regenCell(cell[0],   cell[1]+1);
-	map->regenCell(cell[0],   cell[1]);
-}
-
 ToolGround::ToolGround()
 {
 }
@@ -98,7 +84,7 @@ void ToolGround::LeftClick(Editor2 * editor, float delay)
 	{
 		editor->map->cells[index].passable = true;
 		editor->map->cells[index].height = 0;
-		RegenerateTextures(editor->map, editor->cellCursor);
+		editor->map->regenTex();
 		editor->isDirty = true;
 	}
 	(void) delay;
@@ -249,7 +235,7 @@ void ToolWall::LeftClick(Editor2 * editor, float delay)
 	{
 		editor->map->cells[index].passable = false;
 		editor->map->cells[index].height = height;
-		RegenerateTextures(editor->map, editor->cellCursor);
+		editor->map->regenTex();
 		editor->isDirty = true;
 	}
 	(void) delay;
@@ -262,7 +248,7 @@ void ToolWall::RightClick(Editor2 * editor, float delay)
 	{
 		editor->map->cells[index].passable = true;
 		editor->map->cells[index].height = 0;
-		RegenerateTextures(editor->map, editor->cellCursor);
+		editor->map->regenTex();
 		editor->isDirty = true;
 	}
 	(void) delay;
@@ -541,13 +527,6 @@ void ToolAddLine::LeftClick(Editor2 * editor, float delay)
 			// Destroy old cells
 			delete[] temp;
 			editor->map->regenTex();
-			for(int j = 0; j < editor->map->size[1]; ++j)
-			{
-				for(int i = 0; i < editor->map->size[0]; ++i)
-				{
-					editor->map->regenCell(i, j);
-				}
-			}
 			editor->isDirty = true;
 		}
 		break;
@@ -609,13 +588,6 @@ void ToolAddLine::LeftClick(Editor2 * editor, float delay)
 			// Destroy old cells
 			delete[] temp;
 			editor->map->regenTex();
-			for(int j = 0; j < editor->map->size[1]; ++j)
-			{
-				for(int i = 0; i < editor->map->size[0]; ++i)
-				{
-					editor->map->regenCell(i, j);
-				}
-			}
 			editor->isDirty = true;
 		}
 		break;
@@ -753,13 +725,6 @@ void ToolRemoveLine::LeftClick(Editor2 * editor, float delay)
 			// Destroy old cells
 			delete[] temp;
 			editor->map->regenTex();
-			for(int j = 0; j < editor->map->size[1]; ++j)
-			{
-				for(int i = 0; i < editor->map->size[0]; ++i)
-				{
-					editor->map->regenCell(i, j);
-				}
-			}
 			editor->isDirty = true;
 		}
 		break;
@@ -811,13 +776,6 @@ void ToolRemoveLine::LeftClick(Editor2 * editor, float delay)
 			// Destroy old cells
 			delete[] temp;
 			editor->map->regenTex();
-			for(int j = 0; j < editor->map->size[1]; ++j)
-			{
-				for(int i = 0; i < editor->map->size[0]; ++i)
-				{
-					editor->map->regenCell(i, j);
-				}
-			}
 			editor->isDirty = true;
 		}
 		break;
