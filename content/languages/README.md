@@ -24,7 +24,7 @@ The game's strings. Format and fallback: [ADR 0011](../../docs/decisions/0011-ge
 
 - Every text a player sees in menus, HUD, editor, dialogs, weapon, skin and theme names is a key in `en.pot`. `tools/lang-literals.py` (CI `hygiene`) fails on a text-like literal in `game/src` that is not in `tools/lang-literals-allow.txt`, the list of literals players never see (console, logs, config and protocol strings, key names, default player names, hidden BV2 account pages). It skips single lower-case words (placeholder names, icon ids), so a one-word lower-case label still needs care.
 - New keys: `lang_<area>_<name>` (`lang_options_resolution`), with a `#.` comment above `msgctxt`: screen, widget and what each placeholder holds. Keys without an area are BV2's.
-- `lang_hud_` and `lang_scoreboard_` texts use the legacy font: `test_text_fit` holds them to 120 % of their `babo.tga` width.
+- `lang_hud_` and `lang_scoreboard_` texts use `fonts/babo`: `test_text_fit` holds them to 120 % of their width in the original BV2 font.
 - Pass translated text to `CString` as `CString("%s", text)`, never as the format (ADR 0021).
 - Text the server sends to players: a `lang_server_*` key sent with `Server::sendText` (`game/src/Server.h`); each client shows its own language, or the English the server carries for a key it lacks (ADR ROBO-322). Console and admin output stay English.
 - Upper-case labels go through `bv2::upperFontText` so Polish and Czech letters are upper-cased too.
@@ -74,7 +74,7 @@ python3 -B tools/lang-translate.py pl --catalog installer                       
 
 A native speaker checks a machine translation before it ships (first: Polish):
 
-1. Screens in the language and in the pseudo-locale: `tools/lang-kit.py <bv2> build/lang-kit-pl --language content/languages/pl.po --art-pack build/<preset>/runtime/packs/robo_art`, and the same with `tests/data/qps.po` (text without brackets is hard-coded). Without `--art-pack` the screens use the base pack's pixel font, which draws `ł` as `l` (Glyph limit below).
+1. Screens in the language and in the pseudo-locale: `tools/lang-kit.py <bv2> build/lang-kit-pl --language content/languages/pl.po --art-pack build/<preset>/runtime/packs/robo_art`, and the same with `tests/data/qps.po` (text without brackets is hard-coded). Without `--art-pack` the screens use the base pack's font, Teko Medium, for all text.
 2. The speaker reads every screen and the report's drift list, fixes texts in the PO, and plays one match (kill feed, banners, server messages).
 3. Record it in the PO header: `"X-Spot-Check: <name>, <YYYY-MM-DD>, screens and qps pass\n"`, and list what changed in the PR.
 
@@ -101,4 +101,4 @@ Text is one byte per letter ([ADR 0067](../../docs/decisions/0067-font-bytes-and
 - BV2's 32 Latin-1 letters `Ç ü é â ä à å ç ê ë è ï î ì Ä Å É æ Æ ô ö ò û ù ÿ Ö Ü ø £ Ø × ª`;
 - 96 more: the missing Latin-1 letters (`á í ó ú ý ñ ã õ ß` and capitals) and the letters of Polish, Czech, Slovak, Hungarian, Romanian (`Ș ș Ț ț` draw as `Ş ş Ţ ţ`), Turkish, Croatian, Latvian and Lithuanian.
 
-The original `babo.tga` font has glyphs only for the first 32, so it draws the plain letter for the 96 (`ł` as `l`); a TTF font draws them all. Any other character (for example Cyrillic) shows as `?`, and the OS-language default skips a PO that uses one; setting `languageFile` by hand still loads it.
+A font that lacks one of the 96 draws the plain letter (`ł` as `l`). Any other character (for example Cyrillic) shows as `?`, and the OS-language default skips a PO that uses one; setting `languageFile` by hand still loads it.

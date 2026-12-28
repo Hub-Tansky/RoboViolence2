@@ -1,5 +1,5 @@
 // Glyph widths of BV2's babo.tga font, in 64ths of a line height, for font bytes 32 to 159 (ROBO-264). Measured from the
-// original font (Daivuk/BaboViolent2 Content/main/fonts/babo.tga) the way CFont::loadTGAFile measures them; the font
+// original font (Daivuk/BaboViolent2 Content/main/fonts/babo.tga) the way the removed bitmap font loader measured them; the font
 // itself is not in this repository (ADR 0010). Their a-z average is bv2::BV2_LOWERCASE_ADVANCE.
 #pragma once
 

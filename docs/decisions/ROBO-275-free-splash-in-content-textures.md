@@ -1,6 +1,6 @@
 # ROBO-275: The free first-run splash is a real image in content/textures, drawn at 16:9 covering the window
 
-- Status: Accepted
+- Status: Accepted; amended by [ROBO-391](ROBO-391-png-and-teko-in-the-base-pack.md)
 - Date: 2026-11-26
 - Affects: ROBO-275, `content/textures/`, `content/base-pack.tsv` (`textures/splash`), `CMakeLists.txt`, `game/src/SplashFit.h`, `game/src/ArtDownloader.cpp` (`splashFrame`), `tests/test_splash_fit.cpp`; follows [ADR ROBO-260](ROBO-260-art-pack-downloads-beside-the-gpl-game.md)
 

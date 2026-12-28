@@ -21,23 +21,14 @@
 /// \file dkt.h
 /// Ce module prend en charge la gestion de textures (une texture étant simplement une image chargée en mémoire).
 /// Ceci comprend :
-/// 	- le chargement en mémoire d'un fichier targa (fichier avec extension TGA)
+/// 	- le chargement en mémoire d'un fichier PNG
 /// 	- la création en mémoire d'une texure
 /// 	- la désallocation de la mémoire allouée pour une texture
 /// 	- certaines fonctions de manipulations d'une texture
-/// 	- une fonction de mise à jour des textures
 /// 	- certaines fonctions permettant d'obtenir de l'information sur une texture
 /// 	- une fonction permettant de libérer toute la mémoire allouée par des chargements de textures
 ///
 /// Deux groupe de constantes sont disponibles pour spécifier les différents filtre commun de texturage et pour représenter les valeurs possibles du nombre de byte par pixel.
-/// Un fichier TGA non compressé contient les informations suivantes:
-/// 	- un en-tête de 12 octets (plutot inutile pour nous)
-/// 	- les dimensions de l'images (2 octets pour la longueur et 2 autres pour la hauteur)
-/// 	- le nombre de bit par pixel (24 ou 32, RGB ou RGBA)
-/// 	- le data de l'image ((hauteur*largeur*nombre de bit par pixel/8) octets)
-///
-/// Les fichiers TGA valides pour ce module doivent être non compressé et ayant comme dimensions des puissances de 2 variant de 16 à 512.
-///
 /// \author David St-Louis (alias Daivuk)
 /// \author Louis Poirier (à des fins de documentation seulement)
 ///
@@ -153,13 +144,11 @@ unsigned int	 dktCreateEmptyTexture(int w, int h, int bpp, int filter);
 /// \param filter drapeau de filtre de texturage à être utiliser
 void			 dktCreateTextureFromBuffer(unsigned int *textureID, unsigned char *buffer, int w, int h, int bpp, int filter);
 
-
-
-/// \brief crée une texture à partir d'un fichier targa (TGA)
+/// \brief crée une texture à partir d'un fichier PNG
 ///
-/// Cette fonction permet de créer une texture à partir d'un fichier targa (TGA) en utilisant un filtre de texturage.
+/// Cette fonction permet de créer une texture à partir d'un fichier PNG en utilisant un filtre de texturage.
 ///
-/// \param filename chemin menant au fichier TGA à charger depuis l'endroit où se situe le fichier EXE du programme.
+/// \param filename chemin menant au fichier PNG à charger depuis l'endroit où se situe le fichier EXE du programme.
 /// \param filter drapeau de filtre de texturage à être utiliser
 /// \return identifiant unique de la texture créée
 unsigned int	 dktCreateTextureFromFile(char *filename, int filter);
@@ -238,17 +227,5 @@ void			 dktRenderToTexture(unsigned int textureID, int x, int y, int w, int h, u
 /// Cette fonction désalloué toute la mémoire allouée par la création de textures générées par l'appel de fonctions de ce module.
 ///
 void			 dktShutDown();
-
-
-
-/// \brief met à jour toutes les textures présentement chargées en mémoire
-///
-/// Cette fonction vérifie si des changements ont été apportés aux textures présentement chargée en mémoire et fait la mise à jour de leur contenu si nécessaire.
-/// La vérification est faite pour une seule texture à la fois par appel. Chaque appel successif fera la vérification pour la texture suivante. Lorsqu'on atteint la dernière texture, on recommence à vérifier la première texture.
-/// Ceci est particulièrement utile lorsque le module est utilisé par plus d'une application : on peut modifier la texture avec un éditeur et voir immédiatement le résultat dans le jeu par exemple.
-///
-void			 dktUpdate();
-
-
 
 #endif

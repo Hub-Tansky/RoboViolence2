@@ -550,13 +550,7 @@ Map::Map(CString mapFilename, Game* _game, unsigned int font, bool editor, int s
 
 #ifndef CONSOLE
 	//--- We load now the minimap thumbnail
-	if (dko_map)
-	{
-		CString checkFor3D = "main/modelmaps_______/";
-		checkFor3D += mapName + "/minimap.tga";
-		texMap = dktCreateTextureFromFile(checkFor3D.s, DKT_FILTER_NEAREST);
-	}
-	else
+	if (!dko_map)
 	{
 		// On cré l'espace pour la texture
 		texMap = dktCreateEmptyTexture(size[0], size[1], 3, DKT_FILTER_NEAREST);

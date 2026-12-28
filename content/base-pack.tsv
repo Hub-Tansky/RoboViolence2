@@ -27,47 +27,47 @@ models/Shield	models/Shield.DKO	model	DKO v2, 1 mesh, 1 material	Robo Violence 2
 models/ShieldMagnet	models/ShieldMagnet.DKO	model	DKO v2, 1 mesh, 1 material	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
 models/ShotGun	models/ShotGun.DKO	model	DKO v2, 1 mesh, 1 material	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
 models/Sniper	models/Sniper.DKO	model	DKO v2, 1 mesh, 1 material	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/BaboHalo	textures/BaboHalo.tga	texture	TGA 128×128×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/BaboShadow	textures/BaboShadow.tga	texture	TGA 32×32×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/BlueFlag	textures/BlueFlag.tga	texture	TGA 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/CartridgeIcon	textures/CartridgeIcon.tga	texture	TGA 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/Cross01	textures/Cross01.tga	texture	TGA 32×32×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/CrossHit	textures/CrossHit.tga	texture	TGA 32×32×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/ExplosionMark	textures/ExplosionMark.tga	texture	TGA 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/GrenadeIcon	textures/GrenadeIcon.tga	texture	TGA 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/MenuCursor	textures/MenuCursor.tga	texture	TGA 32×32×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/RedFlag	textures/RedFlag.tga	texture	TGA 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/Smoke1	textures/Smoke1.tga	texture	TGA 128×128×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/Smoke2	textures/Smoke2.tga	texture	TGA 128×128×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/blood01	textures/blood01.tga	texture	TGA 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/blood02	textures/blood02.tga	texture	TGA 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/blood03	textures/blood03.tga	texture	TGA 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/blood04	textures/blood04.tga	texture	TGA 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/blood05	textures/blood05.tga	texture	TGA 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/blood06	textures/blood06.tga	texture	TGA 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/blood07	textures/blood07.tga	texture	TGA 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/blood08	textures/blood08.tga	texture	TGA 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/blood09	textures/blood09.tga	texture	TGA 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/blood10	textures/blood10.tga	texture	TGA 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/drip	textures/drip.tga	texture	TGA 16×16×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/glowTrail	textures/glowTrail.tga	texture	TGA 32×32×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/molotovIcon	textures/molotovIcon.tga	texture	TGA 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/nuzzleFlash	textures/nuzzleFlash.tga	texture	TGA 32×32×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/screenHit	textures/screenHit.tga	texture	TGA 128×128×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/shotGlow	textures/shotGlow.tga	texture	TGA 32×32×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/snowflake	textures/snowflake.tga	texture	TGA 16×16×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/themes/wasteland/tex_floor	textures/themes/wasteland/tex_floor.tga	texture	TGA 128×128×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/themes/wasteland/tex_floor_dirt	textures/themes/wasteland/tex_floor_dirt.tga	texture	TGA 128×128×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/themes/wasteland/tex_wall_center	textures/themes/wasteland/tex_wall_center.tga	texture	TGA 128×128×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/themes/foundry/tex_floor	textures/themes/foundry/tex_floor.tga	texture	TGA 128×128×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/themes/foundry/tex_floor_dirt	textures/themes/foundry/tex_floor_dirt.tga	texture	TGA 128×128×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/themes/foundry/tex_wall_center	textures/themes/foundry/tex_wall_center.tga	texture	TGA 128×128×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/themes/winter-coming/tex_floor	textures/themes/winter-coming/tex_floor.tga	texture	TGA 128×128×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/themes/winter-coming/tex_floor_dirt	textures/themes/winter-coming/tex_floor_dirt.tga	texture	TGA 128×128×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/themes/winter-coming/tex_wall_center	textures/themes/winter-coming/tex_wall_center.tga	texture	TGA 128×128×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/themes/scrap-deck/tex_floor	textures/themes/scrap-deck/tex_floor.tga	texture	TGA 128×128×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/themes/scrap-deck/tex_floor_dirt	textures/themes/scrap-deck/tex_floor_dirt.tga	texture	TGA 128×128×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/themes/scrap-deck/tex_wall_center	textures/themes/scrap-deck/tex_wall_center.tga	texture	TGA 128×128×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/BaboHalo	textures/BaboHalo.png	texture	PNG 128×128×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/BaboShadow	textures/BaboShadow.png	texture	PNG 32×32×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/BlueFlag	textures/BlueFlag.png	texture	PNG 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/CartridgeIcon	textures/CartridgeIcon.png	texture	PNG 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/Cross01	textures/Cross01.png	texture	PNG 32×32×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/CrossHit	textures/CrossHit.png	texture	PNG 32×32×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/ExplosionMark	textures/ExplosionMark.png	texture	PNG 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/GrenadeIcon	textures/GrenadeIcon.png	texture	PNG 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/MenuCursor	textures/MenuCursor.png	texture	PNG 32×32×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/RedFlag	textures/RedFlag.png	texture	PNG 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/Smoke1	textures/Smoke1.png	texture	PNG 128×128×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/Smoke2	textures/Smoke2.png	texture	PNG 128×128×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/blood01	textures/blood01.png	texture	PNG 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/blood02	textures/blood02.png	texture	PNG 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/blood03	textures/blood03.png	texture	PNG 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/blood04	textures/blood04.png	texture	PNG 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/blood05	textures/blood05.png	texture	PNG 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/blood06	textures/blood06.png	texture	PNG 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/blood07	textures/blood07.png	texture	PNG 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/blood08	textures/blood08.png	texture	PNG 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/blood09	textures/blood09.png	texture	PNG 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/blood10	textures/blood10.png	texture	PNG 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/drip	textures/drip.png	texture	PNG 16×16×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/glowTrail	textures/glowTrail.png	texture	PNG 32×32×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/molotovIcon	textures/molotovIcon.png	texture	PNG 64×64×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/nuzzleFlash	textures/nuzzleFlash.png	texture	PNG 32×32×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/screenHit	textures/screenHit.png	texture	PNG 128×128×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/shotGlow	textures/shotGlow.png	texture	PNG 32×32×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/snowflake	textures/snowflake.png	texture	PNG 16×16×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/themes/wasteland/tex_floor	textures/themes/wasteland/tex_floor.png	texture	PNG 128×128×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/themes/wasteland/tex_floor_dirt	textures/themes/wasteland/tex_floor_dirt.png	texture	PNG 128×128×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/themes/wasteland/tex_wall_center	textures/themes/wasteland/tex_wall_center.png	texture	PNG 128×128×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/themes/foundry/tex_floor	textures/themes/foundry/tex_floor.png	texture	PNG 128×128×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/themes/foundry/tex_floor_dirt	textures/themes/foundry/tex_floor_dirt.png	texture	PNG 128×128×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/themes/foundry/tex_wall_center	textures/themes/foundry/tex_wall_center.png	texture	PNG 128×128×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/themes/winter-coming/tex_floor	textures/themes/winter-coming/tex_floor.png	texture	PNG 128×128×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/themes/winter-coming/tex_floor_dirt	textures/themes/winter-coming/tex_floor_dirt.png	texture	PNG 128×128×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/themes/winter-coming/tex_wall_center	textures/themes/winter-coming/tex_wall_center.png	texture	PNG 128×128×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/themes/scrap-deck/tex_floor	textures/themes/scrap-deck/tex_floor.png	texture	PNG 128×128×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/themes/scrap-deck/tex_floor_dirt	textures/themes/scrap-deck/tex_floor_dirt.png	texture	PNG 128×128×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/themes/scrap-deck/tex_wall_center	textures/themes/scrap-deck/tex_wall_center.png	texture	PNG 128×128×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
 textures/themes/wasteland/floor_plate_0	textures/themes/wasteland/floor_plate_0.png	texture	PNG 256×256×24	Robo Violence 2 contributors		GPL-3.0-or-later	missing
 textures/themes/wasteland/floor_plate_1	textures/themes/wasteland/floor_plate_1.png	texture	PNG 256×256×24	Robo Violence 2 contributors		GPL-3.0-or-later	missing
 textures/themes/wasteland/floor_plate_2	textures/themes/wasteland/floor_plate_2.png	texture	PNG 256×256×24	Robo Violence 2 contributors		GPL-3.0-or-later	missing
@@ -180,7 +180,7 @@ textures/effects/exhaust_smoke_atlas	textures/effects/exhaust_smoke_atlas.png	te
 textures/effects/spray_paint	textures/effects/spray_paint.png	texture	PNG 1024×512×32	Robo Violence 2 contributors		GPL-3.0-or-later	missing
 textures/effects/spray_wear	textures/effects/spray_wear.png	texture	PNG 256×256×32	Robo Violence 2 contributors		GPL-3.0-or-later	missing
 textures/effects/spray_marks	textures/effects/spray_marks.png	texture	PNG 1024×1024×32	Robo Violence 2 contributors		GPL-3.0-or-later	missing
-fonts/babo	fonts/babo.tga	font	TGA 512×512×32	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+fonts/babo	fonts/Teko-Medium.ttf	font	TTF	The Teko Project Authors	Teko Medium (500), instanced from google/fonts Teko[wght].ttf with fontTools; game bakes it (ADR 0067)	OFL-1.1	content/fonts/Teko-Medium.ttf, from https://github.com/googlefonts/teko
 sounds/BaboCreve1	sounds/BaboCreve1.wav	sound	WAV 1ch 22050 Hz 16-bit 1.77 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
 sounds/BaboCreve2	sounds/BaboCreve2.wav	sound	WAV 1ch 22050 Hz 16-bit 1.50 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
 sounds/BaboCreve3	sounds/BaboCreve3.wav	sound	WAV 1ch 22050 Hz 16-bit 1.23 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
@@ -231,5 +231,5 @@ sounds/ric5	sounds/ric5.wav	sound	WAV 1ch 22050 Hz 8-bit 1.01 s	Robo Violence 2 
 sounds/shield	sounds/shield.wav	sound	WAV 1ch 22050 Hz 8-bit 2.10 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
 sounds/shotgunReload	sounds/shotgunReload.wav	sound	WAV 1ch 8000 Hz 16-bit 0.17 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
 sounds/wind	sounds/wind.wav	sound	WAV 1ch 8013 Hz 8-bit 4.04 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-textures/sky	textures/sky.tga	texture	TGA 256×256×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+textures/sky	textures/sky.png	texture	PNG 256×256×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
 textures/splash	textures/splash.png	texture	PNG 2048×1024×24	Piotr Pełzowski	image model; resized to 2048×1024 with Pillow	GPL-3.0-or-later	content/textures/splash.png (ROBO-275)
