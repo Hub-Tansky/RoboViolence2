@@ -576,8 +576,12 @@ public:
 #ifndef CONSOLE
 	bool languageLoaded;
 	// Load languageFile (relative to the data root; empty: the OS language) over en.pot and refresh the weapon names;
-	// call after pathsInit()
+	// call after pathsInit(). A languageFile that doesn't load becomes "" with a console warning (ROBO-336); false only
+	// without a valid en.pot
 	bool reloadLanguage();
+	// Prints that warning once the console exists: the first load comes before it
+	void showLanguageWarning();
+	std::string languageWarning;
 	// The folders languages load from: the package's main/languages/, then a BV2_DATA_DIR pack's
 	std::vector<std::string> languageDirs();
 	bool isLanguageLoaded();

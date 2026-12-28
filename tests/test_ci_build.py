@@ -19,6 +19,8 @@ FAILED: [code=1] runtime/test_lang.exe
 C:\Windows\system32\cmd.exe /C "cd . && cmake.exe -E vs_link_exe -- link.exe /out:runtime\test_lang.exe"
 The process cannot access the file because it is being used by another process.
 """
+# The failed run https://github.com/Hub-Tansky/RoboViolence2/actions/jobs/161079813983 (ROBO-430)
+DENIED = LOCKED.replace("The process cannot access the file because it is being used by another process.", "Access is denied.")
 UNRESOLVED = r"""[344/365] Linking CXX executable runtime\test_paste.exe
 FAILED: [code=4294967295] runtime/test_paste.exe 
 test_paste.cpp.obj : error LNK2019: unresolved external symbol paste
@@ -41,6 +43,7 @@ print(out); sys.exit(0 if out == "ok" else 3)"""
 CASES = [
     ("a passing build", ["ok"], 1, 0),
     ("a locked link", [LOCKED + PASSED + STOPPED, "ok"], 2, 0),
+    ("a link with access denied", [DENIED + PASSED + STOPPED, "ok"], 2, 0),
     ("two locked links", [LOCKED + PASSED + LOCKED + STOPPED, "ok"], 2, 0),
     ("locked twice", [LOCKED + STOPPED, LOCKED + STOPPED, "ok"], 2, 3),
     ("another link error", [UNRESOLVED + STOPPED, "ok"], 1, 3),

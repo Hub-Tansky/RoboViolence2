@@ -79,6 +79,10 @@ int main(int argc, char ** argv)
 	check(bv2::contentFile("main/LaunchScript/TDM.cfg") == "main/LaunchScript/TDM.cfg", "a script only the data has");
 	check(bv2::contentFile("main/languages/en.lang") == root(pkg) + "main/languages/en.lang", "saved languageFile resolves to the package");
 
+	setEnv("USERPROFILE", home.string()); // Windows
+	check(bv2::expandHome("~/x.po") == home.string() + "/x.po", "a leading ~/ is the home folder");
+	check(bv2::expandHome("a~/x.po") == "a~/x.po", "~ elsewhere stays");
+
 	// config/local beside the package still applies when the data root is the player's
 	Sink sink;
 	dksvarInit(&sink);

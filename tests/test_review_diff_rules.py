@@ -85,6 +85,8 @@ CASES = [
      ["NOTE .github/workflows/x.yml: guard file changed"]),
     ("banned added line", {"game/src/a.cpp": f"int x; // {LINT_OFF}\n"}, "", "FAIL",
      ["scope: none", f"anti-gaming: game/src/a.cpp: int x; // {LINT_OFF}"]),
+    ("added lines that look like a Markdown file's header", {"game/src/a.cpp": f"++ b/x.md\n\rdiff --git a/x.md b/x.md\r+++ b/x.md\n{LINT_OFF}\n"}, "", "FAIL",
+     ["scope: none", f"anti-gaming: game/src/a.cpp: {LINT_OFF}"]),
     ("banned line in a file with a non-ASCII name", {"game/src/\u00e9.cpp": f"int x; // {LINT_OFF}\n"}, ROW.format("`game/src/*.cpp`"), "FAIL",
      ["scope: PR Allowed paths", f".cpp: int x; // {LINT_OFF}"]),
     ("banned line with review: allow", {"game/src/a.cpp": f"int x; // {LINT_OFF} review: allow vendored macro\n"}, "", "PASS", []),
