@@ -904,7 +904,7 @@ void glTexGenfv(GLenum coordinate, GLenum, const GLfloat* plane)
 	normalMatrix(normal);
 	s_state.caps = caps;
 	const float* m = s_modelView.back().m;
-	float (&out)[4] = coordinate == GL_S ? s_state.maskS : s_state.maskT;
+	float* out = coordinate == GL_S ? s_state.maskS : s_state.maskT;
 	out[3] = plane[3];
 	for (int row = 0; row < 3; ++row)
 	{
