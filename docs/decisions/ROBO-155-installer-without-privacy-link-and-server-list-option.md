@@ -14,3 +14,4 @@ The installer has neither. It no longer writes or deletes `no-master.cfg`, so an
 ## Consequences
 - The privacy policy stays linked in the footer of every website page and in the `.deb` description.
 - A player turns the list off with a `config/local/*.cfg` file or `BV2_MASTER_SERVERS=none` ([config/README.md](../../config/README.md)). Deleting `no-master.cfg` turns it on again; reinstalling no longer does.
+- Rejected: deleting `no-master.cfg` on upgrade, as the old installer did without the task: it would contact the master for a player who chose not to.

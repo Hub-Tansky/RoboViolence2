@@ -1,6 +1,6 @@
 ; Windows installer (Inno Setup 6), built by packaging/make-package.py (ADR 0020). Unsigned (PNS-49).
 ; ISCC /DSourceDir=<package folder> /DInfoFile=<licence text> /DLanguagesFile=<languages.iss> /DOutputDir=<dir> /DOutputName=<file name> /DAppVersion=<version> roboviolence2.iss
-; Texts: {cm:...} names are keys of packaging/l10n/installer.pot; LanguagesFile is packaging/l10n.py write_inno (ADR ROBO-320).
+; Texts: {cm:...} names are Inno Setup's own messages or keys of packaging/l10n/installer.pot; LanguagesFile is packaging/l10n.py write_inno (ADR ROBO-320).
 
 [Setup]
 ; AppId identifies the installed app for upgrades and uninstall: never change it
