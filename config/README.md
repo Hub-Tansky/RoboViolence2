@@ -1,6 +1,6 @@
 # Config policy
 
-- **Tracked:** `config/*.example.cfg`, defaults and empty placeholders only.
+- **Tracked:** `config/roboviolence.defaults.cfg`, defaults and empty placeholders only.
 - **Local, untracked:** `config/local/*.cfg`, the user pref path, or environment variables `BV2_MASTER_SERVERS`, `BV2_ACCOUNT_URL`, `BV2_SV_PASSWORD`, `BV2_SV_BOTS`, `BV2_ADMIN_USER` (in-game admin login name), `BV2_ADMIN_PASS` (15 characters or more for in-game admin login), `BV2_ADMIN_API_PORT`, `BV2_ADMIN_API_BIND`, `BV2_ADMIN_API_PROXY`, `BV2_PUBLIC_ADDRESS` (server), `BV2_MASTER_BAN_PASS` (master, 15 characters or more).
 - **Production** server config and credentials live in a deployment secret store, never in the repo.
 - Loader order ([ADR 0007](../docs/decisions/0007-data-root-pref-dir-config-layers.md)): `main/roboviolence.defaults.cfg`, pref-dir `roboviolence.cfg`, `config/local/*.cfg` (beside the package's `main/`, [ADR 0016](../docs/decisions/0016-player-data-lookup-and-package-content.md)) and `--config <file>`, environment (the variables above). The last two layers are never saved. `cl_masterServers` (built in: `master.roboviolence.com:10207`) is never saved and `roboviolence.cfg` cannot set it; `none` turns it off ([ADR 0028](../docs/decisions/0028-built-in-public-master.md)).
