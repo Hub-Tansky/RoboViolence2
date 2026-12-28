@@ -1,11 +1,10 @@
 // The fixed-function pipeline of OpenGL 2.1 as far as the game uses it (ADR ROBO-441). Register spaces are SDL_GPU's.
 // After a change run compile.sh and commit shaders.inc. The blocks match src/gpu.h.
 
-cbuffer Transform : register(b0, space1)
+// Vertices arrive in eye space, so draws with different model views share a batch
+cbuffer View : register(b0, space1)
 {
-	float4x4 modelView;
 	float4x4 projection;
-	float4x4 textureMatrix;
 	float4 maskS; // eye planes of texture unit 1
 	float4 maskT;
 };
@@ -20,7 +19,6 @@ struct Light
 
 cbuffer Lighting : register(b1, space1)
 {
-	float4x4 normalMatrix;
 	float4 ambient;
 	float4 diffuse;
 	float4 specular;
@@ -48,7 +46,7 @@ struct Varying
 	float4 position : SV_Position;
 };
 
-float4 light(float4 eye, float3 normal, float4 color)
+float4 light(float3 eye, float3 normal, float4 color)
 {
 	const float4 matAmbient = colorMaterial ? color : ambient;
 	const float4 matDiffuse = colorMaterial ? color : diffuse;
@@ -56,7 +54,7 @@ float4 light(float4 eye, float3 normal, float4 color)
 	for (int i = 0; i < lightCount; ++i)
 	{
 		const Light l = lights[i];
-		const float3 toLight = normalize(l.position.xyz - eye.xyz * l.position.w);
+		const float3 toLight = normalize(l.position.xyz - eye * l.position.w);
 		const float facing = dot(normal, toLight);
 		sum += matAmbient.rgb * l.ambient.rgb + max(facing, 0) * matDiffuse.rgb * l.diffuse.rgb;
 		if (facing > 0)
@@ -71,11 +69,11 @@ float4 light(float4 eye, float3 normal, float4 color)
 Varying vertexMain(Vertex v)
 {
 	Varying o;
-	const float4 eye = mul(modelView, float4(v.position, 1));
+	const float4 eye = float4(v.position, 1);
 	o.position = mul(projection, eye);
 	o.position.z = (o.position.z + o.position.w) * 0.5; // OpenGL's depth runs from -1 to 1
-	o.color = saturate(lit ? light(eye, mul((float3x3)normalMatrix, v.normal), v.color) : v.color);
-	o.uv = float4(mul(textureMatrix, float4(v.uv, 0, 1)).xy, dot(maskS, eye), dot(maskT, eye));
+	o.color = saturate(lit ? light(v.position, v.normal, v.color) : v.color);
+	o.uv = float4(v.uv, dot(maskS, eye), dot(maskT, eye));
 	o.distance = abs(eye.z);
 	return o;
 }

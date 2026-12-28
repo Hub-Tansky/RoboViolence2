@@ -9,7 +9,7 @@
 
 namespace robo::render
 {
-	struct Vertex
+	struct Vertex // position and normal in eye space
 	{
 		float position[3];
 		float uv[2];
@@ -18,9 +18,9 @@ namespace robo::render
 	};
 
 	// The three blocks match shaders/fixed.hlsl
-	struct TransformBlock
+	struct ViewBlock
 	{
-		float modelView[16], projection[16], texture[16]; // column by column
+		float projection[16]; // column by column
 		float maskS[4], maskT[4];
 	};
 
@@ -28,7 +28,6 @@ namespace robo::render
 
 	struct LightingBlock
 	{
-		float normal[16];
 		float ambient[4], diffuse[4], specular[4], emission[4];
 		struct
 		{
@@ -80,7 +79,7 @@ namespace robo::render
 		Uint32 first, count;
 		PipelineKey pipeline;
 		SDL_GPUTextureSamplerBinding textures[2];
-		size_t transform, lighting, fragment; // indices in Frame
+		size_t view, lighting, fragment; // indices in Frame
 		SDL_GPUViewport viewport;
 		SDL_Rect scissor;
 		bool clearColor, clearDepth;
@@ -90,7 +89,7 @@ namespace robo::render
 	struct Frame
 	{
 		std::vector<Vertex> vertices;
-		std::vector<TransformBlock> transforms;
+		std::vector<ViewBlock> views;
 		std::vector<LightingBlock> lightings;
 		std::vector<FragmentBlock> fragments;
 		std::vector<Command> commands;

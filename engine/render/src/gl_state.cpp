@@ -99,7 +99,6 @@ namespace
 	struct Array
 	{
 		bool enabled = false;
-		GLint size = 0;
 		GLsizei stride = 0;
 		const unsigned char* data = nullptr;
 	};
@@ -248,12 +247,10 @@ namespace
 		return blocks.size() - 1;
 	}
 
-	TransformBlock transformBlock()
+	ViewBlock viewBlock()
 	{
-		TransformBlock out = {};
-		copy(out.modelView, s_modelView.back().m);
+		ViewBlock out = {};
 		copy(out.projection, s_projection.back().m);
-		copy(out.texture, s_texture.back().m);
 		copy(out.maskS, s_state.maskS);
 		copy(out.maskT, s_state.maskT);
 		return out;
@@ -266,7 +263,6 @@ namespace
 			return out;
 		out.lit = 1;
 		out.colorMaterial = on(COLOR_MATERIAL);
-		normalMatrix(out.normal);
 		copy(out.ambient, s_state.material.ambient);
 		copy(out.diffuse, s_state.material.diffuse);
 		copy(out.specular, s_state.material.specular);
@@ -307,6 +303,15 @@ namespace
 		return {r.x, height - r.y - r.h, r.w, r.h};
 	}
 
+	// The next draw needs nothing new, so both go as one
+	bool continues(const Command& last, const Command& next)
+	{
+		return last.count && last.first + last.count == next.first && last.pipeline.tie() == next.pipeline.tie() &&
+			   std::memcmp(last.textures, next.textures, sizeof last.textures) == 0 && last.view == next.view &&
+			   last.lighting == next.lighting && last.fragment == next.fragment &&
+			   std::memcmp(&last.viewport, &next.viewport, sizeof last.viewport) == 0 && SDL_RectsEqual(&last.scissor, &next.scissor);
+	}
+
 	void record(size_t first, SDL_GPUPrimitiveType primitive, bool polygons)
 	{
 		const SDL_Point size = targetSize();
@@ -338,7 +343,7 @@ namespace
 		const Texture* image = boundTexture(0);
 		command.textures[0] = binding(image);
 		command.textures[1] = binding(on(TEXGEN) ? boundTexture(1) : nullptr);
-		command.transform = append(f.transforms, transformBlock());
+		command.view = append(f.views, viewBlock());
 		command.lighting = append(f.lightings, lightingBlock());
 		FragmentBlock fragment = {};
 		if (on(FOG))
@@ -361,102 +366,85 @@ namespace
 			f.vertices.resize(first);
 			return;
 		}
-		f.commands.push_back(command);
+		if (!f.commands.empty() && continues(f.commands.back(), command))
+			f.commands.back().count += command.count;
+		else
+			f.commands.push_back(command);
 	}
 
-	Vertex arrayVertex(int index)
+	// Reads vertices from the client arrays, or the current value where an array is off, and moves them to eye space.
+	// Every vertex on screen passes here each frame, so it is one plain loop.
+	void fetch(int first, int count, std::vector<Vertex>& out)
 	{
-		Vertex v = {};
-		const auto fetch = [index](const Array& array, float* out)
+		const auto source = [first](const Array& array, const float* current)
 		{
-			std::memcpy(out, array.data + static_cast<ptrdiff_t>(index) * array.stride, array.size * sizeof(float));
+			struct Source
+			{
+				const unsigned char* data;
+				size_t stride;
+			};
+			return array.enabled ? Source{array.data + static_cast<ptrdiff_t>(first) * array.stride, static_cast<size_t>(array.stride)}
+								 : Source{reinterpret_cast<const unsigned char*>(current), 0};
 		};
-		fetch(s_positions, v.position);
-		copy(v.normal, s_state.normal);
-		copy(v.uv, s_state.uv);
-		copy(v.color, s_state.color);
-		if (s_normals.enabled)
-			fetch(s_normals, v.normal);
-		if (s_uvs.enabled)
-			fetch(s_uvs, v.uv);
-		if (s_colors.enabled)
-			fetch(s_colors, v.color);
-		return v;
+		auto position = source(s_positions, nullptr), normal = source(s_normals, s_state.normal);
+		auto uv = source(s_uvs, s_state.uv), color = source(s_colors, s_state.color);
+		const Matrix m = s_modelView.back(), t = s_texture.back();
+		Matrix n = {};
+		if (on(LIGHTING))
+			normalMatrix(n.m);
+
+		const size_t start = out.size();
+		out.resize(start + count);
+		Vertex* v = out.data() + start;
+		for (int i = 0; i < count; ++i, ++v)
+		{
+			float p[3], q[3], st[2];
+			std::memcpy(p, position.data + i * position.stride, sizeof p);
+			std::memcpy(q, normal.data + i * normal.stride, sizeof q);
+			std::memcpy(st, uv.data + i * uv.stride, sizeof st);
+			std::memcpy(v->color, color.data + i * color.stride, sizeof v->color);
+			for (int row = 0; row < 3; ++row)
+			{
+				v->position[row] = m.m[row] * p[0] + m.m[4 + row] * p[1] + m.m[8 + row] * p[2] + m.m[12 + row];
+				v->normal[row] = n.m[row] * q[0] + n.m[4 + row] * q[1] + n.m[8 + row] * q[2];
+			}
+			for (int row = 0; row < 2; ++row)
+				v->uv[row] = t.m[row] * st[0] + t.m[4 + row] * st[1] + t.m[12 + row];
+		}
 	}
 
 	// SDL_GPU draws lines one pixel wide only. A wider one becomes a quad: OpenGL widens a line along the screen axis it
-	// runs less along. The corners go back through the inverse transform, so fog, light and depth stay as they were.
-	class WideLine
+	// runs less along.
+	void addWideLine(const Vertex& a, const Vertex& b, std::vector<Vertex>& out)
 	{
-	public:
-		WideLine()
-			: clip(s_projection.back() * s_modelView.back()) { invert(); }
-
-		void add(std::vector<Vertex>& out, const Vertex& a, const Vertex& b) const
-		{
-			float from[4], to[4];
-			toClip(a.position, from);
-			toClip(b.position, to);
-			if (from[3] <= 0 || to[3] <= 0) // behind the camera
-				return;
-			const float dx = (to[0] / to[3] - from[0] / from[3]) * s_state.viewport.w, dy = (to[1] / to[3] - from[1] / from[3]) * s_state.viewport.h;
-			const int axis = std::fabs(dx) >= std::fabs(dy) ? 1 : 0;
-			const float half = s_state.lineWidth / static_cast<float>(axis ? s_state.viewport.h : s_state.viewport.w);
-			const Vertex corners[4] = {moved(a, from, axis, -half), moved(b, to, axis, -half), moved(b, to, axis, half), moved(a, from, axis, half)};
-			for (const int i : {0, 1, 2, 0, 2, 3})
-				out.push_back(corners[i]);
-		}
-
-	private:
-		void toClip(const float* p, float (&out)[4]) const
-		{
-			for (int row = 0; row < 4; ++row)
-				out[row] = clip.m[row] * p[0] + clip.m[4 + row] * p[1] + clip.m[8 + row] * p[2] + clip.m[12 + row];
-		}
-
-		Vertex moved(Vertex v, const float (&at)[4], int axis, float by) const
-		{
-			// Object space is affine: the step has no w
-			for (int row = 0; row < 3; ++row)
-				v.position[row] += static_cast<float>(inverse[axis * 4 + row]) * by * at[3];
-			return v;
-		}
-
-		void invert()
-		{
-			// Only columns 0 and 1 are needed: clip-space x and y steps at constant z and w, by cofactors
-			const float* m = clip.m;
-			const auto minor = [m](int skipRow, int skipColumn)
-			{
-				double a[9];
-				int n = 0;
-				for (int column = 0; column < 4; ++column)
-					for (int row = 0; row < 4; ++row)
-						if (column != skipColumn && row != skipRow)
-							a[n++] = m[column * 4 + row];
-				return a[0] * (a[4] * a[8] - a[5] * a[7]) - a[3] * (a[1] * a[8] - a[2] * a[7]) + a[6] * (a[1] * a[5] - a[2] * a[4]);
-			};
-			double determinant = 0;
-			for (int column = 0; column < 4; ++column)
-				determinant += (column % 2 ? -1 : 1) * m[column * 4] * minor(0, column);
-			for (int axis = 0; axis < 2; ++axis)
-				for (int row = 0; row < 4; ++row)
-					inverse[axis * 4 + row] = determinant != 0 ? ((axis + row) % 2 ? -1 : 1) * minor(axis, row) / determinant : 0;
-		}
-
-		Matrix clip;
-		double inverse[8];
-	};
+		const float* p = s_projection.back().m;
+		const auto clipW = [p](const Vertex& v)
+		{ return p[3] * v.position[0] + p[7] * v.position[1] + p[11] * v.position[2] + p[15]; };
+		const float wa = clipW(a), wb = clipW(b);
+		if (wa <= 0 || wb <= 0) // behind the camera
+			return;
+		// Pixels per eye unit; the game's projections have no skew
+		const float pixels[2] = {p[0] * static_cast<float>(s_state.viewport.w) / 2, p[5] * static_cast<float>(s_state.viewport.h) / 2};
+		const float dx = (b.position[0] / wb - a.position[0] / wa) * pixels[0], dy = (b.position[1] / wb - a.position[1] / wa) * pixels[1];
+		const int axis = std::fabs(dx) >= std::fabs(dy) ? 1 : 0;
+		const float half = s_state.lineWidth / 2 / pixels[axis];
+		Vertex corners[4] = {a, b, b, a};
+		corners[0].position[axis] -= half * wa;
+		corners[1].position[axis] -= half * wb;
+		corners[2].position[axis] += half * wb;
+		corners[3].position[axis] += half * wa;
+		for (const int i : {0, 1, 2, 0, 2, 3})
+			out.push_back(corners[i]);
+	}
 
 	void addLines(GLenum mode, const std::vector<Vertex>& in, std::vector<Vertex>& out)
 	{
 		const size_t step = mode == GL_LINES ? 2 : 1;
 		const bool wide = s_state.lineWidth > 1;
-		const WideLine line;
 		const auto add = [&](const Vertex& a, const Vertex& b)
 		{
 			if (wide)
-				line.add(out, a, b);
+				addWideLine(a, b, out);
 			else
 				out.insert(out.end(), {a, b});
 		};
@@ -466,7 +454,8 @@ namespace
 			add(in.back(), in.front());
 	}
 
-	void addTriangles(GLenum mode, const std::vector<Vertex>& in, std::vector<Vertex>& out)
+	// Everything with faces but GL_TRIANGLES
+	void addFaces(GLenum mode, const std::vector<Vertex>& in, std::vector<Vertex>& out)
 	{
 		const auto add = [&](size_t a, size_t b, size_t c)
 		{ out.insert(out.end(), {in[a], in[b], in[c]}); };
@@ -481,11 +470,9 @@ namespace
 		else if (mode == GL_QUADS)
 			for (size_t i = 3; i < in.size(); i += 4)
 				quad(i - 3, i - 2, i - 1, i);
-		else if (mode == GL_QUAD_STRIP)
+		else // GL_QUAD_STRIP
 			for (size_t i = 3; i < in.size(); i += 2)
 				quad(i - 3, i - 2, i, i - 1);
-		else
-			out.insert(out.end(), in.begin(), in.end() - static_cast<ptrdiff_t>(in.size() % 3));
 	}
 
 	Texture* editedTexture()
@@ -496,7 +483,6 @@ namespace
 
 	void setPointer(Array& array, GLint size, GLsizei stride, const void* data)
 	{
-		array.size = size;
 		array.stride = stride ? stride : size * static_cast<GLsizei>(sizeof(float));
 		array.data = static_cast<const unsigned char*>(data);
 	}
@@ -977,16 +963,20 @@ void glDrawArrays(GLenum mode, GLint first, GLsizei count)
 {
 	if (!s_positions.enabled)
 		return;
-	static std::vector<Vertex> in;
-	in.clear();
-	for (int i = first; i < first + count; ++i)
-		in.push_back(arrayVertex(i));
 	std::vector<Vertex>& out = frame().vertices;
 	const size_t start = out.size();
 	const bool lines = mode == GL_LINES || mode == GL_LINE_LOOP || mode == GL_LINE_STRIP;
-	if (lines)
-		addLines(mode, in, out);
+	if (mode == GL_TRIANGLES)
+		fetch(first, count - count % 3, out);
 	else
-		addTriangles(mode, in, out);
+	{
+		static std::vector<Vertex> in;
+		in.clear();
+		fetch(first, count, in);
+		if (lines)
+			addLines(mode, in, out);
+		else
+			addFaces(mode, in, out);
+	}
 	record(start, lines && s_state.lineWidth <= 1 ? SDL_GPU_PRIMITIVETYPE_LINELIST : SDL_GPU_PRIMITIVETYPE_TRIANGLELIST, !lines);
 }

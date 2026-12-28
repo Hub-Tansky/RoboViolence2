@@ -16,22 +16,12 @@
 	BaboViolent 2 source code. If not, see http://www.gnu.org/licenses/.
 */
 
-/// \brief Module de gestion d'OpenGL
-///
 /// \file dkgl.h
-/// Ce module prend en charge la gestion d'un contexte OpenGL et offre plusieurs fonctions utilitaires lui étant rattaché. Ceci comprend :
-/// 	- une fonction de création d'un contexte OpenGL
-/// 	- une fonction de terminaison d'utilisation du module
-/// 	- une fonction de permettant de vérifier le support d'extensions d'OpenGL
-/// 	- des fonctions permettant de changer la façon dont l'environnement 3D est transféré sur une surface 2D (vue de perspective ou orthogonale)
-/// 	- diverses autres fonctions utilitaires
-///
-/// Le contexte OpenGL est une structure de donnée utilisé par OpenGL qui contient une instance de cette librairie graphique.
+/// Starts and ends drawing (engine/render), the 2D and 3D projections, lights and the camera
 ///
 /// \author David St-Louis (alias Daivuk)
 /// \author Louis Poirier (à des fins de documentation seulement)
 ///
-
 
 #ifndef DKGL_H
 #define DKGL_H
@@ -98,12 +88,7 @@ void			dkglSetPointLight(int ID, float x, float y, float z, float r, float g, fl
 /// \param mHeight hauteur de la fenètre (unité arbitraire)
 void			dkglSetProjection(float mFieldOfView, float mNear, float mFar, float mWidth, float mHeight);
 
-
-
-/// \brief détruit le contexte OpenGL précédemment créé
-///
-/// Cette fonction détruit le contexte OpenGL précédemment créé. Après l'appel, un nouvel appel à dkglCreateContext() devra être fait avant tout autres appels de fonctions de ce module ainsi que de fonctions provenant d'OpenGL.
-///
+/// Ends drawing; dkglCreateContext() may start it again
 void			dkglShutDown();
 
 

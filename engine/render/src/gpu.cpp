@@ -183,8 +183,8 @@ namespace robo::render
 					SDL_BindGPUGraphicsPipeline(pass, wanted);
 				if (!last || std::memcmp(command.textures, last->textures, sizeof command.textures) != 0)
 					SDL_BindGPUFragmentSamplers(pass, 0, command.textures, 2);
-				if (!last || command.transform != last->transform)
-					SDL_PushGPUVertexUniformData(commands, 0, &s_frame.transforms[command.transform], sizeof(TransformBlock));
+				if (!last || command.view != last->view)
+					SDL_PushGPUVertexUniformData(commands, 0, &s_frame.views[command.view], sizeof(ViewBlock));
 				if (!last || command.lighting != last->lighting)
 					SDL_PushGPUVertexUniformData(commands, 1, &s_frame.lightings[command.lighting], sizeof(LightingBlock));
 				if (!last || command.fragment != last->fragment)
@@ -197,7 +197,7 @@ namespace robo::render
 			if (pass)
 				SDL_EndGPURenderPass(pass);
 			s_frame.vertices.clear();
-			s_frame.transforms.clear();
+			s_frame.views.clear();
 			s_frame.lightings.clear();
 			s_frame.fragments.clear();
 			s_frame.commands.clear();
