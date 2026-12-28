@@ -14,8 +14,9 @@ namespace robo::render
 
 	void setVsync(bool vsync);
 
-	// Shows what was drawn since the last call
-	void present();
+	// Shows what was drawn since the last call. While the window is hidden, call it with false: it doesn't wait for the
+	// screen, and it frees deleted textures.
+	void present(bool visible = true);
 
 	// The frame drawn so far (call before present) as top-down RGB rows
 	std::vector<unsigned char> readFrame(int width, int height);

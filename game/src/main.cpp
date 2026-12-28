@@ -312,7 +312,10 @@ public:
 		if (frame.minInterval > pacing::Clock::duration::zero())
 			std::this_thread::sleep_until(pacing::schedule(nextFrame, pacing::Clock::now(), frame.minInterval));
 		if (!frame.render)
+		{
+			dkglSwapBuffers(false); // frees deleted textures
 			return;
+		}
 
 		// On render le tout
 		scene->render();

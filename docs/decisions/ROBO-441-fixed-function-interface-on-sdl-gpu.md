@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-29
-- Affects: `engine/render`, `engine/dko`, packages, CI; carries out [ROBO-018](ROBO-018-render-module-then-sdl-gpu.md), amends [0006](0006-sdl3-miniaudio-glad-platform-layer.md) (no glad), supersedes [ROBO-069](ROBO-069-windows-ci-draws-on-mesa-llvmpipe.md)
+- Affects: `engine/render`, `engine/dko`, packages, CI; amends [ROBO-018](ROBO-018-render-module-then-sdl-gpu.md) (the state functions keep OpenGL's names and the game still calls them), [0006](0006-sdl3-miniaudio-glad-platform-layer.md) (no glad), supersedes [ROBO-069](ROBO-069-windows-ci-draws-on-mesa-llvmpipe.md) and [ROBO-435](ROBO-435-driver-mipmaps-no-glu.md) (SDL_GPU makes the mipmaps)
 
 ## Context
 - After ROBO-435 the client still made about 1,260 `gl*` calls in 42 files: state, matrices, fog, light, textures. They use about 60 functions.

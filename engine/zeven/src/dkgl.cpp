@@ -35,9 +35,9 @@ int dkglCreateContext()
 	return robo::render::start(static_cast<SDL_Window*>(dkwGetWindow()));
 }
 
-void dkglSwapBuffers()
+void dkglSwapBuffers(bool visible)
 {
-	robo::render::present();
+	robo::render::present(visible);
 }
 
 //

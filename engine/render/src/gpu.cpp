@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cstring>
 #include <map>
+#include <string>
 
 #include "../shaders/shaders.inc"
 
@@ -115,22 +116,22 @@ namespace robo::render
 			return SDL_CreateGPUTexture(s_device, &info);
 		}
 
-		void copyVertices(SDL_GPUCommandBuffer* commands)
+		bool copyVertices(SDL_GPUCommandBuffer* commands)
 		{
 			const Uint32 bytes = static_cast<Uint32>(s_frame.vertices.size() * sizeof(Vertex));
 			if (bytes > s_vertexBytes)
 			{
 				SDL_ReleaseGPUBuffer(s_device, s_vertexBuffer);
 				SDL_ReleaseGPUTransferBuffer(s_device, s_vertexUpload);
-				s_vertexBytes = bytes * 2;
-				const SDL_GPUBufferCreateInfo buffer = {SDL_GPU_BUFFERUSAGE_VERTEX, s_vertexBytes, 0};
-				const SDL_GPUTransferBufferCreateInfo upload = {SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD, s_vertexBytes, 0};
+				const SDL_GPUBufferCreateInfo buffer = {SDL_GPU_BUFFERUSAGE_VERTEX, bytes * 2, 0};
+				const SDL_GPUTransferBufferCreateInfo upload = {SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD, bytes * 2, 0};
 				s_vertexBuffer = SDL_CreateGPUBuffer(s_device, &buffer);
 				s_vertexUpload = SDL_CreateGPUTransferBuffer(s_device, &upload);
+				s_vertexBytes = s_vertexBuffer && s_vertexUpload ? bytes * 2 : 0; // 0: the next frame tries again
 			}
-			void* mapped = bytes ? SDL_MapGPUTransferBuffer(s_device, s_vertexUpload, true) : nullptr;
+			void* mapped = bytes && s_vertexBytes ? SDL_MapGPUTransferBuffer(s_device, s_vertexUpload, true) : nullptr;
 			if (!mapped)
-				return;
+				return false;
 			std::memcpy(mapped, s_frame.vertices.data(), bytes);
 			SDL_UnmapGPUTransferBuffer(s_device, s_vertexUpload);
 			SDL_GPUCopyPass* copy = SDL_BeginGPUCopyPass(commands);
@@ -138,6 +139,7 @@ namespace robo::render
 			const SDL_GPUBufferRegion to = {s_vertexBuffer, 0, bytes};
 			SDL_UploadToGPUBuffer(copy, &from, &to, true);
 			SDL_EndGPUCopyPass(copy);
+			return true;
 		}
 
 		SDL_GPURenderPass* beginPass(SDL_GPUCommandBuffer* commands, const Command& clear)
@@ -161,10 +163,19 @@ namespace robo::render
 			return pass;
 		}
 
+		void clearFrame()
+		{
+			s_frame.vertices.clear();
+			s_frame.views.clear();
+			s_frame.lightings.clear();
+			s_frame.fragments.clear();
+			s_frame.commands.clear();
+		}
+
 		// Sends the recorded frame to the target and starts an empty one
 		void draw(SDL_GPUCommandBuffer* commands)
 		{
-			copyVertices(commands);
+			const bool hasVertices = copyVertices(commands);
 			SDL_GPURenderPass* pass = nullptr;
 			const Command* last = nullptr;
 			for (const Command& command : s_frame.commands)
@@ -176,7 +187,7 @@ namespace robo::render
 					pass = beginPass(commands, command);
 					last = nullptr;
 				}
-				SDL_GPUGraphicsPipeline* wanted = command.count ? pipeline(command.pipeline) : nullptr;
+				SDL_GPUGraphicsPipeline* wanted = command.count && hasVertices ? pipeline(command.pipeline) : nullptr;
 				if (!wanted)
 					continue;
 				if (!last || command.pipeline < last->pipeline || last->pipeline < command.pipeline)
@@ -196,11 +207,7 @@ namespace robo::render
 			}
 			if (pass)
 				SDL_EndGPURenderPass(pass);
-			s_frame.vertices.clear();
-			s_frame.views.clear();
-			s_frame.lightings.clear();
-			s_frame.fragments.clear();
-			s_frame.commands.clear();
+			clearFrame();
 		}
 
 		void submit(SDL_GPUCommandBuffer* commands)
@@ -216,6 +223,9 @@ namespace robo::render
 	bool start(SDL_Window* window)
 	{
 		SDL_PropertiesID wanted = SDL_CreateProperties();
+#ifdef NDEBUG
+		SDL_SetBooleanProperty(wanted, SDL_PROP_GPU_DEVICE_CREATE_DEBUGMODE_BOOLEAN, false); // on by default
+#endif
 		SDL_SetBooleanProperty(wanted, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_SPIRV_BOOLEAN, true);
 		SDL_SetBooleanProperty(wanted, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_DXIL_BOOLEAN, true);
 		SDL_SetBooleanProperty(wanted, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_MSL_BOOLEAN, true);
@@ -290,16 +300,24 @@ namespace robo::render
 		SDL_SetGPUSwapchainParameters(s_device, s_window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, mode);
 	}
 
-	void present()
+	void present(bool visible)
 	{
 		SDL_GPUCommandBuffer* commands = s_device ? SDL_AcquireGPUCommandBuffer(s_device) : nullptr;
 		if (!commands)
+		{
+			clearFrame();
 			return;
+		}
 		draw(commands);
 		SDL_GPUTexture* screen = nullptr;
 		Uint32 width = 0, height = 0;
-		// No screen texture while the window is minimised
-		if (SDL_WaitAndAcquireGPUSwapchainTexture(commands, s_window, &screen, &width, &height) && screen && s_color)
+		// SDL's Vulkan driver frees released textures only in a submit that asked for the screen. Metal frees them in every
+		// submit, and asking can block while the window is hidden. No screen texture comes while it is minimised.
+		if (visible)
+			SDL_WaitAndAcquireGPUSwapchainTexture(commands, s_window, &screen, &width, &height);
+		else if (std::strcmp(SDL_GetGPUDeviceDriver(s_device), "metal") != 0)
+			SDL_AcquireGPUSwapchainTexture(commands, s_window, &screen, &width, &height);
+		if (screen && s_color)
 		{
 			SDL_GPUBlitInfo blit = {};
 			blit.source.texture = s_color;

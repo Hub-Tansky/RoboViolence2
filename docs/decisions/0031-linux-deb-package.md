@@ -14,7 +14,7 @@
 - One layout: the `.deb` is `DESTDIR=… cmake --install --prefix /usr --strip` of the Release build (default and `icons` components). The install rules therefore install `share/bv2/main` as the build's `runtime/main` holds it (content, `bv2.example.cfg`, generated placeholders), the same files the `.tar.gz` ships; ctest `make_deb` fails when the two differ.
 - Contents: `bv2` and `bv2dedicated` (stripped), moved from `/usr/bin` to `/usr/games` (Debian policy for games), `main/` in `/usr/share/bv2`, the `.desktop` file with `Exec=/usr/games/bv2` (a launcher's PATH may lack `/usr/games`), the hicolor icons (ADR 0030), and the licences in `/usr/share/doc/roboviolence2` (`copyright` names GPL-3+ and points at `licenses/`). dpkg's triggers refresh the icon and menu caches; no maintainer scripts.
 - `bv2master` (install component `master`) and its databases stay in the `.tar.gz` and the server image: a master is an operator's job, not a player's.
-- Depends comes from `dpkg-shlibdeps` on the two binaries, plus `libgl1`, which SDL loads at run time. Version: the tag without `v`, `-` turned into `~`, so a `-rc` sorts before its release.
+- Depends comes from `dpkg-shlibdeps` on the two binaries, plus `libvulkan1` (`libgl1` before ROBO-441), which SDL loads at run time. Version: the tag without `v`, `-` turned into `~`, so a `-rc` sorts before its release.
 - Compatibility follows the build host (`ubuntu-24.04`, glibc 2.39), as for the `.tar.gz`: Ubuntu 24.04+, Linux Mint 22, Debian 13. CI's `deb-check` installs the `.deb` with apt in clean `ubuntu:24.04` and `debian:13`, starts the server as a non-root user and removes the package.
 
 ## Consequences

@@ -13,4 +13,4 @@ Takes geometry and state from the client and draws them with SDL_GPU: Metal, Dir
 
 - **Depends on:** SDL3. No other engine module, and no graphics header in `include/`.
 - **Used by:** `bv2`, `zeven_client`, `dko`.
-- **Gotchas:** a direct `glColor*` inside a `draw::begin`/`end` block applies to the whole block. Wide lines are quads; polygons drawn as lines are one pixel wide.
+- **Gotchas:** a direct `glColor*` inside a `draw::begin`/`end` block applies to the whole block. Wide lines are quads; one with an end behind the camera is left out, and polygons drawn as lines are one pixel wide. A hidden window still needs `present(false)`, or deleted textures pile up.
