@@ -168,7 +168,7 @@ if(BV2_PLACEHOLDER_CONTENT)
   add_custom_command(
     OUTPUT "${BV2_DATA_DIR}/pack.tsv"
     COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/gen-placeholder-content.py" "${BV2_DATA_DIR}"
-    DEPENDS "${CMAKE_SOURCE_DIR}/tools/gen-placeholder-content.py" "${CMAKE_SOURCE_DIR}/content/base-pack.tsv"
+    DEPENDS "${CMAKE_SOURCE_DIR}/tools/gen-placeholder-content.py" "${CMAKE_SOURCE_DIR}/content/base-pack.tsv" "${CMAKE_SOURCE_DIR}/tools/silence.ogg"
     COMMENT "Generating placeholder game data")
   add_custom_target(bv2_placeholder_content DEPENDS "${BV2_DATA_DIR}/pack.tsv")
 endif()
