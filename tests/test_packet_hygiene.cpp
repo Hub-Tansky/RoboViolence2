@@ -124,10 +124,11 @@ int main(int, char ** argv)
 	}
 	CHECK(chunksTo(third) >= 9);
 	// A client that left gets no more chunks
+	harness::deliver(third, NET_CLSV_MAP_REQUEST, map);
 	harness::disconnect(third);
 	harness::tick();
 	harness::sent().clear();
-	harness::tick(5);
+	harness::tick(20);
 	CHECK(chunksTo(third) == 0 && chunksTo(a) > 0);
 
 	// Q-S7: a skin update is broadcast once, not once per player
