@@ -60,7 +60,7 @@ From the repository root (or the folder holding the compose file):
 
 ## Ports
 
-Open inbound TCP and UDP 3333 (CTF), 3334 (TDM) and 3335 (FFA), and TCP 10207 (master) on the host firewall; TCP `BV2_ADMIN_PORT` only for remote admins (8443; 443 for a public name). Game traffic is TCP; UDP on the game port only answers the server browser's ping (without it the browser shows `???`). Check it from another machine: `tools/babonet-ping.py <host> <port>`. Never publish the admin API port (8080) or the WebSocket port (8081).
+Open inbound TCP and UDP 3333 (CTF), 3334 (TDM) and 3335 (FFA), and TCP 10207 (master) on the host firewall; TCP `BV2_ADMIN_PORT` only for remote admins and browser players (8443; 443 for a public name). Game traffic is TCP; UDP on the game port only answers the server browser's ping (without it the browser shows `???`). Check it from another machine: `tools/babonet-ping.py <host> <port>`. Never publish the admin API port (8080) or the WebSocket port (8081).
 
 ## Remote admin
 
