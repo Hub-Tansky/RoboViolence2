@@ -40,10 +40,7 @@
 
 #include "CVector.h"
 
-
-
 // Les fonction du DKG
-
 
 /// \brief crée un contexte OpenGL
 ///
@@ -74,8 +71,6 @@ void			dkglPopOrtho();
 /// \param mWidth dimension en pixel du mode de rendu orthographique
 /// \param mHeight dimension en pixel du mode de rendu orthographique
 void			dkglPushOrtho(float mWidth, float mHeight);
-
-
 
 /// enable vsync ( true or false )
 void			dkglEnableVsync(bool enabled = true);

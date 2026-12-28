@@ -111,8 +111,6 @@ void			 dkglPushOrtho(float mWidth, float mHeight)
 			glLoadIdentity();
 }
 
-
-
 //
 // Pour rapidement créer une lumière dans votre scene (très basic)
 //
