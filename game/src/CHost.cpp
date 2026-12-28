@@ -313,6 +313,10 @@ CHost::CHost(CControl* in_parent, CControl* in_alignTo)
 	spn_port = spin(pnl_advanced, CVector2i(c2, ly + u(30)), vw, gameVar.sv_port, 1000, 65000, this);
 	chk_public = new CControl(pnl_advanced, CVector2i(c2, ly + u(112)), CVector2i(vw, u(27)), lang::tr("lang_host_listInGameBrowser"), this, "CHECK");
 	chk_public->check = gameVar.sv_gamePublic;
+	chk_nukeBot = new CControl(pnl_advanced, CVector2i(c2, ly + u(230)), CVector2i(vw, u(27)), lang::tr("lang_weapon_nukeBot"), this, "CHECK");
+	chk_nukeBot->check = gameVar.sv_enableNuclear;
+	chk_miniBot = new CControl(pnl_advanced, CVector2i(c2, ly + u(268)), CVector2i(vw, u(27)), lang::tr("lang_weapon_miniBot"), this, "CHECK");
+	chk_miniBot->check = gameVar.sv_enableMinibot;
 	// Team rules across both columns, in team modes only; spawn protection keeps its default (sv_spawnImmunityTime 2 s)
 	const int teamW = w - ax - u(48);
 	chk_ff = new CControl(pnl_advanced, CVector2i(vx, ly + u(388)), CVector2i(teamW, u(27)), lang::tr("lang_host_hitsCanDamageTeammates"), this, "CHECK");
@@ -395,6 +399,8 @@ void CHost::Click(CControl * control)
 		gameVar.sv_timeToSpawn = (float)spn_timeToSpawn->value;
 		gameVar.sv_bots = std::min(spn_bots->value, spn_maxPlayer->value); // bots fill up to the player slots
 		gameVar.sv_gamePublic = chk_public->check;
+		gameVar.sv_enableNuclear = chk_nukeBot->check;
+		gameVar.sv_enableMinibot = chk_miniBot->check;
 		gameVar.sv_friendlyFire = chk_ff->check;
 		gameVar.sv_reflectedDamage = chk_ffReflect->check;
 		gameVar.sv_autoBalance = chk_autoBalance->check;
@@ -446,6 +452,7 @@ void CHost::Paint(CControl* control)
 			k::text(lang::tr("lang_host_fillSlotsWithBots"), vx, ly + 98 * R, 22 * R);
 			k::text(lang::tr("lang_host_respawnDelayS"), vx, ly + 196 * R, 22 * R);
 			k::text(lang::tr("lang_host_serverPort"), c2, ly, 22 * R);
+			k::text(lang::tr("lang_match_secondaryAbility"), c2, ly + 196 * R, 22 * R);
 			if (gameMode(gameVar.sv_gameType).hostsTeamRules())
 				k::text(lang::tr("lang_host_teamRules"), vx, ly + 356 * R, 22 * R);
 		}
