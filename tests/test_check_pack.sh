@@ -46,33 +46,28 @@ manifest "textures/A|textures/A.tga|texture|TGA|Ann|Krita|LicenseRef-RV2-Art|own
 expect "an art licence row with author, tool and licence passes" 0 "ok: pack"
 
 # ROBO-264: an art pack against the base pack (--base)
-img() { # img <file> <width> <height> <alpha 0|1>: a PNG header (or a TGA for *.tga) with that size and alpha
+img() { # img <file> <width> <height> <alpha 0|1>: a PNG header with that size and alpha
 	python3 - "$@" <<'PY'
 import struct, sys, zlib
 path, w, h, alpha = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4] == "1"
-if path.endswith(".tga"):
-    open(path, "wb").write(struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, w, h, 32 if alpha else 24, 0))
-else:
-    ihdr = struct.pack(">IIBBBBB", w, h, 8, 6 if alpha else 2, 0, 0, 0)
-    open(path, "wb").write(b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR" + ihdr + struct.pack(">I", zlib.crc32(b"IHDR" + ihdr)))
+ihdr = struct.pack(">IIBBBBB", w, h, 8, 6 if alpha else 2, 0, 0, 0)
+open(path, "wb").write(b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR" + ihdr + struct.pack(">I", zlib.crc32(b"IHDR" + ihdr)))
 PY
 }
 printf 'id\tfile\ttype\tformat\n' > base.tsv
-printf 'textures/Sky\ttextures/sky.tga\ttexture\tTGA 256×256×24\ntextures/Halo\ttextures/Halo.tga\ttexture\tTGA 64×64×32\nfonts/babo\tfonts/babo.tga\tfont\tTGA 512×512×32\n' >> base.tsv
+printf 'textures/Sky\ttextures/sky.png\ttexture\tPNG 256×256×24\ntextures/Halo\ttextures/Halo.png\ttexture\tPNG 64×64×32\nfonts/babo\tfonts/a.ttf\tfont\tTTF\n' >> base.tsv
 expect_base() { # expect_base <name> <expected exit> <expected output fragment>
 	out=$(python3 "$script" . --base base.tsv 2>&1); rc=$?
 	if [ "$rc" = "$2" ] && printf '%s' "$out" | grep -qF -- "$3"; then echo "ok   $1"; else echo "FAIL $1: exit $rc, output: $out"; failures=$((failures + 1)); fi
 }
 art() { echo "$1|$2|$3|PNG|Ann|Krita|LicenseRef-RV2-Art|own"; } # art <id> <file> <type>: an art pack row
-img textures/sky.png 512 512 0; img textures/halo.png 128 128 1; img textures/flat.png 300 256 0; img textures/Old.tga 64 64 0
+img textures/sky.png 512 512 0; img textures/halo.png 128 128 1; img textures/flat.png 300 256 0
 manifest "$(art textures/Sky textures/sky.png texture)" "$(art textures/Halo textures/halo.png texture)"
 expect_base "an art pack of power-of-two PNGs with alpha where the base has it passes" 0 "ok: pack"
 manifest "$(art textures/Sky textures/flat.png texture)"
 expect_base "a texture that is not a power of two fails" 1 "300x256 is not a power of two"
 manifest "$(art textures/Halo textures/sky.png texture)"
 expect_base "a texture without alpha where the base is 32-bit fails" 1 "no alpha, the base texture is 32-bit"
-manifest "$(art textures/Halo textures/Old.tga texture)"
-expect_base "a 24-bit TGA where the base is 32-bit fails" 1 "no alpha"
 manifest "$(art textures/sky textures/sky.png texture)"
 expect_base "an id differing from a base id only in case fails" 1 "differs from base id textures/Sky only in case"
 manifest "$(art fonts/babo textures/sky.png texture)"
@@ -91,7 +86,7 @@ expect_base "tRNS bytes inside the pixel data are not alpha" 1 "no alpha"
 manifest "$(art textures/Halo textures/key.png texture)"
 expect_base "a tRNS chunk before the pixel data is alpha" 0 "ok: pack"
 manifest "$(art textures/Sky textures/A.tga texture)"
-expect_base "a texture that is not a PNG or TGA picture fails" 1 "is not a PNG or TGA"
+expect_base "a texture that is not a PNG picture fails" 1 "is not a PNG"
 
 [ "$failures" = 0 ] && echo "all passed"
 exit "$failures"

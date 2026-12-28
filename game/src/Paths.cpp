@@ -346,6 +346,16 @@ namespace bv2
 	const std::string & packageRoot() { return g_packageRoot; }
 	const std::string & prefDir() { return g_prefDir; }
 
+	std::string expandHome(const std::string& path)
+	{
+#ifdef BV2_PLATFORM_WINDOWS
+		const std::string home = getEnv("USERPROFILE");
+#else
+		const std::string home = getEnv("HOME");
+#endif
+		return path.compare(0, 2, "~/") == 0 && !home.empty() ? home + path.substr(1) : path;
+	}
+
 	std::string userFile(const std::string & name)
 	{
 		fs::path p = fs::path(g_prefDir) / name;
@@ -439,14 +449,21 @@ namespace bv2
 	std::string loadConfigLayers(int argc, const char * const * argv)
 	{
 		// 1. defaults shipped with the game
-		applyFile(contentFile("main/bv2.example.cfg"), false);
+		std::string defaults = contentFile("main/roboviolence.defaults.cfg");
+		std::error_code ec;
+		const std::string oldDefaults = contentFile("main/bv2.example.cfg"); // its name before ROBO-060
+		if (!fs::exists(defaults, ec) && fs::exists(oldDefaults, ec))
+		{
+			std::printf("%s: rename this file to roboviolence.defaults.cfg, the old name is deprecated\n", oldDefaults.c_str());
+			defaults = oldDefaults;
+		}
+		applyFile(defaults, false);
 
 		// 2. the user's saved settings; the first run writes them out from the defaults
 		std::string cfg = configFile();
 		applySavedSettings(cfg);
 
 		// 3. local overrides: config/local/*.cfg beside the package's main/ (ADR 0016), then --config files
-		std::error_code ec;
 		std::vector<std::string> dirs(1, g_packageRoot + "config/local");
 		for (size_t d = 0; d < dirs.size(); ++d)
 		{

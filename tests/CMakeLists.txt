@@ -287,7 +287,7 @@ if(TARGET zeven_client)
   bv2_target_defaults(test_dks)
   add_test(NAME dks COMMAND test_dks "${CMAKE_CURRENT_SOURCE_DIR}/data/silence.ogg")
 
-  # ROBO-233: PNG decodes to the same rows as the TGA of the same picture
+  # ROBO-233: PNG decodes to bottom-up rows
   add_executable(test_dkt_image test_dkt_image.cpp)
   target_link_libraries(test_dkt_image PRIVATE zeven_client)
   target_include_directories(test_dkt_image SYSTEM PRIVATE "${BV2_STB_IMAGE_DIR}")
@@ -311,7 +311,8 @@ if(TARGET zeven_client)
   target_link_libraries(test_text_fit PRIVATE zeven_client)
   bv2_target_defaults(test_text_fit)
   add_test(NAME text_fit COMMAND test_text_fit "${CMAKE_SOURCE_DIR}/content/languages/en.pot"
-    "${CMAKE_CURRENT_SOURCE_DIR}/data/Teko-SemiBold-subset.ttf" "${CMAKE_CURRENT_SOURCE_DIR}/data/Teko-Bold-subset.ttf")
+    "${CMAKE_CURRENT_SOURCE_DIR}/data/Teko-SemiBold-subset.ttf" "${CMAKE_CURRENT_SOURCE_DIR}/data/Teko-Bold-subset.ttf"
+    "${CMAKE_SOURCE_DIR}/content/fonts/Teko-Medium.ttf")
   # ROBO-319: boxed labels (en.pot `#. box:`, ROBO-318) fit their box in English and every shipped translation; the
   # pseudo-locale must overflow some, which shows the check measures
   add_executable(test_box_fit test_box_fit.cpp ${CMAKE_SOURCE_DIR}/game/src/Lang.cpp)
@@ -500,7 +501,7 @@ add_test(NAME assets_fetch COMMAND ${CMAKE_COMMAND} -DSOURCE=${CMAKE_SOURCE_DIR}
   -DPYTHON=${Python3_EXECUTABLE} -P ${CMAKE_CURRENT_SOURCE_DIR}/assets_fetch.cmake)
 add_test(NAME package_originals COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_package_originals.py
   "${BV2_TEST_SCRATCH}")
-add_test(NAME example_cfg COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_example_cfg.py)
+add_test(NAME defaults_cfg COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_defaults_cfg.py)
 add_test(NAME app_icon COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_app_icon.py)
 add_test(NAME app_name COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_app_name.py)
 # The release text reaches the client binary (ADR 0046)
@@ -593,6 +594,7 @@ if(TARGET bv2 AND (APPLE OR ROBOVIOLENCE2_XVFB))
   add_test(NAME autotest_usage COMMAND ${ROBOVIOLENCE2_AUTOTEST} ${CMAKE_CURRENT_SOURCE_DIR}/autotest/usage.txt 0 "autotest: PASS")
   add_test(NAME autotest_editor_open COMMAND ${ROBOVIOLENCE2_AUTOTEST} ${CMAKE_CURRENT_SOURCE_DIR}/autotest/editor-open.txt 0 "autotest: PASS")
   add_test(NAME autotest_match_menu_hint COMMAND ${ROBOVIOLENCE2_AUTOTEST} ${CMAKE_CURRENT_SOURCE_DIR}/autotest/match-menu-hint.txt 0 "autotest: PASS")
+  add_test(NAME autotest_bad_language COMMAND ${ROBOVIOLENCE2_AUTOTEST} ${CMAKE_CURRENT_SOURCE_DIR}/autotest/bad-language.txt 0 "autotest: PASS" --config ${CMAKE_CURRENT_SOURCE_DIR}/autotest/bad-language.cfg)
   # One map per look on the fixture art pack loads all its map pieces (ROBO-302)
   add_test(NAME autotest_art_pack_looks COMMAND ${ROBOVIOLENCE2_AUTOTEST} ${CMAKE_CURRENT_SOURCE_DIR}/autotest/art-pack-looks.txt 0 "autotest: PASS" --art-pack)
   add_test(NAME corrupt_map_preview COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_corrupt_map_preview.py $<TARGET_FILE:bv2> "${BV2_TEST_SCRATCH}/autotest")
@@ -602,7 +604,7 @@ if(TARGET bv2 AND (APPLE OR ROBOVIOLENCE2_XVFB))
     set_tests_properties(editor_gameplay screenshot_keys PROPERTIES TIMEOUT 180 RESOURCE_LOCK bv2_server_port)
   endif()
   set_tests_properties(autotest_init_failure PROPERTIES ENVIRONMENT "SDL_OPENGL_LIBRARY=missing")
-  set_tests_properties(autotest_menu_host autotest_fail autotest_timeout autotest_quit autotest_init_failure autotest_usage autotest_editor_open autotest_match_menu_hint autotest_art_pack_looks corrupt_map_preview PROPERTIES TIMEOUT 180 RESOURCE_LOCK bv2_server_port)
+  set_tests_properties(autotest_menu_host autotest_fail autotest_timeout autotest_quit autotest_init_failure autotest_usage autotest_editor_open autotest_match_menu_hint autotest_bad_language autotest_art_pack_looks corrupt_map_preview PROPERTIES TIMEOUT 180 RESOURCE_LOCK bv2_server_port)
 endif()
 
 # Phase T4: server, master and autotest clients together (tests/e2e/e2e.py; Xvfb, so Linux only)

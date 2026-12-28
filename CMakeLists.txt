@@ -124,7 +124,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${BV2_RUNTIME_DIR}")
 foreach(cfg DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
   set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_${cfg} "${BV2_RUNTIME_DIR}")
 endforeach()
-# <runtime>/main is the game's data root: content/ entries are linked in, bv2.example.cfg is copied from config/, and placeholder assets are generated next to them (nothing is ever written into content/).
+# <runtime>/main is the game's data root: content/ entries are linked in, roboviolence.defaults.cfg is copied from config/, and placeholder assets are generated next to them (nothing is ever written into content/).
 set(BV2_DATA_DIR "${BV2_RUNTIME_DIR}/main")
 file(MAKE_DIRECTORY "${BV2_DATA_DIR}")
 function(bv2_link_dir src dst)
@@ -152,15 +152,15 @@ foreach(map ${bv2_own_maps})
   get_filename_component(map_file "${map}" NAME)
   configure_file("${map}" "${BV2_DATA_DIR}/maps/${map_file}" COPYONLY)
 endforeach()
-# The base pack's few real images (content/textures, GPL, e.g. the first-run splash, ROBO-275) replace the generator's
-# placeholders: their pack.tsv rows name a PNG, which tools/gen-placeholder-content.py skips.
-file(GLOB bv2_own_textures CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/content/textures/*.png")
-foreach(texture ${bv2_own_textures})
-  get_filename_component(texture_file "${texture}" NAME)
-  configure_file("${texture}" "${BV2_DATA_DIR}/textures/${texture_file}" COPYONLY)
+# The base pack's few real files: images (content/textures, GPL, e.g. the first-run splash, ROBO-275) and the font with its
+# licence (content/fonts, OFL, ROBO-391). tools/gen-placeholder-content.py skips their pack.tsv rows.
+file(GLOB bv2_own_files RELATIVE "${CMAKE_SOURCE_DIR}/content" CONFIGURE_DEPENDS
+  "${CMAKE_SOURCE_DIR}/content/textures/*.png" "${CMAKE_SOURCE_DIR}/content/fonts/*.ttf" "${CMAKE_SOURCE_DIR}/content/fonts/*.txt")
+foreach(own_file ${bv2_own_files})
+  configure_file("${CMAKE_SOURCE_DIR}/content/${own_file}" "${BV2_DATA_DIR}/${own_file}" COPYONLY)
 endforeach()
 # Defaults only: the game keeps the user's settings in its pref directory (ADR 0007).
-configure_file("${CMAKE_SOURCE_DIR}/config/bv2.example.cfg" "${BV2_DATA_DIR}/bv2.example.cfg" COPYONLY)
+configure_file("${CMAKE_SOURCE_DIR}/config/roboviolence.defaults.cfg" "${BV2_DATA_DIR}/roboviolence.defaults.cfg" COPYONLY)
 
 option(BV2_PLACEHOLDER_CONTENT "Generate placeholder textures, sounds and models (the originals are not in the repo)" ON)
 if(BV2_PLACEHOLDER_CONTENT)
@@ -209,6 +209,9 @@ rv2_fetch_assets(KINDS ${RV2_ASSETS} OUT "${BV2_RUNTIME_DIR}/packs" CACHE "${RV2
                  SOURCE "${CMAKE_SOURCE_DIR}" URL "${RV2_ASSETS_URL}" PYTHON "${rv2_assets_python}")
 
 add_subdirectory(engine/zeven)
+if(BV2_BUILD_CLIENT)
+  add_subdirectory(engine/render)
+endif()
 add_subdirectory(engine/babonet)
 add_subdirectory(engine/dko)
 add_subdirectory(engine/credentials)
@@ -225,7 +228,7 @@ if(BV2_BUILD_TESTS)
 endif()
 
 # Install layout (FHS; the game looks for <prefix>/share/bv2/main next to <prefix>/bin): the binaries and the data root
-# as the build's runtime/main holds it (content/ entries, bv2.example.cfg, generated placeholders). On macOS the bundle
+# as the build's runtime/main holds it (content/ entries, roboviolence.defaults.cfg, generated placeholders). On macOS the bundle
 # holds the content in Contents/Resources instead. The Linux .deb is this install (packaging/make_deb.py, ADR 0031):
 # the default component and icons, without the master (component master).
 include(GNUInstallDirs)
@@ -255,14 +258,10 @@ if(RV2_INSTALL_ART_PACK)
   rv2_prepare_art_install("${RV2_INSTALL_ART_PACK}" "${CMAKE_BINARY_DIR}/install-art" "${rv2_art_sha256}" "${rv2_art_version}")
   install(DIRECTORY "${CMAKE_BINARY_DIR}/install-art/" DESTINATION ${CMAKE_INSTALL_DATADIR}/bv2/packs/robo_art)
   install(FILES LICENSE.txt NOTICE.txt DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/roboviolence2)
-  # glad's notice, as packaging/make-package.py writes it; the packager adds those of the libraries it builds
-  file(READ engine/zeven/third_party/glad/include/KHR/khrplatform.h rv2_khr)
-  string(FIND "${rv2_khr}" "/*" rv2_from)
-  string(FIND "${rv2_khr}" "*/" rv2_to)
-  math(EXPR rv2_length "${rv2_to} + 2 - ${rv2_from}")
-  string(SUBSTRING "${rv2_khr}" ${rv2_from} ${rv2_length} rv2_khr)
-  file(WRITE "${CMAKE_BINARY_DIR}/glad.txt" "glad 2.0.8 generated loader: WTFPL OR CC0-1.0.\n\nKHR/khrplatform.h:\n${rv2_khr}\n")
-  install(FILES packaging/legal/LICENSE-ART.txt packaging/legal/TRADEMARKS.md "${CMAKE_BINARY_DIR}/glad.txt"
+  # glad's notice, as packaging/make-package.py copies it; the packager adds those of the libraries it builds
+  install(FILES packaging/legal/LICENSE-ART.txt packaging/legal/TRADEMARKS.md
+          DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/roboviolence2/licenses)
+  install(FILES engine/zeven/third_party/glad/LICENSE.txt RENAME glad.txt
           DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/roboviolence2/licenses)
 endif()
 # ROBO-261: an install (and so the .deb) fails when a file it wrote matches an original BV2 asset; the original data is

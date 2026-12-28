@@ -2,7 +2,7 @@
 // Latin-1 letters of the original BV2 font in its order, and 160-255 the 96 letters below (owner decision 2026-11-17:
 // Central European, Baltic, Turkish and Romanian letters plus the Latin-1 ones BV2 lacked, such as o-acute and n-tilde).
 // lang::utf8ToFont maps UTF-8 to these bytes and a TTF font bakes these code points, so both agree on one table.
-// babo.tga has no glyphs past 159: CFont draws the plain letter given here instead.
+// A font that lacks one of the 96 draws the plain letter given here instead (ROBO-265).
 #pragma once
 
 #include <string>
@@ -11,14 +11,14 @@ namespace bv2
 {
 	const int FONT_FIRST_BYTE = 32;
 	const int FONT_BYTE_COUNT = 224; // 32-255
-	const int FONT_BV2_BYTE_END = 160; // babo.tga has glyphs for 32-159
+	const int FONT_BV2_BYTE_END = 160; // the original BV2 font's glyphs were 32-159
 
 	// clang-format off: one row per 8 letters, so each row's comment shows them
 	// The code points of bytes 128-159
 	const unsigned int FONT_LATIN1[32] = {199, 252, 233, 226, 228, 224, 229, 231, 234, 235, 232, 239, 238, 236, 196, 197, 201, 230,
 		198, 244, 246, 242, 251, 249, 255, 214, 220, 248, 163, 216, 215, 170};
 
-	// Bytes 160-255: code point, and the ASCII letter a font without it (babo.tga) draws instead
+	// Bytes 160-255: code point, and the ASCII letter a font without it draws instead
 	struct FontExtraLetter
 	{
 		unsigned int codepoint;

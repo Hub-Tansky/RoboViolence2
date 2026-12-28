@@ -144,28 +144,6 @@ void CMenuManager::render(CControl * toRender)
 	glPopAttrib();
 	ui::popOrtho();
 
-	//--- Head games logo bottom right // Temporarly disabled until 2.07
-	/*dkglPushOrtho(800, 600);
-		glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT);
-			glDisable(GL_DEPTH_TEST);
-			glEnable(GL_BLEND);
-			glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-			glColor3f(1,1,1);
-			glBindTexture(GL_TEXTURE_2D, scene->tex_miniHeadGames);
-			glEnable(GL_TEXTURE_2D);
-			glBegin(GL_QUADS);
-				glTexCoord2i(0,1);
-				glVertex2i(800-128,600-128);
-				glTexCoord2i(0,0);
-				glVertex2i(800-128,600-64);
-				glTexCoord2i(1,0);
-				glVertex2i(800-64,600-64);
-				glTexCoord2i(1,1);
-				glVertex2i(800-64,600-128);
-			glEnd();
-		glPopAttrib();
-	dkglPopOrtho();*/
-
 	renderTooltip(hoveringControl, res);
 }
 

@@ -62,9 +62,6 @@ public:
 	// Pour l'intersection ak une face
 	bool faceIntersection(CFace * face);
 
-	// Pour dessiner le octree (sera jamais utilis�sauf pour le premier test)
-	void render();
-
 	// Pour trouver un point d'intersection avec un ray casting
 	bool findRayIntersection(CVector &p1, CVector &p2, float &dis, CVector &intersection, CVector &normal, int &n);
 

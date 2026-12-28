@@ -347,7 +347,7 @@ def weapon_choice(run):
     spawned = lambda: re.findall(r"Player e2e-a spawned; ID:\d+ WeaponID:(\d+)", run.server_text())
     joins = lambda: run.server_text().count("server> e2e-a joined the game")
     run.server(BV2_SV_BOTS="2")
-    # a console `set`: the shipped bv2.example.cfg layer sets cl_primaryWeapon 3 over a --config file. The first visit
+    # a console `set`: the shipped roboviolence.defaults.cfg layer sets cl_primaryWeapon 3 over a --config file. The first visit
     # stays a spectator (never spawns), so only the bot's spawn can touch the choice
     client = run.client("e2e-a", ["expect-scene menu", "set cl_primaryWeapon 6", "connect 127.0.0.1", "expect-scene game",
                                   "wait 12", "disconnect", "expect-scene menu", "wait 2", "connect 127.0.0.1",

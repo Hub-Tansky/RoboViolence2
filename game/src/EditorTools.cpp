@@ -50,20 +50,6 @@ unsigned int ITool::MapCellIndex(Map * map, const CVector2i & cell) const
 	return cell[1] * map->size[0] + cell[0];
 }
 
-void ITool::RegenerateTextures(Map * map, const CVector2i & cell) const
-{
-	map->regenTex();
-	map->regenCell(cell[0]-1, cell[1]+1);
-	map->regenCell(cell[0]-1, cell[1]);
-	map->regenCell(cell[0]-1, cell[1]-1);
-	map->regenCell(cell[0],   cell[1]-1);
-	map->regenCell(cell[0]+1, cell[1]-1);
-	map->regenCell(cell[0]+1, cell[1]);
-	map->regenCell(cell[0]+1, cell[1]+1);
-	map->regenCell(cell[0],   cell[1]+1);
-	map->regenCell(cell[0],   cell[1]);
-}
-
 ToolGround::ToolGround()
 {
 }
@@ -81,13 +67,13 @@ void ToolGround::render(Editor2 * editor)
 		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 		glLineWidth(2);
 		glColor4f(0.0f, 1.0f, 0.0f, 0.5f);
-		glBegin(GL_LINE_LOOP);
-			glVertex2f(editor->cellCursor[0] + Selection,     editor->cellCursor[1] + 1 - Selection);
-			glVertex2f(editor->cellCursor[0] + Selection,     editor->cellCursor[1] + Selection);
-			glVertex2f(editor->cellCursor[0] + 1 - Selection, editor->cellCursor[1] + Selection);
-			glVertex2f(editor->cellCursor[0] + 1 - Selection, editor->cellCursor[1] + 1 - Selection);
-		glEnd();
-	glPopAttrib();
+		draw::begin(draw::LINE_LOOP);
+		draw::vertex(editor->cellCursor[0] + Selection, editor->cellCursor[1] + 1 - Selection);
+		draw::vertex(editor->cellCursor[0] + Selection, editor->cellCursor[1] + Selection);
+		draw::vertex(editor->cellCursor[0] + 1 - Selection, editor->cellCursor[1] + Selection);
+		draw::vertex(editor->cellCursor[0] + 1 - Selection, editor->cellCursor[1] + 1 - Selection);
+		draw::end();
+		glPopAttrib();
 }
 
 void ToolGround::LeftClick(Editor2 * editor, float delay)
@@ -98,7 +84,7 @@ void ToolGround::LeftClick(Editor2 * editor, float delay)
 	{
 		editor->map->cells[index].passable = true;
 		editor->map->cells[index].height = 0;
-		RegenerateTextures(editor->map, editor->cellCursor);
+		editor->map->regenTex();
 		editor->isDirty = true;
 	}
 	(void) delay;
@@ -135,13 +121,13 @@ void ToolSplat::render(Editor2 * editor)
 		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 		glLineWidth(2);
 		glColor4f(1.0f, 1.0f, 0.0f, 0.5f);
-		glBegin(GL_LINE_LOOP);
-			glVertex2f(editor->cellCursor[0] + Selection,     editor->cellCursor[1] + 1 - Selection);
-			glVertex2f(editor->cellCursor[0] + Selection,     editor->cellCursor[1] + Selection);
-			glVertex2f(editor->cellCursor[0] + 1 - Selection, editor->cellCursor[1] + Selection);
-			glVertex2f(editor->cellCursor[0] + 1 - Selection, editor->cellCursor[1] + 1 - Selection);
-		glEnd();
-	glPopAttrib();
+		draw::begin(draw::LINE_LOOP);
+		draw::vertex(editor->cellCursor[0] + Selection, editor->cellCursor[1] + 1 - Selection);
+		draw::vertex(editor->cellCursor[0] + Selection, editor->cellCursor[1] + Selection);
+		draw::vertex(editor->cellCursor[0] + 1 - Selection, editor->cellCursor[1] + Selection);
+		draw::vertex(editor->cellCursor[0] + 1 - Selection, editor->cellCursor[1] + 1 - Selection);
+		draw::end();
+		glPopAttrib();
 }
 
 void ToolSplat::LeftClick(Editor2 * editor, float delay)
@@ -205,29 +191,29 @@ void ToolWall::render(Editor2 * editor)
 		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 		glLineWidth(2);
 		glColor4f(1.0f, 0.0f, 0.0f, 0.5f);
-		glBegin(GL_LINE_LOOP);
-			glVertex3f(editor->cellCursor[0] + Selection,     editor->cellCursor[1] + 1 - Selection, Selection);
-			glVertex3f(editor->cellCursor[0] + Selection,     editor->cellCursor[1] + Selection,     Selection);
-			glVertex3f(editor->cellCursor[0] + 1 - Selection, editor->cellCursor[1] + Selection,     Selection);
-			glVertex3f(editor->cellCursor[0] + 1 - Selection, editor->cellCursor[1] + 1 - Selection, Selection);
-		glEnd();
-		glBegin(GL_LINE_LOOP);
-			glVertex3f(editor->cellCursor[0] + Selection,     editor->cellCursor[1] + 1 - Selection, height + Selection);
-			glVertex3f(editor->cellCursor[0] + Selection,     editor->cellCursor[1] + Selection,     height + Selection);
-			glVertex3f(editor->cellCursor[0] + 1 - Selection, editor->cellCursor[1] + Selection,     height + Selection);
-			glVertex3f(editor->cellCursor[0] + 1 - Selection, editor->cellCursor[1] + 1 - Selection, height + Selection);
-		glEnd();
-		glBegin(GL_LINES);
-			glVertex3f(editor->cellCursor[0] + Selection,     editor->cellCursor[1] + 1 - Selection, Selection);
-			glVertex3f(editor->cellCursor[0] + Selection,     editor->cellCursor[1] + 1 - Selection, height + Selection);
-			glVertex3f(editor->cellCursor[0] + Selection,     editor->cellCursor[1] + Selection,     Selection);
-			glVertex3f(editor->cellCursor[0] + Selection,     editor->cellCursor[1] + Selection,     height + Selection);
-			glVertex3f(editor->cellCursor[0] + 1 - Selection, editor->cellCursor[1] + Selection,     Selection);
-			glVertex3f(editor->cellCursor[0] + 1 - Selection, editor->cellCursor[1] + Selection,     height + Selection);
-			glVertex3f(editor->cellCursor[0] + 1 - Selection, editor->cellCursor[1] + 1 - Selection, Selection);
-			glVertex3f(editor->cellCursor[0] + 1 - Selection, editor->cellCursor[1] + 1 - Selection, height + Selection);
-		glEnd();
-	glPopAttrib();
+		draw::begin(draw::LINE_LOOP);
+		draw::vertex(editor->cellCursor[0] + Selection, editor->cellCursor[1] + 1 - Selection, Selection);
+		draw::vertex(editor->cellCursor[0] + Selection, editor->cellCursor[1] + Selection, Selection);
+		draw::vertex(editor->cellCursor[0] + 1 - Selection, editor->cellCursor[1] + Selection, Selection);
+		draw::vertex(editor->cellCursor[0] + 1 - Selection, editor->cellCursor[1] + 1 - Selection, Selection);
+		draw::end();
+		draw::begin(draw::LINE_LOOP);
+		draw::vertex(editor->cellCursor[0] + Selection, editor->cellCursor[1] + 1 - Selection, height + Selection);
+		draw::vertex(editor->cellCursor[0] + Selection, editor->cellCursor[1] + Selection, height + Selection);
+		draw::vertex(editor->cellCursor[0] + 1 - Selection, editor->cellCursor[1] + Selection, height + Selection);
+		draw::vertex(editor->cellCursor[0] + 1 - Selection, editor->cellCursor[1] + 1 - Selection, height + Selection);
+		draw::end();
+		draw::begin(draw::LINES);
+		draw::vertex(editor->cellCursor[0] + Selection, editor->cellCursor[1] + 1 - Selection, Selection);
+		draw::vertex(editor->cellCursor[0] + Selection, editor->cellCursor[1] + 1 - Selection, height + Selection);
+		draw::vertex(editor->cellCursor[0] + Selection, editor->cellCursor[1] + Selection, Selection);
+		draw::vertex(editor->cellCursor[0] + Selection, editor->cellCursor[1] + Selection, height + Selection);
+		draw::vertex(editor->cellCursor[0] + 1 - Selection, editor->cellCursor[1] + Selection, Selection);
+		draw::vertex(editor->cellCursor[0] + 1 - Selection, editor->cellCursor[1] + Selection, height + Selection);
+		draw::vertex(editor->cellCursor[0] + 1 - Selection, editor->cellCursor[1] + 1 - Selection, Selection);
+		draw::vertex(editor->cellCursor[0] + 1 - Selection, editor->cellCursor[1] + 1 - Selection, height + Selection);
+		draw::end();
+		glPopAttrib();
 }
 
 void ToolWall::LeftClick(Editor2 * editor, float delay)
@@ -249,7 +235,7 @@ void ToolWall::LeftClick(Editor2 * editor, float delay)
 	{
 		editor->map->cells[index].passable = false;
 		editor->map->cells[index].height = height;
-		RegenerateTextures(editor->map, editor->cellCursor);
+		editor->map->regenTex();
 		editor->isDirty = true;
 	}
 	(void) delay;
@@ -262,7 +248,7 @@ void ToolWall::RightClick(Editor2 * editor, float delay)
 	{
 		editor->map->cells[index].passable = true;
 		editor->map->cells[index].height = 0;
-		RegenerateTextures(editor->map, editor->cellCursor);
+		editor->map->regenTex();
 		editor->isDirty = true;
 	}
 	(void) delay;
@@ -467,11 +453,11 @@ void ToolAddLine::render(Editor2 * editor)
 			break;
 		}
 		glColor4f(0.0f, 1.0f, 0.0f, 0.5f);
-		glBegin(GL_LINES);
-			glVertex3f(start[0], start[1], Selection);
-			glVertex3f(end[0], end[1], Selection);
-		glEnd();
-	glPopAttrib();
+		draw::begin(draw::LINES);
+		draw::vertex(start[0], start[1], Selection);
+		draw::vertex(end[0], end[1], Selection);
+		draw::end();
+		glPopAttrib();
 }
 
 void ToolAddLine::LeftClick(Editor2 * editor, float delay)
@@ -541,13 +527,6 @@ void ToolAddLine::LeftClick(Editor2 * editor, float delay)
 			// Destroy old cells
 			delete[] temp;
 			editor->map->regenTex();
-			for(int j = 0; j < editor->map->size[1]; ++j)
-			{
-				for(int i = 0; i < editor->map->size[0]; ++i)
-				{
-					editor->map->regenCell(i, j);
-				}
-			}
 			editor->isDirty = true;
 		}
 		break;
@@ -609,13 +588,6 @@ void ToolAddLine::LeftClick(Editor2 * editor, float delay)
 			// Destroy old cells
 			delete[] temp;
 			editor->map->regenTex();
-			for(int j = 0; j < editor->map->size[1]; ++j)
-			{
-				for(int i = 0; i < editor->map->size[0]; ++i)
-				{
-					editor->map->regenCell(i, j);
-				}
-			}
 			editor->isDirty = true;
 		}
 		break;
@@ -688,13 +660,13 @@ void ToolRemoveLine::render(Editor2 * editor)
 			break;
 		}
 		glColor4f(1.0f, 0.0f, 0.0f, 0.3f);
-		glBegin(GL_QUADS);
-			glVertex3f(pt1[0], pt1[1], Selection);
-			glVertex3f(pt2[0], pt2[1], Selection);
-			glVertex3f(pt3[0], pt3[1], Selection);
-			glVertex3f(pt4[0], pt4[1], Selection);
-		glEnd();
-	glPopAttrib();
+		draw::begin(draw::QUADS);
+		draw::vertex(pt1[0], pt1[1], Selection);
+		draw::vertex(pt2[0], pt2[1], Selection);
+		draw::vertex(pt3[0], pt3[1], Selection);
+		draw::vertex(pt4[0], pt4[1], Selection);
+		draw::end();
+		glPopAttrib();
 }
 
 void ToolRemoveLine::LeftClick(Editor2 * editor, float delay)
@@ -753,13 +725,6 @@ void ToolRemoveLine::LeftClick(Editor2 * editor, float delay)
 			// Destroy old cells
 			delete[] temp;
 			editor->map->regenTex();
-			for(int j = 0; j < editor->map->size[1]; ++j)
-			{
-				for(int i = 0; i < editor->map->size[0]; ++i)
-				{
-					editor->map->regenCell(i, j);
-				}
-			}
 			editor->isDirty = true;
 		}
 		break;
@@ -811,13 +776,6 @@ void ToolRemoveLine::LeftClick(Editor2 * editor, float delay)
 			// Destroy old cells
 			delete[] temp;
 			editor->map->regenTex();
-			for(int j = 0; j < editor->map->size[1]; ++j)
-			{
-				for(int i = 0; i < editor->map->size[0]; ++i)
-				{
-					editor->map->regenCell(i, j);
-				}
-			}
 			editor->isDirty = true;
 		}
 		break;
@@ -858,12 +816,12 @@ void ToolDecor::render(Editor2* editor)
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	glLineWidth(2);
 	glColor4f(0.0f, 1.0f, 1.0f, 0.6f);
-	glBegin(GL_LINE_LOOP);
-	glVertex3f(x0, y1, z);
-	glVertex3f(x0, y0, z);
-	glVertex3f(x1, y0, z);
-	glVertex3f(x1, y1, z);
-	glEnd();
+	draw::begin(draw::LINE_LOOP);
+	draw::vertex(x0, y1, z);
+	draw::vertex(x0, y0, z);
+	draw::vertex(x1, y0, z);
+	draw::vertex(x1, y1, z);
+	draw::end();
 	glPopAttrib();
 }
 
