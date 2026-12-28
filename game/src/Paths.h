@@ -101,7 +101,7 @@ namespace bv2
 	std::string mapFileForWrite(const std::string & name);
 
 	// Loads the config layers, later ones overriding earlier ones:
-	//   1. main/roboviolence.defaults.cfg        defaults shipped with the game
+	//   1. main/roboviolence.defaults.cfg  defaults shipped with the game (or an old bv2.example.cfg, with a warning, ROBO-060)
 	//   2. prefDir()/roboviolence.cfg  the user's saved settings (created from the defaults on first run; copied from an
 	//                                  old bv2.cfg in the same folder, ROBO-281)
 	//   3. config/local/*.cfg and --config <file> (argv)   server and local overrides, never saved back
