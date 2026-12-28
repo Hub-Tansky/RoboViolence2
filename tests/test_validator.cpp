@@ -275,7 +275,7 @@ static void joinWithProjectilesInFlight()
 	throwProjectile(c, WEAPON_BAZOOKA, PROJECTILE_ROCKET);
 	throwProjectile(c, WEAPON_GRENADE, PROJECTILE_GRENADE);
 	throwProjectile(c, WEAPON_COCKTAIL_MOLOTOV, PROJECTILE_COCKTAIL_MOLOTOV);
-	std::map<int, CVector3f> vel; // on the server, by unique id, as the join message goes out
+	std::map<int, CVector3f> vel; // on the server, by unique id, just before the join
 	for (const Projectile* p : scene->server->game->projectiles)
 		vel[(int)p->uniqueID] = p->currentCF.vel;
 	harness::sent().clear();
@@ -287,7 +287,7 @@ static void joinWithProjectilesInFlight()
 			const net_clsv_svcl_player_projectile& m = *(const net_clsv_svcl_player_projectile*)p.data.data();
 			CVector3f position, sent(m.vel[0] / 10.0f, m.vel[1] / 10.0f, m.vel[2] / 10.0f); // as Game::spawnProjectile reads it
 			const Projectile shown(position, sent, m.playerID, m.projectileType, true, m.uniqueID);
-			CHECK((shown.currentCF.vel - vel[m.uniqueID]).length() < 1); // the message rounds to 0.1, the constructor scales that up
+			CHECK((shown.currentCF.vel - vel[m.uniqueID]).length() < 1); // a tick of flight, and rounding to 0.1 that the constructor scales up
 			++seen;
 		}
 	CHECK(seen == 3);
