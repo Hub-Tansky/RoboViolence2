@@ -58,7 +58,7 @@ struct Remote
 	size_t largest = 0;
 
 	// host > 0: from 127.0.0.<1 + host>, which macOS doesn't have
-	explicit Remote(int host = 0)
+	explicit Remote(int host = 0, unsigned short port = 0)
 	{
 		if (host)
 		{
@@ -66,6 +66,7 @@ struct Remote
 			std::memset(&from, 0, sizeof(from));
 			from.sin_family = AF_INET;
 			from.sin_addr.s_addr = htonl(INADDR_LOOPBACK + host);
+			from.sin_port = htons(port);
 			bound = bind(fd, (sockaddr*)&from, sizeof(from)) == 0;
 		}
 #ifdef _WIN32
@@ -76,13 +77,13 @@ struct Remote
 #endif
 	}
 
-	void send(const std::string& datagram)
+	void send(const std::string& datagram, unsigned short port = PORT)
 	{
 		sockaddr_in to;
 		std::memset(&to, 0, sizeof(to));
 		to.sin_family = AF_INET;
 		to.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-		to.sin_port = htons(PORT);
+		to.sin_port = htons(port);
 		sendto(fd, datagram.data(), (int)datagram.size(), 0, (sockaddr*)&to, sizeof(to));
 	}
 
@@ -301,13 +302,8 @@ int main()
 		check(livePeers.size() == 1, "a peer can't add others");
 		deletePeers();
 	}
-	for (const bool sameAddress : {true, false})
 	{
-		std::vector<Remote> remotes;
-		for (int i = 0; i < 160; ++i)
-			remotes.emplace_back(sameAddress ? 0 : 1 + i / 20);
-		if (!remotes.back().bound)
-			continue;
+		std::vector<Remote> remotes(160);
 		Received got;
 		for (size_t i = 0; i < remotes.size(); ++i)
 		{
@@ -317,7 +313,7 @@ int main()
 		}
 		for (int i = 0; i < 180; ++i) // reports one new peer per update
 			frame(remotes[0], got);
-		check(livePeers.size() == (sameAddress ? 32u : 128u), sameAddress ? "at most 32 peers from one address" : "at most 128 peers");
+		check(livePeers.size() == 32, "at most 32 peers from one address");
 		deletePeers();
 		Remote next;
 		next.send(packet(USER, 1, 50, "hello"));
@@ -325,6 +321,42 @@ int main()
 		check(got.packets == 1 && got.lastData == "hello", "deleted peers make room for a new one");
 		deletePeers();
 	}
+	{
+		Remote remote; // LAN port: a numbered packet, which would wait for the ones before it, takes no place
+		const unsigned short LAN_PORT = 11111; // BB_BROADCAST_PORT
+		remote.send(packet(USER, 0, 7, "lan"), LAN_PORT);
+		if (runUntilPackets(remote, 1).packets == 1) // else another program has the port
+		{
+			Received got;
+			for (UINT4 id = 2; id < 202; ++id)
+			{
+				remote.send(packet(USER, id, 7, ""), LAN_PORT);
+				if (id % 20 == 0)
+					frame(remote, got);
+			}
+			remote.send(packet(USER, 0, 7, "last"), LAN_PORT);
+			got = runUntilPackets(remote, 1);
+			check(got.packets == 1 && got.lastData == "last", "numbered LAN packets are ignored");
+		}
+	}
+#ifdef __linux__ // macOS has one loopback address, and Windows reports each closed port to the socket
+	{
+		Remote next(200, 19999);
+		Received got;
+		for (int i = 0; i < 4200; ++i)
+		{
+			Remote remote(1 + i / 30, 20000 + i);
+			remote.send(packet(USER, 1, 7, ""));
+			close(remote.fd); // more than a process may keep open
+			if (i % 20 == 19)
+				frame(next, got);
+		}
+		next.send(packet(USER, 1, 50, "hello"));
+		for (int i = 0; i < 10; ++i)
+			frame(next, got);
+		check(next.acked.empty(), "at most 4096 peers");
+	}
+#endif
 	bb_peerShutdown();
 
 	if (failures)

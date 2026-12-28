@@ -2,8 +2,8 @@
 """bv2dedicated keeps running when UDP packets on its game port don't hold what their type needs (ROBO-407, ROBO-410).
 
 Usage: test_server_udp.py <bv2dedicated> <scratch pref dir>
-Every packet comes from its own socket, so the server sees a new peer each time; they stay open to the end, so no port
-is used twice. A server-browser ping (game/src/CPing.cpp) before and after them has to be confirmed, and `quit` has to
+Each of these packets comes from its own socket, so the server sees a new peer each time; they stay open to the end, so
+no port is used twice. Then its memory must not grow with floods of LAN packets (ROBO-411). A server-browser ping (game/src/CPing.cpp) before and after them has to be confirmed, and `quit` has to
 end the server with exit code 0.
 """
 import os
