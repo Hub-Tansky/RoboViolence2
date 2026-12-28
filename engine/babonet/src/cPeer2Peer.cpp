@@ -231,6 +231,14 @@ int cPeer2Peer::CreatePeer(struct sockaddr_in ip,bool *exist)
 
 }
 
+bool cPeer2Peer::PeerListFull() const
+{
+	int peers = 0;
+	for (const cPeer* P = PeerList; P; P = P->Next)
+		++peers;
+	return peers >= MAX_REMOTE_PEERS;
+}
+
 cPeer* cPeer2Peer::broadcastPeer()
 {
 	if(!BCPeer)
@@ -412,8 +420,9 @@ int cPeer2Peer::ReceiveFromPeers()
 					if (!packet)
 						break; // the rest of the datagram is not a whole packet
 					BytesReceived += packet->Size;
-					
-					broadcastPeer()->AddReceivedPacket(new cUDPpacket(packet));				
+
+					if (packet->ID == 0) // SendTo(-1) sends no other; a numbered one could wait in the list forever
+						broadcastPeer()->AddReceivedPacket(new cUDPpacket(packet));
 
 					delete packet;
 				}
@@ -489,7 +498,7 @@ void cPeer2Peer::ReceiveDatagram(cUDPpacket *packet,sockaddr_in fromIP)
 	}
 	else //ici le peer ne fais pas partie dla liste des peer
 	{
-		if(packet->ID==1) //si c le premier packet qu'on recoit, on va creer un peer et commencer a parler avec
+		if (packet->ID == 1 && !PeerListFull()) //si c le premier packet qu'on recoit, on va creer un peer et commencer a parler avec
 		{
 			bool exist=false;
 			int newID = CreatePeer(fromIP,&exist);
@@ -674,6 +683,9 @@ void cPeer2Peer::AnalyzeSystemDatagram(cUDPpacket *packet,cPeer *fromPeer)
 			ipAdress.sin_addr.s_addr	=	inet_addr(ip);
 			ipAdress.sin_port			=	htons(port);
 			memset(&(ipAdress.sin_zero), '\0', 8);
+
+			if (PeerListFull())
+				return;
 
 			bool exist = false;
             int newID = CreatePeer(ipAdress,&exist);

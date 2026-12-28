@@ -38,6 +38,8 @@
 class cPeer2Peer
 {
 private:
+	static const int MAX_REMOTE_PEERS = 128; // a datagram adds no peer to a list this long; our own bb_peerSend still does
+	bool PeerListFull() const;
 
 	int				PrepareSockets();			//prepare les sockets par defaut
 	cPeer*			broadcastPeer();			//the peer that holds the LAN broadcast packets, created on first use

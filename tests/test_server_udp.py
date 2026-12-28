@@ -52,10 +52,41 @@ def ping():
     return False
 
 
+def memory(pid):
+    """Resident memory in bytes; None where there is no /proc."""
+    try:
+        with open(f"/proc/{pid}/statm") as f:
+            return int(f.read().split()[1]) * os.sysconf("SC_PAGE_SIZE")
+    except OSError:
+        return None
+
+
+def lan_games_grow_memory(pid):
+    """Sends 60,000 LAN game infos with the right key from one address; an error text when the server keeps them."""
+    s = new_socket()
+    s.sendto(packet(USER, 1, 7), ("127.0.0.1", PORT))
+    datagram = packet(USER, 0, LAN_GAME, b"3333113333".ljust(148, b"\0")) * 6
+    before = None
+    for i in range(12000):
+        if i == 2000:  # the first ones settle the allocator
+            before = memory(pid)
+        s.sendto(datagram, ("127.0.0.1", PORT))
+        if i % 20 == 19:
+            time.sleep(1 / 60)  # the server reads up to 29 datagrams per update
+    if not ping():
+        return "no answer to a ping after the LAN game infos"
+    after = memory(pid)
+    if before and after - before > 2 * 1024 * 1024:
+        return f"memory grew by {(after - before) // 1024} KB with LAN game infos"
+    return None
+
+
 def main():
     exe, pref = sys.argv[1], sys.argv[2]
     os.makedirs(pref, exist_ok=True)
     env = dict(os.environ, BV2_PREF_DIR=pref, BV2_MASTER_SERVERS="none")
+    # a sanitizer build keeps freed memory for a while: not growth
+    env["ASAN_OPTIONS"] = env.get("ASAN_OPTIONS", "") + ":quarantine_size_mb=1"
     server = subprocess.Popen([exe], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env,
                               cwd=os.path.dirname(os.path.abspath(exe)))
     output = []
@@ -83,6 +114,8 @@ def main():
                 failure = "the server stopped"
             elif not ping():
                 failure = "no answer to a ping after the packets"
+            else:
+                failure = lan_games_grow_memory(server.pid)
         if server.poll() is None:
             server.stdin.write(b"quit\n")
             server.stdin.flush()

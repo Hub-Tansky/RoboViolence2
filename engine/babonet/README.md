@@ -13,4 +13,5 @@ Networking library: TCP (with optional UDP) client/server, a UDP peer-to-peer ma
 - Wire fields are 32-bit (`INT4`/`UINT4`, `platform.h`). The handshake and packet headers are fixed 4-byte fields.
 - Connection handles are `babonetID`, not game `playerID`; `bb_serverSend` destination 0 is broadcast.
 - `bb_peerReceive` returns untrusted UDP data: compare `dataSize` with the struct before reading. A packet without data has `dataSize` 0 and a pointer that must not be read.
+- A peer holds at most 128 received packets, and a datagram adds no peer to a list of 128 (`cPeer::MAX_RECEIVED`, `cPeer2Peer::MAX_REMOTE_PEERS`). A dropped packet is not confirmed, so its sender repeats it.
 - Protocol analysis: [../../docs/analysis/ALGORITHM_01-Networking.md](https://github.com/Hub-Tansky/RoboViolence2/blob/fc0aff7c5aa946406c7c110e8e7c2d972a7daeb8/docs/analysis/ALGORITHM_01-Networking.md).

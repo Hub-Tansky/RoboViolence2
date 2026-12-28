@@ -18,6 +18,7 @@
 #include <set>
 #include <string>
 #include <thread>
+#include <vector>
 
 static const unsigned short PORT = 10211;
 static const char SYSTEM = 0, USER = 1; // INTERFACE_* in engine/babonet/src/cUDPpacket.h
@@ -234,7 +235,76 @@ int main()
 		check(remote.largest <= 800, "no datagram is larger than the send buffer");
 	}
 
+	{
+		Remote remote; // packets that wait for a missing one are held up to a limit, and still arrive in the end
+		remote.send(packet(USER, 1, 7, ""));
+		runUntilPackets(remote, 1);
+		for (UINT4 from = 3; from < 303; from += 100)
+		{
+			std::string datagram;
+			for (UINT4 id = from; id < from + 100; ++id)
+				datagram += packet(USER, id, 7, "");
+			remote.send(datagram);
+		}
+		Received got;
+		for (int i = 0; i < 5; ++i)
+			frame(remote, got); // nothing may arrive before packet 2
+		check(got.packets == 0, "packets wait for the missing one");
+		remote.send(packet(USER, 2, 7, ""));
+		got = runUntilPackets(remote, 129);
+		for (int i = 0; i < 5; ++i)
+			frame(remote, got);
+		check(got.packets == 129, "128 packets were held, the rest dropped");
+		check(remote.acked.count(131) == 0, "a dropped packet isn't confirmed");
+		std::string repeat;
+		for (UINT4 id = 131; id < 231; ++id)
+			repeat += packet(USER, id, 7, "");
+		remote.send(repeat);
+		got = runUntilPackets(remote, 100);
+		check(got.packets == 100, "a dropped packet arrives when its sender repeats it");
+	}
 	bb_peerShutdown();
+	for (const bool introduced : {false, true}) // by their own packet, or by addresses another peer sends
+	{
+		bb_peerBindPort(PORT);
+		std::vector<Remote> remotes(introduced ? 1 : 300);
+		std::string addresses;
+		std::set<int> peers;
+		auto collect = [&](int frames)
+		{
+			for (int i = 0; i < frames; ++i)
+			{
+				Received got;
+				frame(remotes[0], got);
+				if (got.newPeer)
+					peers.insert(got.newPeer);
+			}
+		};
+		for (unsigned short i = 0; i < 300; ++i)
+		{
+			if (!introduced)
+				remotes[i].send(packet(USER, 1, 7, ""));
+			else
+			{
+				std::string address("192.0.2.1");
+				address.resize(16);
+				const unsigned short port = 20000 + i;
+				address.append((const char*)&port, 2);
+				remotes[0].send(packet(SYSTEM, 1, PEER, address));
+			}
+			if (i % 20 == 19)
+				collect(1); // one update reads up to 29 datagrams
+		}
+		collect(300); // reports one new peer per update
+		check(peers.size() == 128, introduced ? "at most 128 peers from sent addresses" : "at most 128 peers");
+		bb_peerDelete(*peers.begin(), true);
+		Remote next;
+		next.send(packet(USER, 1, 50, "hello"));
+		Received got = runUntilPackets(next, 1);
+		check(got.packets == 1 && got.lastData == "hello", "a deleted peer makes room for a new one");
+		bb_peerShutdown();
+	}
+
 	if (failures)
 		return 1;
 	std::printf("ok: UDP packets are checked against their datagram and type\n");
