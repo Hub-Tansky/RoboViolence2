@@ -26,7 +26,8 @@ namespace ui
 			if (full <= box || box <= 0)
 				return {label, size, false};
 			const float fitted = std::max(size * MIN_SIZE, size * box / full);
-			if (width(label, fitted) <= box)
+			// the first test: fitted fills the box exactly, and rounding can measure it a hair wider (ROBO-428)
+			if (full * MIN_SIZE <= box || width(label, fitted) <= box)
 				return {label, fitted, false};
 			std::string cut = label;
 			while (!cut.empty() && width(cut + "...", fitted) > box)
