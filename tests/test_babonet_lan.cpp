@@ -2,6 +2,7 @@
 // broadcast. This process starts itself a second time and sends broadcasts until both have one.
 #include "baboNet.h"
 
+#include <atomic>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -12,14 +13,14 @@
 static const int FPS = 30;
 static const int TYPE = 9396; // no other sender on the network uses it
 
-// Up to 10 s of frames; `send` a broadcast in each. True once one arrived, after `extra` more frames
-static bool receives(bool send, int extra)
+// Up to 10 s of frames, until a broadcast arrived; the sender sends one in each and goes on until `isDone`
+static bool receives(const std::atomic<bool>* isDone)
 {
 	bool isReceived = false;
-	for (int frame = 0; frame < 10 * FPS && (!isReceived || extra-- > 0); ++frame)
+	for (int frame = 0; frame < 10 * FPS && (!isReceived || (isDone && !*isDone)); ++frame)
 	{
 		char data[4] = "lan";
-		if (send)
+		if (isDone)
 			bb_peerSend(-1, data, TYPE, sizeof(data));
 		bool isNew = false;
 		bb_peerUpdate(1.0f / FPS, isNew);
@@ -36,15 +37,17 @@ int main(int argc, char** argv)
 {
 	bb_init();
 	if (argc > 1)
-		return receives(false, 0) ? 0 : 1;
+		return receives(nullptr) ? 0 : 1;
 
 	bool isNew = false;
 	bb_peerUpdate(0, isNew); // binds the LAN port before the other process starts
 	int other = -1;
+	std::atomic<bool> isDone(false);
 	const std::string command = std::string("\"") + argv[0] + "\" --receive";
 	std::thread process([&]
-						{ other = std::system(command.c_str()); });
-	const bool isHere = receives(true, 5 * FPS);
+						{ other = std::system(command.c_str());
+						  isDone = true; });
+	const bool isHere = receives(&isDone);
 	process.join();
 	if (!isHere || other != 0)
 	{
