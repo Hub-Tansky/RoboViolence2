@@ -15,8 +15,7 @@ from xml.etree import ElementTree
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHECK = os.path.join(ROOT, "tools", "lang-check.py")
 L10N = os.path.join(ROOT, "packaging", "l10n")
-PL_INSTALLER = 'msgid ""\nmsgstr "Language: pl\\n"\n\nmsgctxt "desktop_comment"\nmsgid "x"\nmsgstr "Strzelanka"\n\n' \
-               'msgctxt "inno_privacyPolicy"\nmsgid "x"\nmsgstr "Polityka prywatności"\n'
+PL_INSTALLER = 'msgid ""\nmsgstr "Language: pl\\n"\n\nmsgctxt "desktop_comment"\nmsgid "x"\nmsgstr "Strzelanka"\n'
 failures = 0
 
 
@@ -91,9 +90,9 @@ def main():
         isl = f.read()
     expect("isl BOM", isl.startswith(b"\xef\xbb\xbf"))
     isl = isl.decode("utf-8-sig").replace("\r\n", "\n")  # write_text writes CRLF on Windows; Inno reads both
-    expect("isl translated", "[CustomMessages]\n" in isl and "inno_privacyPolicy=Polityka prywatności\n" in isl, isl)
-    english_no_master = l10n.english("installer")["inno_noMaster"]
-    expect("isl falls back to English", f"inno_noMaster={english_no_master}\n" in isl, isl)
+    expect("isl translated", "[CustomMessages]\n" in isl and "desktop_comment=Strzelanka\n" in isl, isl)
+    english_summary = l10n.english("installer")["deb_summary"]
+    expect("isl falls back to English", f"deb_summary={english_summary}\n" in isl, isl)
     text = l10n.desktop_text(desktop, d)
     expect("desktop Comment[pl]", "\nComment[pl]=Strzelanka\n" in text and "Name[pl]" not in text, text)
     expect("desktop keeps English", f"\nComment={l10n.english('installer')['desktop_comment']}\n" in text, text)
@@ -120,7 +119,7 @@ def main():
         expect("no bundled translation", "eo" in str(e), str(e))
 
     # Packaging stops on a text lang-check rejects, even if CI didn't run (Inno Setup would expand {app})
-    d = fixture(scratch, "installer.po", 'msgctxt "inno_privacyPolicy"\nmsgid "x"\nmsgstr "{app}"\n')
+    d = fixture(scratch, "installer.po", 'msgctxt "desktop_comment"\nmsgid "x"\nmsgstr "{app}"\n')
     try:
         l10n.write_inno(out, d)
         expect("package checks texts", False, "{app} passed")
@@ -128,12 +127,12 @@ def main():
         expect("package checks texts", "Inno Setup" in str(e), str(e))
 
     # ROBO-321: a fuzzy text (machine translation that failed a check or awaits review) ships as English, unchecked
-    d = fixture(scratch, "installer.po", '#, fuzzy\nmsgctxt "inno_privacyPolicy"\nmsgid "x"\nmsgstr "{app}"\n')
+    d = fixture(scratch, "installer.po", '#, fuzzy\nmsgctxt "desktop_comment"\nmsgid "x"\nmsgstr "{app}"\n')
     l10n.write_inno(out, d)
     with open(os.path.join(out, "pl.isl"), encoding="utf-8-sig") as f:
         isl = f.read().replace("\r\n", "\n")
-    policy = l10n.english("installer")["inno_privacyPolicy"]
-    expect("fuzzy ships English", "{app}" not in isl and f"inno_privacyPolicy={policy}\n" in isl, isl)
+    comment = l10n.english("installer")["desktop_comment"]
+    expect("fuzzy ships English", "{app}" not in isl and f"desktop_comment={comment}\n" in isl, isl)
 
     # ROBO-381: MetaInfo texts, escaped; a long text split into other paragraphs than the English stays out
     d = fixture(scratch, "store.po", 'msgid ""\nmsgstr "Language: pl\\n"\n\n'
@@ -149,11 +148,11 @@ def main():
     # lang-check on the packaging catalogs
     cases = [
         ("installer good", "installer.po", PL_INSTALLER, False, "ok: translations"),
-        ("installer brace", "installer.po", 'msgctxt "inno_privacyPolicy"\nmsgid "x"\nmsgstr "Polityka {a}"\n', True,
+        ("installer brace", "installer.po", 'msgctxt "desktop_comment"\nmsgid "x"\nmsgstr "Polityka {a}"\n', True,
          "Inno Setup"),
-        ("installer percent", "installer.po", 'msgctxt "inno_privacyPolicy"\nmsgid "x"\nmsgstr "100%"\n', True,
+        ("installer percent", "installer.po", 'msgctxt "desktop_comment"\nmsgid "x"\nmsgstr "100%"\n', True,
          "Inno Setup"),
-        ("installer backslash", "installer.po", 'msgctxt "inno_privacyPolicy"\nmsgid "x"\nmsgstr "a\\\\tb"\n', True,
+        ("installer backslash", "installer.po", 'msgctxt "desktop_comment"\nmsgid "x"\nmsgstr "a\\\\tb"\n', True,
          "Inno Setup"),
         ("installer unknown key", "installer.po", 'msgctxt "inno_nope"\nmsgid "x"\nmsgstr "a"\n', True,
          "unknown key inno_nope"),

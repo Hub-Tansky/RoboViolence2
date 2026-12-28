@@ -225,6 +225,21 @@ int main(int, char ** argv)
 	CHECK(harness::sent().empty());
 	console->sendCommand("forceplayerspawn -1 5 5"); // ROBO-397
 	CHECK(harness::sent().empty());
+	// ROBO-427: the spawn message carries the player's own colours
+	game()->players[slotT]->blueDecal.set(1, 0, 0);
+	game()->players[slotT]->greenDecal.set(0, 1, 0);
+	game()->players[slotT]->redDecal.set(0, 0, 1);
+	console->sendCommand(CString("forceplayerspawn %i 5 5", slotT));
+	CHECK(sentOfType(NET_SVCL_PLAYER_SPAWN) == 1);
+	for (const harness::SentPacket& p : harness::sent())
+		if (p.typeID == NET_SVCL_PLAYER_SPAWN)
+		{
+			net_svcl_player_spawn sentSpawn;
+			memcpy(&sentSpawn, p.data.data(), sizeof(sentSpawn));
+			CHECK(memcmp(sentSpawn.blueDecal, "\xff\0\0", 3) == 0);
+			CHECK(memcmp(sentSpawn.greenDecal, "\0\xff\0", 3) == 0);
+			CHECK(memcmp(sentSpawn.redDecal, "\0\0\xff", 3) == 0);
+		}
 	size_t events = console->events().size();
 	console->sendCommand("playerinfo -1");
 	CHECK(console->events().size() == events + 1 && strstr(console->events().back().s, "not valid"));
