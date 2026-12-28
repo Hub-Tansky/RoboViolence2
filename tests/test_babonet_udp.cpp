@@ -350,6 +350,14 @@ int main()
 			close(remote.fd); // more than a process may keep open
 			if (i % 20 == 19)
 				frame(next, got);
+			if (i == 3999)
+			{
+				Remote early(201, 19998);
+				early.send(packet(USER, 1, 50, "hello"));
+				for (int j = 0; j < 10; ++j)
+					frame(early, got);
+				check(!early.acked.empty(), "room for a new peer after 4000");
+			}
 		}
 		next.send(packet(USER, 1, 50, "hello"));
 		for (int i = 0; i < 10; ++i)

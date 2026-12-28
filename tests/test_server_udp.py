@@ -3,8 +3,8 @@
 
 Usage: test_server_udp.py <bv2dedicated> <scratch pref dir>
 Each of these packets comes from its own socket, so the server sees a new peer each time; they stay open to the end, so
-no port is used twice. Then its memory must not grow with floods of LAN packets (ROBO-411). A server-browser ping (game/src/CPing.cpp) before and after them has to be confirmed, and `quit` has to
-end the server with exit code 0.
+no port is used twice. Then its memory must not grow with floods of LAN packets (ROBO-411). A server-browser ping
+(game/src/CPing.cpp) before and after them has to be confirmed, and `quit` has to end the server with exit code 0.
 """
 import os
 import socket
