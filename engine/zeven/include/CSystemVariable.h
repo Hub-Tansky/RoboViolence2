@@ -40,8 +40,7 @@
 #ifndef CSYSTEMVARIABLE_H
 #define CSYSTEMVARIABLE_H
 
-
-
+#include <cmath>
 #include <vector>
 #include <set>
 #include <string>
@@ -184,9 +183,10 @@ public:
 	}
 	void loadConfig(ifstream & ficIn)
 	{
-		float tmp;
-		ficIn >> tmp;
-		if (configBypass)
+		std::string text; // read as text: `ficIn >> tmp` fails on "nan" and the rest of the file is lost
+		ficIn >> text;
+		float tmp = CString("%s", text.c_str()).toFloat();
+		if (configBypass && std::isfinite(tmp))
 		{
 			if ( ( (limitsFlags & LIMIT_MIN) && (tmp < minV) ) ||
 				( (limitsFlags & LIMIT_MAX) && (tmp > maxV) ) )
@@ -204,6 +204,8 @@ public:
 		CString param1 = params.getFirstToken(' ');
 		param1.trim('\"');
 		float tmp = param1.toFloat();
+		if (!std::isfinite(tmp))
+			return false; // NaN passes both limit checks below (ROBO-414)
 		if ( ( (limitsFlags & LIMIT_MIN) && (tmp < minV) ) ||
 			( (limitsFlags & LIMIT_MAX) && (tmp > maxV) ) )
 			return false;

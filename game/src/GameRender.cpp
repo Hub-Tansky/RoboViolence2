@@ -49,8 +49,6 @@ void Game::render()
 {
 	int i;
 	dkoDisable(DKO_MULTIPASS);
-//	dkoEnable(DKO_RENDER_NODE);
-//	dkoEnable(DKO_RENDER_FACE);
 
 	// On render la map
 	if (map) 

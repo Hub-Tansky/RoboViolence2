@@ -94,7 +94,7 @@ for command in ALLOW:
     check(f"allow {command}", got is None, got)
 
 for path, ask in [(".github/workflows/build.yml", True), (".githooks/commit-msg", True), ("REVIEW.md", True), ("tools/review.sh", True),
-                  (".claude/hooks/guard.py", True), (".claude/settings.json", True), (".claude/skills/rv2-code-review/SKILL.md", False), ("game/src/Game.cpp", False), ("tools/merge-risk.py", False), ("docs/build/README.md", False), ("../rv2-docs/REVIEW.md", False)]:
+                  (".claude/hooks/guard.py", True), (".claude/settings.json", True), (".claude/skills/rv2-code-review/SKILL.md", False), ("game/src/Game.cpp", False), ("tools/merge-risk.py", True), ("docs/build/README.md", False), ("../rv2-docs/REVIEW.md", False)]:
     for tool in ("Edit", "Write"):
         got = guard.decide({"tool_name": tool, "tool_input": {"file_path": os.path.join(ROOT, path)}})
         check(f"{tool} {path}", (got is not None and got[0] == "ask" and path in got[1]) if ask else got is None, got)
@@ -119,6 +119,44 @@ with tempfile.TemporaryDirectory() as tmp:
     for event in [{"tool_name": "Bash", "tool_input": {"command": "git push -f origin main"}}, {"tool_name": "Edit", "tool_input": {"file_path": os.path.join(tmp, "REVIEW.md")}}]:
         r = subprocess.run([sys.executable, "-B", os.path.join(tmp, ".claude", "hooks", "guard.py")], input=json.dumps(event), capture_output=True, text=True)
         check(f"broken merge-risk.py fails closed: {event['tool_name']}", r.returncode == 0 and r.stdout.strip() and json.loads(r.stdout)["hookSpecificOutput"]["permissionDecision"] == "deny", (r.stdout, r.stderr[-300:]))
+
+# ROBO-257: guard files changed through Bash, in a small repository with the real guard.py and merge-risk.py
+with tempfile.TemporaryDirectory() as tmp:
+    SETTINGS = json.load(open(os.path.join(ROOT, ".claude", "settings.json")))
+    for path in (".claude/hooks/guard.py", "tools/merge-risk.py"):
+        os.makedirs(os.path.dirname(os.path.join(tmp, path)), exist_ok=True)
+        shutil.copy(os.path.join(ROOT, path), os.path.join(tmp, path))
+    os.makedirs(os.path.join(tmp, "game", "src"))
+    for path in ("REVIEW.md", "game/src/a.cpp"):
+        open(os.path.join(tmp, path), "w").write("a\n")
+    git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", "-c", "core.hooksPath="]
+    for args in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "base"]):
+        subprocess.run(git + args, cwd=tmp, check=True, capture_output=True)
+
+    def bash(change, post="PostToolUse"):
+        """The hook's (exit code, stderr) after a command that writes `change` = (path, text)"""
+        def hook(event):
+            data = {"hook_event_name": event, "tool_name": "Bash", "tool_use_id": f"test-{os.getpid()}", "tool_input": {"command": "x"}}
+            command = SETTINGS["hooks"][event][0]["hooks"][0]["command"].replace("python3", f'"{sys.executable}" -B'.replace(os.sep, "/"))
+            return subprocess.run(["sh", "-c", command], env=dict(os.environ, CLAUDE_PROJECT_DIR=tmp), input=json.dumps(data), capture_output=True, text=True)
+        before = hook("PreToolUse")
+        check("nothing said before the command", (before.returncode, before.stdout, before.stderr) == (0, "", ""), before)
+        open(os.path.join(tmp, change[0]), "w").write(change[1])
+        after = hook(post)
+        check("the hook registered twice says the same", hook(post).stderr == after.stderr)
+        return after.returncode, after.stderr
+
+    for name, change, post, code, text in [
+        ("game file", ("game/src/a.cpp", "b\n"), "PostToolUse", 0, ""),
+        ("guard file", ("REVIEW.md", "b\n"), "PostToolUse", 2, "changed REVIEW.md: guard files; stop and ask the owner"),
+        ("guard file already changed before", ("REVIEW.md", "c\n"), "PostToolUse", 0, ""),
+        ("guard file, command failed", (".claude/settings.json", "{}"), "PostToolUseFailure", 2, "changed .claude/settings.json"),
+        ("merge-risk.py", ("tools/merge-risk.py", "GUARDS = (\n"), "PostToolUse", 2, "changed tools/merge-risk.py"),
+        ("broken merge-risk.py", ("game/src/b.cpp", "b\n"), "PostToolUse", 2, "check for changed guard files failed (SyntaxError"),
+        ("emptied guard.py", (".claude/hooks/guard.py", ""), "PostToolUse", 2, "no clean result from guard.py"),
+    ]:
+        got = bash(change, post)
+        check(f"Bash: {name}", got[0] == code and (text in got[1] if text else got[1] == ""), got)
 
 # .githooks/commit-msg: Claude trailers refused, other trailers kept
 hook = os.path.join(ROOT, ".githooks", "commit-msg")

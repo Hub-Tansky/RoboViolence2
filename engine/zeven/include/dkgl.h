@@ -40,34 +40,7 @@
 
 #include "CVector.h"
 
-
-
-/// \name BlendingPreset
-/// Drapeaux représentant chacun une configuration de coefficients de mélange de couleurs d'un pixel source et d'un pixel destination fréquemment utilisées. Voir DKP pour plus de détails sur le mélange de couleur (blending)
-//@{
-/// représente la paire de coefficients (source, destination) : (GL_ONE, GL_ONE)
-const int DKGL_BLENDING_ADD_SATURATE = 0;
-/// représente la paire de coefficients (source, destination) : (GL_SRC_ALPHA, GL_ONE)
-const int DKGL_BLENDING_ADD = 3;
-/// représente la paire de coefficients (source, destination) : (GL_DST_COLOR, GL_ZERO)
-const int DKGL_BLENDING_MULTIPLY = 1;
-/// représente la paire de coefficients (source, destination) : (GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)
-const int DKGL_BLENDING_ALPHA = 2;
-//@}
-
-
 // Les fonction du DKG
-
-
-/// \brief vérifie la présence d'une extension d'OpenGL supportée par la carte vidéo
-///
-/// Cette fonction vérifie la présence d'une extension d'OpenGL supportée par la carte vidéo.
-///
-/// \param extension nom de l'extension
-/// \return true si elle est supportée, false sinon
-bool			dkglCheckExtension(char * extension);
-
-
 
 /// \brief crée un contexte OpenGL
 ///
@@ -82,24 +55,6 @@ int				 dkglCreateContext(int colorDepth);
 
 /// Presents the back buffer.
 void			 dkglSwapBuffers();
-
-
-
-/// \brief dessine le repère vectoriel de la scène à l'origine
-///
-/// Cette fonction dessine le repère vectoriel de la scène à l'origine. Le repère vectoriel est constitué de 3 vecteurs tous perpendiculaire l'un par rapport à l'autre.
-///
-void			dkglDrawCoordSystem();
-
-
-
-/// \brief dessine un cube en fil de fer
-///
-/// Cette fonction dessine un cube en fil de fer.
-///
-void			dkglDrawWireCube();
-
-
 
 /// \brief permet de revenir en mode de rendu en perspective
 ///
@@ -116,16 +71,6 @@ void			dkglPopOrtho();
 /// \param mWidth dimension en pixel du mode de rendu orthographique
 /// \param mHeight dimension en pixel du mode de rendu orthographique
 void			dkglPushOrtho(float mWidth, float mHeight);
-
-
-
-/// \brief permet de spécifier la fonction de mélange de couleur qui est active
-///
-/// Cette fonction permet de spécifier la fonction de mélange de couleur(blending) qui est active en passant un des 4 drapeaux BlendingPreset en paramètre
-///
-/// \param blending drapeau BlendingPreset qui défini une fonction de mélange de couleur(blending)
-void			dkglSetBlendingFunc(int blending);
-
 
 /// enable vsync ( true or false )
 void			dkglEnableVsync(bool enabled = true);

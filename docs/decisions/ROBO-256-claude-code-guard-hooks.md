@@ -1,6 +1,6 @@
 # ROBO-256: A Claude Code hook refuses forbidden commands and a commit hook refuses Claude trailers
 
-- Status: Accepted
+- Status: Accepted (amended by [ROBO-257](ROBO-257-report-guard-files-changed-through-bash.md))
 - Date: 2026-11-19
 - Affects: `.claude/settings.json`, `.claude/hooks/guard.py`, `.githooks/commit-msg`, `tools/cloud-setup.sh`, `AGENTS.md`, `docs/build/linux.md`; ROBO-256 (workflow audit WP-16, approved 2026-11-11)
 

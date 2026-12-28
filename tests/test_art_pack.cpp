@@ -77,6 +77,9 @@ int main(int argc, char** argv)
 	check(!bv2::artDownloadOff(1, none, pref.string()), "--placeholders is remembered");
 	check(bv2::artDownloadOff(2, flag, pref.string()), "--no-art-download does not turn it off");
 	check(bv2::artDownloadOff(1, none, pref.string()), "--no-art-download is not remembered");
+	fs::remove(pref / "art-download-off");
+	check(!bv2::artDownloadWanted(2, flag, pref.string(), true), "an installed pack is downloaded again");
+	check(!bv2::artDownloadWanted(1, none, pref.string(), false), "--no-art-download is not remembered with a pack installed");
 
 	// Command lines: curl to the file, tar unpacks a .tar.gz into the folder
 	const auto curl = bv2::artDownloadArgs("https://example.invalid/a.tar.gz", "x.tar.gz");
