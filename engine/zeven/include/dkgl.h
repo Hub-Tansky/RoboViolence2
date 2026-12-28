@@ -83,24 +83,6 @@ int				 dkglCreateContext(int colorDepth);
 /// Presents the back buffer.
 void			 dkglSwapBuffers();
 
-
-
-/// \brief dessine le repère vectoriel de la scène à l'origine
-///
-/// Cette fonction dessine le repère vectoriel de la scène à l'origine. Le repère vectoriel est constitué de 3 vecteurs tous perpendiculaire l'un par rapport à l'autre.
-///
-void			dkglDrawCoordSystem();
-
-
-
-/// \brief dessine un cube en fil de fer
-///
-/// Cette fonction dessine un cube en fil de fer.
-///
-void			dkglDrawWireCube();
-
-
-
 /// \brief permet de revenir en mode de rendu en perspective
 ///
 /// Cette fonction de passer du mode de rendu orthographique (surtout utilisé pour dessiner en 2D sur l'écran ou pour conserver le rapport des mesures comme dans les applications CAD) au mode de rendu en perspective 3D.

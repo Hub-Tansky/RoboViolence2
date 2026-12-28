@@ -103,10 +103,6 @@ struct map_cell
 	// Sa hauteur
 	int height;
 
-#ifndef CONSOLE
-	unsigned int dl;
-#endif
-
 	map_cell()
 	{
 		splater[0] = 0;
@@ -115,17 +111,6 @@ struct map_cell
 		splater[3] = 0;
 		passable = true;
 		height = 1; // Par default un wall est 1 de haut
-#ifndef CONSOLE
-		dl = 0;
-#endif
-	}
-
-	virtual ~map_cell()
-	{
-#ifndef CONSOLE
-		if (dl)
-			glDeleteLists(dl, 1);
-#endif
 	}
 };
 
@@ -177,11 +162,6 @@ public:
 
 	unsigned int tex_floor;
 	unsigned int tex_floor_dirt;
-	unsigned int tex_wall_bottom;
-	unsigned int tex_wall_center;
-	unsigned int tex_wall_up;
-	unsigned int tex_wall_top;
-	unsigned int tex_wall_both;
 
 	// ROBO-292, ROBO-293: the look's map pieces (0 where the look has no such file) and the baked floor contact shadow
 	unsigned int tex_piece[bv2::PIECE_COUNT];
@@ -571,8 +551,6 @@ public:
 #ifndef CONSOLE
 	//--- To reload the theme
 	void reloadTheme();
-	void regenDL();
-	void regenCell(int i, int j);
 	void reloadWeather();
 #endif
 };
