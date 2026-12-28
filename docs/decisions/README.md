@@ -173,6 +173,7 @@ What we do, in one or two sentences.
 | [ROBO-413](ROBO-413-narrower-hits-and-side-barrels.md) | Narrower hits per gun and dual machine gun side barrels keep the original balance | Accepted |
 | [ROBO-069](ROBO-069-windows-ci-draws-on-mesa-llvmpipe.md) | Windows CI draws on a pinned Mesa llvmpipe build | Accepted |
 | [ROBO-012](ROBO-012-headless-rules-player-commands-seeded-random.md) | Movement in the rules, player commands and one random generator per game | Accepted |
-| [ROBO-017](ROBO-017-transport-seam-and-websocket.md) | The server's byte stream has a transport seam, with WebSocket beside TCP | Accepted |
+| [ROBO-017](ROBO-017-transport-seam-and-websocket.md) | The server's byte stream has a transport seam, with WebSocket beside TCP | Accepted (amended by ROBO-426) |
 | [ROBO-137](ROBO-137-server-corrects-illegal-moves.md) | The server corrects illegal moves, for clients that say they understand it | Accepted |
 | [ROBO-257](ROBO-257-report-guard-files-changed-through-bash.md) | The Claude Code hook reports guard files changed through Bash | Accepted |
+| [ROBO-426](ROBO-426-the-proxy-names-browser-players.md) | The TLS proxy names each browser player's address; nobody else reaches the WebSocket port | Accepted |

@@ -6,7 +6,7 @@ All integers and floats are little endian, structs have no padding.
 
 ## Connection
 
-TCP, default port 3333. With `sv_webSocketPort` set, the server also takes WebSocket clients there (on 127.0.0.1 only, behind a TLS proxy): the same byte stream in binary messages, whose borders mean nothing (ADR ROBO-017).
+TCP, default port 3333. With `sv_webSocketPort` set, the server also takes WebSocket clients there (only from its TLS proxy, whose `X-Forwarded-For` names the client, ADR ROBO-426): the same byte stream in binary messages, whose borders mean nothing (ADR ROBO-017).
 
 1. The server sends 37 bytes: 33 bytes to ignore, then `uint32` packet counter.
 2. From then on both sides send batches: `RND1`, a 4-character key, `uint8` number of messages (at least 1), then the messages.

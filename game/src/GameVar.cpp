@@ -355,6 +355,8 @@ GameVar::GameVar()
 	sv_webSocketPort = 0;
 	dksvarRegister(CString("sv_webSocketPort [int : port for browser clients (WebSocket), 0 off (default 0)]"), &sv_webSocketPort, 0, 65535,
 				   LIMIT_MIN | LIMIT_MAX, true);
+	sv_webSocketProxy = "";
+	dksvarRegister(CString("sv_webSocketProxy [string : host of the TLS proxy, the only one that may use sv_webSocketPort (default: this machine)]"), &sv_webSocketProxy, true);
 	sv_banDays = 365; // a ban's nick and IP are personal data: kept a year (https://roboviolence.com/privacy.html)
 	dksvarRegister(CString("sv_banDays [int : days a ban lasts, 0 forever (default 365)]"), &sv_banDays, 0, 3650, LIMIT_MIN | LIMIT_MAX, true);
 	sv_maxPlayer = 16; // Max player in the game

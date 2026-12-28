@@ -1,5 +1,5 @@
 // ROBO-017: a WebSocket client and a TCP client on one server exchange the same batches; frames no browser sends, and
-// clients past the server's limit, are dropped without touching the others.
+// clients past the server's limit, are dropped without touching the others. ROBO-426: the proxy names the players.
 #include "baboNet.h"
 #include "md5class.h"
 
@@ -42,6 +42,7 @@ struct Peer
 	unsigned int counter = 0;
 };
 static std::vector<INT4> events; // what bb_serverUpdate reported
+static char newIP[16]; // of the last client it reported
 
 static void closePeer(Peer& p)
 {
@@ -57,7 +58,7 @@ static void run(Peer& p, size_t want)
 {
 	for (int frame = 0; frame < 200 && !p.closed && p.got.size() < want; ++frame)
 	{
-		if (INT4 r = bb_serverUpdate(1 / 30.0f, UPDATE_SEND_RECV))
+		if (INT4 r = bb_serverUpdate(1 / 30.0f, UPDATE_SEND_RECV, newIP))
 			events.push_back(r);
 		fd_set readable;
 		FD_ZERO(&readable);
@@ -118,7 +119,7 @@ static Peer dial(unsigned short port)
 }
 
 // Connects; a web peer also shakes hands. Leaves the 37-byte greeting read
-static Peer join(bool web)
+static Peer join(bool web, const std::string& headers = "")
 {
 	Peer p = dial(web ? webPort : tcpPort);
 	if (web)
@@ -127,7 +128,7 @@ static Peer join(bool web)
 		put(p, "GET / HTTP/1.1\r\nHost: localhost\r\nupgrade: WebSocket\r\nConnection: keep-alive, Upgrade\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-");
 		for (int i = 0; i < 5; ++i)
 			bb_serverUpdate(1 / 30.0f, UPDATE_SEND_RECV);
-		put(p, "Key: AAAAAAAAAAAAAAAAAAAAAA==\r\n\r\n");
+		put(p, "Key: AAAAAAAAAAAAAAAAAAAAAA==\r\n" + headers + "\r\n");
 		run(p, 1);
 		if (p.closed)
 			return p;
@@ -319,6 +320,22 @@ int main()
 	CHECK(!last.closed && events.size() == 1 && events[0] > 0);
 
 	for (Peer* p : {&tcp, &web, &third, &http, &last})
+		closePeer(*p);
+
+	// ROBO-426: the proxy names each browser player, so a ban of one leaves the others; its own word is the last address
+	CHECK(bb_serverCreate(false, 3, tcpPort, webPort, "127.0.0.1") == 0);
+	Peer one = join(true, "X-Forwarded-For: 198.51.100.1, 203.0.113.5\r\n");
+	CHECK(std::string(newIP) == "203.0.113.5");
+	Peer two = join(true, "X-Forwarded-For: 203.0.113.6\r\n");
+	CHECK(std::string(newIP) == "203.0.113.6");
+	Peer six = join(true, "X-Forwarded-For: 2001:db8::1\r\n");
+	CHECK(six.closed && std::string(newIP) == "203.0.113.6");
+	// Anyone but the proxy is turned away
+	CHECK(bb_serverCreate(false, 3, tcpPort, webPort, "203.0.113.1") == 0);
+	Peer stranger = dial(webPort);
+	run(stranger, 1);
+	CHECK(stranger.closed && stranger.got.empty());
+	for (Peer* p : {&one, &two, &six, &stranger})
 		closePeer(*p);
 	bb_serverShutdown();
 	if (!failures)

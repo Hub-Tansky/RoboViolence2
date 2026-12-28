@@ -1,6 +1,11 @@
 #include "socket_compat.h"
 #include "cTransport.h"
 
+#ifdef BV2_PLATFORM_WINDOWS
+#	include <ws2tcpip.h>
+#else
+#	include <arpa/inet.h>
+#endif
 #include <cctype>
 #include <cstdint>
 #include <cstring>
@@ -132,7 +137,7 @@ std::string cWebSocketTransport::AcceptFor(const std::string& key)
 	return base64(sha1(key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"));
 }
 
-int cWebSocketTransport::Open(int fd)
+int cWebSocketTransport::Open(int fd, in_addr& client)
 {
 	if (!isReady(fd, false))
 		return 0;
@@ -148,6 +153,10 @@ int cWebSocketTransport::Open(int fd)
 	// Nothing may follow the request: the client speaks again only after the answer
 	if (end + 4 != Request.size() || Request.compare(0, 4, "GET ") != 0 || key.size() != 24 ||
 		lower(headerValue(Request, "Upgrade")) != "websocket" || headerValue(Request, "Sec-WebSocket-Version") != "13")
+		return -1;
+	// The last address is the proxy's own word; the client may have sent the ones before it. The game knows IPv4 only
+	const std::string forwarded = headerValue(Request, "X-Forwarded-For");
+	if (!forwarded.empty() && inet_pton(AF_INET, forwarded.substr(forwarded.find_last_of(", ") + 1).c_str(), &client) != 1)
 		return -1;
 	const std::string answer = "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
 							   "Sec-WebSocket-Accept: " +

@@ -123,7 +123,7 @@ int cIncConnection::Update()
 				{
 					if (!isOpen)
 					{
-						int open = Transport->Open(NewFD);
+						int open = Transport->Open(NewFD, IP.sin_addr);
 						if (open == 0 && std::chrono::steady_clock::now() - Accepted > std::chrono::seconds(5))
 							open = -1;
 						if (open < 0)
