@@ -40,7 +40,7 @@ What we do, in one or two sentences.
 | [0004](0004-project-name-roboviolence2.md) | Name the project RoboViolence 2, an unofficial fork of BaboViolent 2 | Superseded by 0008 |
 | [0005](0005-runtime-main-data-root.md) | Keep the `main/` data root; the runtime dir assembles it | Accepted (amended by 0016) |
 | [0006](0006-sdl3-miniaudio-glad-platform-layer.md) | SDL3, miniaudio and glad behind the unchanged dk* APIs | Accepted |
-| [0007](0007-data-root-pref-dir-config-layers.md) | Data root, per-user pref dir and layered config | Accepted (amended by 0016, 0028, ROBO-281) |
+| [0007](0007-data-root-pref-dir-config-layers.md) | Data root, per-user pref dir and layered config | Accepted (amended by 0016, 0028, ROBO-281; layer 1 renamed by ROBO-060) |
 | [0008](0008-display-name-robo-violence-2.md) | Spell the display name "Robo Violence 2" | Accepted (identifier timing amended by 0009; Linux app ID by ROBO-378; in-game name by 0017; fork wording dropped by ROBO-346) |
 | [0009](0009-rename-internal-identifiers-continuously.md) | Rename internal identifiers continuously; interface names wait for §H | Accepted (refactor items only since 0058; prefix and timing amended by ROBO-278) |
 | [0010](0010-bv2-asset-compat-and-gui-freeze.md) | Keep BV2 asset compatibility and the BV2 interface until replacement assets ship | Superseded for assets by ROBO-278; GUI freeze kept (amended by 0019, 0038, 0046) |
@@ -162,12 +162,13 @@ What we do, in one or two sentences.
 | [ROBO-374](ROBO-374-weapon-numbers-in-tables-compiled-in.md) | Weapon, projectile and pickup numbers live in two tables, compiled in | Accepted |
 | [ROBO-379](ROBO-379-system-libsodium-without-vcpkg.md) | Use the system libsodium when vcpkg's package is missing | Accepted |
 | [ROBO-285](ROBO-285-remove-bv2-shaped-assets.md) | The base pack lists only assets the game can show; BV2 skins and old theme folders are gone | Accepted |
+| [ROBO-391](ROBO-391-png-and-teko-in-the-base-pack.md) | The base pack uses PNG textures and the Teko font; the TGA and bitmap font loaders are gone | Accepted |
 | [ROBO-380](ROBO-380-package-can-hold-the-art-pack.md) | A package can hold the art pack through an install option | Accepted |
 | [ROBO-193](ROBO-193-osv-ignore-list.md) | osv-vcpkg skips reviewed findings until a review date | Accepted |
 | [ROBO-381](ROBO-381-linux-metainfo-file.md) | One committed MetaInfo file for every Linux package, its texts from `store.pot` | Accepted |
 | [ROBO-388](ROBO-388-macos-builds-in-their-own-workflow.md) | macOS builds run in their own workflow, in one job, retried about hourly | Accepted |
 | [ROBO-338](ROBO-338-bots-are-never-pushed-to-a-stop.md) | Other players bend a bot's way, never stop it; a map change doesn't reseed `rand()` | Accepted (amended by ROBO-012) |
-| [ROBO-061](ROBO-061-retry-a-build-stopped-by-a-locked-file.md) | CI repeats a build once when only link steps on locked files failed | Accepted |
+| [ROBO-061](ROBO-061-retry-a-build-stopped-by-a-locked-file.md) | CI repeats a build once when only link steps on locked files failed | Accepted (amended by ROBO-430) |
 | [ROBO-203](ROBO-203-repeated-handshake-only-after-a-map-download.md) | The server answers a repeated join handshake only after a map download | Accepted |
 | [ROBO-398](ROBO-398-screenshots-in-the-pictures-folder.md) | P and L screenshots are PNGs in the pictures folder, with the user folder as fallback | Accepted |
 | [ROBO-413](ROBO-413-narrower-hits-and-side-barrels.md) | Narrower hits per gun and dual machine gun side barrels keep the original balance | Accepted |
@@ -175,5 +176,4 @@ What we do, in one or two sentences.
 | [ROBO-012](ROBO-012-headless-rules-player-commands-seeded-random.md) | Movement in the rules, player commands and one random generator per game | Accepted |
 | [ROBO-017](ROBO-017-transport-seam-and-websocket.md) | The server's byte stream has a transport seam, with WebSocket beside TCP | Accepted |
 | [ROBO-137](ROBO-137-server-corrects-illegal-moves.md) | The server corrects illegal moves, for clients that say they understand it | Accepted |
-| [ROBO-391](ROBO-391-png-and-teko-in-the-base-pack.md) | The base pack uses PNG textures and the Teko font; the TGA and bitmap font loaders are gone | Accepted |
 | [ROBO-257](ROBO-257-report-guard-files-changed-through-bash.md) | The Claude Code hook reports guard files changed through Bash | Accepted |
