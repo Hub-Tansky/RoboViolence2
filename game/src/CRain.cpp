@@ -86,16 +86,16 @@ void CRain::render()
 		glEnable(GL_BLEND);
 		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 		glLineWidth(2);
-		glBegin(GL_LINES);
-			for (int i=0;i<100;++i)
+		draw::begin(draw::LINES);
+		for (int i = 0; i < 100; ++i)
+		{
+			if (rains[i].pos[2] > 0)
 			{
-				if (rains[i].pos[2] > 0)
-				{
-					rains[i].render();
-				}
+				rains[i].render();
 			}
-		glEnd();
-	glPopAttrib();
+		}
+		draw::end();
+		glPopAttrib();
 }
 
 

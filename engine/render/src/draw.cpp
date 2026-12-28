@@ -23,7 +23,7 @@ namespace robo::draw
 
 	void begin(Primitive primitive)
 	{
-		static constexpr GLenum MODES[] = {GL_LINES, GL_QUADS, GL_QUAD_STRIP}; // by Primitive
+		static constexpr GLenum MODES[] = {GL_LINES, GL_LINE_LOOP, GL_LINE_STRIP, GL_QUADS, GL_QUAD_STRIP}; // by Primitive
 		s_mode = MODES[primitive];
 		s_vertices.clear();
 		s_current = {};
