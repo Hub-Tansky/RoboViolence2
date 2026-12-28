@@ -19,7 +19,7 @@
 /// \brief Module de gestion des polices de caractères
 ///
 /// \file dkf.h
-/// Ce module prend en charge la gestion des polices de caractères créées à partir d'ume image TGA.
+/// Ce module prend en charge la gestion des polices de caractères créées à partir d'un fichier TrueType (.ttf).
 /// Ceci comprend :
 /// 	- une fonction de chargement de police de caractères
 /// 	- une fonction de destruction de polices de caractères
@@ -44,7 +44,6 @@
 /// \author Louis Poirier (à des fins de documentation seulement)
 ///
 
-
 #ifndef DKF_H
 #define DKF_H
 
@@ -63,25 +62,18 @@
 /// \param ID identifiant unique de la police de caractères
 void			dkfBindFont(unsigned int ID);
 
-
-
 /// \brief crée une police de caractères
 ///
-/// Cette fonction crée une police de caractères à partir d'une image TGA valide. Pour être considérer valide, une image TGA doit respecter certaine règle:
-/// 	- doit être de dimension 512x512 pixels
-/// 	- doit représenter un caractère dans une zone de 32x64 pixels maximum (afin de disposer d'assez d'aire pour 128 caractères)
-/// 	- un masque alpha doit délimiter verticalement chaque caractère avec au moins une ligne de 64 pixels de couleur (0,0,0) (ceci veut aussi dire que le dessin d'un caractère ne doit pas être divisé en deux par une ligne verticale de 64 pixels de noir)
-/// 	- les caractères représentées doivent être ceux entre le code ASCII 32 et 160 exclusivement et dans l'ordre
-/// 	- le premier caractère (33) doit être représenté à partir du coin supérieur gauche de l'image, les caractères suivants étant successivement représentés vers la droite et ensuite de nouveau à partir de gauche lorsqu'on atteint la limite de l'image
+/// Cette fonction crée une police de caractères à partir d'un fichier TrueType, dkf_ttf.h (ADR 0067).
 ///
-/// \param filename chemin menant au fichier image TGA depuis l'endroit où se situe le fichier EXE du programme à partir de laquelle une police de caractère sera créé
+/// \param filename chemin menant au fichier .ttf depuis l'endroit où se situe le fichier EXE du programme
 /// \return identifiant unique référant la nouvelle police de caractère
 unsigned int	dkfCreateFont(char *filename);
 
-// A .ttf baked at its own letter widths, not narrowed to the babo.tga widths (ROBO-263: interface fonts)
+// A .ttf baked at its own letter widths, not narrowed to BV2_LOWERCASE_ADVANCE (ROBO-263: interface fonts)
 unsigned int dkfCreateFontNatural(char* filename);
 
-// The bound font's baseline below the line top and its em size, in line heights (a .tga font gives 0.8 and 1)
+// The bound font's baseline below the line top and its em size, in line heights
 void dkfGetFontMetrics(float* ascent, float* em);
 
 // The font dkfBindFont made current, or 0: to put it back after drawing with another

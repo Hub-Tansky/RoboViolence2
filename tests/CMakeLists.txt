@@ -284,7 +284,7 @@ if(TARGET zeven_client)
   bv2_target_defaults(test_dks)
   add_test(NAME dks COMMAND test_dks "${CMAKE_CURRENT_SOURCE_DIR}/data/silence.ogg")
 
-  # ROBO-233: PNG decodes to the same rows as the TGA of the same picture
+  # ROBO-233: PNG decodes to bottom-up rows
   add_executable(test_dkt_image test_dkt_image.cpp)
   target_link_libraries(test_dkt_image PRIVATE zeven_client)
   target_include_directories(test_dkt_image SYSTEM PRIVATE "${BV2_STB_IMAGE_DIR}")

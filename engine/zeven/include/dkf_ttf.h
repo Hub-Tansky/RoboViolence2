@@ -1,5 +1,5 @@
 // TrueType fonts baked to the kind of atlas CFont draws (ROBO-238, ADR 0010: new formats beside the old).
-// Each font byte (FontCodes.h) gets a cell one line high; widths are in line heights, like the babo.tga glyphs, so text
+// Each font byte (FontCodes.h) gets a cell one line high; widths are in line heights, so text
 // keeps its size and place.
 #pragma once
 
@@ -7,7 +7,7 @@
 
 namespace bv2
 {
-	// Average advance of a-z in babo.tga, in line heights (measured on the original BV2 font). A wider TTF is narrowed to
+	// Average advance of a-z in the original BV2 font, in line heights. A wider TTF is narrowed to
 	// it so strings keep their length and the menus their layout.
 	const float BV2_LOWERCASE_ADVANCE = 0.273f;
 
@@ -28,7 +28,7 @@ namespace bv2
 	};
 
 	// Bakes every font byte's character from TTF data at `lineHeight` pixels a line. False when the data isn't a font.
-	// narrow keeps the babo.tga text length (BV2_LOWERCASE_ADVANCE); the interface fonts keep their own widths (ROBO-263).
+	// narrow keeps the original BV2 text length (BV2_LOWERCASE_ADVANCE); the interface fonts keep their own widths (ROBO-263).
 	bool bakeTtf(const unsigned char* ttf, size_t size, int lineHeight, BakedFont& out, bool narrow = true);
 
 	// Reads and bakes a .ttf file
