@@ -69,40 +69,14 @@ void ControlListener::renderMenu()
 	glPushAttrib(GL_ENABLE_BIT);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-	/*	glBegin(GL_QUADS);
-				glColor4f(0,0,0,1);
-				glVertex2f(0,0);
-				glColor4f(0,0,0,0);
-				glVertex2f(0,300);
-				glVertex2f(800,300);
-				glColor4f(0,0,0,1);
-				glVertex2f(800,0);
-			glEnd();
-			glBegin(GL_QUADS);
-				glColor4f(0,0,0,0);
-				glVertex2f(0,300);
-				glColor4f(0,0,0,1);
-				glVertex2f(0,600);
-				glVertex2f(800,600);
-				glColor4f(0,0,0,0);
-				glVertex2f(800,300);
-			glEnd();
-			glBegin(GL_QUADS);
-				glColor4f(0,0,0,1);
-				glVertex2f(0,0);
-				glVertex2f(0,600);
-				glColor4f(0,0,0,0);
-				glVertex2f(400,600);
-				glVertex2f(400,0);
-			glEnd();*/
-	glBegin(GL_QUADS); // dim layer over the whole grid
+	draw::begin(draw::QUADS); // dim layer over the whole grid
 	const float l = -ui::shift(ui::ANCHOR_CENTRE), r = ui::gridWidth() + l;
-	glColor4f(0, 0, 0, .5f);
-	glVertex2f(l, 0);
-	glVertex2f(l, 600);
-	glVertex2f(r, 600);
-	glVertex2f(r, 0);
-	glEnd();
+	draw::color(0, 0, 0, .5f);
+	draw::vertex(l, 0);
+	draw::vertex(l, 600);
+	draw::vertex(r, 600);
+	draw::vertex(r, 0);
+	draw::end();
 	for (int i = 0; i < (int)m_controls.size(); m_controls[i++]->render())
 		;
 	renderUnique();

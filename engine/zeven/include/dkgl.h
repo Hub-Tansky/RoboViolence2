@@ -128,5 +128,7 @@ CVector3f		dkglUnProject(CVector2i & pos2D, float zRange);
 
 CVector3f		dkglProject(const CVector3f & pos3D);
 
+/// Points the camera from eye at target
+void dkglLookAt(float eyeX, float eyeY, float eyeZ, float targetX, float targetY, float targetZ, float upX, float upY, float upZ);
 
 #endif

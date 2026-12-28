@@ -284,7 +284,7 @@ if(TARGET zeven_client)
   bv2_target_defaults(test_dks)
   add_test(NAME dks COMMAND test_dks "${CMAKE_CURRENT_SOURCE_DIR}/data/silence.ogg")
 
-  # ROBO-233: PNG decodes to the same rows as the TGA of the same picture
+  # ROBO-233: PNG decodes to bottom-up rows
   add_executable(test_dkt_image test_dkt_image.cpp)
   target_link_libraries(test_dkt_image PRIVATE zeven_client)
   target_include_directories(test_dkt_image SYSTEM PRIVATE "${BV2_STB_IMAGE_DIR}")
@@ -308,7 +308,8 @@ if(TARGET zeven_client)
   target_link_libraries(test_text_fit PRIVATE zeven_client)
   bv2_target_defaults(test_text_fit)
   add_test(NAME text_fit COMMAND test_text_fit "${CMAKE_SOURCE_DIR}/content/languages/en.pot"
-    "${CMAKE_CURRENT_SOURCE_DIR}/data/Teko-SemiBold-subset.ttf" "${CMAKE_CURRENT_SOURCE_DIR}/data/Teko-Bold-subset.ttf")
+    "${CMAKE_CURRENT_SOURCE_DIR}/data/Teko-SemiBold-subset.ttf" "${CMAKE_CURRENT_SOURCE_DIR}/data/Teko-Bold-subset.ttf"
+    "${CMAKE_SOURCE_DIR}/content/fonts/Teko-Medium.ttf")
   # ROBO-319: boxed labels (en.pot `#. box:`, ROBO-318) fit their box in English and every shipped translation; the
   # pseudo-locale must overflow some, which shows the check measures
   add_executable(test_box_fit test_box_fit.cpp ${CMAKE_SOURCE_DIR}/game/src/Lang.cpp)
@@ -497,7 +498,7 @@ add_test(NAME assets_fetch COMMAND ${CMAKE_COMMAND} -DSOURCE=${CMAKE_SOURCE_DIR}
   -DPYTHON=${Python3_EXECUTABLE} -P ${CMAKE_CURRENT_SOURCE_DIR}/assets_fetch.cmake)
 add_test(NAME package_originals COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_package_originals.py
   "${BV2_TEST_SCRATCH}")
-add_test(NAME example_cfg COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_example_cfg.py)
+add_test(NAME defaults_cfg COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_defaults_cfg.py)
 add_test(NAME app_icon COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_app_icon.py)
 add_test(NAME app_name COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_app_name.py)
 # The release text reaches the client binary (ADR 0046)

@@ -91,17 +91,17 @@ public:
 			glTranslatef(position[0], position[1], position[2]);
 			glScalef(radius, radius, radius);
 			glColor4f(1, 1, 1, density*life);
-			glBegin(GL_QUADS);
-				glTexCoord2i(0,1);
-				glVertex2i(-1,1);
-				glTexCoord2i(0,0);
-				glVertex2i(-1,-1);
-				glTexCoord2i(1,0);
-				glVertex2i(1,-1);
-				glTexCoord2i(1,1);
-				glVertex2i(1,1);
-			glEnd();
-		glPopMatrix();
+			draw::begin(draw::QUADS);
+			draw::texCoord(0, 1);
+			draw::vertex(-1, 1);
+			draw::texCoord(0, 0);
+			draw::vertex(-1, -1);
+			draw::texCoord(1, 0);
+			draw::vertex(1, -1);
+			draw::texCoord(1, 1);
+			draw::vertex(1, 1);
+			draw::end();
+			glPopMatrix();
 	}
 };
 
@@ -128,17 +128,17 @@ struct Drip
 			float _size = (1 - life) * size;
 			glScalef(_size, _size, _size);
 			glColor4f(.25f, .7f, .3f, life*2);
-			glBegin(GL_QUADS);
-				glTexCoord2i(0,1);
-				glVertex2i(-1,1);
-				glTexCoord2i(0,0);
-				glVertex2i(-1,-1);
-				glTexCoord2i(1,0);
-				glVertex2i(1,-1);
-				glTexCoord2i(1,1);
-				glVertex2i(1,1);
-			glEnd();
-		glPopMatrix();
+			draw::begin(draw::QUADS);
+			draw::texCoord(0, 1);
+			draw::vertex(-1, 1);
+			draw::texCoord(0, 0);
+			draw::vertex(-1, -1);
+			draw::texCoord(1, 0);
+			draw::vertex(1, -1);
+			draw::texCoord(1, 1);
+			draw::vertex(1, 1);
+			draw::end();
+			glPopMatrix();
 	}
 };
 
@@ -189,17 +189,17 @@ struct FloorMark
 					glColor4f(color[0], color[1], color[2], color[3] * ((delay)*0.1f));
 				else
 					glColor4fv(color.s);
-				glBegin(GL_QUADS);
-					glTexCoord2i(0,1);
-					glVertex2i(-1,1);
-					glTexCoord2i(0,0);
-					glVertex2i(-1,-1);
-					glTexCoord2i(1,0);
-					glVertex2i(1,-1);
-					glTexCoord2i(1,1);
-					glVertex2i(1,1);
-				glEnd();
-			glPopMatrix();
+				draw::begin(draw::QUADS);
+				draw::texCoord(0, 1);
+				draw::vertex(-1, 1);
+				draw::texCoord(0, 0);
+				draw::vertex(-1, -1);
+				draw::texCoord(1, 0);
+				draw::vertex(1, -1);
+				draw::texCoord(1, 1);
+				draw::vertex(1, 1);
+				draw::end();
+				glPopMatrix();
 		}
 	}
 };
@@ -366,16 +366,16 @@ struct Trail
 	{
 		glColor4f(.7f, .7f, .7f, (1-delay)*.5f);
 		if (trailType == 1) glColor4f(color[0], color[1], color[2],(1-delay));
-		glBegin(GL_QUADS);
-			glTexCoord2f(0,dis);
-			glVertex3fv((p2-right*delay*size).s);
-			glTexCoord2f(0,0);
-			glVertex3fv((p1-right*delay*size).s);
-			glTexCoord2f(1,0);
-			glVertex3fv((p1+right*delay*size).s);
-			glTexCoord2f(1,dis);
-			glVertex3fv((p2+right*delay*size).s);
-		glEnd();
+		draw::begin(draw::QUADS);
+		draw::texCoord(0, dis);
+		draw::vertex((p2 - right * delay * size).s);
+		draw::texCoord(0, 0);
+		draw::vertex((p1 - right * delay * size).s);
+		draw::texCoord(1, 0);
+		draw::vertex((p1 + right * delay * size).s);
+		draw::texCoord(1, dis);
+		draw::vertex((p2 + right * delay * size).s);
+		draw::end();
 	}
 	void renderBullet()
 	{
@@ -387,28 +387,28 @@ struct Trail
 			float y = p1[1]+dir[1]*progress;
 
 				glColor4f(color[0], color[1], color[2],.1f);
-				glBegin(GL_QUADS);
-					glTexCoord2f(0,1);
-					glVertex3f(x-1.0f,y+1.0f,0);
-					glTexCoord2f(0,0);
-					glVertex3f(x-1.0f,y-1.0f,0);
-					glTexCoord2f(1,0);
-					glVertex3f(x+1.0f,y-1.0f,0);
-					glTexCoord2f(1,1);
-					glVertex3f(x+1.0f,y+1.0f,0);
-				glEnd();
+				draw::begin(draw::QUADS);
+				draw::texCoord(0, 1);
+				draw::vertex(x - 1.0f, y + 1.0f, 0);
+				draw::texCoord(0, 0);
+				draw::vertex(x - 1.0f, y - 1.0f, 0);
+				draw::texCoord(1, 0);
+				draw::vertex(x + 1.0f, y - 1.0f, 0);
+				draw::texCoord(1, 1);
+				draw::vertex(x + 1.0f, y + 1.0f, 0);
+				draw::end();
 
 				glColor4f(color[0], color[1], color[2], 1);
-				glBegin(GL_QUADS);
-					glTexCoord2f(0,1);
-					glVertex3fv((p1+dir*progress+dir/dis-right*.05f).s);
-					glTexCoord2f(0,0);
-					glVertex3fv((p1+dir*progress-right*.05f).s);
-					glTexCoord2f(1,0);
-					glVertex3fv((p1+dir*progress+right*.05f).s);
-					glTexCoord2f(1,1);
-					glVertex3fv((p1+dir*progress+dir/dis+right*.05f).s);
-				glEnd();
+				draw::begin(draw::QUADS);
+				draw::texCoord(0, 1);
+				draw::vertex((p1 + dir * progress + dir / dis - right * .05f).s);
+				draw::texCoord(0, 0);
+				draw::vertex((p1 + dir * progress - right * .05f).s);
+				draw::texCoord(1, 0);
+				draw::vertex((p1 + dir * progress + right * .05f).s);
+				draw::texCoord(1, 1);
+				draw::vertex((p1 + dir * progress + dir / dis + right * .05f).s);
+				draw::end();
 		}
 	}
 	void update(float pDelay)

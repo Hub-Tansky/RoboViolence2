@@ -45,6 +45,7 @@ int main()
 				check(g, cx, cy, {x + 0.5f, y + 0.5f, 3}, x, y, "a border wall top");
 	check(g, cx, cy, {12.5f, 8.5f, 5}, 12, 8, "the top of a tall wall");
 	check(g, cx, cy, {12.0f, 8.4f, 2.5f}, 12, 8, "the side of a tall wall");
+	check(g, 16, 5, {13, 8.9f, 4.5f}, 12, 8, "the side of a tall wall near its edge, between two whole heights"); // ROBO-424
 	check(g, cx, cy, {5.5f, 8.5f, 1}, 5, 8, "the top of a low wall");
 	check(g, cx, cy, {8.5f, 4.5f, 0}, 8, 4, "the open floor");
 	check(g, cx, cy, {-6, -6, 0}, 0, 0, "past the bottom left corner");

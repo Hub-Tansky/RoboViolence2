@@ -80,12 +80,12 @@ void Game::render()
 					if (thisPlayer->scopeMode == true)
 					{
 						dkglSetProjection(80, .1f, 50, view::aspect(view::current()), 1);
-						gluLookAt(
-							thisPlayer->currentCF.position[0], 
-							thisPlayer->currentCF.position[1], 
-							.4f, 
-							thisPlayer->currentCF.mousePosOnMap[0], 
-							thisPlayer->currentCF.mousePosOnMap[1], .4f, 
+						dkglLookAt(
+							thisPlayer->currentCF.position[0],
+							thisPlayer->currentCF.position[1],
+							.4f,
+							thisPlayer->currentCF.mousePosOnMap[0],
+							thisPlayer->currentCF.mousePosOnMap[1], .4f,
 							0, 0, 1);
 						break;
 					}
@@ -100,10 +100,10 @@ void Game::render()
 				dkoGetDummyPosition("dum_target", map->dko_cam, camTarget.s, (short)map->introAnim);
 				camPos *= .1f;
 				camTarget *= .1f;
-					gluLookAt(
-						camPos[0], camPos[1], camPos[2], 
-						camTarget[0], camTarget[1], camTarget[2], 
-						0, 0, 1);
+				dkglLookAt(
+					camPos[0], camPos[1], camPos[2],
+					camTarget[0], camTarget[1], camTarget[2],
+					0, 0, 1);
 			}
 			else
 			{
@@ -111,24 +111,24 @@ void Game::render()
 				{
 					if (thisPlayer)
 					{
-						gluLookAt(
-							map->camPos[0]/* + thisPlayer->shootShakeDis[0] * .25f*/, map->camPos[1]/* + thisPlayer->shootShakeDis[1] * .25f*/, map->camPos[2]/* + thisPlayer->shootShakeDis[2] * .25f*/, 
-							map->camPos[0]/* + thisPlayer->shootShakeDis[0] * .25f*/, map->camPos[1]/* + thisPlayer->shootShakeDis[1] * .25f*/, 0/* + thisPlayer->shootShakeDis[2] * .25f*/, 
+						dkglLookAt(
+							map->camPos[0] /* + thisPlayer->shootShakeDis[0] * .25f*/, map->camPos[1] /* + thisPlayer->shootShakeDis[1] * .25f*/, map->camPos[2] /* + thisPlayer->shootShakeDis[2] * .25f*/,
+							map->camPos[0] /* + thisPlayer->shootShakeDis[0] * .25f*/, map->camPos[1] /* + thisPlayer->shootShakeDis[1] * .25f*/, 0 /* + thisPlayer->shootShakeDis[2] * .25f*/,
 							up[0], up[1], up[2]);
 					}
 					else
 					{
-						gluLookAt(
-							map->camPos[0], map->camPos[1], map->camPos[2], 
-							map->camPos[0], map->camPos[1], 0, 
+						dkglLookAt(
+							map->camPos[0], map->camPos[1], map->camPos[2],
+							map->camPos[0], map->camPos[1], 0,
 							up[0], up[1], up[2]);
 					}
 				}
 				else
 				{
-					gluLookAt(
-						map->camPos[0], map->camPos[1]-4.0f, map->camPos[2], 
-						map->camPos[0], map->camPos[1]-1.0f, 0, 
+					dkglLookAt(
+						map->camPos[0], map->camPos[1] - 4.0f, map->camPos[2],
+						map->camPos[0], map->camPos[1] - 1.0f, 0,
 						up[0], up[1], up[2]);
 				}
 			}
@@ -462,72 +462,6 @@ void Game::render()
 			glDepthMask(GL_TRUE);
 		glPopAttrib();
 
-		// Sniper aiming point
-	/*	for (i=0;i<MAX_PLAYER;++i) 
-		{
-			if (players[i]) 
-			{
-				if (players[i]->status == PLAYER_STATUS_ALIVE && 
-					players[i]->weapon->weaponID == WEAPON_SNIPER &&
-					players[i] != thisPlayer)
-				{
-					glPushAttrib(GL_ENABLE_BIT | GL_DEPTH_BUFFER_BIT | GL_CURRENT_BIT);
-						glDepthMask(GL_FALSE);
-						glDisable(GL_LIGHTING);
-						glEnable(GL_TEXTURE_2D);
-						glDisable(GL_DEPTH_TEST);
-						glDisable(GL_FOG);
-						glBindTexture(GL_TEXTURE_2D, gameVar.tex_shotGlow);
-						glEnable(GL_BLEND);
-						glBlendFunc(GL_SRC_ALPHA, GL_ONE);
-						glPushMatrix();
-							glTranslatef(players[i]->currentCF.mousePosOnMap[0], players[i]->currentCF.mousePosOnMap[1], 0);
-							glScalef(.10f, .10f, .10f);
-							if (players[i]->teamID == PLAYER_TEAM_RED)
-							{
-								glColor4f(1, .5f, .5f, cosf(dotAnim * TO_RADIANT) * .5f + .5f);
-							}
-							else
-							{
-								glColor4f(.5f, .5f, 1, sinf(dotAnim * TO_RADIANT) * .5f + .5f);
-							}
-							glBegin(GL_QUADS);
-								glTexCoord2i(0,1);
-								glVertex2i(-1,1);
-								glTexCoord2i(0,0);
-								glVertex2i(-1,-1);
-								glTexCoord2i(1,0);
-								glVertex2i(1,-1);
-								glTexCoord2i(1,1);
-								glVertex2i(1,1);
-							glEnd();
-						glPopMatrix();
-						glPushMatrix();
-							glTranslatef(players[i]->currentCF.mousePosOnMap[0], players[i]->currentCF.mousePosOnMap[1], 0);
-							glScalef(.20f, .20f, .20f);
-							if (players[i]->teamID == PLAYER_TEAM_RED)
-							{
-								glColor4f(1, .5f, .5f, cosf(dotAnim * TO_RADIANT) * -.5f + .5f);
-							}
-							else
-							{
-								glColor4f(.5f, .5f, 1, sinf(dotAnim * TO_RADIANT) * -.5f + .5f);
-							}
-							glBegin(GL_QUADS);
-								glTexCoord2i(0,1);
-								glVertex2i(-1,1);
-								glTexCoord2i(0,0);
-								glVertex2i(-1,-1);
-								glTexCoord2i(1,0);
-								glVertex2i(1,-1);
-								glTexCoord2i(1,1);
-								glVertex2i(1,1);
-							glEnd();
-						glPopMatrix();
-					glPopAttrib();
-				}
-			}
-		}*/
 		// Les particules
 		glPushAttrib(GL_ENABLE_BIT);
 			glDisable(GL_FOG);
@@ -563,19 +497,6 @@ void Game::render()
 				nikeFlashes[i]->render();
 			}
 		glPopAttrib();
-
-		// Le hit point
-	/*	glPushAttrib(GL_CURRENT_BIT);
-			glColor3f(1,0,0);
-			glBegin(GL_LINES);
-				glVertex3fv((gameVar.ro_hitPoint + CVector3f(-1,0,0)).s);
-				glVertex3fv((gameVar.ro_hitPoint + CVector3f(1,0,0)).s);
-				glVertex3fv((gameVar.ro_hitPoint + CVector3f(0,-1,0)).s);
-				glVertex3fv((gameVar.ro_hitPoint + CVector3f(0,1,0)).s);
-				glVertex3fv((gameVar.ro_hitPoint + CVector3f(0,0,-1)).s);
-				glVertex3fv((gameVar.ro_hitPoint + CVector3f(0,0,1)).s);
-			glEnd();
-		glPopAttrib();*/
 
 		// La minimap
 		#ifdef RENDER_LAYER_TOGGLE
@@ -668,16 +589,16 @@ void Game::renderMiniMap()
 	glBindTexture(GL_TEXTURE_2D, map->texMap);
 	glBlendFunc(GL_ONE, GL_ONE);
 	glColor3f(k::STEEL.r, k::STEEL.g, k::STEEL.b);
-	glBegin(GL_QUADS);
-	glTexCoord2f(0, 0);
-	glVertex2f(ox, oy + mh);
-	glTexCoord2f(0, map->texMapSize[1]);
-	glVertex2f(ox, oy);
-	glTexCoord2f(map->texMapSize[0], map->texMapSize[1]);
-	glVertex2f(ox + mw, oy);
-	glTexCoord2f(map->texMapSize[0], 0);
-	glVertex2f(ox + mw, oy + mh);
-	glEnd();
+	draw::begin(draw::QUADS);
+	draw::texCoord(0, 0);
+	draw::vertex(ox, oy + mh);
+	draw::texCoord(0, map->texMapSize[1]);
+	draw::vertex(ox, oy);
+	draw::texCoord(map->texMapSize[0], map->texMapSize[1]);
+	draw::vertex(ox + mw, oy);
+	draw::texCoord(map->texMapSize[0], 0);
+	draw::vertex(ox + mw, oy + mh);
+	draw::end();
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
 	if (thisPlayer)

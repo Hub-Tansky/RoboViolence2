@@ -368,16 +368,16 @@ void Editor2::render()
 		normalize(up);
 		if (gameVar.sv_topView)
 		{
-			gluLookAt(
-				map->camPos[0], map->camPos[1], map->camPos[2], 
-				map->camPos[0], map->camPos[1], 0, 
+			dkglLookAt(
+				map->camPos[0], map->camPos[1], map->camPos[2],
+				map->camPos[0], map->camPos[1], 0,
 				up[0], up[1], up[2]);
 		}
 		else
 		{
-			gluLookAt(
-				map->camPos[0], map->camPos[1]-4.0f, map->camPos[2], 
-				map->camPos[0], map->camPos[1]-1.0f, 0, 
+			dkglLookAt(
+				map->camPos[0], map->camPos[1] - 4.0f, map->camPos[2],
+				map->camPos[0], map->camPos[1] - 1.0f, 0,
 				up[0], up[1], up[2]);
 		}
 
@@ -499,17 +499,17 @@ void Editor2::renderMiniMap()
 	float scalar = 128.0f / (float)max(map->size[0], map->size[1]);
 	glTranslatef(20, (float)res[1] - 20, 0);
 	glScalef(scalar, -scalar, scalar); // Invert the Y axis
-	glBegin(GL_QUADS);
-	glColor4f(1, 1, 1, .5f);
-	glTexCoord2f(0.0f, map->texMapSize[1]);
-	glVertex2i(0, map->size[1]);
-	glTexCoord2f(0.0f, 0.0f);
-	glVertex2i(0, 0);
-	glTexCoord2f(map->texMapSize[0], 0.0f);
-	glVertex2i(map->size[0], 0);
-	glTexCoord2f(map->texMapSize[0], map->texMapSize[1]);
-	glVertex2i(map->size[0], map->size[1]);
-	glEnd();
+	draw::begin(draw::QUADS);
+	draw::color(1, 1, 1, .5f);
+	draw::texCoord(0.0f, map->texMapSize[1]);
+	draw::vertex(0, map->size[1]);
+	draw::texCoord(0.0f, 0.0f);
+	draw::vertex(0, 0);
+	draw::texCoord(map->texMapSize[0], 0.0f);
+	draw::vertex(map->size[0], 0);
+	draw::texCoord(map->texMapSize[0], map->texMapSize[1]);
+	draw::vertex(map->size[0], map->size[1]);
+	draw::end();
 	if ((activeDialog == 0) && !mouseInMenu)
 	{
 		glTranslatef((float)cellCursor[0], (float)cellCursor[1], 0);
@@ -517,12 +517,12 @@ void Editor2::renderMiniMap()
 		glDisable(GL_TEXTURE_2D);
 		glLineWidth(1);
 		glColor3f(1, 1, 0);
-		glBegin(GL_LINE_LOOP);
-		glVertex2i(0, 1);
-		glVertex2i(0, 0);
-		glVertex2i(1, 0);
-		glVertex2i(1, 1);
-		glEnd();
+		draw::begin(draw::LINE_LOOP);
+		draw::vertex(0, 1);
+		draw::vertex(0, 0);
+		draw::vertex(1, 0);
+		draw::vertex(1, 1);
+		draw::end();
 	}
 			glPopMatrix();
 		glPopAttrib();
