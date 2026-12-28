@@ -228,7 +228,7 @@ namespace
 		float scale = determinant != 0 ? 1 / determinant : 0;
 		if (on(RESCALE_NORMAL)) // by the length of the inverse's third row
 		{
-			const float x = cofactor(0, 2) * scale, y = cofactor(1, 2) * scale, z = cofactor(2, 2) * scale;
+			const float x = cofactor(2, 0) * scale, y = cofactor(2, 1) * scale, z = cofactor(2, 2) * scale;
 			const float length = std::sqrt(x * x + y * y + z * z);
 			scale = length > 0 ? scale / length : scale;
 		}
