@@ -7,8 +7,8 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 for stage in vertex fragment; do
   case $stage in vertex) profile=vs_6_0 ;; fragment) profile=ps_6_0 ;; esac
-  dxc -nologo -Wno-ignored-attributes -T $profile -E ${stage}Main -spirv -Fo "$tmp/${stage}Spirv" fixed.hlsl
-  dxc -nologo -Wno-ignored-attributes -T $profile -E ${stage}Main -Qstrip_debug -Qstrip_reflect -Fo "$tmp/${stage}Dxil" fixed.hlsl
+  dxc -nologo -T $profile -E ${stage}Main -spirv -Fo "$tmp/${stage}Spirv" fixed.hlsl
+  dxc -nologo -T $profile -E ${stage}Main -Qstrip_debug -Qstrip_reflect -Fo "$tmp/${stage}Dxil" fixed.hlsl
   spirv-cross --msl --msl-version 20100 "$tmp/${stage}Spirv" --output "$tmp/${stage}Msl"
 done
 python3 - "$tmp" > shaders.inc <<'PY'
