@@ -160,30 +160,30 @@ void Write::render()
 			offset = 8;
 			break;
 	}
-		glBegin(GL_QUAD_STRIP);
-			glTexCoord2f(0,1);
-			glVertex2f(m_rect[0]+m_leftOffset-m_textSize*.5f-offset,m_rect[1]);
-			glTexCoord2f(0,0);
-			glVertex2f(m_rect[0]+m_leftOffset-m_textSize*.5f-offset,m_rect[3]);
-			glTexCoord2f(.5f,1);
-			glVertex2f(m_rect[0]+m_leftOffset-offset,m_rect[1]);
-			glTexCoord2f(.5f,0);
-			glVertex2f(m_rect[0]+m_leftOffset-offset,m_rect[3]);
-			glTexCoord2f(.5f,1);
-			glVertex2f(m_rect[2]+m_leftOffset+offset,m_rect[1]);
-			glTexCoord2f(.5f,0);
-			glVertex2f(m_rect[2]+m_leftOffset+offset,m_rect[3]);
-			glTexCoord2f(0,1);
-			glVertex2f(m_rect[2]+m_leftOffset+m_textSize*.5f+offset,m_rect[1]);
-			glTexCoord2f(0,0);
-			glVertex2f(m_rect[2]+m_leftOffset+m_textSize*.5f+offset,m_rect[3]);
-		glEnd();
+	draw::begin(draw::QUAD_STRIP);
+	draw::texCoord(0, 1);
+	draw::vertex(m_rect[0] + m_leftOffset - m_textSize * .5f - offset, m_rect[1]);
+	draw::texCoord(0, 0);
+	draw::vertex(m_rect[0] + m_leftOffset - m_textSize * .5f - offset, m_rect[3]);
+	draw::texCoord(.5f, 1);
+	draw::vertex(m_rect[0] + m_leftOffset - offset, m_rect[1]);
+	draw::texCoord(.5f, 0);
+	draw::vertex(m_rect[0] + m_leftOffset - offset, m_rect[3]);
+	draw::texCoord(.5f, 1);
+	draw::vertex(m_rect[2] + m_leftOffset + offset, m_rect[1]);
+	draw::texCoord(.5f, 0);
+	draw::vertex(m_rect[2] + m_leftOffset + offset, m_rect[3]);
+	draw::texCoord(0, 1);
+	draw::vertex(m_rect[2] + m_leftOffset + m_textSize * .5f + offset, m_rect[1]);
+	draw::texCoord(0, 0);
+	draw::vertex(m_rect[2] + m_leftOffset + m_textSize * .5f + offset, m_rect[3]);
+	draw::end();
 
-		if (haveFocus())
+	if (haveFocus())
+	{
+		// Le standard pour les bouton
+		switch (m_state)
 		{
-			// Le standard pour les bouton
-			switch (m_state)
-			{
 			case CONTROL_NOTHING: 
 				glColor3f(1,1,1);
 				print(m_textSize, m_rect[0]+m_leftOffset, m_rect[1], 0);
@@ -196,8 +196,8 @@ void Write::render()
 				glColor3f(1,.5f,.5f); 
 				print(m_textSize, m_rect[0]+m_leftOffset+2, m_rect[1]+2, 0);
 				break;
-			}
 		}
+	}
 		else
 		{
 			// Le standard pour les bouton

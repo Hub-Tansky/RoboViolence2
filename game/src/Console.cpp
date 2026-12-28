@@ -223,36 +223,36 @@ void Console::render()
 			glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT);
 				glEnable(GL_BLEND);
 				glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-				glBegin(GL_QUADS);
-					glColor4f(0, 0, 0, .75f);
-					glVertex2i(0,-((gameVar.c_huge)?510:310));
-					glColor4f(.3f, .3f, .3f, .75f);
-					glVertex2i(0,0);
-					glVertex2i(res[0],0);
-					glColor4f(0, 0, 0, .75f);
-					glVertex2i(res[0],-((gameVar.c_huge)?510:310));
-				glEnd();
+				draw::begin(draw::QUADS);
+				draw::color(0, 0, 0, .75f);
+				draw::vertex(0, -((gameVar.c_huge) ? 510 : 310));
+				draw::color(.3f, .3f, .3f, .75f);
+				draw::vertex(0, 0);
+				draw::vertex(res[0], 0);
+				draw::color(0, 0, 0, .75f);
+				draw::vertex(res[0], -((gameVar.c_huge) ? 510 : 310));
+				draw::end();
 				glColor4f(.7f, .8f, 1, .75f);
-				glBegin(GL_QUADS);
-					glVertex2i(0,0);
-					glVertex2i(0,5);
-					glVertex2i(res[0],5);
-					glVertex2i(res[0],0);
-				glEnd();
+				draw::begin(draw::QUADS);
+				draw::vertex(0, 0);
+				draw::vertex(0, 5);
+				draw::vertex(res[0], 5);
+				draw::vertex(res[0], 0);
+				draw::end();
 				glColor4f(.3f, .3f, .3f, .75f);
-				glBegin(GL_QUADS);
-					glVertex2i(0,5);
-					glVertex2i(0,35);
-					glVertex2i(res[0],35);
-					glVertex2i(res[0],5);
-				glEnd();
+				draw::begin(draw::QUADS);
+				draw::vertex(0, 5);
+				draw::vertex(0, 35);
+				draw::vertex(res[0], 35);
+				draw::vertex(res[0], 5);
+				draw::end();
 				glColor4f(.7f, .8f, 1, .75f);
-				glBegin(GL_QUADS);
-					glVertex2i(0,35);
-					glVertex2i(0,40);
-					glVertex2i(res[0],40);
-					glVertex2i(res[0],35);
-				glEnd();
+				draw::begin(draw::QUADS);
+				draw::vertex(0, 35);
+				draw::vertex(0, 40);
+				draw::vertex(res[0], 40);
+				draw::vertex(res[0], 35);
+				draw::end();
 				glEnable(GL_TEXTURE_2D);
 				glColor3f(1,1,0);
 				dkfPrint(30, res[0] - 190.0f, 5, 0, "F1 - events, F2 - chat");
@@ -282,15 +282,15 @@ void Console::render()
 				if (showRecognitionVar)
 				{
 					glDisable(GL_TEXTURE_2D);
-					glBegin(GL_QUADS);
-						glColor4f(0, 0, 0, .75f);
-						glVertex2i(0,45);
-						glColor4f(.3f, .3f, .3f, .75f);
-						glVertex2i(0,45+30*CONSOLE_MAX_RECOGNITION_VAR+5);
-						glVertex2i(res[0],45+30*CONSOLE_MAX_RECOGNITION_VAR+5);
-						glColor4f(0, 0, 0, .75f);
-						glVertex2i(res[0],45);
-					glEnd();
+					draw::begin(draw::QUADS);
+					draw::color(0, 0, 0, .75f);
+					draw::vertex(0, 45);
+					draw::color(.3f, .3f, .3f, .75f);
+					draw::vertex(0, 45 + 30 * CONSOLE_MAX_RECOGNITION_VAR + 5);
+					draw::vertex(res[0], 45 + 30 * CONSOLE_MAX_RECOGNITION_VAR + 5);
+					draw::color(0, 0, 0, .75f);
+					draw::vertex(res[0], 45);
+					draw::end();
 					glEnable(GL_TEXTURE_2D);
 					glColor3f(1,1,1);
 					glPushMatrix();
@@ -1243,7 +1243,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 				{
 					add(CString("Error: team ID must be one of the following:\n    -1 for spectator, 0 for blue or 1 for red."), true);
 				}
-				else if ((playerID < -1) || (playerID >= MAX_PLAYER) || !scene->server->game->players[playerID])
+				else if ((playerID < -1) || (playerID >= MAX_PLAYER) || (playerID != -1 && !scene->server->game->players[playerID]))
 				{
 					add(CString("Error: Bad player ID (use playerlist command to obtain the correct ID)"), true);
 				}
@@ -1345,7 +1345,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			if(scene->server->game)
 			{
 				int playerID = tokenize.getFirstToken(' ').toInt();
-				if ((playerID < -1) || (playerID >= MAX_PLAYER) || !scene->server->game->players[playerID])
+				if ((playerID < -1) || (playerID >= MAX_PLAYER) || (playerID != -1 && !scene->server->game->players[playerID]))
 				{
 					add(CString("Error: Bad player ID (use playerlist command to obtain the correct ID)"), true);
 				}
@@ -1832,7 +1832,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 	commands["playerinfo"] = [&]
 	{
 		int playerId = tokenize.toInt();
-		if( playerId < MAX_PLAYER )
+		if (playerId >= 0 && playerId < MAX_PLAYER)
 		{
 			if( scene->server->game->players[playerId] )
 			{
@@ -1889,7 +1889,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 	{
 		CString strID = tokenize.getFirstToken(' ');
 		int playerid = strID.toInt();
-		if( playerid < MAX_PLAYER )
+		if (playerid >= 0 && playerid < MAX_PLAYER)
 		{
 			if( scene->server->game->players[playerid] )
 			{
@@ -1919,9 +1919,12 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 
 				net_svcl_player_spawn playerSpawn = {};
 				snprintf(playerSpawn.skin, sizeof(playerSpawn.skin), "%s", scene->server->game->players[playerid]->skin.s);
-				memcpy(playerSpawn.blueDecal, scene->server->game->players[playerid]->blueDecal.s, 3);
-				memcpy(playerSpawn.greenDecal, scene->server->game->players[playerid]->greenDecal.s, 3);
-				memcpy(playerSpawn.redDecal, scene->server->game->players[playerid]->redDecal.s, 3);
+				for (int c = 0; c < 3; ++c)
+				{
+					playerSpawn.blueDecal[c] = (uint8_t)(scene->server->game->players[playerid]->blueDecal[c] * 255.0f);
+					playerSpawn.greenDecal[c] = (uint8_t)(scene->server->game->players[playerid]->greenDecal[c] * 255.0f);
+					playerSpawn.redDecal[c] = (uint8_t)(scene->server->game->players[playerid]->redDecal[c] * 255.0f);
+				}
 				playerSpawn.weaponID = newWeaponId;
 				playerSpawn.meleeID = newSecondaryId;
 				playerSpawn.playerID = scene->server->game->players[playerid]->playerID;

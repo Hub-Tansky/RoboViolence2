@@ -139,49 +139,49 @@ void Control::render()
 			offset = 8;
 			break;
 	}
-		glBegin(GL_QUAD_STRIP);
-			glColor3f(sinf(anim)*.25f + .75f, .5f, .5f);
-			glTexCoord2f(0,1);
-			glVertex2f(m_rect[0]+m_leftOffset-m_textSize*.5f-offset,m_rect[1]);
+	draw::begin(draw::QUAD_STRIP);
+	draw::color(sinf(anim) * .25f + .75f, .5f, .5f);
+	draw::texCoord(0, 1);
+	draw::vertex(m_rect[0] + m_leftOffset - m_textSize * .5f - offset, m_rect[1]);
 
-			glTexCoord2f(0,0);
-			glColor3f(sinf(anim+1)*.25f + .75f, .5f, .5f);
-			glVertex2f(m_rect[0]+m_leftOffset-m_textSize*.5f-offset,m_rect[3]);
+	draw::texCoord(0, 0);
+	draw::color(sinf(anim + 1) * .25f + .75f, .5f, .5f);
+	draw::vertex(m_rect[0] + m_leftOffset - m_textSize * .5f - offset, m_rect[3]);
 
-			glTexCoord2f(.5f,1);
-			glColor3f(sinf(anim+2)*.25f + .75f, .5f, .5f);
-			glVertex2f(m_rect[0]+m_leftOffset-offset,m_rect[1]);
+	draw::texCoord(.5f, 1);
+	draw::color(sinf(anim + 2) * .25f + .75f, .5f, .5f);
+	draw::vertex(m_rect[0] + m_leftOffset - offset, m_rect[1]);
 
-			glTexCoord2f(.5f,0);
-			glColor3f(sinf(anim+3)*.25f + .75f, .5f, .5f);
-			glVertex2f(m_rect[0]+m_leftOffset-offset,m_rect[3]);
+	draw::texCoord(.5f, 0);
+	draw::color(sinf(anim + 3) * .25f + .75f, .5f, .5f);
+	draw::vertex(m_rect[0] + m_leftOffset - offset, m_rect[3]);
 
-			glTexCoord2f(.5f,1);
-			glColor3f(sinf(anim+4)*.25f + .75f, .5f, .5f);
-			glVertex2f(m_rect[2]+m_leftOffset+offset,m_rect[1]);
+	draw::texCoord(.5f, 1);
+	draw::color(sinf(anim + 4) * .25f + .75f, .5f, .5f);
+	draw::vertex(m_rect[2] + m_leftOffset + offset, m_rect[1]);
 
-			glTexCoord2f(.5f,0);
-			glColor3f(sinf(anim+5)*.25f + .75f, .5f, .5f);
-			glVertex2f(m_rect[2]+m_leftOffset+offset,m_rect[3]);
+	draw::texCoord(.5f, 0);
+	draw::color(sinf(anim + 5) * .25f + .75f, .5f, .5f);
+	draw::vertex(m_rect[2] + m_leftOffset + offset, m_rect[3]);
 
-			glTexCoord2f(0,1);
-			glColor3f(sinf(anim+6)*.25f + .75f, .5f, .5f);
-			glVertex2f(m_rect[2]+m_leftOffset+m_textSize*.5f+offset,m_rect[1]);
+	draw::texCoord(0, 1);
+	draw::color(sinf(anim + 6) * .25f + .75f, .5f, .5f);
+	draw::vertex(m_rect[2] + m_leftOffset + m_textSize * .5f + offset, m_rect[1]);
 
-			glTexCoord2f(0,0);
-			glColor3f(sinf(anim+7)*.25f + .75f, .5f, .5f);
-			glVertex2f(m_rect[2]+m_leftOffset+m_textSize*.5f+offset,m_rect[3]);
-		glEnd();
+	draw::texCoord(0, 0);
+	draw::color(sinf(anim + 7) * .25f + .75f, .5f, .5f);
+	draw::vertex(m_rect[2] + m_leftOffset + m_textSize * .5f + offset, m_rect[3]);
+	draw::end();
 
-		dkfBindFont(m_font);
+	dkfBindFont(m_font);
 
-		// Shadow
-		glColor3f(0,0,0);
-		dkfPrint(m_textSize, m_rect[0]+m_leftOffset+1, m_rect[1]+1, 0, textColorLess(m_caption).s);
+	// Shadow
+	glColor3f(0, 0, 0);
+	dkfPrint(m_textSize, m_rect[0] + m_leftOffset + 1, m_rect[1] + 1, 0, textColorLess(m_caption).s);
 
-		// Le standard pour les bouton
-		switch (m_state)
-		{
+	// Le standard pour les bouton
+	switch (m_state)
+	{
 		case CONTROL_DOWN: 
 		case CONTROL_NOTHING: 
 			glColor3f(1,1,1);
@@ -191,7 +191,7 @@ void Control::render()
 			glColor3f(.5f,.5f,1); 
 			dkfPrint(m_textSize, m_rect[0]+m_leftOffset, m_rect[1], 0, m_caption.s);
 			break;
-		}
+	}
 	glPopAttrib();
 }
 

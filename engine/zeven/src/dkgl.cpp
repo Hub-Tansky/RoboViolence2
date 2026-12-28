@@ -23,6 +23,8 @@
 #include "dkw.h"
 
 #include <SDL3/SDL.h>
+#include <cmath>
+#include <utility>
 
 int CDkgl::colorDepth=16;
 void * CDkgl::context = 0;
@@ -143,7 +145,13 @@ void			 dkglSetProjection(float mFieldOfView, float mNear, float mFar, float mWi
 	glLoadIdentity();
 
 	// On ajuste la matrice de projection
-	gluPerspective(mFieldOfView, mWidth/mHeight, mNear, mFar);
+	const double cotangent = 1 / std::tan(mFieldOfView / 2 * 3.14159265358979323846 / 180);
+	const double depth = (double)mFar - mNear;
+	const double perspective[16] = {cotangent / (mWidth / mHeight), 0, 0, 0,
+									0, cotangent, 0, 0,
+									0, 0, -((double)mFar + mNear) / depth, -1,
+									0, 0, -2.0 * mNear * mFar / depth, 0};
+	glMultMatrixd(perspective);
 
 	// On remet cette de model view (qui est celle de la position et l'orientation)
 	glMatrixMode(GL_MODELVIEW);
@@ -166,58 +174,115 @@ void			 dkglShutDown()
 	}
 }
 
+void dkglLookAt(float eyeX, float eyeY, float eyeZ, float targetX, float targetY, float targetZ, float upX, float upY, float upZ)
+{
+	CVector3f forward(targetX - eyeX, targetY - eyeY, targetZ - eyeZ);
+	CVector3f up(upX, upY, upZ);
+	normalize(forward);
+	CVector3f side = cross(forward, up);
+	normalize(side);
+	up = cross(side, forward);
+	const float view[16] = {side[0], up[0], -forward[0], 0,
+							side[1], up[1], -forward[1], 0,
+							side[2], up[2], -forward[2], 0,
+							0, 0, 0, 1};
+	glMultMatrixf(view);
+	glTranslatef(-eyeX, -eyeY, -eyeZ);
+}
 
+namespace
+{
+	// Column-major, like GL
+	struct Matrix
+	{
+		double m[16];
+	};
+
+	// Model view to clip space
+	Matrix currentTransform()
+	{
+		Matrix model, projection, result;
+		glGetDoublev(GL_MODELVIEW_MATRIX, model.m);
+		glGetDoublev(GL_PROJECTION_MATRIX, projection.m);
+		for (int column = 0; column < 4; ++column)
+			for (int row = 0; row < 4; ++row)
+			{
+				double sum = 0;
+				for (int k = 0; k < 4; ++k)
+					sum += projection.m[k * 4 + row] * model.m[column * 4 + k];
+				result.m[column * 4 + row] = sum;
+			}
+		return result;
+	}
+
+	// The point through the matrix, divided by w
+	void transform(const Matrix& matrix, const double (&in)[3], double (&out)[3])
+	{
+		double v[4];
+		for (int row = 0; row < 4; ++row)
+			v[row] = matrix.m[row] * in[0] + matrix.m[4 + row] * in[1] + matrix.m[8 + row] * in[2] + matrix.m[12 + row];
+		for (int i = 0; i < 3; ++i)
+			out[i] = v[3] != 0 ? v[i] / v[3] : 0;
+	}
+
+	// Gauss-Jordan with row pivots; a perspective camera always has an inverse
+	Matrix inverse(Matrix a)
+	{
+		Matrix result = {{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}};
+		for (int i = 0; i < 4; ++i)
+		{
+			int pivot = i;
+			for (int row = i + 1; row < 4; ++row)
+				if (std::fabs(a.m[i * 4 + row]) > std::fabs(a.m[i * 4 + pivot]))
+					pivot = row;
+			const double scale = a.m[i * 4 + pivot];
+			if (scale == 0)
+				return result;
+			for (int column = 0; column < 4; ++column)
+			{
+				std::swap(a.m[column * 4 + i], a.m[column * 4 + pivot]);
+				std::swap(result.m[column * 4 + i], result.m[column * 4 + pivot]);
+				a.m[column * 4 + i] /= scale;
+				result.m[column * 4 + i] /= scale;
+			}
+			for (int row = 0; row < 4; ++row)
+			{
+				const double factor = a.m[i * 4 + row];
+				if (row == i)
+					continue;
+				for (int column = 0; column < 4; ++column)
+				{
+					a.m[column * 4 + row] -= factor * a.m[column * 4 + i];
+					result.m[column * 4 + row] -= factor * result.m[column * 4 + i];
+				}
+			}
+		}
+		return result;
+	}
+} // namespace
 
 //
 // Pour projeter la mouse ou un point 2D quelconque
 //
 CVector3f		 dkglUnProject(CVector2i & pos2D, float zRange)
 {
-	double x,y,z;
-	CVector3f pos((float)pos2D[0], (float)pos2D[1], zRange);
-	GLdouble modelMatrix[16];
-	GLdouble projMatrix[16];
-	GLint    viewport[4];
-
-	glGetDoublev(GL_MODELVIEW_MATRIX, modelMatrix);
-	glGetDoublev(GL_PROJECTION_MATRIX, projMatrix);
+	GLint viewport[4];
 	glGetIntegerv(GL_VIEWPORT, viewport);
-
-	gluUnProject (
-		pos[0], 
-		pos[1], 
-		pos[2], 
-		modelMatrix, 
-		projMatrix, 
-		viewport, 
-		&x, 
-		&y, 
-		&z);
-
-	return CVector3f((float)x,(float)y,(float)z);
+	const double in[3] = {2.0 * (pos2D[0] - viewport[0]) / viewport[2] - 1, 2.0 * (pos2D[1] - viewport[1]) / viewport[3] - 1,
+						  2.0 * zRange - 1};
+	double out[3];
+	transform(inverse(currentTransform()), in, out);
+	return CVector3f((float)out[0], (float)out[1], (float)out[2]);
 }
 
 
 CVector3f		 dkglProject(const CVector3f & pos3D)
 {
-	double x,y,z;
-	GLdouble modelMatrix[16];
-	GLdouble projMatrix[16];
-	GLint    viewport[4];
-
-	glGetDoublev(GL_MODELVIEW_MATRIX, modelMatrix);
-	glGetDoublev(GL_PROJECTION_MATRIX, projMatrix);
+	GLint viewport[4];
 	glGetIntegerv(GL_VIEWPORT, viewport);
-
-	gluProject (
-		pos3D[0], 
-		pos3D[1], 
-		pos3D[2], 
-		modelMatrix, 
-		projMatrix, 
-		viewport, 
-		&x, 
-		&y, 
-		&z);
-	return CVector3f((float)x,(float)y,(float)z);
+	const double in[3] = {pos3D[0], pos3D[1], pos3D[2]};
+	double out[3];
+	transform(currentTransform(), in, out);
+	return CVector3f((float)(viewport[0] + viewport[2] * (out[0] + 1) / 2), (float)(viewport[1] + viewport[3] * (out[1] + 1) / 2),
+					 (float)((out[2] + 1) / 2));
 }
