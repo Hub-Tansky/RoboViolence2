@@ -45,6 +45,8 @@ namespace bv2
 	// <prefDir>/art-download-off. Writes that file when the flag is given. Also true, not remembered, for --placeholders
 	// (tests and screenshots never download the art).
 	bool artDownloadOff(int argc, const char* const* argv, const std::string& prefDir);
+	// artDownloadOff comes first: the choice is remembered also when a pack is installed (ROBO-429)
+	bool artDownloadWanted(int argc, const char* const* argv, const std::string& prefDir, bool installed);
 
 	// curl's argv: url to file
 	std::vector<std::string> artDownloadArgs(const std::string& url, const std::string& file);

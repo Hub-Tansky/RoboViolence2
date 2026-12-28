@@ -126,6 +126,11 @@ namespace bv2
 		return fs::exists(off, ec);
 	}
 
+	bool artDownloadWanted(int argc, const char* const* argv, const std::string& prefDir, bool installed)
+	{
+		return !artDownloadOff(argc, argv, prefDir) && !installed;
+	}
+
 	std::vector<std::string> artDownloadArgs(const std::string& url, const std::string& file)
 	{
 		return {tool("curl"), "-fsSL", "--retry", "2", "-o", file, url};
