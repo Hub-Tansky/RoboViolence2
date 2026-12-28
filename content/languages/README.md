@@ -74,7 +74,7 @@ python3 -B tools/lang-translate.py pl --catalog installer                       
 
 A native speaker checks a machine translation before it ships (first: Polish):
 
-1. Screens in the language and in the pseudo-locale: `tools/lang-kit.py <bv2> build/lang-kit-pl --language content/languages/pl.po --art-pack build/<preset>/runtime/packs/robo_art`, and the same with `tests/data/qps.po` (text without brackets is hard-coded). Without `--art-pack` the screens use the base pack's pixel font, which draws `ł` as `l` (Glyph limit below).
+1. Screens in the language and in the pseudo-locale: `tools/lang-kit.py <bv2> build/lang-kit-pl --language content/languages/pl.po --art-pack build/<preset>/runtime/packs/robo_art`, and the same with `tests/data/qps.po` (text without brackets is hard-coded). Without `--art-pack` the screens use the base pack's font, Teko Medium, for all text.
 2. The speaker reads every screen and the report's drift list, fixes texts in the PO, and plays one match (kill feed, banners, server messages).
 3. Record it in the PO header: `"X-Spot-Check: <name>, <YYYY-MM-DD>, screens and qps pass\n"`, and list what changed in the PR.
 
