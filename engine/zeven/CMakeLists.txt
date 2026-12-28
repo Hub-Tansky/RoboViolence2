@@ -1,12 +1,5 @@
 # DukZeven: engine utilities behind the dk* APIs.
 
-# glad: OpenGL 2.1 compatibility loader (+ GL_EXT_bgra), generated with
-#   glad --api gl:compatibility=2.1 --extensions GL_EXT_bgra --out-path engine/zeven/third_party/glad c
-add_library(glad STATIC third_party/glad/src/gl.c)
-target_include_directories(glad PUBLIC third_party/glad/include)
-target_link_libraries(glad PUBLIC ${CMAKE_DL_LIBS})
-bv2_target_defaults(glad)
-
 # Shared by every executable.
 add_library(zeven_core STATIC
   src/dkc.cpp
@@ -16,8 +9,9 @@ add_library(zeven_core STATIC
   src/CVector.cpp
   src/CMatrix.cpp
 )
-target_include_directories(zeven_core PUBLIC include PRIVATE src)
-target_link_libraries(zeven_core PUBLIC Threads::Threads glad)
+# glheaders.h declares the drawing functions through render's gl_state.h; only the client links render
+target_include_directories(zeven_core PUBLIC include ../render/include PRIVATE src)
+target_link_libraries(zeven_core PUBLIC Threads::Threads)
 bv2_target_defaults(zeven_core)
 bv2_target_strict(zeven_core)
 

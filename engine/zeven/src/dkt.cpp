@@ -33,73 +33,11 @@
 char *CDkt::lastErrorString = 0;
 std::vector<CTexture*> CDkt::textures;
 
-// Into the bound texture; the driver makes the smaller levels
+// Into the bound texture, which gets the smaller levels too
 static void uploadWithMipmaps(int internalFormat, int width, int height, GLenum format, const unsigned char* pixels)
 {
-	glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, GL_TRUE);
 	glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, width, height, 0, format, GL_UNSIGNED_BYTE, pixels);
 }
-
-//
-// Pour blurer la texture
-//
-void			 dktBlurTexture(unsigned int textureID, int nbPass)
-{
-	// On passe toute nos textures en loop
-	for (int k=0;k<(int)CDkt::textures.size();k++)
-	{
-		CTexture *texture = CDkt::textures.at(k);
-
-		if (texture->oglID == textureID)
-		{
-			unsigned char * imageData = new unsigned char [texture->size[0] * texture->size[1] * texture->bpp];
-			glBindTexture(GL_TEXTURE_2D, textureID);
-			glGetTexImage(GL_TEXTURE_2D, 0, GL_RGB, GL_UNSIGNED_BYTE, imageData);
-
-			int fw = texture->size[0]*texture->bpp;
-			int fh = texture->size[1];
-			//int px = 0;
-			//int py = 0;
-
-			int filter = 4;
-
-			// On va blurer la texture
-			for (int p=0;p<nbPass;p++)
-			{
-				for (int j=1;j<fh+1;j++)
-				{
-					for (int i=1;i<fw+1;i++)
-					{
-						imageData[((j)%fh)*fw + ((i)%fw)] = 
-							char((
-							imageData[((j  )%fh)*fw + ((i  )%fw)]*filter + 
-							imageData[((j  )%fh)*fw + ((i+1)%fw)] +
-							imageData[((j+1)%fh)*fw + ((i+1)%fw)] +
-							imageData[((j+1)%fh)*fw + ((i  )%fw)] +
-							imageData[((j  )%fh)*fw + ((i-1)%fw)] +
-							imageData[((j-1)%fh)*fw + ((i-1)%fw)] +
-							imageData[((j-1)%fh)*fw + ((i  )%fw)] +
-							imageData[((j-1)%fh)*fw + ((i+1)%fw)] +
-							imageData[((j+1)%fh)*fw + ((i-1)%fw)])/(8+filter));
-					}
-				}
-			}
-
-			// On construit les mipmaps
-			GLint level;
-			if (texture->bpp == 1) level = GL_LUMINANCE;
-			if (texture->bpp == 3) level = GL_RGB;
-			if (texture->bpp == 4) level = GL_RGBA;
-			(void)level; // uploadWithMipmaps below always gets GL_RGB (kept as is)
-			uploadWithMipmaps(texture->bpp, texture->size[0], texture->size[1], GL_RGB, imageData);
-
-			// On efface le data temporaire
-			delete [] imageData;
-		}
-	}
-}
-
-
 
 //
 // Pour changer de filter en cours de route
@@ -486,27 +424,6 @@ int				 dktGetTextureBytePerPixel(unsigned int textureID)
 	return 0; // La texture n'est pas trouvé
 }
 
-
-
-//
-// Pour obtenir le data d'une texture ogl
-//
-void			 dktGetTextureData(unsigned int textureID, unsigned char * data)
-{
-	for (int i=0;i<(int)CDkt::textures.size();i++)
-	{
-		CTexture *texture = CDkt::textures.at(i);
-		if (texture->oglID == textureID) 
-		{
-			glBindTexture(GL_TEXTURE_2D, textureID);
-			glGetTexImage(GL_TEXTURE_2D, 0, (texture->bpp==3)?GL_RGB:GL_RGBA, GL_UNSIGNED_BYTE, data);
-		}
-	}
-	data = 0;
-}
-
-
-
 //
 // Pour obtenir la grandeur de la texture
 //
@@ -533,19 +450,6 @@ void			 dktInit()
 	// On a enlevé DevIL
 //	ilInit();
 }
-
-
-
-//
-// Pour renderer sur une texture
-//
-void			 dktRenderToTexture(unsigned int textureID, int x, int y, int w, int h, unsigned int internalFormat)
-{
-	glBindTexture(GL_TEXTURE_2D, textureID);
-	glCopyTexImage2D(GL_TEXTURE_2D, 0, internalFormat, x, y, w, h, 0);
-}
-
-
 
 //
 // Pour effacer le tout à la fin

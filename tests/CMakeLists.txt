@@ -477,7 +477,7 @@ add_test(NAME skins COMMAND test_skins)
 
 # ROBO-239: tools/gltf-to-dko.py output loads through engine/dko (dko_probe) with the meshes, materials and dummy expected
 add_executable(dko_probe dko_probe.cpp)
-target_link_libraries(dko_probe PRIVATE dko zeven_console)  # dkt stand-ins: no GL context in tests
+target_link_libraries(dko_probe PRIVATE dko_console zeven_console)  # dkt stand-ins: no GL context in tests
 bv2_target_defaults(dko_probe)
 add_test(NAME gltf_to_dko COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_gltf_to_dko.py ${CMAKE_SOURCE_DIR}
   "${BV2_TEST_SCRATCH}" $<TARGET_FILE:dko_probe>)

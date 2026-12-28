@@ -330,8 +330,7 @@ unsigned int createTextureFromBuffer(unsigned char *Buffer, int Width, int Heigh
 		}
 	}
 
-	// On construit les mipmap maintenant
-	glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, GL_TRUE);
+	// Makes the smaller levels too
 	glTexImage2D(GL_TEXTURE_2D, 0, BytePerPixel, Width, Height, 0, Level, GL_UNSIGNED_BYTE, Buffer);
 
 	return Texture;

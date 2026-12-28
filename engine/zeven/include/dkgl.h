@@ -42,16 +42,8 @@
 
 // Les fonction du DKG
 
-/// \brief crée un contexte OpenGL
-///
-/// Cette fonction crée un contexte OpenGL essentiel au rendu. Elle doit être appelé avant tout autres appels à des fonctions de ce module ou d'OpenGL.
-///
-/// \param mDC Device Context de la fenêtre Windows
-/// \param colorDepth nombre de bit utiliser pour chaque composant de couleur d'un pixel (16 ou 32.....donc 32)
-/// \return true si la création du contexte a réussi, false sinon
-/// Creates the OpenGL 2.1 compatibility context for the dkw window, makes it current and loads the entry points.
-/// Returns 1 on success.
-int				 dkglCreateContext(int colorDepth);
+/// Starts drawing into the dkw window (engine/render). Returns 0 on failure; SDL_GetError() says why.
+int dkglCreateContext();
 
 /// Presents the back buffer.
 void			 dkglSwapBuffers();

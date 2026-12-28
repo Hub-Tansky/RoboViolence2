@@ -19,14 +19,12 @@
 #ifndef BV2_GLHEADERS_H
 #define BV2_GLHEADERS_H
 
-// The only place that includes OpenGL headers besides engine/render/src/draw.cpp. GL 2.1 (compatibility) entry points come from glad
-// (engine/zeven/third_party/glad).
 #include "platform.h"
 
 #ifdef BV2_PLATFORM_WINDOWS
 	#include <windows.h>
 #endif
 
-#include <glad/gl.h>
+#include "gl_state.h"
 
 #endif

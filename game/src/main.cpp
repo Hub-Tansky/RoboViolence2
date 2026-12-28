@@ -622,11 +622,11 @@ int main(int argc, char* argv[])
 #endif
 
 	// On cree notre API openGL
-	if (!dkglCreateContext(gameVar.r_bitdepth))
+	if (!dkglCreateContext())
 	{
 		dkiShutDown();
 		dkwShutDown();
-		return initFailed("Error creating openGL context");
+		return initFailed("Error starting the graphics device");
 	}
 
 #ifdef BV2_PLATFORM_WINDOWS
