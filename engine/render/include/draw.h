@@ -4,11 +4,14 @@
 // Every begin/end block goes to the graphics system as one batch, and only src/draw.cpp knows how (ADR ROBO-018).
 // Set the colour, texture coordinate and normal before the first vertex they apply to. One that a
 // block never sets keeps the current one, and the last one set stays current after end().
+// Inside a block set them only through draw::, a direct graphics call applies to the whole block.
 namespace robo::draw
 {
 	enum Primitive
 	{
 		LINES,
+		LINE_LOOP,
+		LINE_STRIP,
 		QUADS,
 		QUAD_STRIP
 	};
@@ -20,6 +23,10 @@ namespace robo::draw
 	void texCoordf(float u, float v);
 	void vertexf(float x, float y, float z);
 	void end();
+
+	// Around the origin, poles on z, with normals; the texture wraps once around z
+	void sphere(float radius, int slices, int stacks);
+	void sphereWire(float radius, int slices, int stacks);
 
 	// Callers mix int and float
 	template <class U, class V>

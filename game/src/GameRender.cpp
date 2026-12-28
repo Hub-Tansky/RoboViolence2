@@ -80,12 +80,12 @@ void Game::render()
 					if (thisPlayer->scopeMode == true)
 					{
 						dkglSetProjection(80, .1f, 50, view::aspect(view::current()), 1);
-						gluLookAt(
-							thisPlayer->currentCF.position[0], 
-							thisPlayer->currentCF.position[1], 
-							.4f, 
-							thisPlayer->currentCF.mousePosOnMap[0], 
-							thisPlayer->currentCF.mousePosOnMap[1], .4f, 
+						dkglLookAt(
+							thisPlayer->currentCF.position[0],
+							thisPlayer->currentCF.position[1],
+							.4f,
+							thisPlayer->currentCF.mousePosOnMap[0],
+							thisPlayer->currentCF.mousePosOnMap[1], .4f,
 							0, 0, 1);
 						break;
 					}
@@ -100,10 +100,10 @@ void Game::render()
 				dkoGetDummyPosition("dum_target", map->dko_cam, camTarget.s, (short)map->introAnim);
 				camPos *= .1f;
 				camTarget *= .1f;
-					gluLookAt(
-						camPos[0], camPos[1], camPos[2], 
-						camTarget[0], camTarget[1], camTarget[2], 
-						0, 0, 1);
+				dkglLookAt(
+					camPos[0], camPos[1], camPos[2],
+					camTarget[0], camTarget[1], camTarget[2],
+					0, 0, 1);
 			}
 			else
 			{
@@ -111,24 +111,24 @@ void Game::render()
 				{
 					if (thisPlayer)
 					{
-						gluLookAt(
-							map->camPos[0]/* + thisPlayer->shootShakeDis[0] * .25f*/, map->camPos[1]/* + thisPlayer->shootShakeDis[1] * .25f*/, map->camPos[2]/* + thisPlayer->shootShakeDis[2] * .25f*/, 
-							map->camPos[0]/* + thisPlayer->shootShakeDis[0] * .25f*/, map->camPos[1]/* + thisPlayer->shootShakeDis[1] * .25f*/, 0/* + thisPlayer->shootShakeDis[2] * .25f*/, 
+						dkglLookAt(
+							map->camPos[0] /* + thisPlayer->shootShakeDis[0] * .25f*/, map->camPos[1] /* + thisPlayer->shootShakeDis[1] * .25f*/, map->camPos[2] /* + thisPlayer->shootShakeDis[2] * .25f*/,
+							map->camPos[0] /* + thisPlayer->shootShakeDis[0] * .25f*/, map->camPos[1] /* + thisPlayer->shootShakeDis[1] * .25f*/, 0 /* + thisPlayer->shootShakeDis[2] * .25f*/,
 							up[0], up[1], up[2]);
 					}
 					else
 					{
-						gluLookAt(
-							map->camPos[0], map->camPos[1], map->camPos[2], 
-							map->camPos[0], map->camPos[1], 0, 
+						dkglLookAt(
+							map->camPos[0], map->camPos[1], map->camPos[2],
+							map->camPos[0], map->camPos[1], 0,
 							up[0], up[1], up[2]);
 					}
 				}
 				else
 				{
-					gluLookAt(
-						map->camPos[0], map->camPos[1]-4.0f, map->camPos[2], 
-						map->camPos[0], map->camPos[1]-1.0f, 0, 
+					dkglLookAt(
+						map->camPos[0], map->camPos[1] - 4.0f, map->camPos[2],
+						map->camPos[0], map->camPos[1] - 1.0f, 0,
 						up[0], up[1], up[2]);
 				}
 			}
