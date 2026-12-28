@@ -240,6 +240,7 @@ int main(int, char ** argv)
 	console->sendCommand("nukeid -1");
 	CHECK(sentOfType(NET_SVCL_EXPLOSION) > 0);
 	console->sendCommand("moveid 0 -2");
+	CHECK(strstr(console->events().back().s, "Bad player ID"));
 	console->sendCommand("nukeid -2");
 	CHECK(strstr(console->events().back().s, "Bad player ID"));
 
