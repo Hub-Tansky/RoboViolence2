@@ -1,6 +1,6 @@
 #pragma once
-// ROBO-310: text rules for HUD lines drawn with the TTF fonts. Colour codes are bytes below 32 (CFont display lists
-// 1-9 set the colour); the old bitmap font drew { and } as blue and red team marks, the TTF fonts draw them as braces.
+// ROBO-310: text rules for HUD lines drawn with the TTF fonts. Colour codes are bytes below 32 (CFont: 1-9 set
+// the colour); the old bitmap font drew { and } as blue and red team marks, the TTF fonts draw them as braces.
 
 #include <cstring>
 #include <string>

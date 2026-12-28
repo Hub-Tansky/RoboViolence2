@@ -1,6 +1,6 @@
 # 0006: SDL3, miniaudio and glad behind the unchanged dk* APIs
 
-- Status: Accepted
+- Status: Accepted (amended by [ROBO-435](ROBO-435-driver-mipmaps-no-glu.md): no GLU)
 - Date: 2026-10-03
 - Affects: [step 3](https://github.com/Hub-Tansky/RoboViolence2/blob/58c91b2a660db2b290b0b5f504381980a6aedba2/docs/roadmap/phase-a-modern-portable-build/step3-dependency-upgrades.md)
 

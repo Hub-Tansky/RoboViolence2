@@ -84,9 +84,6 @@ public:
 	// La grosseur de chaque lettre
 	float finalCaracKerning[256];
 
-	// La liste de display list contenant les caractère individuel
-	unsigned int baseFont;
-
 	// Son ID du dkf
 	unsigned int fontID;
 
@@ -109,15 +106,10 @@ public:
 	virtual ~CFont();
 
 public:
-
-	// Pour la détruire
-	void destroy();
-
 	int loadTTFFile(char* ttfFile); // ROBO-238: baked by dkf_ttf.h
 
 	// Pour créer la police
-	int create(CString filename); // attention, ceci ne cré PAS les display list
-	void reloadIt(); // Ceci va la créer (parce que ça nous prend le bon context avec le bon renderer)
+	int create(CString filename);
 
 	// Pour imprimer du texte à l'aide de cette police
 	void printText(float size, float x, float y, float z, char *text);
