@@ -408,7 +408,7 @@ namespace lang
 		if (!f) return false;
 		std::stringstream text;
 		text << f.rdbuf();
-		return parsePo(text.str(), out, allGlyphs, source);
+		return !text.str().empty() && parsePo(text.str(), out, allGlyphs, source); // a folder reads as empty
 	}
 
 	std::string pickFile(const std::vector<std::string> & dirs, const std::vector<std::string> & locales)

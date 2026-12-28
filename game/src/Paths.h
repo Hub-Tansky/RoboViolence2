@@ -73,6 +73,9 @@ namespace bv2
 	// $XDG_DATA_HOME (~/.local/share). BV2_PREF_DIR overrides it (read-only installs, tests, servers).
 	const std::string & prefDir();
 
+	// path with a leading "~/" replaced by the home folder ($HOME, %USERPROFILE% on Windows); unchanged when that isn't set
+	std::string expandHome(const std::string& path);
+
 	// prefDir() + name, creating missing parent directories
 	std::string userFile(const std::string & name);
 

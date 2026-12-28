@@ -1,0 +1,9 @@
+# A languageFile that can't be read must not stop the game: it warns once and uses the system language (ROBO-336).
+# CTest passes bad-language.cfg.
+expect-console Can't load languageFile "~/no-such-language.po", using the system language
+expect-scene menu
+# A folder doesn't load either. The setting was emptied, so the same value is new again and warns again
+set languageFile "main"
+expect-console Can't load languageFile "main", using the system language
+set languageFile "main"
+expect-console Can't load languageFile "main", using the system language
