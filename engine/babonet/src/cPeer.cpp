@@ -367,6 +367,15 @@ void cPeer::AddReceivedPacket(cUDPpacket *newPacket)
 		return;
 	}
 
+	// Full: drop the packet unconfirmed, so its sender repeats it. The next one in order still gets in and frees the rest
+	int held = 0;
+	for (cUDPpacket* P = ReceivedPackets; P; P = P->Next)
+		++held;
+	if (held >= MAX_RECEIVED && newPacket->ID != PendingID)
+	{
+		delete newPacket;
+		return;
+	}
 
 	//si ya deja un packet dans liste, on va aller le placer a bonne place
 	if(ReceivedPackets)
