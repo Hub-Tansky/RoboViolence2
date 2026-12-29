@@ -281,11 +281,8 @@ endif()
 if(TARGET zeven_client)
   add_executable(test_dks test_dks.cpp)
   target_link_libraries(test_dks PRIVATE zeven_client)
-  if(BV2_STB_VORBIS_DIR)
-    target_compile_definitions(test_dks PRIVATE BV2_TEST_OGG)
-  endif()
   bv2_target_defaults(test_dks)
-  add_test(NAME dks COMMAND test_dks "${CMAKE_CURRENT_SOURCE_DIR}/data/silence.ogg")
+  add_test(NAME dks COMMAND test_dks "${CMAKE_CURRENT_SOURCE_DIR}/data/silence-30s.ogg")
 
   # ROBO-233: PNG decodes to bottom-up rows
   add_executable(test_dkt_image test_dkt_image.cpp)

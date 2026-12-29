@@ -181,55 +181,55 @@ textures/effects/spray_paint	textures/effects/spray_paint.png	texture	PNG 1024×
 textures/effects/spray_wear	textures/effects/spray_wear.png	texture	PNG 256×256×32	Robo Violence 2 contributors		GPL-3.0-or-later	missing
 textures/effects/spray_marks	textures/effects/spray_marks.png	texture	PNG 1024×1024×32	Robo Violence 2 contributors		GPL-3.0-or-later	missing
 fonts/babo	fonts/Teko-Medium.ttf	font	TTF	The Teko Project Authors	Teko Medium (500), instanced from google/fonts Teko[wght].ttf with fontTools; game bakes it (ADR 0067)	OFL-1.1	content/fonts/Teko-Medium.ttf, from https://github.com/googlefonts/teko
-sounds/BaboCreve1	sounds/BaboCreve1.wav	sound	WAV 1ch 22050 Hz 16-bit 1.77 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/BaboCreve2	sounds/BaboCreve2.wav	sound	WAV 1ch 22050 Hz 16-bit 1.50 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/BaboCreve3	sounds/BaboCreve3.wav	sound	WAV 1ch 22050 Hz 16-bit 1.23 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/Bazooka	sounds/Bazooka.wav	sound	WAV 1ch 22050 Hz 16-bit 0.92 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/Button	sounds/Button.wav	sound	WAV 1ch 22050 Hz 8-bit 0.30 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/ChainGun	sounds/ChainGun.wav	sound	WAV 1ch 22050 Hz 8-bit 0.16 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/Chat	sounds/Chat.wav	sound	WAV 1ch 22050 Hz 16-bit 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/ControlOver	sounds/ControlOver.wav	sound	WAV 1ch 22050 Hz 8-bit 0.49 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/DualMachineGun	sounds/DualMachineGun.wav	sound	WAV 1ch 22050 Hz 16-bit 0.93 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/Explosion1	sounds/Explosion1.wav	sound	WAV 1ch 22050 Hz 16-bit 4.23 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/FlameThrower	sounds/FlameThrower.wav	sound	WAV 1ch 22050 Hz 8-bit 0.96 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/Grenade	sounds/Grenade.wav	sound	WAV 1ch 22050 Hz 8-bit 0.37 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/GrenadeRebond	sounds/GrenadeRebond.wav	sound	WAV 1ch 11025 Hz 16-bit 0.10 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/LifePack	sounds/LifePack.wav	sound	WAV 1ch 11025 Hz 16-bit 0.62 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/BaboCreve1	sounds/BaboCreve1.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/BaboCreve2	sounds/BaboCreve2.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/BaboCreve3	sounds/BaboCreve3.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/Bazooka	sounds/Bazooka.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/Button	sounds/Button.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/ChainGun	sounds/ChainGun.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/Chat	sounds/Chat.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/ControlOver	sounds/ControlOver.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/DualMachineGun	sounds/DualMachineGun.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/Explosion1	sounds/Explosion1.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/FlameThrower	sounds/FlameThrower.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/Grenade	sounds/Grenade.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/GrenadeRebond	sounds/GrenadeRebond.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/LifePack	sounds/LifePack.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
 sounds/Menu	sounds/Menu.ogg	sound	OGG 2ch 44100 Hz 32.0 s	Robo Violence 2 contributors		GPL-3.0-or-later	missing
 sounds/Music	sounds/Music.ogg	sound	OGG 2ch 44100 Hz 305.3 s	Robo Violence 2 contributors		GPL-3.0-or-later	missing
-sounds/PhotonRifle	sounds/PhotonRifle.wav	sound	WAV 1ch 22050 Hz 16-bit 2.01 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/PhotonStart	sounds/PhotonStart.wav	sound	WAV 1ch 11025 Hz 16-bit 1.47 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/SMG	sounds/SMG.wav	sound	WAV 1ch 22050 Hz 16-bit 0.82 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/Shotgun	sounds/Shotgun.wav	sound	WAV 1ch 22050 Hz 16-bit 0.97 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/Siren	sounds/Siren.WAV	sound	WAV 1ch 11025 Hz 8-bit 0.89 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/Sniper	sounds/Sniper.wav	sound	WAV 1ch 22050 Hz 16-bit 2.01 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/Write	sounds/Write.wav	sound	WAV 1ch 22050 Hz 16-bit 0.15 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/cheerBlueTeam	sounds/cheerBlueTeam.wav	sound	WAV 1ch 44100 Hz 16-bit 6.28 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/cheerRedTeam	sounds/cheerRedTeam.wav	sound	WAV 1ch 44100 Hz 16-bit 4.53 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/cocktailmolotov	sounds/cocktailmolotov.wav	sound	WAV 1ch 44100 Hz 16-bit 1.97 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/douille1	sounds/douille1.wav	sound	WAV 1ch 22050 Hz 16-bit 0.90 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/douille2	sounds/douille2.wav	sound	WAV 1ch 22050 Hz 16-bit 0.91 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/douille3	sounds/douille3.wav	sound	WAV 1ch 22050 Hz 16-bit 1.02 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/equip	sounds/equip.wav	sound	WAV 1ch 22050 Hz 16-bit 0.35 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/etook	sounds/etook.wav	sound	WAV 1ch 44100 Hz 16-bit 5.88 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/ftook	sounds/ftook.wav	sound	WAV 1ch 11025 Hz 16-bit 1.34 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/hit	sounds/hit.wav	sound	WAV 1ch 22050 Hz 16-bit 0.14 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/hit1	sounds/hit1.wav	sound	WAV 1ch 22050 Hz 8-bit 0.33 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/hit2	sounds/hit2.wav	sound	WAV 1ch 22050 Hz 8-bit 0.22 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/impact	sounds/impact.wav	sound	WAV 1ch 22050 Hz 16-bit 0.36 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/knifes	sounds/knifes.wav	sound	WAV 1ch 22050 Hz 8-bit 1.15 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/lava	sounds/lava.wav	sound	WAV 1ch 11025 Hz 8-bit 5.64 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/lavasteam	sounds/lavasteam.wav	sound	WAV 1ch 11025 Hz 8-bit 0.86 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/overHeat	sounds/overHeat.wav	sound	WAV 1ch 22050 Hz 16-bit 3.90 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/rain2	sounds/rain2.wav	sound	WAV 1ch 11025 Hz 8-bit 5.56 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/return	sounds/return.wav	sound	WAV 1ch 44100 Hz 16-bit 0.99 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/ric1	sounds/ric1.wav	sound	WAV 1ch 22050 Hz 8-bit 1.33 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/ric2	sounds/ric2.wav	sound	WAV 1ch 22050 Hz 8-bit 0.40 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/ric3	sounds/ric3.wav	sound	WAV 1ch 22050 Hz 8-bit 0.73 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/ric4	sounds/ric4.wav	sound	WAV 1ch 22050 Hz 8-bit 1.38 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/ric5	sounds/ric5.wav	sound	WAV 1ch 22050 Hz 8-bit 1.01 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/shield	sounds/shield.wav	sound	WAV 1ch 22050 Hz 8-bit 2.10 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/shotgunReload	sounds/shotgunReload.wav	sound	WAV 1ch 8000 Hz 16-bit 0.17 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
-sounds/wind	sounds/wind.wav	sound	WAV 1ch 8013 Hz 8-bit 4.04 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/PhotonRifle	sounds/PhotonRifle.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/PhotonStart	sounds/PhotonStart.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/SMG	sounds/SMG.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/Shotgun	sounds/Shotgun.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/Siren	sounds/Siren.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/Sniper	sounds/Sniper.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/Write	sounds/Write.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/cheerBlueTeam	sounds/cheerBlueTeam.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/cheerRedTeam	sounds/cheerRedTeam.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/cocktailmolotov	sounds/cocktailmolotov.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/douille1	sounds/douille1.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/douille2	sounds/douille2.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/douille3	sounds/douille3.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/equip	sounds/equip.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/etook	sounds/etook.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/ftook	sounds/ftook.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/hit	sounds/hit.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/hit1	sounds/hit1.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/hit2	sounds/hit2.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/impact	sounds/impact.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/knifes	sounds/knifes.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/lava	sounds/lava.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/lavasteam	sounds/lavasteam.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/overHeat	sounds/overHeat.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/rain2	sounds/rain2.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/return	sounds/return.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/ric1	sounds/ric1.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/ric2	sounds/ric2.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/ric3	sounds/ric3.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/ric4	sounds/ric4.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/ric5	sounds/ric5.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/shield	sounds/shield.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/shotgunReload	sounds/shotgunReload.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
+sounds/wind	sounds/wind.ogg	sound	OGG 1ch 8000 Hz 0.25 s	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
 textures/sky	textures/sky.png	texture	PNG 256×256×24	Robo Violence 2 contributors	tools/gen-placeholder-content.py	GPL-3.0-or-later	generated placeholder
 textures/splash	textures/splash.png	texture	PNG 2048×1024×24	Piotr Pełzowski	image model; resized to 2048×1024 with Pillow	GPL-3.0-or-later	content/textures/splash.png (ROBO-275)

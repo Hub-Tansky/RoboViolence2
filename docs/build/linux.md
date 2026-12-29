@@ -85,7 +85,7 @@ It installs gitleaks (pinned, checksum checked) and pre-commit, sets the Hub-Tan
 
 ## Without vcpkg (cloud sessions)
 
-When vcpkg can't download its ports (for example a proxy that blocks the gnu.org mirrors the autotools ports need), build against system packages and a hand-built SDL3 (`cmake/RV2Sodium.cmake` takes the system libsodium). Music needs `stb_vorbis.c`, which `libstb-dev` lacks. The SDL3 and miniaudio versions below are the `sdl3` and `miniaudio` ports at the `vcpkg.json` `builtin-baseline`; update them when the baseline moves. Checked on Ubuntu 24.04 (2026-12-24, with no network after step 3: `unshare -rn`, `-DRV2_ASSETS=none`): build plus `ctest -R screenshot_`, about 10 minutes.
+When vcpkg can't download its ports (for example a proxy that blocks the gnu.org mirrors the autotools ports need), build against system packages and a hand-built SDL3 (`cmake/RV2Sodium.cmake` takes the system libsodium). The SDL3, miniaudio and stb versions below are the `sdl3`, `miniaudio` and `stb` ports at the `vcpkg.json` `builtin-baseline`; update them when the baseline moves. Checked on Ubuntu 24.04 (2026-12-24, with no network after step 3: `unshare -rn`, `-DRV2_ASSETS=none`): build plus `ctest -R screenshot_`, about 10 minutes.
 
 1. Packages:
 
@@ -101,11 +101,12 @@ When vcpkg can't download its ports (for example a proxy that blocks the gnu.org
    cmake --build SDL/build && cmake --install SDL/build
    ```
 
-3. miniaudio 0.11.26, header and source only:
+3. miniaudio 0.11.26, header and source only, and `stb_vorbis.c`, which `libstb-dev` lacks:
 
    ```bash
    git clone --depth 1 -b 0.11.26 https://github.com/mackron/miniaudio.git
    mkdir -p /opt/rv2deps/include/miniaudio && cp miniaudio/miniaudio.h miniaudio/miniaudio.c /opt/rv2deps/include/miniaudio/
+   mkdir -p /opt/rv2deps/include/stb && curl -fL -o /opt/rv2deps/include/stb/stb_vorbis.c https://raw.githubusercontent.com/nothings/stb/2c980bb59875b0d32144a71867fbdebb2f77cd20/stb_vorbis.c
    ```
 
 4. Configure without a preset, build, test:
