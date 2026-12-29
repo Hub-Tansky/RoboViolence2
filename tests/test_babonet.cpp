@@ -1,10 +1,11 @@
 // R7 (Phase B step 7): a message larger than babonet's 3072-byte receive buffer arrives over several reads and is
-// reassembled in order. A loopback server and client in one process.
+// reassembled in order. A loopback server and client in one process. ROBO-401: a join doesn't reseed rand().
 #include "baboNet.h"
 
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
+#include <cstdlib>
 #include <thread>
 #include <vector>
 
@@ -16,6 +17,11 @@ int main()
 		std::printf("FAIL: no server\n");
 		return 1;
 	}
+	std::srand(1);
+	for (int i = 0; i < 3; ++i)
+		std::rand(); // the greeting's filler
+	const int next = std::rand();
+	std::srand(1);
 	UINT4 client = bb_clientConnect("127.0.0.1", port);
 	std::vector<char> sent(10000);
 	for (size_t i = 0; i < sent.size(); ++i) sent[i] = (char)(i * 7 + i / 251); // no repeating 3072-byte pattern
@@ -43,6 +49,11 @@ int main()
 	if (!received || !intact)
 	{
 		std::printf("FAIL: received %d, intact %d\n", received, intact);
+		return 1;
+	}
+	if (std::rand() != next)
+	{
+		std::printf("FAIL: the join reseeded rand()\n");
 		return 1;
 	}
 	std::printf("ok: 10000-byte message reassembled\n");

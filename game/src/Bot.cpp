@@ -769,7 +769,9 @@ namespace bots
 			float t;
 			if (weaponID == WEAPON_BAZOOKA && dist(w.pos[i], target) < 3.0f)
 				return true;
-			if (weaponID == WEAPON_PHOTON_RIFLE ? segmentCircleT(p1, beyond, w.pos[i], PLAYER_RADIUS, t) : segmentCircleT(p1, p2, w.pos[i], PLAYER_RADIUS, t))
+			// the dual machine gun's barrels sit beside the line (ROBO-423): both count
+			const float reach = PLAYER_RADIUS + (weaponID == WEAPON_DUAL_MACHINE_GUN ? gameVar.sv_dualShotSide : 0);
+			if (segmentCircleT(p1, weaponID == WEAPON_PHOTON_RIFLE ? beyond : p2, w.pos[i], reach, t))
 				return true;
 		}
 		return false;

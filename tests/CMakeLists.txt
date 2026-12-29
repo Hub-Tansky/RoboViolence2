@@ -65,6 +65,9 @@ if(BV2_BUILD_SERVER)
   add_test(NAME server_udp_packets
     COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_server_udp.py $<TARGET_FILE:bv2dedicated> "${BV2_TEST_SCRATCH}/server-udp-pref")
   set_tests_properties(server_udp_packets PROPERTIES TIMEOUT 90 RESOURCE_LOCK bv2_server_port)
+  if(BV2_SANITIZE)  # the test measures no memory when this is set
+    set_tests_properties(server_udp_packets PROPERTIES ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0")
+  endif()
   if(WIN32)  # non-ASCII install path needs the UTF-8 code page manifest (ADR 0012)
     add_test(NAME smoke_server_utf8_path
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/smoke_server.py $<TARGET_FILE:bv2dedicated> "${BV2_TEST_SCRATCH}/utf8-pref"
@@ -284,7 +287,7 @@ if(TARGET zeven_client)
   bv2_target_defaults(test_dks)
   add_test(NAME dks COMMAND test_dks "${CMAKE_CURRENT_SOURCE_DIR}/data/silence.ogg")
 
-  # ROBO-233: PNG decodes to the same rows as the TGA of the same picture
+  # ROBO-233: PNG decodes to bottom-up rows
   add_executable(test_dkt_image test_dkt_image.cpp)
   target_link_libraries(test_dkt_image PRIVATE zeven_client)
   target_include_directories(test_dkt_image SYSTEM PRIVATE "${BV2_STB_IMAGE_DIR}")
@@ -308,7 +311,8 @@ if(TARGET zeven_client)
   target_link_libraries(test_text_fit PRIVATE zeven_client)
   bv2_target_defaults(test_text_fit)
   add_test(NAME text_fit COMMAND test_text_fit "${CMAKE_SOURCE_DIR}/content/languages/en.pot"
-    "${CMAKE_CURRENT_SOURCE_DIR}/data/Teko-SemiBold-subset.ttf" "${CMAKE_CURRENT_SOURCE_DIR}/data/Teko-Bold-subset.ttf")
+    "${CMAKE_CURRENT_SOURCE_DIR}/data/Teko-SemiBold-subset.ttf" "${CMAKE_CURRENT_SOURCE_DIR}/data/Teko-Bold-subset.ttf"
+    "${CMAKE_SOURCE_DIR}/content/fonts/Teko-Medium.ttf")
   # ROBO-319: boxed labels (en.pot `#. box:`, ROBO-318) fit their box in English and every shipped translation; the
   # pseudo-locale must overflow some, which shows the check measures
   add_executable(test_box_fit test_box_fit.cpp ${CMAKE_SOURCE_DIR}/game/src/Lang.cpp)

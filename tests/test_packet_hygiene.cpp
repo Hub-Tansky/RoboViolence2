@@ -5,6 +5,7 @@
 #include "Console.h"
 #include "Game.h"
 #include "PacketCheck.h"
+#include "Paths.h"
 #include "GameVar.h"
 #include "Scene.h"
 #include "Server.h"
@@ -90,6 +91,45 @@ int main(int, char ** argv)
 	deliver(a, NET_CLSV_MAP_REQUEST, map);
 	harness::tick(5);
 	CHECK(sentOfType(NET_SVCL_MAP_CHUNK) > 0);
+
+	// ROBO-404: a connection has one transfer. The newest request replaces it and starts at the first chunk
+	auto chunksTo = [](UINT4 id)
+	{
+		int n = 0;
+		for (const harness::SentPacket& p : harness::sent())
+			n += p.typeID == NET_SVCL_MAP_CHUNK && p.destination == (INT4)id;
+		return n;
+	};
+	strcpy(map.mapName, "Relay");
+	for (int i = 0; i < 20; ++i)
+		deliver(a, NET_CLSV_MAP_REQUEST, map);
+	CHECK(chunksTo(a) == 1);
+	FILE* relay = fopen(bv2::mapFileForRead("Relay").c_str(), "rb");
+	char start[250] = {};
+	CHECK(relay && fread(start, 1, sizeof(start), relay) == sizeof(start));
+	if (relay)
+		fclose(relay);
+	for (const harness::SentPacket& p : harness::sent())
+		if (p.typeID == NET_SVCL_MAP_CHUNK)
+			CHECK(memcmp(((const net_svcl_map_chunk*)p.data.data())->data, start, sizeof(start)) == 0);
+	// Two connections that keep asking don't stop a third one's download
+	const UINT4 third = harness::join();
+	harness::deliver(b, NET_CLSV_MAP_REQUEST, map);
+	harness::deliver(third, NET_CLSV_MAP_REQUEST, map);
+	harness::sent().clear();
+	for (int i = 0; i < 10; ++i)
+	{
+		harness::queueMessage(a, NET_CLSV_MAP_REQUEST, &map, sizeof(map));
+		harness::deliver(b, NET_CLSV_MAP_REQUEST, map);
+	}
+	CHECK(chunksTo(third) >= 9);
+	// A client that left gets no more chunks
+	harness::deliver(third, NET_CLSV_MAP_REQUEST, map);
+	harness::disconnect(third);
+	harness::tick();
+	harness::sent().clear();
+	harness::tick(20);
+	CHECK(chunksTo(third) == 0 && chunksTo(a) > 0);
 
 	// Q-S7: a skin update is broadcast once, not once per player
 	net_clsv_svcl_player_update_skin skin = {};
@@ -225,6 +265,21 @@ int main(int, char ** argv)
 	CHECK(harness::sent().empty());
 	console->sendCommand("forceplayerspawn -1 5 5"); // ROBO-397
 	CHECK(harness::sent().empty());
+	// ROBO-427: the spawn message carries the player's own colours
+	game()->players[slotT]->blueDecal.set(1, 0, 0);
+	game()->players[slotT]->greenDecal.set(0, 1, 0);
+	game()->players[slotT]->redDecal.set(0, 0, 1);
+	console->sendCommand(CString("forceplayerspawn %i 5 5", slotT));
+	CHECK(sentOfType(NET_SVCL_PLAYER_SPAWN) == 1);
+	for (const harness::SentPacket& p : harness::sent())
+		if (p.typeID == NET_SVCL_PLAYER_SPAWN)
+		{
+			net_svcl_player_spawn sentSpawn;
+			memcpy(&sentSpawn, p.data.data(), sizeof(sentSpawn));
+			CHECK(memcmp(sentSpawn.blueDecal, "\xff\0\0", 3) == 0);
+			CHECK(memcmp(sentSpawn.greenDecal, "\0\xff\0", 3) == 0);
+			CHECK(memcmp(sentSpawn.redDecal, "\0\0\xff", 3) == 0);
+		}
 	size_t events = console->events().size();
 	console->sendCommand("playerinfo -1");
 	CHECK(console->events().size() == events + 1 && strstr(console->events().back().s, "not valid"));

@@ -47,9 +47,7 @@ Voici quelque spécificité :
 #ifndef CFONT_H
 #define CFONT_H
 
-
 #include "CString.h"
-#include <fstream>
 
 using namespace std;
 
@@ -77,21 +75,14 @@ struct typ_characterProp{
 class CFont
 {
 public:
-	// Le fichier Font .fnt
+	// Le fichier de la police (.ttf)
 	CString filename;
 
 	// La texture utilisé (ogl)
 	unsigned int textureID;
 
 	// La grosseur de chaque lettre
-	int kerning[256];
 	float finalCaracKerning[256];
-
-	// La hauteur des lettres
-	int height;
-
-	// La liste de display list contenant les caractère individuel
-	unsigned int baseFont;
 
 	// Son ID du dkf
 	unsigned int fontID;
@@ -99,13 +90,10 @@ public:
 	// Les propriétées de chaque lettre
 	typ_characterProp characterProp[256];
 
-	// Si cette font est tga ou fnt
-	bool fntFont;
-
 	// Le nb d'instance
 	int nbInstance;
 
-	// TTF only (ROBO-263): bake at the font's own widths, and its metrics in line heights
+	// ROBO-263: bake at the font's own widths, and its metrics in line heights
 	bool naturalWidth = false;
 	float ascent = 0.8f;
 	float em = 1;
@@ -118,18 +106,10 @@ public:
 	virtual ~CFont();
 
 public:
-
-	// Pour la détruire
-	void destroy();
-
-	// Pour loader les propriétées de la police d'un fichier
-	int loadFontFile(ifstream &fntFile);
-	int loadTGAFile(char * tgaFile);
 	int loadTTFFile(char* ttfFile); // ROBO-238: baked by dkf_ttf.h
 
 	// Pour créer la police
-	int create(CString filename); // attention, ceci ne cré PAS les display list
-	void reloadIt(); // Ceci va la créer (parce que ça nous prend le bon context avec le bon renderer)
+	int create(CString filename);
 
 	// Pour imprimer du texte à l'aide de cette police
 	void printText(float size, float x, float y, float z, char *text);

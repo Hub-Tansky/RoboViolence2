@@ -78,7 +78,7 @@ def make(base, out):
             "id\tfile\ttype\tformat\tauthor\ttool\tlicence\tsource"]
     for line in open(base, encoding="utf-8"):
         cols = line.rstrip("\n").split("\t")
-        size = re.match(r"(?:TGA|PNG) (\d+)×(\d+)×(24|32)$", cols[3]) if len(cols) >= 4 and cols[2] == "texture" else None
+        size = re.match(r"PNG (\d+)×(\d+)×(24|32)$", cols[3]) if len(cols) >= 4 and cols[2] == "texture" else None
         if line.startswith("#") or not size:
             continue
         file = os.path.splitext(cols[1])[0] + ".png"

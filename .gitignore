@@ -123,7 +123,10 @@ MasterServer/Source/src/linuxmaster
 # content/textures/ holds only the free splash (ADR ROBO-275); anything else there stays ignored
 /content/textures/*
 !/content/textures/splash.png
-/content/fonts/
+# content/fonts/ holds only the free Teko font (ADR ROBO-391)
+/content/fonts/*
+!/content/fonts/Teko-Medium.ttf
+!/content/fonts/OFL.txt
 /content/sounds/
 
 # Restricted notes (licence, legal, asset inventory) live outside the repo; never commit them.
