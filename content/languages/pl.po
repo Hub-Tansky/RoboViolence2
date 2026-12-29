@@ -1980,7 +1980,7 @@ msgstr "Umiejętność dodatkowa"
 #. In-match menu: text
 msgctxt "lang_match_autoAssignTeam"
 msgid "Auto assign team"
-msgstr "Przydziel drużynę automatycznie"
+msgstr "Przydziel drużynę"
 
 #. In-match menu: text
 msgctxt "lang_match_joinBlueTeam"
