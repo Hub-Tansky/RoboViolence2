@@ -337,6 +337,8 @@ def browser_tab_list(run):
     masters = "127.0.0.1:10207"
     client = run.client("e2e-a", ["expect-scene menu", "expect-console No games found", "wait 12", "menutab host",
                                   "menutab browser", "expect-console Games found : 1"], BV2_MASTER_SERVERS=masters)
+    log = os.path.join(run.dir, "e2e-a", "client.log")
+    wait(lambda: "No games found" in open(log, errors="replace").read(), 60, "the client's first, empty list")
     run.server(BV2_MASTER_SERVERS=masters)  # registers 5 s after it starts, during the client's wait
     check(run.finished(client) == 0, "the reopened Browse tab lists the server: Games found : 1")
 
