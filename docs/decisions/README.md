@@ -181,3 +181,4 @@ What we do, in one or two sentences.
 | [ROBO-155](ROBO-155-installer-without-privacy-link-and-server-list-option.md) | The Windows installer has no privacy link and no server list option; an upgrade keeps an old opt-out | Accepted |
 | [ROBO-435](ROBO-435-driver-mipmaps-no-glu.md) | The driver makes the mipmaps, and nothing uses GLU | Accepted |
 | [ROBO-411](ROBO-411-udp-peer-limits.md) | The UDP layer limits peers and waiting packets | Accepted |
+| [ROBO-404](ROBO-404-one-map-transfer-per-connection.md) | A connection has one map transfer, a new request replaces it | Accepted |
