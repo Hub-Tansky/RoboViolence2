@@ -227,7 +227,25 @@ Projectile::Projectile(CVector3f & position, CVector3f & vel, char pFromID, int 
 	}
 }
 
-
+CVector3f Projectile::launchVel() const
+{
+	CVector3f vel = currentCF.vel;
+	switch (projectileType)
+	{
+		case PROJECTILE_ROCKET:
+			vel /= projectileData::ROCKET.speed;
+			break;
+		case PROJECTILE_GRENADE:
+			vel[2] -= projectileData::GRENADE.lift;
+			vel /= projectileData::GRENADE.speed;
+			break;
+		case PROJECTILE_COCKTAIL_MOLOTOV:
+			vel[2] -= projectileData::COCKTAIL_MOLOTOV.lift;
+			vel /= projectileData::COCKTAIL_MOLOTOV.speed;
+			break;
+	}
+	return vel;
+}
 
 //
 // Son update
