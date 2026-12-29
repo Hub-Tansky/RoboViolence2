@@ -29,6 +29,16 @@ int main()
 	expect(shrunk.text == "Options" && !shrunk.cut && shrunk.size < 20 && shrunk.size >= 16 && width(shrunk.text, shrunk.size) <= 63,
 		   "a slightly long label shrinks and fits");
 
+	bool kept = true; // ROBO-428: at any width, a label that fits at 80 % or more is not cut
+	for (int i = 1; i < 10000; ++i)
+	{
+		const float full = 100 + i * .0025f; // up to 125, 80 % of which is the box
+		const auto proportional = [full](const std::string& t, float size)
+		{ return full * (float)t.size() / 7 * size / 20; };
+		kept = kept && !ui::fit::fit("Options", 100, 20, proportional).cut;
+	}
+	expect(kept, "a label that fits at 80 % or more is never cut");
+
 	const ui::fit::Result cut = ui::fit::fit("Advanced settings", 80, 20, width); // 170 wide
 	expect(cut.cut && cut.size == 16 && width(cut.text, cut.size) <= 80, "a long label stops at 80 % and fits when cut");
 	expect(cut.text.size() > 3 && cut.text.compare(cut.text.size() - 3, 3, "...") == 0 &&
