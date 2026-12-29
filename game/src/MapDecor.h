@@ -235,6 +235,30 @@ namespace bv2
 			}
 		};
 
+		// The part of the top, 0 to 1 each way, that a pillar's head covers: all but the rims. An inner corner's rim shows only
+		// under a pillar set by hand (ROBO-368).
+		struct PillarHead
+		{
+			float u0 = 0, v0 = 0, u1 = 1, v1 = 1;
+		};
+		inline PillarHead pillarHead(const Grid& g, const WallPick& w, int x, int y)
+		{
+			const float RIM = 0.125f;
+			PillarHead p;
+			const int hh = g.at(x, y);
+			auto inner = [&](int q)
+			{ return w.quarters[q].piece == TOP_CORNER_IN; };
+			if (g.at(x - 1, y) < hh || inner(0) || inner(3))
+				p.u0 = RIM;
+			if (g.at(x + 1, y) < hh || inner(1) || inner(2))
+				p.u1 = 1 - RIM;
+			if (g.at(x, y - 1) < hh)
+				p.v0 = RIM;
+			if (g.at(x, y + 1) < hh)
+				p.v1 = 1 - RIM;
+			return p;
+		}
+
 		// A pillar every 4 cells along a straight run, the same lattice for the whole map so a run's pillars stay put
 		// when the run grows. Run along x (axis 0) or y (axis 1); -1 not a pillar.
 		inline int pillarAxis(const Grid& g, int x, int y)

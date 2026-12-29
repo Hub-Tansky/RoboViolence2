@@ -17,7 +17,7 @@
 */
 
 /// \file dkw.h
-/// Window, OpenGL context host and event pump, on SDL3 (Windows, macOS and Linux). Replaces the Win32/WGL window
+/// Window and event pump, on SDL3 (Windows, macOS and Linux). Replaces the Win32/WGL window
 /// and the SDL 1.2 window. The main loop calls CMainLoopInterface::paint() once per iteration; the game runs its
 /// fixed 30 Hz update from there through dkc.
 

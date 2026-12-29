@@ -30,7 +30,7 @@ jobs:
         with:
           cache-key: linux-x64-asan  # the smoke job's: restores main's cache, saves only in this branch's scope
       - name: Extra packages
-        run: sudo apt-get install -y xvfb libgl1-mesa-dri
+        run: sudo apt-get install -y xvfb mesa-vulkan-drivers
       - run: cmake --preset linux-x64-asan
       - run: cmake --build --preset linux-x64-asan --target bv2
       - name: Regenerate, then compare each new golden 3 times

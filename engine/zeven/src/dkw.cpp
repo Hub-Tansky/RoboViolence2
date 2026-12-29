@@ -404,7 +404,7 @@ namespace
 	}
 }
 
-int dkwInit(int width, int height, int colorDepth, char* mTitle, CMainLoopInterface *mMainLoopObject, bool fullScreen, int refreshRate)
+int dkwInit(int width, int height, int /*colorDepth*/, char* mTitle, CMainLoopInterface* mMainLoopObject, bool fullScreen, int refreshRate)
 {
 	g_mainLoop = mMainLoopObject;
 	g_pixelW = width;
@@ -422,18 +422,7 @@ int dkwInit(int width, int height, int colorDepth, char* mTitle, CMainLoopInterf
 		return 0;
 	}
 
-	// OpenGL 2.1 compatibility: the renderer is fixed-function (ADR 0003).
-	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
-	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 1);
-	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_COMPATIBILITY);
-	SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
-	SDL_GL_SetAttribute(SDL_GL_RED_SIZE, colorDepth > 16 ? 8 : 5);
-	SDL_GL_SetAttribute(SDL_GL_GREEN_SIZE, colorDepth > 16 ? 8 : 6);
-	SDL_GL_SetAttribute(SDL_GL_BLUE_SIZE, colorDepth > 16 ? 8 : 5);
-	SDL_GL_SetAttribute(SDL_GL_ALPHA_SIZE, colorDepth > 16 ? 8 : 0);
-	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
-
-	SDL_WindowFlags flags = SDL_WINDOW_OPENGL | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+	SDL_WindowFlags flags = SDL_WINDOW_HIGH_PIXEL_DENSITY;
 	g_window = (width <= 0 || height <= 0) ? createDesktopWindow(flags, fullScreen)
 	                                       : createFixedWindow(flags, width, height, fullScreen, refreshRate);
 	if (!g_window)

@@ -73,7 +73,10 @@ CString FileIO::getLine()
 	return CString("%s", buffer); // file text is data, not a format
 }
 
-
+void FileIO::read(void* dst, size_t n)
+{
+	bv2ReadBytes(m_file, dst, n);
+}
 
 //
 // Les gets binary
@@ -86,98 +89,98 @@ bool FileIO::getBool()
 char FileIO::getByte()
 {
 	char tmp;
-	bv2ReadBytes(m_file, &tmp, sizeof(char));
+	read(&tmp, sizeof(char));
 	return tmp;
 }
 
 char * FileIO::getByteArray(int size)
 {
 	char * tmp = new char [size];
-	bv2ReadBytes(m_file, tmp, sizeof(char)*size);
+	read(tmp, sizeof(char) * size);
 	return tmp;
 }
 
 unsigned char FileIO::getUByte()
 {
 	unsigned char tmp;
-	bv2ReadBytes(m_file, &tmp, sizeof(unsigned char));
+	read(&tmp, sizeof(unsigned char));
 	return tmp;
 }
 
 unsigned char * FileIO::getUByteArray(int size)
 {
 	unsigned char * tmp = new unsigned char [size];
-	bv2ReadBytes(m_file, tmp, sizeof(unsigned char)*size);
+	read(tmp, sizeof(unsigned char) * size);
 	return tmp;
 }
 
 int FileIO::getInt()
 {
 	short tmp;
-	bv2ReadBytes(m_file, &tmp, sizeof(short));
+	read(&tmp, sizeof(short));
 	return tmp;
 }
 
 unsigned int FileIO::getUInt()
 {
 	unsigned short tmp;
-	bv2ReadBytes(m_file, &tmp, sizeof(unsigned short));
+	read(&tmp, sizeof(unsigned short));
 	return tmp;
 }
 
 int32_t FileIO::getLong()
 {
 	int32_t tmp;
-	bv2ReadBytes(m_file, &tmp, sizeof(tmp));
+	read(&tmp, sizeof(tmp));
 	return tmp;
 }
 
 int32_t * FileIO::getLongArray(int size)
 {
 	int32_t * tmp = new int32_t [size];
-	bv2ReadBytes(m_file, tmp, sizeof(int32_t) * size);
+	read(tmp, sizeof(int32_t) * size);
 	return tmp;
 }
 
 uint32_t FileIO::getULong()
 {
 	uint32_t tmp;
-	bv2ReadBytes(m_file, &tmp, sizeof(tmp));
+	read(&tmp, sizeof(tmp));
 	return tmp;
 }
 
 uint32_t * FileIO::getULongArray(int size)
 {
 	uint32_t * tmp = new uint32_t [size];
-	bv2ReadBytes(m_file, tmp, sizeof(uint32_t) * size);
+	read(tmp, sizeof(uint32_t) * size);
 	return tmp;
 }
 
 float FileIO::getFloat()
 {
 	float tmp;
-	bv2ReadBytes(m_file, &tmp, sizeof(float));
+	read(&tmp, sizeof(float));
 	return tmp;
 }
 
 float * FileIO::getFloatArray(int size)
 {
 	float * tmp = new float [size];
-	bv2ReadBytes(m_file, tmp, sizeof(float)*size);
+	read(tmp, sizeof(float) * size);
 	return tmp;
 }
 
 double FileIO::getDouble()
 {
 	double tmp;
-	bv2ReadBytes(m_file, &tmp, sizeof(double));
+	read(&tmp, sizeof(double));
 	return tmp;
 }
 
 double * FileIO::getDoubleArray(int size)
 {
 	double * tmp = new double [size];
-	bv2ReadBytes(m_file, tmp, sizeof(double)*size);
+	read(tmp, sizeof(double) * size);
 	return tmp;
 }
 

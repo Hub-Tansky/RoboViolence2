@@ -18,11 +18,13 @@ apt installs the libraries it needs. Start **Robo Violence 2** from the applicat
 
 ### The .tar.gz (any distribution)
 
-1. Install the runtime libraries: the client loads OpenGL; `bv2dedicated` and `bv2master` need nothing extra. On Ubuntu 24.04:
+1. Install the runtime libraries: the client loads Vulkan; `bv2dedicated` and `bv2master` need nothing extra. On Ubuntu 24.04:
 
    ```bash
-   sudo apt install libgl1
+   sudo apt install libvulkan1
    ```
+
+   The client also needs a Vulkan driver for your graphics card: `mesa-vulkan-drivers` for Intel and AMD, or NVIDIA's own driver. Desktops have one installed.
 
    The client also needs the X11 or Wayland and audio libraries that every desktop install has. CI installs exactly these packages (from `tools/setup-dev.sh --linux-runtime-packages`) in a clean `ubuntu:24.04` and starts the server and master from the package (`package-check` job).
 
@@ -43,7 +45,7 @@ apt installs the libraries it needs. Start **Robo Violence 2** from the applicat
 
 ## Build from source
 
-Prerequisites: print the apt line with `tools/setup-dev.sh --linux-packages`, then run it. It installs the compiler, Ninja, autotools (for vcpkg ports) and the X11, Wayland, GL and audio headers SDL3 needs. Also install CMake 3.25+ and Python 3 (Ubuntu 24.04's packages are recent enough), and for commits `pipx install pre-commit` (the commit hooks run it).
+Prerequisites: print the apt line with `tools/setup-dev.sh --linux-packages`, then run it. It installs the compiler, Ninja, autotools (for vcpkg ports) and the X11, Wayland and audio headers SDL3 needs, and `mesa-vulkan-drivers`, which the client and its tests need on a machine without a Vulkan driver. Also install CMake 3.25+ and Python 3 (Ubuntu 24.04's packages are recent enough), and for commits `pipx install pre-commit` (the commit hooks run it).
 
 vcpkg, once:
 
@@ -90,7 +92,7 @@ When vcpkg can't download its ports (for example a proxy that blocks the gnu.org
 1. Packages:
 
    ```bash
-   sudo apt-get install build-essential cmake ninja-build python3 git libsodium-dev libsqlite3-dev libstb-dev libgl-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libxfixes-dev libxtst-dev libgl1-mesa-dri xauth xvfb
+   sudo apt-get install build-essential cmake ninja-build python3 git libsodium-dev libsqlite3-dev libstb-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libxfixes-dev libxtst-dev mesa-vulkan-drivers xauth xvfb
    ```
 
 2. SDL3 at the tag that matches the vcpkg baseline, into a prefix (here `/opt/rv2deps`):

@@ -26,7 +26,7 @@ jobs:
           cache-key: linux-x64-asan
       - name: Extra packages
         id: packages
-        run: sudo apt-get install -y xvfb libgl1-mesa-dri
+        run: sudo apt-get install -y xvfb mesa-vulkan-drivers
       - id: configure  # also vcpkg's manifest install, which downloads port sources
         run: cmake --preset linux-x64-asan
       - run: cmake --build --preset linux-x64-asan

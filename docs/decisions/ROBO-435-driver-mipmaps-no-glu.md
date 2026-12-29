@@ -1,6 +1,6 @@
 # ROBO-435: The driver makes the mipmaps, and nothing uses GLU
 
-- Status: Accepted
+- Status: Superseded by [ROBO-441](ROBO-441-fixed-function-interface-on-sdl-gpu.md)
 - Date: 2026-12-28
 - Affects: ROBO-435, `engine/zeven/src/dkt.cpp`, `engine/dko/src/ePTexture.cpp`; amends [0006](0006-sdl3-miniaudio-glad-platform-layer.md)
 

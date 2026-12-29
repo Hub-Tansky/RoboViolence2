@@ -2,9 +2,9 @@
 
 Common steps (game data, ports, playing a local game): [README.md](README.md).
 
-Minimum: Windows 10 22H2 ([ADR 0012](../decisions/0012-windows-10-22h2-minimum.md)). Servers verified by a person on Windows 10 22H2 (Phase B step 2a); the client not yet, for lack of an OpenGL 2.1 GPU (see below); CI builds and tests on `windows-2025` (Windows Server 2025, the Windows 11 24H2 generation), so Windows 10 runtime behaviour is covered only by that person's runs. Report anything that differs.
+Minimum: Windows 10 22H2 ([ADR 0012](../decisions/0012-windows-10-22h2-minimum.md)). Servers verified by a person on Windows 10 22H2 (Phase B step 2a); the client not yet; CI builds and tests on `windows-2025` (Windows Server 2025, the Windows 11 24H2 generation), so Windows 10 runtime behaviour is covered only by that person's runs. Report anything that differs.
 
-The client needs a GPU driver with OpenGL 2.1. GPUs without a vendor Windows 10 driver (e.g. Intel G41/GMA X4500, which Windows runs on its basic WDDM 1.1 driver) fall back to OpenGL 1.1: the client starts but draws garbled text and ignores clicks. The servers don't need a GPU.
+The client needs a GPU with Direct3D 12 at feature level 11_0 (Intel Haswell, 2013, or newer) or with Vulkan. Without one Windows draws in software, which is slow. The servers don't need a GPU.
 
 ## Install from a release
 
@@ -74,5 +74,5 @@ build\win-x64-msvc\runtime\bv2.exe
 | vcpkg errors at configure | `VCPKG_ROOT` is unset in this window: open a new one after `setx` |
 | "Windows protected your PC" | SmartScreen: **More info → Run anyway** |
 | "running scripts is disabled on this system" | Windows blocks `.ps1` files by default: use the `-ExecutionPolicy Bypass -File` form above |
-| Garbled text, flicker, window ignores clicks | No OpenGL 2.1 driver: install the GPU vendor's driver (see the requirement above) |
+| "Error starting the graphics device" | No Direct3D 12 or Vulkan: install the GPU vendor's driver (see the requirement above) |
 | Placeholder graphics | The art pack is not installed yet: it downloads on start unless `--no-art-download` turned it off (delete `art-download-off` in the user folder) or the download failed (it retries on the next start) |

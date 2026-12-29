@@ -298,6 +298,14 @@ if(TARGET zeven_client)
   bv2_target_defaults(test_dkt_image)
   add_test(NAME dkt_image COMMAND test_dkt_image "${BV2_TEST_SCRATCH}")
 
+  # ROBO-441: normals under GL_RESCALE_NORMAL; textures repainted in a hidden window don't pile up (Linux)
+  add_executable(test_render test_render.cpp)
+  target_link_libraries(test_render PRIVATE zeven_client render)
+  target_include_directories(test_render PRIVATE "${CMAKE_SOURCE_DIR}/engine/render/src")
+  bv2_target_defaults(test_render)
+  add_test(NAME render COMMAND test_render)
+  set_tests_properties(render PROPERTIES ENVIRONMENT "SDL_VIDEO_DRIVER=offscreen")
+
   # ROBO-161: Ctrl/Cmd+V paste, on SDL's own clipboard (dummy video driver)
   add_executable(test_paste test_paste.cpp)
   target_link_libraries(test_paste PRIVATE zeven_client)
@@ -490,7 +498,7 @@ add_test(NAME skins COMMAND test_skins)
 
 # ROBO-239: tools/gltf-to-dko.py output loads through engine/dko (dko_probe) with the meshes, materials and dummy expected
 add_executable(dko_probe dko_probe.cpp)
-target_link_libraries(dko_probe PRIVATE dko zeven_console)  # dkt stand-ins: no GL context in tests
+target_link_libraries(dko_probe PRIVATE dko_console zeven_console)  # dkt stand-ins: no GL context in tests
 bv2_target_defaults(dko_probe)
 add_test(NAME gltf_to_dko COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_gltf_to_dko.py ${CMAKE_SOURCE_DIR}
   "${BV2_TEST_SCRATCH}" $<TARGET_FILE:dko_probe>)
@@ -599,7 +607,7 @@ if(TARGET bv2 AND (APPLE OR ROBOVIOLENCE2_XVFB))
   add_test(NAME autotest_fail COMMAND ${ROBOVIOLENCE2_AUTOTEST} ${CMAKE_CURRENT_SOURCE_DIR}/autotest/fail.txt 1 "autotest: FAIL line 3: expect-console" --timeout 5)
   add_test(NAME autotest_timeout COMMAND ${ROBOVIOLENCE2_AUTOTEST} ${CMAKE_CURRENT_SOURCE_DIR}/autotest/timeout.txt 2 "autotest: TIMEOUT line 3: wait 600" --timeout 5)
   add_test(NAME autotest_quit COMMAND ${ROBOVIOLENCE2_AUTOTEST} ${CMAKE_CURRENT_SOURCE_DIR}/autotest/quit.txt 1 "autotest: FAIL the client quit at line 4: expect-scene game")
-  # An init failure (no OpenGL library) ends the run with a result line, not in a message box (ROBO-104)
+  # An init failure (no graphics device) ends the run with a result line, not in a message box (ROBO-104)
   add_test(NAME autotest_init_failure COMMAND ${ROBOVIOLENCE2_AUTOTEST} ${CMAKE_CURRENT_SOURCE_DIR}/autotest/usage.txt 1 "autotest: FAIL the client failed to start")
   add_test(NAME autotest_usage COMMAND ${ROBOVIOLENCE2_AUTOTEST} ${CMAKE_CURRENT_SOURCE_DIR}/autotest/usage.txt 0 "autotest: PASS")
   add_test(NAME autotest_editor_open COMMAND ${ROBOVIOLENCE2_AUTOTEST} ${CMAKE_CURRENT_SOURCE_DIR}/autotest/editor-open.txt 0 "autotest: PASS")
@@ -613,7 +621,7 @@ if(TARGET bv2 AND (APPLE OR ROBOVIOLENCE2_XVFB))
     add_test(NAME screenshot_keys COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_screenshot_keys.py $<TARGET_FILE:bv2> "${BV2_TEST_SCRATCH}/autotest")
     set_tests_properties(editor_gameplay screenshot_keys PROPERTIES TIMEOUT 180 RESOURCE_LOCK bv2_server_port)
   endif()
-  set_tests_properties(autotest_init_failure PROPERTIES ENVIRONMENT "SDL_OPENGL_LIBRARY=missing")
+  set_tests_properties(autotest_init_failure PROPERTIES ENVIRONMENT "SDL_GPU_DRIVER=missing")
   set_tests_properties(autotest_menu_host autotest_fail autotest_timeout autotest_quit autotest_init_failure autotest_usage autotest_editor_open autotest_match_menu_hint autotest_bad_language autotest_art_pack_looks corrupt_map_preview PROPERTIES TIMEOUT 180 RESOURCE_LOCK bv2_server_port)
 endif()
 
@@ -625,7 +633,7 @@ if(TARGET bv2 AND TARGET bv2dedicated AND TARGET bv2master AND ROBOVIOLENCE2_XVF
   endforeach()
 endif()
 
-# Phase T7: screenshots against tests/golden/*.png (screenshots.py; Xvfb, so Linux only: goldens are Mesa llvmpipe frames)
+# Phase T7: screenshots against tests/golden/*.png (screenshots.py; Xvfb, so Linux only: goldens are Mesa software frames)
 if(TARGET bv2 AND ROBOVIOLENCE2_XVFB AND NOT APPLE)
   foreach(shot main-menu welcome options scoreboard appearance desktop options-custom art-pack-menu art-pack-game art-pack-appearance theme-pack pl-main-menu pl-options pl-scoreboard pl-editor qps-options qps-host)
     add_test(NAME screenshot_${shot} COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/screenshots.py $<TARGET_FILE:bv2> "${BV2_TEST_SCRATCH}/screenshots" ${shot})
