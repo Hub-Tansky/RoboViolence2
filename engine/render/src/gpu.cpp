@@ -17,6 +17,7 @@ namespace robo::render
 		constexpr SDL_GPUTextureFormat COLOR_FORMAT = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
 
 		SDL_Window* s_window;
+		bool s_claimed, s_vsync = true;
 		SDL_GPUDevice* s_device;
 		SDL_GPUShader *s_vertexShader, *s_fragmentShader;
 		SDL_GPUTextureFormat s_depthFormat;
@@ -244,6 +245,7 @@ namespace robo::render
 			return false;
 		}
 		s_window = window;
+		s_claimed = true;
 		s_vertexShader = makeShader(SDL_GPU_SHADERSTAGE_VERTEX);
 		s_fragmentShader = makeShader(SDL_GPU_SHADERSTAGE_FRAGMENT);
 		s_depthFormat = SDL_GPUTextureSupportsFormat(s_device, SDL_GPU_TEXTUREFORMAT_D24_UNORM, SDL_GPU_TEXTURETYPE_2D, SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET)
@@ -277,7 +279,9 @@ namespace robo::render
 		SDL_ReleaseGPUShader(s_device, s_fragmentShader);
 		SDL_ReleaseGPUBuffer(s_device, s_vertexBuffer);
 		SDL_ReleaseGPUTransferBuffer(s_device, s_vertexUpload);
-		SDL_ReleaseWindowFromGPUDevice(s_device, s_window);
+		if (s_claimed)
+			SDL_ReleaseWindowFromGPUDevice(s_device, s_window);
+		s_claimed = false;
 		SDL_DestroyGPUDevice(s_device);
 		s_device = nullptr;
 		s_white = s_color = s_depth = nullptr;
@@ -290,7 +294,8 @@ namespace robo::render
 
 	void setVsync(bool vsync)
 	{
-		if (!s_device)
+		s_vsync = vsync;
+		if (!s_claimed)
 			return;
 		SDL_GPUPresentMode mode = SDL_GPU_PRESENTMODE_VSYNC;
 		if (!vsync && SDL_WindowSupportsGPUPresentMode(s_device, s_window, SDL_GPU_PRESENTMODE_IMMEDIATE))
@@ -302,6 +307,21 @@ namespace robo::render
 
 	void present(bool visible)
 	{
+		// While SDL's Vulkan driver has a window, it frees released textures only in a submit that asks for the screen, and
+		// asking can block while the window is covered. So a hidden window is given back. The others free in every submit.
+		if (s_device && visible != s_claimed && std::strcmp(SDL_GetGPUDeviceDriver(s_device), "vulkan") == 0)
+		{
+			if (visible)
+			{
+				s_claimed = SDL_ClaimWindowForGPUDevice(s_device, s_window);
+				setVsync(s_vsync);
+			}
+			else
+			{
+				SDL_ReleaseWindowFromGPUDevice(s_device, s_window);
+				s_claimed = false;
+			}
+		}
 		SDL_GPUCommandBuffer* commands = s_device ? SDL_AcquireGPUCommandBuffer(s_device) : nullptr;
 		if (!commands)
 		{
@@ -311,13 +331,9 @@ namespace robo::render
 		draw(commands);
 		SDL_GPUTexture* screen = nullptr;
 		Uint32 width = 0, height = 0;
-		// SDL's Vulkan driver frees released textures only in a submit that asked for the screen. Metal frees them in every
-		// submit, and asking can block while the window is hidden. No screen texture comes while it is minimised.
-		if (visible)
+		if (visible && s_claimed)
 			SDL_WaitAndAcquireGPUSwapchainTexture(commands, s_window, &screen, &width, &height);
-		else if (std::strcmp(SDL_GetGPUDeviceDriver(s_device), "metal") != 0)
-			SDL_AcquireGPUSwapchainTexture(commands, s_window, &screen, &width, &height);
-		if (screen && s_color)
+		if (screen && s_color) // no screen texture comes while the window is minimised
 		{
 			SDL_GPUBlitInfo blit = {};
 			blit.source.texture = s_color;

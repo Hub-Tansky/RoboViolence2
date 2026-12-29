@@ -58,6 +58,7 @@ namespace
 			robo::render::present(false);
 		}
 		const long grown = residentMb() - before;
+		robo::render::present(); // the window comes back
 		printf("grew by %ld MB\n", grown);
 		robo::render::stop();
 		SDL_DestroyWindow(window);
