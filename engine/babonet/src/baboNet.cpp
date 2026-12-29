@@ -201,7 +201,7 @@ char* bb_getVersion()
 	return Version;
 }
 
-int bb_serverCreate(bool UDPenabled, int maxClients, unsigned short listenPort, unsigned short webSocketPort)
+int bb_serverCreate(bool UDPenabled, int maxClients, unsigned short listenPort, unsigned short webSocketPort, const char* webSocketProxy)
 {
 	//si un serveur etait existant on va le deleter dabord
 	if(Server) delete Server;
@@ -210,7 +210,7 @@ int bb_serverCreate(bool UDPenabled, int maxClients, unsigned short listenPort, 
 	//UDPserver->BindPort(listenPort);
 	Server = new cServer(UDPenabled,maxClients,listenPort);
 	if (webSocketPort)
-		Server->ListenWebSocket(webSocketPort);
+		Server->ListenWebSocket(webSocketPort, webSocketProxy);
 	//UDPserver->Server	=	Server;
 	
 	if(listenPort==11111)

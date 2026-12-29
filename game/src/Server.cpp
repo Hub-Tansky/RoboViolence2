@@ -128,7 +128,7 @@ bool Server::validateVote(CString vote)
 int Server::host()
 {
 	//permet de spawner un serveur
-	if (bb_serverCreate(false, MAX_PLAYER, gameVar.sv_port, (unsigned short)gameVar.sv_webSocketPort))
+	if (bb_serverCreate(false, MAX_PLAYER, gameVar.sv_port, (unsigned short)gameVar.sv_webSocketPort, gameVar.sv_webSocketProxy.s))
 	{
 		isRunning = false;
 		return 0;

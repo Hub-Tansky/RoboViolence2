@@ -21,6 +21,8 @@ x-game-server: &game-server # one game server; each service adds its launch scri
     BV2_ADMIN_API_PORT: "8080"              # the admin API, on the compose network only: never publish it
     BV2_ADMIN_API_BIND: "0.0.0.0"
     BV2_ADMIN_API_PROXY: "admin-proxy"      # only its X-Forwarded-For is believed
+    BV2_WEBSOCKET_PORT: "${BV2_WEBSOCKET_PORT:-0}" # 8081 takes browser players (Caddyfile); on the compose network only: never publish it
+    BV2_WEBSOCKET_PROXY: "admin-proxy"      # the only host that may connect to it
   stdin_open: true # `docker attach` reaches the server console
   tty: true        # and Ctrl-P Ctrl-Q detaches
 services:
