@@ -1016,6 +1016,8 @@ namespace bots
 						b.goal = ctfGoal(slot, myTeam, w, spawns, pressure);
 				}
 			}
+			else if (gameMode(w.gameType).botGoal(w, slot, b.goal))
+				;
 			else if (combat >= 0)
 				b.goal = xy(w.pos[combat]);
 			else if (b.enemyMemoryLeft > 0)

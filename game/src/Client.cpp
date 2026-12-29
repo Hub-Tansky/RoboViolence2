@@ -132,7 +132,6 @@ Client::Client(Game * pGame)
 
 namespace
 {
-	const char* const MODE_TITLES[4] = {"lang_welcome_freeForAll", "lang_welcome_teamDeathmatch", "lang_welcome_captureTheFlag", "lang_browser_champion"};
 	const char* const GUN_MARKS[8] = {"weapon-smg", "weapon-shotgun", "weapon-sniper", "weapon-dual", "weapon-chain", "weapon-bazooka",
 									  "weapon-photon", "weapon-flame"};
 	const int GUNS[8] = {WEAPON_SMG, WEAPON_SHOTGUN, WEAPON_SNIPER, WEAPON_DUAL_MACHINE_GUN, WEAPON_CHAIN_GUN, WEAPON_BAZOOKA,
@@ -194,12 +193,10 @@ void Client::Paint(CControl* control)
 
 		// the live game dimmed under the menu
 		k::flat(0, 0, W, ui::GRID_H, k::PANEL, .61f);
-		const int mode = std::max(0, std::min(3, game->gameType));
-		const CString* descriptions[4] = {&gameVar.lang_deathmatchD, &gameVar.lang_teamDeathmatchD, &gameVar.lang_captureTheFlagD, &gameVar.lang_championD};
-		k::text(upper(lang::tr(MODE_TITLES[mode])).s, c, 90 * R, 80 * R, k::TITLE, k::INK, k::CENTRE, true);
+		k::text(upper(lang::tr(game->mode().title)).s, c, 90 * R, 80 * R, k::TITLE, k::INK, k::CENTRE, true);
 		const CString map = game->map->author_name.isNull() ? CString("%s", game->map->mapName.s) : CString("%s", lang::format(lang::tr("lang_match_mapBy"), {{"map", game->map->mapName.s}, {"author", game->map->author_name.s}}).c_str());
 		k::text(map.s, c, 178 * R, 27 * R, k::BODY_STRONG, k::INK, k::CENTRE, true);
-		k::text(descriptions[mode]->s, c, 216 * R, 26 * R, k::BODY, k::INK, k::CENTRE, true);
+		k::text(lang::tr(game->mode().description), c, 216 * R, 26 * R, k::BODY, k::INK, k::CENTRE, true);
 		k::text(respawnLine().s, c, 254 * R, 26 * R, k::BODY_STRONG, k::INK, k::CENTRE, true);
 
 		k::text(lang::tr("lang_team"), left, top, 37 * R, k::HEADING, k::INK, k::LEFT, true);
