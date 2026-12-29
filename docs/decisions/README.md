@@ -183,6 +183,8 @@ What we do, in one or two sentences.
 | [ROBO-155](ROBO-155-installer-without-privacy-link-and-server-list-option.md) | The Windows installer has no privacy link and no server list option; an upgrade keeps an old opt-out | Accepted |
 | [ROBO-435](ROBO-435-driver-mipmaps-no-glu.md) | The driver makes the mipmaps, and nothing uses GLU | Superseded by ROBO-441 |
 | [ROBO-441](ROBO-441-fixed-function-interface-on-sdl-gpu.md) | The game keeps its fixed-function calls; `engine/render` implements them on SDL_GPU | Accepted |
+| [ROBO-442](ROBO-442-msaa-with-interface-on-pixel-edges.md) | Smooth the world with MSAA, and put interface rectangles on pixel edges | Accepted |
+| [ROBO-411](ROBO-411-udp-peer-limits.md) | The UDP layer limits peers and waiting packets | Accepted |
 | [ROBO-411](ROBO-411-udp-peer-limits.md) | The UDP layer limits peers and waiting packets | Accepted (amended by ROBO-449) |
 | [ROBO-404](ROBO-404-one-map-transfer-per-connection.md) | A connection has one map transfer, a new request replaces it | Accepted |
 | [ROBO-396](ROBO-396-processes-on-one-host-share-the-lan-port.md) | babonet processes on one host share the LAN port | Accepted (macOS check amended by ROBO-461) |

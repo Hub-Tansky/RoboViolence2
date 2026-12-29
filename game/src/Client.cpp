@@ -72,11 +72,11 @@ Client::Client(Game * pGame)
 
 	blink = 0;
 	tex_screenHit = dktCreateTextureFromFile(bv2::assetPath("textures/screenHit"), DKT_FILTER_LINEAR);
-	tex_grenadeLeft = dktCreateTextureFromFile(bv2::assetPath("textures/GrenadeIcon"), DKT_FILTER_LINEAR);
-	tex_shotgunLeft = dktCreateTextureFromFile(bv2::assetPath("textures/CartridgeIcon"), DKT_FILTER_LINEAR);
-	tex_molotovLeft = dktCreateTextureFromFile(bv2::assetPath("textures/molotovIcon"), DKT_FILTER_LINEAR);
-	tex_blueFlag = dktCreateTextureFromFile(bv2::assetPath("textures/BlueFlag"), DKT_FILTER_LINEAR);
-	tex_redFlag = dktCreateTextureFromFile(bv2::assetPath("textures/RedFlag"), DKT_FILTER_LINEAR);
+	tex_grenadeLeft = dktCreateTextureFromFile(bv2::assetPath("textures/GrenadeIcon"), DKT_FILTER_TRILINEAR);
+	tex_shotgunLeft = dktCreateTextureFromFile(bv2::assetPath("textures/CartridgeIcon"), DKT_FILTER_TRILINEAR);
+	tex_molotovLeft = dktCreateTextureFromFile(bv2::assetPath("textures/molotovIcon"), DKT_FILTER_TRILINEAR);
+	tex_blueFlag = dktCreateTextureFromFile(bv2::assetPath("textures/BlueFlag"), DKT_FILTER_TRILINEAR);
+	tex_redFlag = dktCreateTextureFromFile(bv2::assetPath("textures/RedFlag"), DKT_FILTER_TRILINEAR);
 	tex_crossHit = dktCreateTextureFromFile(bv2::assetPath("textures/CrossHit"), DKT_FILTER_LINEAR);
 	hitIndicator = 0;
 

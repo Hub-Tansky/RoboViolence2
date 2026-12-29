@@ -52,7 +52,7 @@ Game::Game(CString pMapName)
 	mapName = pMapName;
 #ifndef CONSOLE
 	font = dkfCreateFont(bv2::assetPath("fonts/babo"));
-	tex_baboShadow = dktCreateTextureFromFile(bv2::assetPath("textures/BaboShadow"), DKT_FILTER_BILINEAR);
+	tex_baboShadow = dktCreateTextureFromFile(bv2::assetPath("textures/BaboShadow"), DKT_FILTER_TRILINEAR);
 #endif
 
 	players = new Player*[MAX_PLAYER];

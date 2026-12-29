@@ -259,7 +259,7 @@ int CdkoMaterial::loadFromFile(FILE *ficIn, char *path)
 				char strTMP[512];
 				sprintf(strTMP, "%s%s", path, texFilename);
 #ifndef CONSOLE
-				texDiffuse = dktCreateTextureFromFile(strTMP, DKT_FILTER_BILINEAR);
+				texDiffuse = dktCreateTextureFromFile(strTMP, DKT_FILTER_TRILINEAR);
 #endif
 				delete [] texFilename;
 				break;
@@ -270,7 +270,7 @@ int CdkoMaterial::loadFromFile(FILE *ficIn, char *path)
 				char strTMP[512];
 				sprintf(strTMP, "%s%s", path, texFilename);
 #ifndef CONSOLE
-				texBump = dktCreateTextureFromFile(strTMP, DKT_FILTER_BILINEAR);
+				texBump = dktCreateTextureFromFile(strTMP, DKT_FILTER_TRILINEAR);
 #endif
 				delete [] texFilename;
 				break;
@@ -281,7 +281,7 @@ int CdkoMaterial::loadFromFile(FILE *ficIn, char *path)
 				char strTMP[512];
 				sprintf(strTMP, "%s%s", path, texFilename);
 #ifndef CONSOLE
-				texSpecular = dktCreateTextureFromFile(strTMP, DKT_FILTER_BILINEAR);
+				texSpecular = dktCreateTextureFromFile(strTMP, DKT_FILTER_TRILINEAR);
 #endif
 				delete [] texFilename;
 				break;
@@ -292,7 +292,7 @@ int CdkoMaterial::loadFromFile(FILE *ficIn, char *path)
 				char strTMP[512];
 				sprintf(strTMP, "%s%s", path, texFilename);
 #ifndef CONSOLE
-				texSelfIll = dktCreateTextureFromFile(strTMP, DKT_FILTER_BILINEAR);
+				texSelfIll = dktCreateTextureFromFile(strTMP, DKT_FILTER_TRILINEAR);
 #endif
 				delete [] texFilename;
 				break;

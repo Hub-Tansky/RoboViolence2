@@ -33,7 +33,7 @@
 // Les fonction du DKG
 
 /// Starts drawing into the dkw window (engine/render). Returns 0 on failure; SDL_GetError() says why.
-int dkglCreateContext();
+int dkglCreateContext(int msaa);
 
 /// Presents the back buffer.
 void dkglSwapBuffers();

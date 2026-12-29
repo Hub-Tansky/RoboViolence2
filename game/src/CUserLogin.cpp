@@ -39,7 +39,7 @@ CUserLogin::CUserLogin(CControl * in_parent, CControl * in_alignTo)
 	m_sfxClic = dksCreateSoundFromFile(bv2::assetPath("sounds/Button"), false);
 	m_sfxOver = dksCreateSoundFromFile(bv2::assetPath("sounds/ControlOver"), false);
 
-	tex_baboShadow = dktCreateTextureFromFile(bv2::assetPath("textures/BaboShadow"), DKT_FILTER_BILINEAR);
+	tex_baboShadow = dktCreateTextureFromFile(bv2::assetPath("textures/BaboShadow"), DKT_FILTER_TRILINEAR);
 
 	parent = in_parent;
 
@@ -88,7 +88,7 @@ CUserLogin::CUserLogin(CControl * in_parent, CControl * in_alignTo)
 	rollingAngle = 0;
 
 	//--- For skin purpose
-	tex_skin = dktCreateEmptyTexture(64, 32, 3, DKT_FILTER_BILINEAR);
+	tex_skin = dktCreateEmptyTexture(64, 32, 3, DKT_FILTER_TRILINEAR);
 	m_medals = 1430;
 	updateSkinInt = 0;
 
@@ -307,7 +307,7 @@ void CUserLogin::Paint(CControl* control)
 
 						glColor3f(1,1,1);
 						glPolygonMode(GL_FRONT, GL_FILL);
-						draw::sphere(5, 24, 24);
+						draw::sphere(5, 48, 24);
 						glPopMatrix();
 
 						glPopAttrib();

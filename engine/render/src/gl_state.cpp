@@ -1,6 +1,7 @@
 #include "gl_state.h"
 
 #include "gpu.h"
+#include "pixel_snap.h"
 
 #include <algorithm>
 #include <cmath>
@@ -469,7 +470,11 @@ namespace
 				add(0, i - 1, i);
 		else if (mode == GL_QUADS)
 			for (size_t i = 3; i < in.size(); i += 4)
-				quad(i - 3, i - 2, i - 1, i);
+			{
+				Vertex q[4] = {in[i - 3], in[i - 2], in[i - 1], in[i]};
+				snapToPixels(q, s_projection.back().m, s_state.viewport);
+				out.insert(out.end(), {q[0], q[1], q[3], q[1], q[2], q[3]});
+			}
 		else // GL_QUAD_STRIP
 			for (size_t i = 3; i < in.size(); i += 2)
 				quad(i - 3, i - 2, i, i - 1);

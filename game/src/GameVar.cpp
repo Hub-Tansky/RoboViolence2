@@ -676,6 +676,9 @@ GameVar::GameVar()
 	r_refreshRate = -1;
 	dksvarRegister(CString("r_refreshRate [int : -1 | 60 | 70 | 72 | 75 | 85 (default -1)]"), &r_refreshRate, 60, 85,
 		LIMIT_MIN | LIMIT_MAX, true);
+	r_msaa = 4;
+	dksvarRegister(CString("r_msaa [int : 0 | 2 | 4 | 8 (default 4)]"), &r_msaa, 0, 8,
+				   LIMIT_MIN | LIMIT_MAX, true);
 	r_weatherEffects = false;
 	dksvarRegister(CString("r_weatherEffects [bool : true | false (default false)]"), &r_weatherEffects, true);
 	r_reflection = false;
@@ -938,17 +941,17 @@ void GameVar::loadModels()
 	tex_smoke1 = dktCreateTextureFromFile(bv2::assetPath("textures/Smoke1"), DKT_FILTER_LINEAR);
 	tex_shotGlow = dktCreateTextureFromFile(bv2::assetPath("textures/shotGlow"), DKT_FILTER_LINEAR);
 	tex_smokeTrail = dktCreateTextureFromFile(bv2::assetPath("textures/Smoke2"), DKT_FILTER_LINEAR);
-	tex_blood[0] = dktCreateTextureFromFile(bv2::assetPath("textures/blood01"), DKT_FILTER_LINEAR);
-	tex_blood[1] = dktCreateTextureFromFile(bv2::assetPath("textures/blood02"), DKT_FILTER_LINEAR);
-	tex_blood[2] = dktCreateTextureFromFile(bv2::assetPath("textures/blood03"), DKT_FILTER_LINEAR);
-	tex_blood[3] = dktCreateTextureFromFile(bv2::assetPath("textures/blood04"), DKT_FILTER_LINEAR);
-	tex_blood[4] = dktCreateTextureFromFile(bv2::assetPath("textures/blood05"), DKT_FILTER_LINEAR);
-	tex_blood[5] = dktCreateTextureFromFile(bv2::assetPath("textures/blood06"), DKT_FILTER_LINEAR);
-	tex_blood[6] = dktCreateTextureFromFile(bv2::assetPath("textures/blood07"), DKT_FILTER_LINEAR);
-	tex_blood[7] = dktCreateTextureFromFile(bv2::assetPath("textures/blood08"), DKT_FILTER_LINEAR);
-	tex_blood[8] = dktCreateTextureFromFile(bv2::assetPath("textures/blood09"), DKT_FILTER_LINEAR);
-	tex_blood[9] = dktCreateTextureFromFile(bv2::assetPath("textures/blood10"), DKT_FILTER_LINEAR);
-	tex_explosionMark = dktCreateTextureFromFile(bv2::assetPath("textures/ExplosionMark"), DKT_FILTER_LINEAR);
+	tex_blood[0] = dktCreateTextureFromFile(bv2::assetPath("textures/blood01"), DKT_FILTER_TRILINEAR);
+	tex_blood[1] = dktCreateTextureFromFile(bv2::assetPath("textures/blood02"), DKT_FILTER_TRILINEAR);
+	tex_blood[2] = dktCreateTextureFromFile(bv2::assetPath("textures/blood03"), DKT_FILTER_TRILINEAR);
+	tex_blood[3] = dktCreateTextureFromFile(bv2::assetPath("textures/blood04"), DKT_FILTER_TRILINEAR);
+	tex_blood[4] = dktCreateTextureFromFile(bv2::assetPath("textures/blood05"), DKT_FILTER_TRILINEAR);
+	tex_blood[5] = dktCreateTextureFromFile(bv2::assetPath("textures/blood06"), DKT_FILTER_TRILINEAR);
+	tex_blood[6] = dktCreateTextureFromFile(bv2::assetPath("textures/blood07"), DKT_FILTER_TRILINEAR);
+	tex_blood[7] = dktCreateTextureFromFile(bv2::assetPath("textures/blood08"), DKT_FILTER_TRILINEAR);
+	tex_blood[8] = dktCreateTextureFromFile(bv2::assetPath("textures/blood09"), DKT_FILTER_TRILINEAR);
+	tex_blood[9] = dktCreateTextureFromFile(bv2::assetPath("textures/blood10"), DKT_FILTER_TRILINEAR);
+	tex_explosionMark = dktCreateTextureFromFile(bv2::assetPath("textures/ExplosionMark"), DKT_FILTER_TRILINEAR);
 
 	//tex_sniperScope = dktCreateTextureFromFile("main/textures/sniperScope.tga", DKT_FILTER_LINEAR);
 	tex_sniperScope = dktCreateEmptyTexture(256, 256, 4, DKT_FILTER_BILINEAR);
