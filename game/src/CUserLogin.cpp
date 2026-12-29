@@ -17,15 +17,13 @@
 */
 
 #include "AssetRegistry.h"
-#include "SkinTexture.h"
-#include "Skins.h"
+#include "ShellModel.h"
 #include "Lang.h"
 
 #ifndef CONSOLE
 
 #include "CUserLogin.h"
 #	include "CMenuManager.h"
-#	include "Skins.h"
 #	include "UiKit.h"
 #	include <algorithm>
 #	include "Helper.h"
@@ -33,13 +31,12 @@
 #	include "Console.h"
 #	include "CStatus.h"
 #	include "UiGrid.h"
+#	include "dko.h"
 
 CUserLogin::CUserLogin(CControl * in_parent, CControl * in_alignTo)
 {
 	m_sfxClic = dksCreateSoundFromFile(bv2::assetPath("sounds/Button"), false);
 	m_sfxOver = dksCreateSoundFromFile(bv2::assetPath("sounds/ControlOver"), false);
-
-	tex_baboShadow = dktCreateTextureFromFile(bv2::assetPath("textures/BaboShadow"), DKT_FILTER_TRILINEAR);
 
 	parent = in_parent;
 
@@ -49,24 +46,20 @@ CUserLogin::CUserLogin(CControl * in_parent, CControl * in_alignTo)
 	instance = new CControl(parent, CVector2i(0, 0), in_parent->size, "", this, "FRAME");
 	instance->noFill = true;
 
-	instance->addText(CVector2i(0, u(151)), CVector2i(u(958), u(28)), lang::tr("lang_appearance_chooseYourName"), 22 * ui::kit::R);
-	txt_playerName = new CControl(instance, CVector2i(0, u(181)), CVector2i(std::min(u(958), w), u(46)), gameVar.cl_playerName, this, "EDIT");
-	txt_playerName->fontSize = 25 * ui::kit::R;
+	// the name field looks as the Host page's game name
+	txt_playerName = new CControl(instance, CVector2i(0, u(181)), CVector2i(u(358), u(46)), gameVar.cl_playerName, this, "EDIT");
+	txt_playerName->fontSize = 24 * ui::kit::R;
 	txt_playerName->SetMaxCarac(24);
 
 	for (int i = 0; i < CARDS; ++i)
 	{
-		cards[i] = new CControl(instance, CVector2i(i % 4 * u(226 + 17), u(296) + i / 4 * u(128 + 12)), CVector2i(u(226), u(128)), "", this, "BUTTON");
+		const int left = i % COLUMNS * (w + u(17)) / COLUMNS, right = (i % COLUMNS + 1) * (w + u(17)) / COLUMNS - u(17);
+		cards[i] = new CControl(instance, CVector2i(left, u(296) + i / COLUMNS * u(128 + 12)), CVector2i(right - left, u(128)), "", this, "BUTTON");
 		cards[i]->noFill = true;
 	}
 	fld_page = new CControl(instance, CVector2i(0, u(729)), CVector2i(u(224), u(42)), "", this, "BUTTON");
 	fld_page->noFill = true;
 	page = 0;
-
-	// the 3D preview inside the Skin preview plate on the right (Paint)
-	const int px = u(990);
-	pic_babo = new CControl(instance, CVector2i(px + u(12), u(229)), CVector2i(w - px - u(24), u(382)), "", this, "FRAME");
-	pic_babo->noFill = true;
 
 	lbl_killWeapon[8] = 0;
 	lbl_killWeapon[9] = 0;
@@ -87,8 +80,7 @@ CUserLogin::CUserLogin(CControl * in_parent, CControl * in_alignTo)
 
 	rollingAngle = 0;
 
-	//--- For skin purpose
-	tex_skin = dktCreateEmptyTexture(64, 32, 3, DKT_FILTER_TRILINEAR);
+	turningShell = -1;
 	m_medals = 1430;
 	updateSkinInt = 0;
 
@@ -98,10 +90,8 @@ CUserLogin::CUserLogin(CControl * in_parent, CControl * in_alignTo)
 
 CUserLogin::~CUserLogin()
 {
-	dktDeleteTexture(&tex_baboShadow);
 	dksDeleteSound(m_sfxClic);
 	dksDeleteSound(m_sfxOver);
-	dktDeleteTexture(&tex_skin);
 }
 
 void CUserLogin::updateSkin()
@@ -132,9 +122,6 @@ void CUserLogin::updateSkin()
 	//--- The name may change from the console too
 	if (!txt_playerName->haveFocus())
 		txt_playerName->text = gameVar.cl_playerName;
-
-	//--- The preview has no team: a full-colour skin's mask shows layer 1, as in a deathmatch (ROBO-258)
-	bv2::paintSkinTexture(&tex_skin, gameVar.cl_skin, gameVar.cl_redDecal);
 }
 
 void CUserLogin::MouseEnter(CControl * control)
@@ -163,11 +150,18 @@ void CUserLogin::Click(CControl * control)
 		dksPlaySound(m_sfxClic, -1, 200);
 	}
 	for (int i = 0; i < CARDS; ++i)
-		if (control == cards[i] && page * CARDS + i < bv2::skins::FACE_COUNT)
-			gameVar.cl_skin = bv2::skins::FACES[page * CARDS + i];
+	{
+		const int index = page * CARDS + i;
+		if (control == cards[i] && index >= 0 && index < bv2::skins::SHELL_COUNT)
+		{
+			turningShell = index;
+			rollingAngle = 0;
+			gameVar.cl_skin = bv2::skins::SHELLS[index].skin;
+		}
+	}
 	if (control == fld_page)
 	{
-		const int pages = (bv2::skins::FACE_COUNT + CARDS - 1) / CARDS;
+		const int pages = (bv2::skins::SHELL_COUNT + CARDS - 1) / CARDS;
 		page = pages > 0 ? (page + 1) % pages : 0;
 	}
 	if (control == btn_login)
@@ -210,9 +204,40 @@ void CUserLogin::Validate(CControl * control)
 }
 namespace
 {
-	// The face on a skin texture (u0, v0, u1, v1), shown on the skin cards. Art pack 16 spreads the face over half the
-	// ball.
-	const float FACE_U0 = .30f, FACE_V0 = .12f, FACE_U1 = .70f, FACE_V1 = .88f;
+	// Shell in 3D in a square of grid units, turned angle degrees around its upright axis; no team, so its free finish
+	void preview(const bv2::skins::Shell& shell, float x, float y, float size, float angle)
+	{
+		glMatrixMode(GL_PROJECTION);
+		glPushMatrix();
+		glMatrixMode(GL_MODELVIEW);
+		glPushMatrix();
+		glPushAttrib(GL_ENABLE_BIT | GL_POLYGON_BIT | GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_CURRENT_BIT | GL_VIEWPORT_BIT);
+		const ui::PixelRect r = ui::toPixels(x, y, size, size, view::current());
+		glViewport((GLint)r.x, (GLint)r.y, (GLsizei)r.w, (GLsizei)r.h);
+		dkglSetProjection(48, 1, 1000, size, size);
+		dkglLookAt(-4, -12, 2, 0, 0, 0, 0, 0, 1);
+
+		glDepthMask(GL_TRUE);
+		glDepthFunc(GL_LEQUAL);
+		glEnable(GL_DEPTH_TEST);
+		glEnable(GL_CULL_FACE);
+		glEnable(GL_LIGHTING);
+		glEnable(GL_COLOR_MATERIAL);
+		glDisable(GL_BLEND);
+		glColor3f(1, 1, 1);
+		dkglSetPointLight(1, -1000, -500, 2000, 1, 1, 1);
+		glRotatef(angle, 0, 0, 1);
+		dkoPushRenderState();
+		dkoDisable(DKO_MULTIPASS); // as in a match (Game::render)
+		bv2::drawShell(shell, bv2::skins::FREE, 5);
+		dkoPopRenderState();
+
+		glPopAttrib();
+		glPopMatrix();
+		glMatrixMode(GL_PROJECTION);
+		glPopMatrix();
+		glMatrixMode(GL_MODELVIEW);
+	}
 }
 
 void CUserLogin::Paint(CControl* control)
@@ -223,98 +248,33 @@ void CUserLogin::Paint(CControl* control)
 	if (control == instance)
 	{
 		k::pageTitle(lang::tr("lang_menu_appearance"), lang::tr("lang_appearance_chooseTheNameAndSkin"), x, y);
-		const float sw = std::min(956 * R, w);
+		k::text(lang::tr("lang_appearance_chooseYourName"), x, y + 151 * R, 22 * R);
 		k::text(lang::tr("lang_appearance_skin"), x, y + 243 * R, 37 * R, k::HEADING);
-		k::line(x, y + 286 * R, x + sw);
-		const float px = x + 990 * R, pw = x + w - px;
-		k::text(lang::tr("lang_appearance_skinPreview"), px, y + 151 * R, 37 * R, k::HEADING);
-		k::line(px, y + 194 * R, px + pw);
-		k::plate(px, y + 215 * R, pw, 480 * R, k::PANEL);
-		k::text(lang::tr(bv2::skins::displayName(gameVar.cl_skin.s).c_str()), px, y + 708 * R, 37 * R, k::HEADING);
+		k::line(x, y + 286 * R, x + w);
 		return;
 	}
 	for (int i = 0; i < CARDS; ++i)
 		if (control == cards[i])
 		{
 			const int index = page * CARDS + i;
-			control->visible = index < bv2::skins::FACE_COUNT;
+			control->visible = index < bv2::skins::SHELL_COUNT;
 			if (!control->visible)
 				return;
-			const std::string name = bv2::skins::FACES[index];
-			const bool selected = name == gameVar.cl_skin.s;
+			const bv2::skins::Shell& shell = bv2::skins::SHELLS[index];
+			const bool selected = std::string(shell.skin) == gameVar.cl_skin.s;
 			k::optionRow(x, y, w, h, selected ? k::ACTIVE : hot ? k::HOVER
 																: k::NORMAL);
 			if (selected)
 				k::flat(x, y, 4 * R, h, k::AMBER);
-			const unsigned int tex = k::texture(bv2::skins::colourId(name).c_str());
-			k::imagePart(tex, x + (w - 84 * R) / 2, y + 7 * R, 84 * R, 86 * R, FACE_U0, FACE_V0, FACE_U1, FACE_V1);
-			k::text(lang::tr(bv2::skins::displayName(name).c_str()), x + w / 2, y + 98 * R, 22 * R, k::BODY_STRONG, selected ? k::AMBER : k::INK, k::CENTRE);
+			preview(shell, x + (w - 90 * R) / 2, y + 4 * R, 90 * R, index == turningShell ? rollingAngle : 0);
+			k::text(lang::tr(shell.nameKey), x + w / 2, y + 98 * R, 22 * R, k::BODY_STRONG, selected ? k::AMBER : k::INK, k::CENTRE);
 			return;
 		}
 	if (control == fld_page)
 	{
-		const int pages = std::max(1, (bv2::skins::FACE_COUNT + CARDS - 1) / CARDS);
+		const int pages = std::max(1, (bv2::skins::SHELL_COUNT + CARDS - 1) / CARDS);
 		k::field(lang::format(lang::tr("lang_appearance_page"), {{"page", std::to_string(page + 1)}, {"pages", std::to_string(pages)}}).c_str(), x, y, w, h, hot ? k::HOVER : k::NORMAL, k::FIELD_CYCLE);
 		return;
-	}
-	if (control == pic_babo)
-	{
-		//--- We render the babo in 3D
-		glMatrixMode(GL_PROJECTION);
-		glPushMatrix();
-			glMatrixMode(GL_MODELVIEW);
-			glPushMatrix();
-			//	glPushAttrib(GL_ALL_ATTRIB_BITS);
-				glPushAttrib(GL_ENABLE_BIT | GL_POLYGON_BIT | GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_CURRENT_BIT | GL_VIEWPORT_BIT);
-
-					glDepthMask(GL_TRUE);
-					const ui::PixelRect r = ui::toPixels((float)control->Rect[0], (float)control->Rect[1], (float)control->Rect[2], (float)control->Rect[3], view::current());
-					glViewport((GLint)r.x, (GLint)r.y, (GLsizei)r.w, (GLsizei)(r.h + 1));
-
-					dkglSetProjection(70, 1, 1000, (float)control->size[0], (float)control->size[1]);
-
-					// Truc par default à enabeler
-					glEnable(GL_DEPTH_TEST);
-					glEnable(GL_CULL_FACE);
-					glDisable(GL_TEXTURE_2D);
-					glColor3f(1,1,1);
-
-					//--- Camera
-					dkglLookAt(-4, -12, 7, 0, 0, 5, 0, 0, 1);
-
-					//--- Shadow
-					glColor4f(1,1,1,.75f);
-					renderTexturedQuad(-8, 8, 16, -16, tex_baboShadow);
-
-					glColor3f(1,1,1);
-
-					//--- La boule
-					glDisable(GL_BLEND);
-					glEnable(GL_CULL_FACE);
-					glEnable(GL_LIGHTING);
-					glDepthFunc(GL_LEQUAL);
-
-					dkglSetPointLight(1, -1000, -500, 2000, 1, 1, 1);
-					glPushMatrix();
-						glTranslatef(0, 0, 5);
-						// The skin's poles (z) stay vertical so its faces stand upright while it turns (ROBO-344)
-						glRotatef(rollingAngle, 0, 0, 1);
-
-
-						glEnable(GL_COLOR_MATERIAL);
-						glEnable(GL_TEXTURE_2D);
-						glBindTexture(GL_TEXTURE_2D, tex_skin);
-
-						glColor3f(1,1,1);
-						glPolygonMode(GL_FRONT, GL_FILL);
-						draw::sphere(5, 48, 24);
-						glPopMatrix();
-
-						glPopAttrib();
-						glPopMatrix();
-						glMatrixMode(GL_PROJECTION);
-						glPopMatrix();
-						glMatrixMode(GL_MODELVIEW);
 	}
 }
 

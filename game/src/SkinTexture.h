@@ -1,5 +1,4 @@
-// The OpenGL texture of one ball's skin (ROBO-258, ADR ROBO-258), for the game (Player) and the Appearance preview
-// (CUserLogin)
+// The OpenGL texture of one ball's skin (ROBO-258, ADR ROBO-258), for the game (Player)
 #ifndef BV2_SKIN_TEXTURE_H
 #define BV2_SKIN_TEXTURE_H
 

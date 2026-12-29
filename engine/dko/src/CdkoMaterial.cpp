@@ -19,7 +19,17 @@
 #include "CdkoMaterial.h"
 #include "dkoInner.h"
 
+#include <cstring>
 
+const char* CdkoMaterial::tintName = nullptr;
+float CdkoMaterial::tint[4] = {1, 1, 1, 1};
+
+void dkoTintMaterial(const char* name, const float* rgb)
+{
+	CdkoMaterial::tintName = rgb ? name : nullptr;
+	for (int i = 0; rgb && i < 3; ++i)
+		CdkoMaterial::tint[i] = rgb[i];
+}
 
 //
 // Constructeur / Destructeur
@@ -72,8 +82,9 @@ CdkoMaterial::~CdkoMaterial()
 void CdkoMaterial::setDiffusePass()
 {
 #ifndef CONSOLE
-	glMaterialfv(GL_FRONT,GL_AMBIENT,ambient); // L'ambient
-	glMaterialfv(GL_FRONT,GL_DIFFUSE,diffuse); // La couleur diffuse
+	const bool tinted = tintName && matName && std::strcmp(matName, tintName) == 0;
+	glMaterialfv(GL_FRONT, GL_AMBIENT, tinted ? tint : ambient); // L'ambient
+	glMaterialfv(GL_FRONT, GL_DIFFUSE, tinted ? tint : diffuse); // La couleur diffuse
 	glMaterialfv(GL_FRONT,GL_SPECULAR,specular); // La couleur et intensité spécular
 	glMaterialfv(GL_FRONT,GL_EMISSION,emissive); // Le seft illumination
 	glMateriali(GL_FRONT,GL_SHININESS, shininess); // L'intensité du spécular : reflet de lumière
@@ -95,7 +106,7 @@ void CdkoMaterial::setDiffusePass()
 	else
 	{
 		glDisable(GL_TEXTURE_2D);
-		glColor4fv(diffuse);
+		glColor4fv(tinted ? tint : diffuse);
 	}
 
 

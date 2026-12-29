@@ -1,5 +1,5 @@
-// Ball skins (ADR ROBO-258, ADR ROBO-285): full-colour skins from the art pack with a team mask. Names, picker order,
-// bot faces and the team recolour. No OpenGL here, so tests/test_skins.cpp runs it headless.
+// Ball skins (ADR ROBO-258, ADR ROBO-285): full-colour skins from the art pack with a team mask. The shells
+// (ADR ROBO-465), bot skins and the team recolour. No OpenGL here, so tests/test_skins.cpp runs it headless.
 #ifndef BV2_SKINS_H
 #define BV2_SKINS_H
 
@@ -15,23 +15,74 @@ namespace bv2
 		// The default skin (cl_skin): face 08, Ivory Serenity (owner 2026-11-24)
 		const char* const DEFAULT_SKIN = "skin10";
 
-		// The 17 approved faces (owner 2026-11-24), in picker order. Face 08 keeps the name of the default skin, so
+		// The 17 painted faces (owner 2026-11-24), for saved names and peers; no longer in the picker (ROBO-465). Face 08 keeps the name of the default skin, so
 		// old configs and older clients that show skin10 stay on it.
 		const char* const FACES[] = {"face01", "face02", "face03", "face05", "face06", "face07", "skin10", "face09",
 									 "face14", "face15", "face16", "face18", "face20", "face21", "face22", "face23", "face25"};
 		const int FACE_COUNT = (int)(sizeof(FACES) / sizeof(FACES[0]));
-		// Their names on the Appearance page (GUI round 7), in the same order
-		const char* const FACE_NAMES[] = {"lang_skin_fracturedPorcelain", "lang_skin_redlineBrow", "lang_skin_salvagedJaw", "lang_skin_amberObsidian",
-										  "lang_skin_tungstenGoggles", "lang_skin_veteranIron", "lang_skin_ivorySerenity", "lang_skin_neonTemple",
-										  "lang_skin_tripleAperture", "lang_skin_halfLit", "lang_skin_furnaceFrown", "lang_skin_pressureMask",
-										  "lang_skin_crosshairEye", "lang_skin_copperSmile", "lang_skin_twinShutters", "lang_skin_porcelainFault",
-										  "lang_skin_brassMonocle"};
-		inline std::string displayName(const std::string& name)
+
+		// The ball bodies v2 (ROBO-465): modelled shells from the art pack, in picker order. Peers send the skin name; the
+		// model ids come only from this table.
+		struct Shell
 		{
-			for (int i = 0; i < FACE_COUNT; ++i)
-				if (name == FACES[i])
-					return FACE_NAMES[i];
-			return name;
+			const char* skin; // on the wire and in cl_skin
+			const char* model; // models/shells/<model>-free, -blue, -red
+			const char* nameKey; // its name on the Appearance page
+			unsigned char grip[3]; // the gun grip's colour outside team games
+		};
+		const Shell SHELLS[] = {
+			{"ball07", "auger", "lang_skin_auger", {255, 119, 50}},
+			{"ball25", "basalt", "lang_skin_basalt", {0, 215, 147}},
+			{"ball01", "carbide", "lang_skin_carbide", {255, 25, 142}},
+			{"ball30", "caterpillar", "lang_skin_caterpillar", {156, 232, 0}},
+			{"ball26", "chevron", "lang_skin_chevron", {146, 45, 253}},
+			{"ball18", "cobalt", "lang_skin_cobalt", {65, 96, 255}},
+			{"ball17", "current", "lang_skin_current", {180, 42, 251}},
+			{"ball29", "drift", "lang_skin_drift", {255, 23, 107}},
+			{"ball27", "gravel", "lang_skin_gravel", {255, 98, 84}},
+			{"ball45", "hex-weave", "lang_skin_hexWeave", {187, 116, 252}},
+			{"ball22", "honeycomb", "lang_skin_honeycomb", {255, 149, 3}},
+			{"ball31", "interlace", "lang_skin_interlace", {216, 245, 255}},
+			{"ball40", "k-drop", "lang_skin_kDrop", {23, 132, 255}},
+			{"ball11", "le-mans", "lang_skin_leMans", {255, 36, 123}},
+			{"ball16", "magma", "lang_skin_magma", {255, 76, 10}},
+			{"ball44", "mixer", "lang_skin_mixer", {250, 36, 178}},
+			{"ball39", "orbit", "lang_skin_orbit", {166, 187, 253}},
+			{"ball35", "pixel-m", "lang_skin_pixelM", {255, 70, 35}},
+			{"ball36", "prism", "lang_skin_prism", {17, 188, 202}},
+			{"ball03", "rampart", "lang_skin_rampart", {255, 159, 8}},
+			{"ball33", "spark", "lang_skin_spark", {70, 126, 255}},
+			{"ball37", "sunburst", "lang_skin_sunburst", {235, 97, 54}},
+			{"ball13", "switchback", "lang_skin_switchback", {12, 243, 136}},
+			{"ball02", "tessera", "lang_skin_tessera", {0, 220, 189}},
+			{"ball05", "titan", "lang_skin_titan", {168, 77, 255}},
+			{"ball28", "traction", "lang_skin_traction", {4, 239, 238}},
+			{"ball21", "truss", "lang_skin_truss", {255, 225, 27}},
+			{"ball09", "turbine", "lang_skin_turbine", {0, 207, 250}},
+			{"ball06", "vortex", "lang_skin_vortex", {134, 247, 28}},
+		};
+		const int SHELL_COUNT = (int)(sizeof(SHELLS) / sizeof(SHELLS[0]));
+
+		// The shell a skin name stands for, or nullptr for a face or an unknown name
+		inline const Shell* findShell(const std::string& name)
+		{
+			for (const Shell& shell : SHELLS)
+				if (name == shell.skin)
+					return &shell;
+			return nullptr;
+		}
+
+		// A shell's model outside team games (FREE) or on a team
+		enum Finish
+		{
+			FREE,
+			BLUE,
+			RED
+		};
+		inline std::string shellId(const Shell& shell, Finish finish)
+		{
+			return std::string("models/shells/") + shell.model + (finish == BLUE ? "-blue" : finish == RED ? "-red"
+																										   : "-free");
 		}
 
 		// Full-colour skin files are art pack ids: "skins/<name>" (RGB, 512x256 equirectangular) and "skins/<name>_mask"
@@ -54,19 +105,25 @@ namespace bv2
 			return false;
 		}
 
-		// The skin drawn for name, and the cl_skin kept at start: a name that is no face (a BV2 skin of v0.0.6 and older,
-		// an unknown or invalid name) is the default face, so a peer can't make the game open a file outside main/skins/
+		// The skin painted on the plain ball for name: a name that is no face (a shell, a BV2 skin of v0.0.6 and older, an
+		// unknown or invalid name) is the default face, so a peer can't make the game open a file outside main/skins/
 		inline std::string drawnName(const std::string& name)
 		{
 			return isFace(name) ? name : DEFAULT_SKIN;
 		}
 
-		// Face of a new server bot: a random one (roll, e.g. rand()) among the faces no other bot wears (taken holds
-		// their FACES indexes), or among all once every face is worn
-		inline int pickFace(const std::vector<int>& taken, int roll)
+		// The cl_skin kept at start: shells and faces stay, any other name becomes the default skin
+		inline std::string keptName(const std::string& name)
+		{
+			return findShell(name) ? name : drawnName(name);
+		}
+
+		// Shell of a new server bot: a random one (roll, e.g. rand()) among those no other bot wears (taken holds their
+		// SHELLS indexes), or among all once every shell is worn
+		inline int pickShell(const std::vector<int>& taken, int roll)
 		{
 			std::vector<int> free;
-			for (int i = 0; i < FACE_COUNT; ++i)
+			for (int i = 0; i < SHELL_COUNT; ++i)
 			{
 				bool used = false;
 				for (int t : taken)
@@ -76,13 +133,7 @@ namespace bv2
 			}
 			if (roll < 0)
 				roll = -(roll + 1);
-			return free.empty() ? roll % FACE_COUNT : free[(size_t)roll % free.size()];
-		}
-
-		// Skin name of a FACES index (wraps, so any int is safe)
-		inline const char* faceSkin(int face)
-		{
-			return FACES[(face % FACE_COUNT + FACE_COUNT) % FACE_COUNT];
+			return free.empty() ? roll % SHELL_COUNT : free[(size_t)roll % free.size()];
 		}
 
 		// Team red the skins are painted in (design/tools/export_assets.py RED); its brightness is the recolour's 1.0

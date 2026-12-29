@@ -1,8 +1,6 @@
-# Appearance tab with a theme pack (--pack) over the fixture art pack (ROBO-280): the theme's skin10 is all red; the equator
-# band is green (layer 1) because the skin's mask falls through to the art pack.
+# Appearance tab with a theme pack (--pack) over the fixture art pack (ROBO-280): Auger's shell is the theme's red one, not
+# the art pack's green one.
 expect-scene menu
-set cl_skin skin10
-set cl_redDecal 0 1 0
 menutab profile
 wait 2
 screenshot theme-pack

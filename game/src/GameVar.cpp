@@ -18,6 +18,7 @@
 
 #include "SqlStatement.h"
 #include "AssetRegistry.h"
+#include "ShellModel.h"
 #include "Paths.h"
 #include "GameVar.h"
 #include "GameMode.h"
@@ -1052,6 +1053,7 @@ void GameVar::deleteModels()
 	dkoDeleteModel(&dko_lifePack);
 	dkoDeleteModel(&dko_cocktailMolotov);
 	dkoDeleteModel(&dko_gib);
+	bv2::releaseShellModels();
 
 #endif
 

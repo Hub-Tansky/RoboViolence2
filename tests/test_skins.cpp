@@ -1,4 +1,4 @@
-// ROBO-258: skin names, bot faces and the team recolour (game/src/Skins.h)
+// ROBO-258, ROBO-465: skin names, bot shells and the team recolour (game/src/Skins.h)
 #include "Skins.h"
 
 #include <cstdio>
@@ -30,21 +30,36 @@ int main()
 		check(std::string(FACES[i]).size() <= SKIN_NAME_MAX, "every face name fits a packet");
 	}
 
-	// Bot faces: random among the free ones, never one another bot wears while one is free
-	std::vector<int> taken;
-	for (int n = 0; n < FACE_COUNT; ++n)
+	// ROBO-465: 29 shells, each with its own packet-sized name that the start of the game keeps
+	check(SHELL_COUNT == 29, "29 shells");
+	for (int i = 0; i < SHELL_COUNT; ++i)
 	{
-		const int face = pickFace(taken, n * 7919 + 13);
+		const std::string name = SHELLS[i].skin;
+		check(name.size() <= SKIN_NAME_MAX && !isFace(name), ("a shell name fits a packet and is no face: " + name).c_str());
+		check(findShell(name) == &SHELLS[i], ("a shell name is there once: " + name).c_str());
+		check(keptName(name) == name, "a saved shell stays");
+	}
+	check(shellId(SHELLS[0], FREE) == "models/shells/auger-free" && shellId(SHELLS[0], BLUE) == "models/shells/auger-blue" &&
+			  shellId(SHELLS[0], RED) == "models/shells/auger-red",
+		  "a model for each team");
+	check(keptName("face05") == "face05" && keptName("skin10") == "skin10" && keptName("skin05") == DEFAULT_SKIN, "saved faces stay");
+	for (const char* name : {"", "ball99", "Ball07", "ball07x", "../x", "skin10"})
+		check(findShell(name) == nullptr, "no shell for another name");
+
+	// Bot shells: random among the free ones, never one another bot wears while one is free
+	std::vector<int> taken;
+	for (int n = 0; n < SHELL_COUNT; ++n)
+	{
+		const int shell = pickShell(taken, n * 7919 + 13);
 		bool repeat = false;
 		for (int t : taken)
-			repeat = repeat || t == face;
-		check(face >= 0 && face < FACE_COUNT && !repeat, "a free face while one is left");
-		taken.push_back(face);
+			repeat = repeat || t == shell;
+		check(shell >= 0 && shell < SHELL_COUNT && !repeat, "a free shell while one is left");
+		taken.push_back(shell);
 	}
-	const int full = pickFace(taken, 5);
-	check(full >= 0 && full < FACE_COUNT, "any face once all are worn");
-	check(pickFace({}, -1) >= 0 && pickFace({}, -2147483647 - 1) >= 0, "negative rolls are safe");
-	check(std::string(faceSkin(-1)) == FACES[FACE_COUNT - 1] && std::string(faceSkin(FACE_COUNT)) == FACES[0], "faceSkin wraps");
+	const int full = pickShell(taken, 5);
+	check(full >= 0 && full < SHELL_COUNT, "any shell once all are worn");
+	check(pickShell({}, -1) >= 0 && pickShell({}, -2147483647 - 1) >= 0, "negative rolls are safe");
 
 	// ROBO-279, ROBO-285: a name that is no face (a BV2 skin, unknown, empty, too long, a path) is the default face
 	for (const char* name : {"skin05", "skin23", "abc", "", "skin100", "../x", "a/b", "Face05"})

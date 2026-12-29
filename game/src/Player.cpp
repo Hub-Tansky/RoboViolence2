@@ -20,6 +20,7 @@
 #include "AssetRegistry.h"
 #include "SkinTexture.h"
 #include "Skins.h"
+#include "ShellModel.h"
 #include "Player.h"
 #include "GameVar.h"
 #include "Console.h"
@@ -529,7 +530,15 @@ void Player::render()
 				glBindTexture(GL_TEXTURE_2D, tex_skin);
 				glColor3f(1,1,1);
 				glPolygonMode(GL_FRONT, GL_FILL);
-				draw::sphere(.25f, 48, 24);
+				// The team shell whatever cl_teamIndicatorType says; its glow is drawn above (ROBO-465)
+				const bv2::skins::Shell* shell = bv2::skins::findShell(skin.s ? skin.s : "");
+				const bool onTeam = game->mode().teams() && (teamID == PLAYER_TEAM_RED || teamID == PLAYER_TEAM_BLUE);
+				const bv2::skins::Finish finish = !onTeam ? bv2::skins::FREE : teamID == PLAYER_TEAM_RED ? bv2::skins::RED
+																										 : bv2::skins::BLUE;
+				if (shell && !bv2::drawShell(*shell, finish, .25f))
+					shell = nullptr;
+				if (!shell)
+					draw::sphere(.25f, 48, 24);
 
 				//--- On pogne la position sur l'�ran
 				CVector3f screenPos = dkglProject(CVector3f(0,0,0));
@@ -544,7 +553,14 @@ void Player::render()
 				glTranslatef(currentCF.position[0], currentCF.position[1], 0);
 				glRotatef(currentCF.angle, 0, 0, 1);
 				glScalef(0.005f, 0.005f, 0.005f);
-				if (weapon) weapon->render();
+				if (weapon)
+				{
+					float grip[3];
+					for (int i = 0; shell && i < 3; ++i)
+						grip[i] = finish == bv2::skins::RED ? bv2::skins::TEAM_RED[i] : finish == bv2::skins::BLUE ? bv2::skins::TEAM_BLUE[i]
+																												   : (float)shell->grip[i] / 255.0f;
+					weapon->render(shell ? grip : nullptr);
+				}
 				if (meleeWeapon)
 				{
 					if(meleeWeapon->weaponID == WEAPON_NUCLEAR)
@@ -578,7 +594,7 @@ void Player::render()
 					glTranslatef(minibot->currentCF.position[0], minibot->currentCF.position[1], 0);
 					glRotatef(minibot->currentCF.angle, 0, 0, 1);
 					glScalef(0.003f, 0.003f, 0.003f);
-					if(minibot->nukeBot)
+					if (minibot->nukeBot && meleeWeapon)
 						meleeWeapon->render();//the nuke will flash on the nukebot
 					else
 						gameVar.weapons[WEAPON_SMG]->render();

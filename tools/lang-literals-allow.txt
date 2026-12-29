@@ -765,6 +765,7 @@ game/src/ServerValidator.cpp	shot with another weapon
 game/src/ServerValidator.cpp	skin flood
 game/src/ServerValidator.cpp	team flood
 game/src/ServerValidator.cpp	vote flood
+game/src/ShellModel.cpp	Grip
 game/src/SqlStatement.h	SQL: %s (%s)\n
 game/src/main.cpp	*   Version 2.11d                     *\n
 game/src/main.cpp	*  Robo Violence 2 Dedicated Server   *\n

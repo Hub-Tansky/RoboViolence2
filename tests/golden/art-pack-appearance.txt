@@ -1,9 +1,7 @@
-# Appearance tab on the fixture art pack (ROBO-258): skin10 is the fixture's full-colour skin. Layer 1 is green, so the
-# masked equator band shows green while the unmasked red stripe above it stays red. The skin is rows only, so the
-# spinning ball gives the same frame every time.
+# Appearance tab on the fixture art pack (ROBO-465): the first card, Auger, shows the fixture's green shell. Previews stand
+# still until clicked, so the frame is repeatable.
 expect-scene menu
-set cl_skin skin10
-set cl_redDecal 0 1 0
+set cl_skin ball07
 menutab profile
 wait 2
 screenshot art-pack-appearance
