@@ -10,8 +10,8 @@
 
 ## Decision
 
-- All peers together hold at most 1024 received packets. The next packet in order still gets in.
-- `bb_peerUpdate` returns no error for a send that fails: the peer's packets are sent again later.
+- All peers together hold at most 1024 received packets. The next packet in order still gets in, and LAN packets have only their own limit of 128.
+- `bb_peerUpdate` returns no error for a send that fails: safe packets are sent again later, unsafe ones are lost.
 - The server browser takes LAN games only from the LAN port, at most 64 per list request.
 
 ## Consequences

@@ -373,7 +373,7 @@ void cPeer::AddReceivedPacket(cUDPpacket *newPacket)
 	int held = 0;
 	for (cUDPpacket* P = ReceivedPackets; P; P = P->Next)
 		++held;
-	if ((held >= MAX_RECEIVED || ReceivedAll >= MAX_RECEIVED_ALL) && newPacket->ID != PendingID)
+	if ((held >= MAX_RECEIVED || (ID && ReceivedAll >= MAX_RECEIVED_ALL)) && newPacket->ID != PendingID)
 	{
 		delete newPacket;
 		return;

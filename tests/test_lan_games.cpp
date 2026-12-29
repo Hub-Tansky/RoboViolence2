@@ -13,6 +13,7 @@
 #	include <arpa/inet.h>
 #	include <netinet/in.h>
 #	include <sys/socket.h>
+#	include <unistd.h>
 #endif
 #include <chrono>
 #include <cstdio>
@@ -43,6 +44,23 @@ namespace
 			return;
 		std::printf("FAIL: %s\n", what);
 		++failures;
+	}
+
+	// babonet shares the port with a game that runs on this computer, which could then get the packets
+	bool lanPortFree()
+	{
+		const int fd = (int)socket(AF_INET, SOCK_DGRAM, 0);
+		sockaddr_in at = {};
+		at.sin_family = AF_INET;
+		at.sin_addr.s_addr = htonl(INADDR_ANY);
+		at.sin_port = htons(LAN_PORT);
+		const bool isFree = bind(fd, (sockaddr*)&at, sizeof(at)) == 0;
+#ifdef _WIN32
+		closesocket(fd);
+#else
+		close(fd);
+#endif
+		return isFree;
 	}
 
 	// One babonet datagram: interface (1 byte), ID (4), type (2), size (2), data
@@ -89,16 +107,17 @@ int main(int, char** argv)
 	console = new Console();
 	console->init();
 	master = new CMaster();
+	if (!lanPortFree())
+	{
+		std::printf("SKIP: another program has UDP port %d\n", LAN_PORT);
+		return 77;
+	}
 	bb_peerBindPort(GAME_PORT);
 	const int fd = (int)socket(AF_INET, SOCK_DGRAM, 0);
 	const char* key = "3333113333";
 
 	sendGame(fd, LAN_PORT, 0, key);
-	if (!found(1))
-	{
-		std::printf("SKIP: no LAN packets arrive, another program has UDP port %d\n", LAN_PORT);
-		return 77;
-	}
+	check(found(1), "a game from the LAN port is listed");
 
 	sendGame(fd, LAN_PORT, 0, "wrong");
 	sendGame(fd, GAME_PORT, 1, key); // from a peer, in order: it is delivered
