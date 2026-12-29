@@ -38,6 +38,10 @@
 class cPeer2Peer
 {
 private:
+	// A datagram adds no peer past these, so one address can't use up the list; our own bb_peerSend still does
+	static const int MAX_REMOTE_PEERS = 4096;
+	static const int MAX_PEERS_PER_ADDRESS = 32;
+	bool PeerListFull(in_addr from) const;
 
 	int				PrepareSockets();			//prepare les sockets par defaut
 	cPeer*			broadcastPeer();			//the peer that holds the LAN broadcast packets, created on first use

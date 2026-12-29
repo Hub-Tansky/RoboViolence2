@@ -18,6 +18,7 @@
 #include <set>
 #include <string>
 #include <thread>
+#include <vector>
 
 static const unsigned short PORT = 10211;
 static const char SYSTEM = 0, USER = 1; // INTERFACE_* in engine/babonet/src/cUDPpacket.h
@@ -51,12 +52,23 @@ static std::string packet(char interfaceID, UINT4 id, unsigned short type, const
 struct Remote
 {
 	int fd = (int)socket(AF_INET, SOCK_DGRAM, 0);
+	bool bound = true;
 	std::set<UINT4> acked;
 	int userPackets = 0;
 	size_t largest = 0;
 
-	Remote()
+	// host > 0: from 127.0.0.<1 + host>, which macOS doesn't have
+	explicit Remote(int host = 0, unsigned short port = 0)
 	{
+		if (host)
+		{
+			sockaddr_in from;
+			std::memset(&from, 0, sizeof(from));
+			from.sin_family = AF_INET;
+			from.sin_addr.s_addr = htonl(INADDR_LOOPBACK + host);
+			from.sin_port = htons(port);
+			bound = bind(fd, (sockaddr*)&from, sizeof(from)) == 0;
+		}
 #ifdef _WIN32
 		u_long on = 1;
 		ioctlsocket(fd, FIONBIO, &on);
@@ -65,13 +77,13 @@ struct Remote
 #endif
 	}
 
-	void send(const std::string& datagram)
+	void send(const std::string& datagram, unsigned short port = PORT)
 	{
 		sockaddr_in to;
 		std::memset(&to, 0, sizeof(to));
 		to.sin_family = AF_INET;
 		to.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-		to.sin_port = htons(PORT);
+		to.sin_port = htons(port);
 		sendto(fd, datagram.data(), (int)datagram.size(), 0, (sockaddr*)&to, sizeof(to));
 	}
 
@@ -112,13 +124,25 @@ struct Received
 	int newPeer = 0;
 };
 
+static std::vector<int> livePeers; // the game deletes a peer after 5 s, the test between its parts
+
+static void deletePeers()
+{
+	for (int id : livePeers)
+		bb_peerDelete(id, true);
+	livePeers.clear();
+}
+
 static void frame(Remote& remote, Received& got)
 {
 	std::this_thread::sleep_for(std::chrono::milliseconds(5));
 	bool isNew = false;
 	int id = bb_peerUpdate(0.2f, isNew);
 	if (id > 0 && isNew)
+	{
 		got.newPeer = id;
+		livePeers.push_back(id);
+	}
 	INT4 from;
 	while (char* data = bb_peerReceive(&from, &got.lastType, &got.lastSize))
 	{
@@ -159,6 +183,7 @@ static void dropped(const char* what, const std::string& datagram)
 	next.send(packet(USER, 1, 50, "hello"));
 	got = runUntilPackets(next, 1);
 	check(got.packets == 1 && got.lastData == "hello", what);
+	deletePeers();
 }
 
 int main()
@@ -234,7 +259,114 @@ int main()
 		check(remote.largest <= 800, "no datagram is larger than the send buffer");
 	}
 
+	{
+		Remote remote; // packets that wait for a missing one are held up to a limit, and still arrive in the end
+		remote.send(packet(USER, 1, 7, ""));
+		runUntilPackets(remote, 1);
+		for (UINT4 from = 3; from < 303; from += 100)
+		{
+			std::string datagram;
+			for (UINT4 id = from; id < from + 100; ++id)
+				datagram += packet(USER, id, 7, "");
+			remote.send(datagram);
+		}
+		Received got;
+		for (int i = 0; i < 5; ++i)
+			frame(remote, got); // nothing may arrive before packet 2
+		check(got.packets == 0, "packets wait for the missing one");
+		remote.send(packet(USER, 2, 7, ""));
+		got = runUntilPackets(remote, 129);
+		for (int i = 0; i < 5; ++i)
+			frame(remote, got);
+		check(got.packets == 129, "128 packets were held, the rest dropped");
+		check(remote.acked.count(131) == 0, "a dropped packet isn't confirmed");
+		std::string repeat;
+		for (UINT4 id = 131; id < 231; ++id)
+			repeat += packet(USER, id, 7, "");
+		remote.send(repeat);
+		got = runUntilPackets(remote, 100);
+		check(got.packets == 100, "a dropped packet arrives when its sender repeats it");
+	}
 	bb_peerShutdown();
+	livePeers.clear();
+	bb_peerBindPort(PORT);
+	{
+		Remote remote; // addresses another peer names are not taken
+		std::string address("192.0.2.1");
+		address.resize(18, '1');
+		for (int i = 0; i < 20; ++i)
+			remote.send(packet(SYSTEM, 1, PEER, address));
+		Received got;
+		for (int i = 0; i < 30; ++i)
+			frame(remote, got);
+		check(livePeers.size() == 1, "a peer can't add others");
+		deletePeers();
+	}
+	{
+		std::vector<Remote> remotes(160);
+		Received got;
+		for (size_t i = 0; i < remotes.size(); ++i)
+		{
+			remotes[i].send(packet(USER, 1, 7, ""));
+			if (i % 20 == 19) // one update reads up to 29 datagrams
+				frame(remotes[0], got);
+		}
+		for (int i = 0; i < 180; ++i) // reports one new peer per update
+			frame(remotes[0], got);
+		check(livePeers.size() == 32, "at most 32 peers from one address");
+		deletePeers();
+		Remote next;
+		next.send(packet(USER, 1, 50, "hello"));
+		got = runUntilPackets(next, 1);
+		check(got.packets == 1 && got.lastData == "hello", "deleted peers make room for a new one");
+		deletePeers();
+	}
+	{
+		Remote remote; // LAN port: a numbered packet, which would wait for the ones before it, takes no place
+		const unsigned short LAN_PORT = 11111; // BB_BROADCAST_PORT
+		remote.send(packet(USER, 0, 7, "lan"), LAN_PORT);
+		if (runUntilPackets(remote, 1).packets == 1) // else another program has the port
+		{
+			Received got;
+			for (UINT4 id = 2; id < 202; ++id)
+			{
+				remote.send(packet(USER, id, 7, ""), LAN_PORT);
+				if (id % 20 == 0)
+					frame(remote, got);
+			}
+			remote.send(packet(USER, 0, 7, "last"), LAN_PORT);
+			got = runUntilPackets(remote, 1);
+			check(got.packets == 1 && got.lastData == "last", "numbered LAN packets are ignored");
+		}
+	}
+#ifdef __linux__ // macOS has one loopback address, and Windows reports each closed port to the socket
+	{
+		Remote next(200, 19999);
+		Received got;
+		for (int i = 0; i < 4200; ++i)
+		{
+			Remote remote(1 + i / 30, 20000 + i);
+			remote.send(packet(USER, 1, 7, ""));
+			close(remote.fd); // more than a process may keep open
+			if (i % 20 == 19)
+				frame(next, got);
+			if (i == 3999)
+			{
+				Remote early(201, 19998);
+				early.send(packet(USER, 1, 50, "hello"));
+				for (int j = 0; j < 10; ++j)
+					frame(early, got);
+				check(!early.acked.empty(), "room for a new peer after 4000");
+			}
+		}
+		next.send(packet(USER, 1, 50, "hello"));
+		for (int i = 0; i < 10; ++i)
+			frame(next, got);
+		check(next.acked.empty(), "at most 4096 peers");
+	}
+#endif
+	bb_peerShutdown();
+
 	if (failures)
 		return 1;
 	std::printf("ok: UDP packets are checked against their datagram and type\n");
