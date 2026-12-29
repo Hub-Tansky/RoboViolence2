@@ -239,6 +239,8 @@ void CBrowser::Click(CControl * control)
 		const auto& rows = lst_browseList->children;
 		const auto row = std::find(rows.begin(), rows.end(), lst_browseList->selectedChild);
 		const SBrowsableGame* picked = row != rows.end() ? (SBrowsableGame*)(*row)->customData : 0;
+		if (!pnl_direct->visible && picked) // the marked server, whatever the hidden field still holds
+			txt_ip->text = CString("%s %i", picked->bv2Row->ip, picked->bv2Row->port);
 		if (!pnl_direct->visible && (!picked || picked->bv2Row->password[0]))
 		{
 			// no server picked, or a locked one: show the address and password instead of joining with hidden ones
