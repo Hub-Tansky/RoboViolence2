@@ -41,9 +41,11 @@ struct Vertex
 struct Varying
 {
 	[[vk::location(0)]] float4 color : TEXCOORD0;
-	// centroid: with MSAA the pixel's middle can be off the surface, on the next picture of an atlas
-	[[vk::location(1)]] centroid float4 uv : TEXCOORD1; // unit 0, unit 1
+	[[vk::location(1)]] float4 uv : TEXCOORD1; // unit 0, unit 1; 0 in the world
 	[[vk::location(2)]] float distance : TEXCOORD2;
+	// The same for the world, 0 in the interface. With MSAA a pixel's middle can be off the surface, on the next picture of
+	// an atlas. Centroid stays on it, but blurs along the diagonal of a rectangle, which shows in text.
+	[[vk::location(3)]] centroid float4 worldUv : TEXCOORD3;
 	float4 position : SV_Position;
 };
 
@@ -74,7 +76,10 @@ Varying vertexMain(Vertex v)
 	o.position = mul(projection, eye);
 	o.position.z = (o.position.z + o.position.w) * 0.5; // OpenGL's depth runs from -1 to 1
 	o.color = saturate(lit ? light(v.position, v.normal, v.color) : v.color);
-	o.uv = float4(v.uv, dot(maskS, eye), dot(maskT, eye));
+	const float4 uv = float4(v.uv, dot(maskS, eye), dot(maskT, eye));
+	const bool world = projection[3][2] != 0; // perspective
+	o.uv = world ? 0 : uv;
+	o.worldUv = world ? uv : 0;
 	o.distance = abs(eye.z);
 	return o;
 }
@@ -95,7 +100,8 @@ cbuffer Fragment : register(b0, space3)
 
 float4 fragmentMain(Varying v) : SV_Target0
 {
-	float4 color = v.color * image.SampleBias(imageSampler, v.uv.xy, lodBias) * mask.Sample(maskSampler, v.uv.zw);
+	const float4 uv = v.uv + v.worldUv;
+	float4 color = v.color * image.SampleBias(imageSampler, uv.xy, lodBias) * mask.Sample(maskSampler, uv.zw);
 	if (color.a <= alphaAbove)
 		discard;
 	if (fogColor.a > 0)

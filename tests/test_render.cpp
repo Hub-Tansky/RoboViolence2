@@ -116,13 +116,21 @@ namespace
 		return texture;
 	}
 
-	// The black half of an atlas, on a rectangle that ends inside a pixel: no white from the other half
+	// The black half of an atlas in the world, on a rectangle that ends inside a pixel: no white from the other half
 	Counted drawAtlasHalf()
 	{
 		const GLuint atlas = makeStriped([](int x)
 										 { return x >= 32; }, GL_NEAREST, GL_NEAREST);
-		const Counted out = draw(GL_TRIANGLES, {8, 8, 0, 8, 56, 0, 20.3f, 8, 0, 20.3f, 8, 0, 8, 56, 0, 20.3f, 56, 0},
+		// Perspective that maps x and y at z -1 as smoothEdgesSharpLines' flat projection does
+		const float perspective[16] = {1 / 32.f, 0, 0, 0, 0, -1 / 32.f, 0, 0, 1, -1, 0, -1, 0, 0, 0, 0};
+		glMatrixMode(GL_PROJECTION);
+		glPushMatrix();
+		glLoadIdentity();
+		glMultMatrixf(perspective);
+		const Counted out = draw(GL_TRIANGLES, {8, 8, -1, 8, 56, -1, 20.3f, 8, -1, 20.3f, 8, -1, 8, 56, -1, 20.3f, 56, -1},
 								 {0, 0, 0, 1, .5f, 0, .5f, 0, 0, 1, .5f, 1});
+		glPopMatrix();
+		glMatrixMode(GL_MODELVIEW);
 		glDeleteTextures(1, &atlas);
 		glDisable(GL_TEXTURE_2D);
 		return out;
@@ -135,6 +143,17 @@ namespace
 										   { return (x & 2) != 0; }, GL_LINEAR_MIPMAP_LINEAR, GL_LINEAR);
 		const Counted out = draw(GL_TRIANGLES, {0, 0, 0, 0, 64, 0, 64, 0, 0, 64, 0, 0, 0, 64, 0, 64, 64, 0},
 								 {0, 0, 0, 8, 1, 0, 1, 0, 0, 8, 1, 8});
+		glDeleteTextures(1, &stripes);
+		glDisable(GL_TEXTURE_2D);
+		return out;
+	}
+
+	// Stripes drawn at their own size, as text is: no grey, not even where the rectangle's two triangles meet
+	Counted drawTextLikeStripes()
+	{
+		const GLuint stripes = makeStriped([](int x)
+										   { return (x & 1) != 0; }, GL_LINEAR, GL_LINEAR);
+		const Counted out = draw(GL_QUADS, {0, 0, 0, 0, 64, 0, 64, 64, 0, 64, 0, 0}, {0, 0, 0, 1, 1, 1, 1, 0});
 		glDeleteTextures(1, &stripes);
 		glDisable(GL_TEXTURE_2D);
 		return out;
@@ -162,14 +181,15 @@ namespace
 			glEnableClientState(GL_VERTEX_ARRAY);
 			const Counted slanted = draw(GL_TRIANGLES, {0, 0, 0, 0, 64, 0, 40, 64, 0});
 			const Counted line = draw(GL_QUADS, {8.3f, 20.3f, 0, 8.3f, 21.3f, 0, 40.3f, 21.3f, 0, 40.3f, 20.3f, 0});
-			const Counted atlas = drawAtlasHalf(), stripes = drawSqueezedStripes();
+			const Counted atlas = drawAtlasHalf(), stripes = drawSqueezedStripes(), text = drawTextLikeStripes();
 			robo::render::stop();
 			SDL_DestroyWindow(window);
 			SDL_Quit();
 			printf("MSAA %d: %d grey pixels on the slanted edge; line of %d white and %d grey\n", msaa, slanted.grey, line.white, line.grey);
-			printf("  atlas: %d from the next picture; stripes: %d white\n", atlas.white + atlas.grey, stripes.white);
+			printf("  atlas: %d from the next picture; stripes: %d white; text: %d white and %d grey\n", atlas.white + atlas.grey,
+				   stripes.white, text.white, text.grey);
 			if ((slanted.grey > 0) != (msaa > 0) || line.white != 32 || line.grey != 0 ||
-				atlas.white + atlas.grey != 0 || stripes.white < 1500)
+				atlas.white + atlas.grey != 0 || stripes.white != 2048 || text.white != 2048 || text.grey != 0)
 				return false;
 		}
 		return true;
