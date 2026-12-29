@@ -169,12 +169,10 @@ void CBrowser::Paint(CControl* control)
 		k::text(lang::tr("lang_browser_directConnect"), x, y + 529 * R, 37 * R, k::HEADING);
 		if (nbGames == 0)
 		{
-			// the list is empty: still looking for a while after a refresh, then nothing found
-			const bool loading = sinceRefresh < 3;
-			const float bw = (w - 22 * R) / 2, by = y + 282 * R; // in the list's first row
-			k::plate(x, by, bw, 62 * R, k::PANEL, &k::STEEL, .86f);
-			k::text(loading ? lang::tr("lang_browser_loading") : lang::tr("lang_browser_empty"), x + 15 * R, by + 17 * R, 21 * R, k::BODY_STRONG, k::DIM);
-			k::text(loading ? lang::tr("lang_browser_lookingForServers") : lang::tr("lang_browser_noServersFound"), x + 121 * R, by + 14 * R, 24 * R);
+			// the list is empty: still looking for a while after a refresh, then nothing found; drawn as a loaded server's row and name
+			const float rowY = y + (float)k::u(268), h = (float)k::u(59), size = 27 * R;
+			k::optionRow(x, rowY, w, h, k::NORMAL);
+			k::text(sinceRefresh < 3 ? lang::tr("lang_browser_lookingForServers") : lang::tr("lang_browser_noServersFound"), x + (float)k::u(23) + 3, rowY + (h - 1.1f * size) / 2, size, k::BODY_STRONG);
 		}
 	}
 	else if (control->parent == lst_browseList && control->customData)
