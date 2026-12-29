@@ -37,7 +37,7 @@ class Client;
 #ifndef CONSOLE
 #define MAX_FLOOR_MARK 500
 #endif
-#define GAME_TYPE_COUNT 4
+#define GAME_TYPE_COUNT 4 // the per-mode sections of a map file, not the modes: gameModeCount()
 #define GAME_TYPE_DM 0
 #define GAME_TYPE_TDM 1
 #define GAME_TYPE_CTF 2
@@ -309,6 +309,9 @@ struct Projectile
 
 	// Constructeur
 	Projectile(CVector3f & position, CVector3f & vel, char pFromID, int pProjectileType, bool pRemoteEntity, long pUniqueProjectileID);
+
+	// The vel that makes the constructor give a new projectile this one's current speed
+	CVector3f launchVel() const;
 
 	// Son update
 	void update(float delay, Map * map);

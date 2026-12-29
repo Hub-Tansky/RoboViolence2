@@ -122,7 +122,6 @@ void CBrowser::updatePerso(float delay)
 		while ((bv2Row = (SBrowsableGame*)lobby->getNext()))
 		{
 			SBrowsableGame* holdRow = new SBrowsableGame(*bv2Row); // the next getNext() frees bv2Row
-			const char* modes[4] = {lang::tr("lang_welcome_freeForAll"), lang::tr("lang_welcome_teamDeathmatch"), lang::tr("lang_welcome_captureTheFlag"), lang::tr("lang_browser_champion")};
 			const int mode = (unsigned char)bv2Row->bv2Row->gameType;
 			using ui::kit::u;
 			const int w = instance->size[0], h = u(59);
@@ -131,7 +130,7 @@ void CBrowser::updatePerso(float delay)
 
 			CControl* name = gameRow->addText(CVector2i(u(23), 0), CVector2i(u(600), h), bv2Row->bv2Row->serverName, 27 * ui::kit::R, ui::kit::BODY_STRONG);
 			const float em = 25 * ui::kit::R;
-			gameRow->addText(CVector2i(u(625), 0), CVector2i(w - u(298 + 625), h), mode < 4 ? modes[mode] : "", em);
+			gameRow->addText(CVector2i(u(625), 0), CVector2i(w - u(298 + 625), h), mode < gameModeCount() ? lang::tr(gameMode(mode).title) : "", em);
 			gameRow->addText(CVector2i(w - u(298), 0), CVector2i(u(150), h), CString("%i / %i", bv2Row->bv2Row->nbPlayer, bv2Row->bv2Row->maxPlayer), em);
 			gameRow->addText(CVector2i(w - u(23) - u(150) + 3, 0), CVector2i(u(150), h), bv2Row->ping >= 1000 ? CString("???") : CString("%s", lang::format(lang::tr("lang_browser_pingMs"), {{"ping", std::to_string(bv2Row->ping)}}).c_str()), em)->textAlign = CONTROL_TEXTALIGN_MIDDLERIGHT;
 

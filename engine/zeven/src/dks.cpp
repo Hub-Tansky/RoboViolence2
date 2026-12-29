@@ -23,19 +23,16 @@
 #include <string>
 #include <vector>
 
-// OGG needs stb_vorbis (vcpkg port "stb"); miniaudio decodes it when the implementation is compiled in.
-#ifdef BV2_HAVE_STB_VORBIS
-	#define STB_VORBIS_HEADER_ONLY
-	#include "stb_vorbis.c"
-#endif
+// Every sound is OGG, decoded by stb_vorbis (vcpkg port "stb"); miniaudio uses it when the implementation is compiled in.
+#define STB_VORBIS_HEADER_ONLY
+#include "stb_vorbis.c"
 
+#define MA_NO_WAV
 #define MINIAUDIO_IMPLEMENTATION
 #include <miniaudio.h>
 
-#ifdef BV2_HAVE_STB_VORBIS
-	#undef STB_VORBIS_HEADER_ONLY
-	#include "stb_vorbis.c"
-#endif
+#undef STB_VORBIS_HEADER_ONLY
+#include "stb_vorbis.c"
 
 struct DksSound
 {

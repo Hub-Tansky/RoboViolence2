@@ -39,7 +39,7 @@ What we do, in one or two sentences.
 | [0003](0003-keep-opengl-2.1-then-sdl-gpu.md) | Keep OpenGL 2.1 for Phase A; isolate the renderer, then move it to SDL_GPU | Accepted (target re-checked per 0062) |
 | [0004](0004-project-name-roboviolence2.md) | Name the project RoboViolence 2, an unofficial fork of BaboViolent 2 | Superseded by 0008 |
 | [0005](0005-runtime-main-data-root.md) | Keep the `main/` data root; the runtime dir assembles it | Accepted (amended by 0016) |
-| [0006](0006-sdl3-miniaudio-glad-platform-layer.md) | SDL3, miniaudio and glad behind the unchanged dk* APIs | Accepted (amended by ROBO-435) |
+| [0006](0006-sdl3-miniaudio-glad-platform-layer.md) | SDL3, miniaudio and glad behind the unchanged dk* APIs | Accepted (amended by ROBO-392, ROBO-435) |
 | [0007](0007-data-root-pref-dir-config-layers.md) | Data root, per-user pref dir and layered config | Accepted (amended by 0016, 0028, ROBO-281; layer 1 renamed by ROBO-060) |
 | [0008](0008-display-name-robo-violence-2.md) | Spell the display name "Robo Violence 2" | Accepted (identifier timing amended by 0009; Linux app ID by ROBO-378; in-game name by 0017; fork wording dropped by ROBO-346) |
 | [0009](0009-rename-internal-identifiers-continuously.md) | Rename internal identifiers continuously; interface names wait for §H | Accepted (refactor items only since 0058; prefix and timing amended by ROBO-278) |
@@ -98,11 +98,11 @@ What we do, in one or two sentences.
 | [0062](0062-asset-packs-mode-modules-client-independent-server.md) | Asset packs, mode modules and a client-independent server are the long-term direction | Accepted (R6 superseded by ROBO-278) |
 | [0063](0063-architecture-lists-modules-not-files.md) | ARCHITECTURE.md lists module directories, not files | Accepted |
 | [0064](0064-nightly-flake-watch.md) | A nightly workflow repeats the e2e and bots tests and files one issue per flaky test | Accepted |
-| [0065](0065-asset-pack-manifest.md) | An asset pack is a folder with a pack.tsv manifest; the base pack's is content/base-pack.tsv | Accepted (amended by ROBO-264, ROBO-391) |
+| [0065](0065-asset-pack-manifest.md) | An asset pack is a folder with a pack.tsv manifest; the base pack's is content/base-pack.tsv | Accepted (amended by ROBO-264, ROBO-391, ROBO-392) |
 | [0066](0066-game-loads-assets-by-id.md) | Game code loads assets by id; the base manifest's ids are compiled in | Accepted |
 | [0067](0067-font-bytes-and-ttf-baking.md) | Text is one byte per glyph; bytes 160-255 hold 96 extra letters; a TTF is baked to babo.tga widths | Accepted (amended by ROBO-391) |
 | [0068](0068-docs-only-prs-skip-the-build.md) | A docs-only PR skips the build steps; its required checks still report success | Accepted |
-| [0069](0069-asset-packs-stack-over-the-base-pack.md) | Asset packs stack over the base pack; the BV2 data is an optional pack on top | Accepted (amended by ROBO-264, ROBO-260, ROBO-278, ROBO-279) |
+| [0069](0069-asset-packs-stack-over-the-base-pack.md) | Asset packs stack over the base pack; the BV2 data is an optional pack on top | Accepted (amended by ROBO-264, ROBO-260, ROBO-278, ROBO-279, ROBO-280) |
 | [0070](0070-gltf-converts-to-dko.md) | New models are authored as glTF and converted to .DKO offline | Accepted (amended by ROBO-247) |
 | [ROBO-248](ROBO-248-adrs-named-by-scope-item.md) | Name new ADRs after their scope item, not the next number | Accepted |
 | [ROBO-249](ROBO-249-backlog-item-moves-on-merge.md) | A merged PR's backlog item moves to Done or Testing by workflow | Accepted |
@@ -115,8 +115,8 @@ What we do, in one or two sentences.
 | [ROBO-256](ROBO-256-claude-code-guard-hooks.md) | A Claude Code hook refuses forbidden commands and a commit hook refuses Claude trailers | Accepted (amended by ROBO-257, ROBO-446) |
 | [ROBO-258](ROBO-258-full-colour-skins-with-team-mask.md) | Full-colour ball skins from the art pack take team colour on a mask; BV2 skins stay the fallback | Accepted (fallback removed by ROBO-285) |
 | [ROBO-259](ROBO-259-four-map-looks-alias-theme-ids.md) | Four map looks; the 23 theme ids map files store are aliases, unknown ids get Wasteland | Accepted (amended by ROBO-285) |
-| [ROBO-260](ROBO-260-art-pack-downloads-beside-the-gpl-game.md) | The proprietary art pack downloads in the background into robo_art/ and stacks over the base pack, with no restart | Accepted (folder amended by ROBO-281; amended by ROBO-380) |
-| [ROBO-261](ROBO-261-build-option-fetches-game-assets.md) | `-DRV2_ASSETS` fetches the art pack, the original data or a pack URL at configure time into runtime/packs/, never packaged | Accepted (amended by ROBO-278, ROBO-279, ROBO-380) |
+| [ROBO-260](ROBO-260-art-pack-downloads-beside-the-gpl-game.md) | The proprietary art pack downloads in the background into robo_art/ and stacks over the base pack, with no restart | Accepted (folder amended by ROBO-281; amended by ROBO-280, ROBO-380) |
+| [ROBO-261](ROBO-261-build-option-fetches-game-assets.md) | `-DRV2_ASSETS` fetches the art pack, the original data or a pack URL at configure time into runtime/packs/, never packaged | Accepted (amended by ROBO-278, ROBO-279, ROBO-280, ROBO-380) |
 | [ROBO-264](ROBO-264-art-pack-checks-and-fixture.md) | An art pack is checked against the base pack, and CI plays a generated fixture art pack | Accepted (amended by ROBO-315, ROBO-330, ROBO-391) |
 | [ROBO-268](ROBO-268-macos-builds-on-main-and-nightly.md) | macOS builds run on main, release branches, tags and nightly, not on PRs | Accepted (amended by ROBO-388) |
 | [ROBO-247](ROBO-247-animated-gltf-samples-into-dko-frames.md) | An animated glTF is sampled into DKO frames at 10 per second; morph targets and skins are baked per frame | Accepted |
@@ -124,9 +124,9 @@ What we do, in one or two sentences.
 | [ROBO-274](ROBO-274-art-pack-hits-oil-and-coolant.md) | Art pack hits spray oil and coolant; BV2 blood stays red | Superseded by ROBO-288 |
 | [ROBO-266](ROBO-266-packages-ship-the-art-licence-texts.md) | Packages ship the art licence texts and a NOTICE; the art stays downloaded | Accepted (amended by ROBO-380) |
 | [ROBO-275](ROBO-275-free-splash-in-content-textures.md) | The free first-run splash is a real image in content/textures, drawn at 16:9 covering the window | Accepted (amended by ROBO-391) |
-| [ROBO-278](ROBO-278-drop-bv2-asset-compatibility.md) | Drop BV2 data compatibility; name things RoboViolence outside and robo inside; rename only with big rewrites | Accepted (amended by ROBO-391) |
+| [ROBO-278](ROBO-278-drop-bv2-asset-compatibility.md) | Drop BV2 data compatibility; name things RoboViolence outside and robo inside; rename only with big rewrites | Accepted (amended by ROBO-391, ROBO-392) |
 | [ROBO-281](ROBO-281-user-folder-roboviolence.md) | The user folder is RoboViolence, copied once from BaboViolent2/bv2 | Accepted |
-| [ROBO-279](ROBO-279-remove-bv2-data-paths.md) | The game reads no BV2 data; a data root must be a pack with main/pack.tsv | Accepted (amended by ROBO-285) |
+| [ROBO-279](ROBO-279-remove-bv2-data-paths.md) | The game reads no BV2 data; a data root must be a pack with main/pack.tsv | Accepted (amended by ROBO-280, ROBO-285) |
 | [ROBO-288](ROBO-288-red-hit-spray-again.md) | Hit spray and floor splats are red again; the art pack's splats are smaller | Accepted |
 | [ROBO-289](ROBO-289-automatic-map-decoration-and-faked-lighting.md) | Map decoration is automatic with optional overrides; map lighting is faked without shaders | Accepted (amended by ROBO-292) |
 | [ROBO-292](ROBO-292-map-pieces-seeded-by-local-content.md) | Map pieces are seeded by the cells around them, not the whole map | Accepted |
@@ -163,6 +163,7 @@ What we do, in one or two sentences.
 | [ROBO-379](ROBO-379-system-libsodium-without-vcpkg.md) | Use the system libsodium when vcpkg's package is missing | Accepted |
 | [ROBO-285](ROBO-285-remove-bv2-shaped-assets.md) | The base pack lists only assets the game can show; BV2 skins and old theme folders are gone | Accepted |
 | [ROBO-391](ROBO-391-png-and-teko-in-the-base-pack.md) | The base pack uses PNG textures and the Teko font; the TGA and bitmap font loaders are gone | Accepted |
+| [ROBO-392](ROBO-392-ogg-sounds-only.md) | Sounds are OGG in both packs; the WAV loader is gone and `stb_vorbis.c` is required | Accepted |
 | [ROBO-380](ROBO-380-package-can-hold-the-art-pack.md) | A package can hold the art pack through an install option | Accepted |
 | [ROBO-193](ROBO-193-osv-ignore-list.md) | osv-vcpkg skips reviewed findings until a review date | Accepted |
 | [ROBO-381](ROBO-381-linux-metainfo-file.md) | One committed MetaInfo file for every Linux package, its texts from `store.pot` | Accepted |
@@ -175,6 +176,7 @@ What we do, in one or two sentences.
 | [ROBO-069](ROBO-069-windows-ci-draws-on-mesa-llvmpipe.md) | Windows CI draws on a pinned Mesa llvmpipe build | Accepted |
 | [ROBO-012](ROBO-012-headless-rules-player-commands-seeded-random.md) | Movement in the rules, player commands and one random generator per game | Accepted |
 | [ROBO-017](ROBO-017-transport-seam-and-websocket.md) | The server's byte stream has a transport seam, with WebSocket beside TCP | Accepted (amended by ROBO-426) |
+| [ROBO-280](ROBO-280-theme-pack-over-the-art-pack.md) | A player's theme pack stacks over the art pack; a pack that breaks the manifest rules is refused | Accepted |
 | [ROBO-137](ROBO-137-server-corrects-illegal-moves.md) | The server corrects illegal moves, for clients that say they understand it | Accepted |
 | [ROBO-257](ROBO-257-report-guard-files-changed-through-bash.md) | The Claude Code hook reports guard files changed through Bash | Accepted (amended by ROBO-446) |
 | [ROBO-018](ROBO-018-render-module-then-sdl-gpu.md) | Draw through an independent `engine/render` module, then move it to SDL_GPU | Accepted |

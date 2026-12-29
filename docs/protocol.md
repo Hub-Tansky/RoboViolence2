@@ -33,7 +33,7 @@ The server drops a message of the wrong size or unknown id, and replaces the `pl
 | `uint8` position in `NET_SVCL_PLAY_SOUND` | whole map units |
 | `redDecal`, `greenDecal`, `blueDecal` | the player's three colours, each RGB from 0 to 255; the ball shows only `redDecal` (ADR ROBO-285) |
 | `camPosZ` | camera height in whole map units, normally 7; the server may kick for 9 or more without a sniper rifle |
-| `vel` | signed bytes, units per second times 10. For a rocket, grenade or molotov in `NET_CLSV_SVCL_PLAYER_PROJECTILE`, the launch direction times 10; the receiver multiplies it by 2.5, 5 or 6, then adds 5 (grenade) or 2 (molotov) upwards. Projectiles sent at join carry their current velocity |
+| `vel` | signed bytes, units per second times 10. For a rocket, grenade or molotov in `NET_CLSV_SVCL_PLAYER_PROJECTILE`, the launch direction times 10; the receiver multiplies it by 2.5, 5 or 6, then adds 5 (grenade) or 2 (molotov) upwards. At join, these three carry the launch value that gives their current velocity; other projectiles carry their current velocity |
 | `projectileType` | `PROJECTILE_*` in `game/src/Weapon.h`; it identifies the projectile |
 | `life`, and `damage` in `NET_SVCL_PLAYER_HIT` | remaining life: 1 is full, 0 or less is dead |
 | `normal` in `NET_SVCL_PLAYER_SHOOT` | signed bytes, times 120 |

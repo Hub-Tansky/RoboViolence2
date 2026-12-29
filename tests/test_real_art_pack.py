@@ -87,12 +87,12 @@ sources = {"Cannot open texutre file: ": "engine/zeven/src/dkt.cpp", "dks: canno
 for prefix, src in sources.items():
     check(f"{prefix!r} in the MISSING pattern", prefix in art_pack_fixture.MISSING.pattern)
     check(f"{src} prints {prefix!r}", prefix.split("%")[0] in open(os.path.join(HERE, "..", src), errors="replace").read())
-log = "x\nCannot open texutre file: main/a.png\ndks: cannot load b.wav\nok\n"
+log = "x\nCannot open texutre file: main/a.png\ndks: cannot load b.ogg\nok\n"
 os.environ.pop("RV2_TEST_ART_PACK", None)
 check("fixture: no missing-asset check", art_pack_fixture.missing_assets(log) == [])
 os.environ["RV2_TEST_ART_PACK"] = "/nonexistent"
 check("real pack: load failures listed",
-      art_pack_fixture.missing_assets(log) == ["Cannot open texutre file: main/a.png", "dks: cannot load b.wav"])
+      art_pack_fixture.missing_assets(log) == ["Cannot open texutre file: main/a.png", "dks: cannot load b.ogg"])
 del os.environ["RV2_TEST_ART_PACK"]
 
 print("ok" if failures == 0 else f"{failures} failure(s)")

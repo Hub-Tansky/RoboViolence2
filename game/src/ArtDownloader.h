@@ -3,8 +3,8 @@
 
 namespace bv2
 {
-	// Stacks the asset packs (assetPackStack): the build's packs (ROBO-261), artPackDir() when it holds this build's art
-	// pack, then the data root, then the base pack
+	// Stacks the asset packs (assetPackStack): the build's packs (ROBO-261), the theme pack (ROBO-280), artPackDir()
+	// when it holds this build's art pack, then the base pack
 	void stackAssetPacks();
 	// The first stack at start: also notes --placeholders, which leaves out the build's packs for the whole run
 	void stackAssetPacks(int argc, char** argv);

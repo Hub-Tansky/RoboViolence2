@@ -405,15 +405,11 @@ public:
 	CString lang_changingMap;
 
 	CString lang_deathmatchC;
-	CString lang_deathmatchD;
 	CString lang_teamDeathmatchC;
-	CString lang_teamDeathmatchD;
 	CString lang_captureTheFlagC;
-	CString lang_captureTheFlagD;
 	CString lang_counterBaboristC;
 	CString lang_counterBaboristD;
 	CString lang_championC;
-	CString lang_championD;
 
 	CString lang_connectingC;
 	CString lang_pressF10ToCancel;

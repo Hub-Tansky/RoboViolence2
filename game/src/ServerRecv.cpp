@@ -223,7 +223,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 			{
 				if (game->players[playerShootMelee.playerID]->status == PLAYER_STATUS_ALIVE)
 				{
-					if (game->players[playerShootMelee.playerID]->meleeWeapon)
+					if (game->players[playerShootMelee.playerID]->meleeWeapon && gameVar.sv_enableSecondary)
 					{
 						game->players[playerShootMelee.playerID]->meleeWeapon->shootMeleeSV(game->players[playerShootMelee.playerID]);
 						//--- Shoot � aux autres
@@ -412,9 +412,10 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 					playerProjectile.position[1] = (short)(projectile->currentCF.position[1] * 100);
 					playerProjectile.position[2] = (short)(projectile->currentCF.position[2] * 100);
 					playerProjectile.projectileType = projectile->projectileType;
-					playerProjectile.vel[0] = (char)(projectile->currentCF.vel[0] * 10);
-					playerProjectile.vel[1] = (char)(projectile->currentCF.vel[1] * 10);
-					playerProjectile.vel[2] = (char)(projectile->currentCF.vel[2] * 10);
+					const CVector3f vel = projectile->launchVel(); // the client launches it anew (ROBO-382)
+					playerProjectile.vel[0] = (char)(vel[0] * 10);
+					playerProjectile.vel[1] = (char)(vel[1] * 10);
+					playerProjectile.vel[2] = (char)(vel[2] * 10);
 					playerProjectile.uniqueID = projectile->uniqueID;
 					switch (playerProjectile.projectileType)
 					{

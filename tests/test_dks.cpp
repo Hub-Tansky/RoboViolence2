@@ -5,46 +5,19 @@
 #include "dks.h"
 
 #include <chrono>
-#include <cstdint>
 #include <cstdio>
 #include <thread>
 
-static void writeSilentWav(const char* path, uint32_t samples)
-{
-	FILE* f = std::fopen(path, "wb");
-	const uint32_t rate = 8000, dataSize = samples * 2, riffSize = 36 + dataSize, fmtSize = 16, byteRate = rate * 2;
-	const uint16_t pcm = 1, channels = 1, align = 2, bits = 16;
-	std::fwrite("RIFF", 1, 4, f);
-	std::fwrite(&riffSize, 4, 1, f);
-	std::fwrite("WAVEfmt ", 1, 8, f);
-	std::fwrite(&fmtSize, 4, 1, f);
-	std::fwrite(&pcm, 2, 1, f);
-	std::fwrite(&channels, 2, 1, f);
-	std::fwrite(&rate, 4, 1, f);
-	std::fwrite(&byteRate, 4, 1, f);
-	std::fwrite(&align, 2, 1, f);
-	std::fwrite(&bits, 2, 1, f);
-	std::fwrite("data", 1, 4, f);
-	std::fwrite(&dataSize, 4, 1, f);
-	for (uint32_t i = 0; i < samples; ++i)
-	{
-		int16_t zero = 0;
-		std::fwrite(&zero, 2, 1, f);
-	}
-	std::fclose(f);
-}
-
 // ROBO-216: 16 voices (the s_maxSoftwareChannels default) all held by long 3D sounds, then a 2D cheer
-static int voiceStarvation()
+static int voiceStarvation(char* ogg) // 30 s long, so nothing ends while the test runs
 {
 	dksInit(44100, 16);
-	writeSilentWav("dks-long.wav", 8000 * 30); // 30 s, so nothing ends while the test runs
-	DksSound* shot = dksCreateSoundFromFile((char*)"dks-long.wav", false);
-	DksSound* cheer = dksCreateSoundFromFile((char*)"dks-long.wav", false);
-	DksSound* weather = dksCreateSoundFromFile((char*)"dks-long.wav", true);
+	DksSound* shot = dksCreateSoundFromFile(ogg, false);
+	DksSound* cheer = dksCreateSoundFromFile(ogg, false);
+	DksSound* weather = dksCreateSoundFromFile(ogg, true);
 	if (!shot || !cheer || !weather)
 	{
-		std::printf("FAIL: the long WAV didn't load\n");
+		std::printf("FAIL: %s didn't load\n", ogg);
 		return 1;
 	}
 	int fail = 0;
@@ -104,14 +77,12 @@ static int voiceStarvation()
 		fail = 1;
 	}
 	dksShutDown();
-	std::remove("dks-long.wav");
 	return fail;
 }
 
-// ROBO-233: an OGG loads as a sound effect and as music, where a WAV does
+// ROBO-233: an OGG loads as a sound effect and as music
 static int oggLoads(const char* ogg)
 {
-#ifdef BV2_TEST_OGG
 	dksInit(44100, 16);
 	int fail = 0;
 	DksSound* sound = dksCreateSoundFromFile((char*)ogg, false);
@@ -135,17 +106,11 @@ static int oggLoads(const char* ogg)
 	dksShutDown();
 	dksDeleteSound(sound);
 	return fail;
-#else
-	std::printf("skip: built without stb_vorbis, so %s is not tested\n", ogg);
-	return 0;
-#endif
 }
 
 int main(int argc, char** argv)
 {
-	if (voiceStarvation())
-		return 1;
-	if (argc > 1 && oggLoads(argv[1]))
+	if (argc < 2 || voiceStarvation(argv[1]) || oggLoads(argv[1]))
 		return 1;
 
 	dksInit(44100, 32);
@@ -156,25 +121,14 @@ int main(int argc, char** argv)
 	}
 	dksStopMusic();
 
-	// A 0.1 s silent mono 16-bit WAV, so the sound really loads
-	FILE * f = std::fopen("dks-test.wav", "wb");
-	const uint32_t rate = 8000, samples = 800, dataSize = samples * 2, riffSize = 36 + dataSize, fmtSize = 16, byteRate = rate * 2;
-	const uint16_t pcm = 1, channels = 1, align = 2, bits = 16;
-	std::fwrite("RIFF", 1, 4, f); std::fwrite(&riffSize, 4, 1, f); std::fwrite("WAVEfmt ", 1, 8, f);
-	std::fwrite(&fmtSize, 4, 1, f); std::fwrite(&pcm, 2, 1, f); std::fwrite(&channels, 2, 1, f); std::fwrite(&rate, 4, 1, f);
-	std::fwrite(&byteRate, 4, 1, f); std::fwrite(&align, 2, 1, f); std::fwrite(&bits, 2, 1, f);
-	std::fwrite("data", 1, 4, f); std::fwrite(&dataSize, 4, 1, f);
-	for (uint32_t i = 0; i < samples; ++i) { int16_t zero = 0; std::fwrite(&zero, 2, 1, f); }
-	std::fclose(f);
-	DksSound * sound = dksCreateSoundFromFile((char *)"dks-test.wav", false);
+	DksSound* sound = dksCreateSoundFromFile(argv[1], false);
 	if (!sound)
 	{
-		std::printf("FAIL: no audio engine or the WAV didn't load, so nothing was tested\n");
+		std::printf("FAIL: no audio engine or the OGG didn't load, so nothing was tested\n");
 		return 1;
 	}
 	dksShutDown();
 	dksDeleteSound(sound); // what the global menus do at exit
-	std::remove("dks-test.wav");
 	std::printf("ok: voice stealing, OGG sound and music, missing music, delete after shutdown\n");
 	return 0;
 }
