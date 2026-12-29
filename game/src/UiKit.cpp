@@ -247,7 +247,7 @@ namespace ui
 				return it->second;
 			unsigned int tex = 0;
 			if (bv2::assetKnown(id))
-				tex = dktCreateTextureFromFile(bv2::assetPath(id), DKT_FILTER_LINEAR);
+				tex = dktCreateTextureFromFile(bv2::assetPath(id), DKT_FILTER_TRILINEAR);
 			textures[id] = tex;
 			return tex;
 		}

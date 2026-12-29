@@ -63,13 +63,13 @@ namespace bv2
 			skins::paintMask(pixels, full.colour.bytesPerPixel, full.mask.pixels, full.mask.bytesPerPixel, full.colour.width,
 							 full.colour.height, colour);
 			dktCreateTextureFromBuffer(texture, pixels.data(), full.colour.width, full.colour.height, full.colour.bytesPerPixel,
-									   DKT_FILTER_BILINEAR);
+									   DKT_FILTER_TRILINEAR);
 			return;
 		}
 		const int width = 64, height = 32;
 		std::vector<unsigned char> plain((size_t)width * height * 3);
 		for (size_t k = 0; k < plain.size(); ++k)
 			plain[k] = skins::toByte(colour[k % 3] * 255.0f);
-		dktCreateTextureFromBuffer(texture, plain.data(), width, height, 3, DKT_FILTER_BILINEAR);
+		dktCreateTextureFromBuffer(texture, plain.data(), width, height, 3, DKT_FILTER_TRILINEAR);
 	}
 }

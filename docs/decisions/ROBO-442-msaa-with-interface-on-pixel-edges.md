@@ -1,0 +1,20 @@
+# ROBO-442: Smooth the world with MSAA, and put interface rectangles on pixel edges
+
+- Status: Accepted
+- Date: 2026-12-29
+- Affects: `engine/render`, `r_msaa`, textures drawn in the world and the interface
+
+## Context
+- Walls seen from the side were blurry, edges jagged, and icons shrank without mipmaps (asset audit in ROBO-442).
+- The world and the interface are drawn into one texture. With MSAA, a one pixel menu line that doesn't start on a pixel edge spreads over two paler pixels.
+
+## Decision
+- The frame has 4 samples a pixel by default. `r_msaa` (0, 2, 4, 8) is read when the window opens and isn't in Options. A device that can't do the level gets the next lower one, and the log says which.
+- `engine/render` moves the edges of upright rectangles in a flat projection to pixel edges, and their texture coordinates with them (`snapToPixels` in `gl_state.cpp`). They cover the same pixels as without MSAA.
+- A texture with blended mipmaps (`DKT_FILTER_TRILINEAR`) also gets 8x anisotropic filtering. World textures, skins and icons use it.
+
+## Consequences
+- Menus and text look the same at every `r_msaa`. Turned rectangles in the interface are smoothed.
+- MSAA 4x takes about 66 MB more graphics memory at 1080p and 265 MB at 4K (calculated).
+- Rejected: resolving before the interface and drawing it without MSAA. The menus draw 3D between their parts, so the frame would have to switch back.
+- Rejected: smoothing in a shader afterwards (FXAA). It blurs text and texture detail.

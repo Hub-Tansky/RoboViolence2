@@ -632,7 +632,7 @@ void Map::reloadTheme()
 	unsigned int* textures[] = {&tex_grass, &tex_dirt, &tex_wall};
 	for (int i = 0; i < 3; ++i)
 		*textures[i] = dktCreateTextureFromFile(bv2::assetPath(bv2::themeTextureId(lookFolder, bv2::THEME_TEXTURES[i]).c_str()),
-												DKT_FILTER_BILINEAR);
+												DKT_FILTER_TRILINEAR);
 	loadMapPieces(lookFolder);
 	buildAll();
 }

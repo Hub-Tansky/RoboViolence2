@@ -245,6 +245,7 @@ public:
 	CVector2i r_resolution;
 	int r_bitdepth;
 	int r_refreshRate;
+	int r_msaa; // ROBO-442: samples a pixel, read when the window opens
 	bool r_weatherEffects;
 	bool r_reflection;
 	int r_shadowQuality;

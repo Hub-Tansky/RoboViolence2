@@ -8,8 +8,9 @@ struct SDL_Window;
 // The graphics device and its frame (SDL_GPU: Metal, Direct3D 12 or Vulkan)
 namespace robo::render
 {
-	// False when the machine has no usable device or the window can't show its frames; SDL_GetError() says why
-	bool start(SDL_Window* window);
+	// False when the machine has no usable device or the window can't show its frames; SDL_GetError() says why.
+	// msaa: samples a pixel for smooth edges (2, 4 or 8; less is off). A device without that many gets fewer, and the log says so.
+	bool start(SDL_Window* window, int msaa);
 	void stop();
 
 	void setVsync(bool vsync);

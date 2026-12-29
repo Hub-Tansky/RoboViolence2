@@ -629,7 +629,7 @@ int main(int argc, char* argv[])
 	}
 #endif
 
-	if (!dkglCreateContext())
+	if (!dkglCreateContext(gameVar.r_msaa))
 	{
 		dkiShutDown();
 		dkwShutDown();

@@ -529,7 +529,7 @@ void Player::render()
 				glBindTexture(GL_TEXTURE_2D, tex_skin);
 				glColor3f(1,1,1);
 				glPolygonMode(GL_FRONT, GL_FILL);
-				draw::sphere(.25f, 16, 16);
+				draw::sphere(.25f, 48, 24);
 
 				//--- On pogne la position sur l'�ran
 				CVector3f screenPos = dkglProject(CVector3f(0,0,0));
@@ -569,7 +569,7 @@ void Player::render()
 					glBindTexture(GL_TEXTURE_2D, tex_skin);
 					glColor3f(1,1,1);
 					glPolygonMode(GL_FRONT, GL_FILL);
-					draw::sphere(.15f, 8, 8);
+					draw::sphere(.15f, 32, 16);
 					glPopMatrix();
 
 					glPushMatrix();

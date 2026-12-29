@@ -377,7 +377,7 @@ void Map::loadMapPieces(const char* lookFolder)
 		char* path = bv2::assetPath(bv2::themeTextureId(lookFolder, bv2::MAP_PIECES[i]).c_str());
 		// a pack without the piece (older packs, the base pack) leaves 0 quietly: the old floor and walls draw
 		if (readable(path))
-			tex_piece[i] = dktCreateTextureFromFile(path, DKT_FILTER_BILINEAR);
+			tex_piece[i] = dktCreateTextureFromFile(path, DKT_FILTER_TRILINEAR);
 		loaded += tex_piece[i] != 0;
 	}
 	// one line per map load; the art-pack autotest waits for it per look (tests/autotest/art-pack-looks.txt, ROBO-302)
@@ -389,7 +389,7 @@ void Map::loadMapPieces(const char* lookFolder)
 	glowAtlas = readable(glowPath);
 	if (glowAtlas)
 	{
-		tex_glow = dktCreateTextureFromFile(glowPath, DKT_FILTER_BILINEAR);
+		tex_glow = dktCreateTextureFromFile(glowPath, DKT_FILTER_TRILINEAR);
 		glBindTexture(GL_TEXTURE_2D, tex_glow);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
@@ -411,7 +411,7 @@ void Map::loadMapPieces(const char* lookFolder)
 									const int row = art.height - ((cell >> 2) + 1) * cellPx + y, col = (cell & 3) * cellPx + x;
 									return (int)art.pixels[((size_t)row * art.width + col) * 4 + 3]; }, propFit);
 		}
-		tex_props = dktCreateTextureFromFile(propsPath, DKT_FILTER_BILINEAR);
+		tex_props = dktCreateTextureFromFile(propsPath, DKT_FILTER_TRILINEAR);
 		glBindTexture(GL_TEXTURE_2D, tex_props);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
@@ -421,7 +421,7 @@ void Map::loadMapPieces(const char* lookFolder)
 	char* smokePath = bv2::assetPath(bv2::props::EXHAUST_SMOKE);
 	if (std::strcmp(lookFolder, bv2::LOOK_FOLDERS[bv2::LOOK_SCRAP_DECK]) == 0 && readable(smokePath))
 	{
-		tex_smoke = dktCreateTextureFromFile(smokePath, DKT_FILTER_BILINEAR);
+		tex_smoke = dktCreateTextureFromFile(smokePath, DKT_FILTER_TRILINEAR);
 		glBindTexture(GL_TEXTURE_2D, tex_smoke);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
@@ -446,7 +446,7 @@ void Map::loadMapPieces(const char* lookFolder)
 		char* path = bv2::assetPath(t.id);
 		if (!readable(path))
 			continue;
-		*t.tex = dktCreateTextureFromFile(path, DKT_FILTER_BILINEAR);
+		*t.tex = dktCreateTextureFromFile(path, DKT_FILTER_TRILINEAR);
 		glBindTexture(GL_TEXTURE_2D, *t.tex);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, t.wrap);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, t.wrap);

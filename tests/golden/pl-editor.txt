@@ -3,6 +3,7 @@
 expect-scene menu
 edit PlTest 32 32
 expect-scene editor
-wait 2
+# The camera eases to its place; before that the smoothed grid lines differ from run to run (ROBO-442)
+wait 6
 screenshot pl-editor
 wait 1

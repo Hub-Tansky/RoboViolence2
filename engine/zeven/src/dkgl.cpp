@@ -30,9 +30,9 @@ void dkglEnableVsync(bool vsync)
 	robo::render::setVsync(vsync);
 }
 
-int dkglCreateContext()
+int dkglCreateContext(int msaa)
 {
-	return robo::render::start(static_cast<SDL_Window*>(dkwGetWindow()));
+	return robo::render::start(static_cast<SDL_Window*>(dkwGetWindow()), msaa);
 }
 
 void dkglSwapBuffers()
