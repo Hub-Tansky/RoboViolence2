@@ -132,7 +132,7 @@ void CMainTab::recreateHost()
 	host->setVisible(false);
 }
 
-// "Starry Night 2" by The Tella Team, CC0 1.0: https://www.tella.com/animated-background
+// "Prince of Pressure" by The Tella Team, CC0 1.0: https://www.tella.com/animated-background
 void CMainTab::loadBackground()
 {
 	std::ifstream file(bv2::assetPath("videos/menu-background"), std::ios::binary);
