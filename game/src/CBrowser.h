@@ -40,6 +40,8 @@ public:
 	CControl * txt_ip;
 	CControl * txt_pw;
 	CControl * btn_refresh;
+	CControl* btn_advanced;
+	CControl* pnl_direct; // the Direct connect section, hidden until btn_advanced
 
 	CControl * lst_browseList;
 

@@ -79,12 +79,20 @@ CBrowser::CBrowser(CControl * in_parent, CControl * in_alignTo)
 	lst_browseList = new CControl(instance, CVector2i(0, u(268)), CVector2i(w + 20, u(4 * 59)), "", this, "LISTBOX");
 	lst_browseList->noFill = true;
 
-	instance->addText(CVector2i(0, u(574)), CVector2i(w, u(28)), lang::tr("lang_browser_joinPrivateServerByEntering"), 22 * ui::kit::R);
-	instance->addText(CVector2i(0, u(616)), CVector2i(split, u(28)), lang::tr("lang_browser_serverIpAddress"), 22 * ui::kit::R);
-	txt_ip = new CControl(instance, CVector2i(0, u(646)), CVector2i(split, u(46)), (gameVar.cl_lastUsedIP != "0.0.0.0") ? gameVar.cl_lastUsedIP : "", this, "EDIT");
+	btn_advanced = new CControl(instance, CVector2i(w - u(283), u(512)), CVector2i(u(283), u(53)), lang::tr("lang_host_advancedSettings"), this, "BUTTON");
+	btn_advanced->icon = "down";
+
+	//--- Direct connect, shown by the Advanced button (ROBO-463)
+	pnl_direct = new CControl(instance, CVector2i(0, u(574)), CVector2i(w, u(118)), "", this, "FRAME");
+	pnl_direct->noFill = true;
+	pnl_direct->scrolls = false;
+	pnl_direct->visible = false;
+	pnl_direct->addText(CVector2i(0, 0), CVector2i(w, u(28)), lang::tr("lang_browser_joinPrivateServerByEntering"), 22 * ui::kit::R);
+	pnl_direct->addText(CVector2i(0, u(42)), CVector2i(split, u(28)), lang::tr("lang_browser_serverIpAddress"), 22 * ui::kit::R);
+	txt_ip = new CControl(pnl_direct, CVector2i(0, u(72)), CVector2i(split, u(46)), (gameVar.cl_lastUsedIP != "0.0.0.0") ? gameVar.cl_lastUsedIP : "", this, "EDIT");
 	txt_ip->placeholder = lang::tr("lang_browser_ex203011342");
-	instance->addText(CVector2i(split + u(23), u(616)), CVector2i(w - split - u(23), u(28)), lang::tr("lang_browser_serverPassword"), 22 * ui::kit::R);
-	txt_pw = new CControl(instance, CVector2i(split + u(23), u(646)), CVector2i(w - split - u(23), u(46)), "", this, "EDIT");
+	pnl_direct->addText(CVector2i(split + u(23), u(42)), CVector2i(w - split - u(23), u(28)), lang::tr("lang_browser_serverPassword"), 22 * ui::kit::R);
+	txt_pw = new CControl(pnl_direct, CVector2i(split + u(23), u(72)), CVector2i(w - split - u(23), u(46)), "", this, "EDIT");
 	txt_pw->password = true;
 	txt_pw->placeholder = lang::tr("lang_browser_optional");
 	txt_pw->SetMaxCarac(15); // Client::join keeps 15 bytes
@@ -166,7 +174,8 @@ void CBrowser::Paint(CControl* control)
 		const float columns[4] = {x + 23 * R, x + 625 * R, x + w - 298 * R, x + w - 23 * R};
 		for (int i = 0; i < 4; ++i)
 			k::text(heads[i], columns[i], y + 231 * R, 22 * R, k::BODY_STRONG, k::DIM, i == 3 ? k::RIGHT : k::LEFT);
-		k::text(lang::tr("lang_browser_directConnect"), x, y + 529 * R, 37 * R, k::HEADING);
+		if (pnl_direct->visible)
+			k::text(lang::tr("lang_browser_directConnect"), x, y + 529 * R, 37 * R, k::HEADING);
 		if (nbGames == 0)
 		{
 			// the list is empty: still looking for a while after a refresh, then nothing found
@@ -239,6 +248,11 @@ void CBrowser::Click(CControl * control)
 			else
 				console->sendCommand(CString("connect %s %i %s", ip.s, gameVar.cl_port, txt_pw->text.s));
 		}
+	}
+	if (control == btn_advanced)
+	{
+		pnl_direct->visible = !pnl_direct->visible;
+		btn_advanced->icon = pnl_direct->visible ? "up" : "down";
 	}
 	if (control == btn_refresh)
 	{
