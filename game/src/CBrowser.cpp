@@ -124,6 +124,8 @@ void CBrowser::updatePerso(float delay)
 	}
 	clickInterval += delay;
 	sinceRefresh += delay;
+	if (nbGames == 0)
+		lst_browseList->selectChild(-1); // the list was cleared: a new row can get the freed picked row's address
 	if (lobby)
 	{
 		SBrowsableGame* bv2Row = 0;
