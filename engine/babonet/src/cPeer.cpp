@@ -327,7 +327,7 @@ cUDPpacket* cPeer::GetReadyPacket()
 	{
 		if(ReceivedPackets == ToKill) ReceivedPackets = ReceivedPackets->Next;
 		DeletePacket(ToKill);
-		--ReceivedAll;
+		ReceivedAll -= ID != 0;
 		ToKill = 0;
 	}
 
@@ -378,7 +378,7 @@ void cPeer::AddReceivedPacket(cUDPpacket *newPacket)
 		delete newPacket;
 		return;
 	}
-	++ReceivedAll;
+	ReceivedAll += ID != 0;
 
 	//si ya deja un packet dans liste, on va aller le placer a bonne place
 	if(ReceivedPackets)
@@ -429,7 +429,7 @@ void cPeer::AddReceivedPacket(cUDPpacket *newPacket)
 				{
 					if(newPacket->ID) AddAck(newPacket->ID);
 					delete newPacket;
-					--ReceivedAll;
+					ReceivedAll -= ID != 0;
 					return ;
 				}
 			}
@@ -491,7 +491,7 @@ cPeer::~cPeer()
 	toKill=0;
 	for(P=ReceivedPackets;P;delete toKill)
 	{
-		--ReceivedAll;
+		ReceivedAll -= ID != 0;
 		toKill = P;
 		P=P->Next;
 	}

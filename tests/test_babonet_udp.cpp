@@ -77,6 +77,15 @@ struct Remote
 #endif
 	}
 
+	void closeSocket()
+	{
+#ifdef _WIN32
+		closesocket(fd);
+#else
+		close(fd);
+#endif
+	}
+
 	void send(const std::string& datagram, unsigned short port = PORT)
 	{
 		sockaddr_in to;
@@ -287,13 +296,14 @@ int main()
 		got = runUntilPackets(remote, 100);
 		check(got.packets == 100, "a dropped packet arrives when its sender repeats it");
 	}
+	std::vector<Remote> sharing(32);
 	deletePeers();
 	{
 		Remote lan;
 		const unsigned short LAN_PORT = 11111; // BB_BROADCAST_PORT
 		lan.send(packet(USER, 0, 7, "lan"), LAN_PORT);
 		const bool lanArrives = runUntilPackets(lan, 1).packets == 1; // else another program has the port
-		std::vector<Remote> remotes(32); // each peer may hold 128 packets, all of them together 1024
+		std::vector<Remote>& remotes = sharing; // each peer may hold 128 packets, all of them together 1024
 		for (Remote& remote : remotes)
 		{
 			remote.send(packet(USER, 1, 7, ""));
@@ -302,15 +312,28 @@ int main()
 		Received got;
 		for (Remote& remote : remotes)
 		{
+			const bool last = &remote == &remotes[7]; // the 1024th packet comes from this one
 			std::string first, second;
-			for (UINT4 id = 3; id <= 130; ++id)
+			for (UINT4 id = 3; id <= (last ? 129 : 130); ++id)
 				(id < 100 ? first : second) += packet(USER, id, 7, "");
 			remote.send(first);
 			remote.send(second);
 			frame(remote, got);
+			if (last)
+			{
+				lan.send(packet(USER, 0, 7, ""), LAN_PORT);
+				remote.send(packet(USER, 1, 7, "")); // one update reads this with the LAN packet, then the next
+				remote.send(packet(USER, 130, 7, ""));
+				for (int i = 0; i < 3; ++i)
+					frame(remote, got);
+				check(remote.acked.count(130) != 0, "a waiting LAN packet takes none of the 1024 places");
+				got = Received();
+			}
 		}
 		check(got.packets == 0, "packets of 32 peers wait for the missing ones");
-		if (lanArrives)
+		if (!lanArrives)
+			std::printf("SKIP: no LAN packets arrive, another program has UDP port %d\n", LAN_PORT);
+		else
 		{
 			lan.send(packet(USER, 0, 7, "full"), LAN_PORT);
 			got = runUntilPackets(lan, 1);
@@ -331,6 +354,8 @@ int main()
 		deletePeers();
 	}
 	bb_peerShutdown();
+	for (Remote& remote : sharing)
+		remote.closeSocket(); // a process may keep only 256 open on macOS
 	livePeers.clear();
 	bb_peerBindPort(PORT);
 	{

@@ -62,7 +62,7 @@ public:
 	UINT4 AcksToSend[MAX_ACKS]; //array des acks a envoyer
 	static const int MAX_RECEIVED = 128; // packets held for bb_peerReceive, besides the next one it waits for
 	static const int MAX_RECEIVED_ALL = 1024; // the same, over all peers; the LAN peer (ID 0) has only its own limit
-	static int ReceivedAll; // packets all peers hold now
+	static int ReceivedAll; // packets all peers but the LAN peer hold now
 
 	UINT4	LastPacketID;			//garde le dernier ID de packet
 	UINT4	PendingID;				//le ID du prochain packet attendu
