@@ -235,8 +235,10 @@ void CBrowser::Click(CControl * control)
 	}
 	if (control == btn_join)
 	{
-		const CControl* row = lst_browseList->selectedChild; // clearList() resets it
-		const SBrowsableGame* picked = row ? (SBrowsableGame*)row->customData : 0;
+		// clearList() frees the rows but keeps selectedChild, so look it up among the rows there are
+		const auto& rows = lst_browseList->children;
+		const auto row = std::find(rows.begin(), rows.end(), lst_browseList->selectedChild);
+		const SBrowsableGame* picked = row != rows.end() ? (SBrowsableGame*)(*row)->customData : 0;
 		if (!pnl_direct->visible && (!picked || picked->bv2Row->password[0]))
 		{
 			// no server picked, or a locked one: show the address and password instead of joining with hidden ones
