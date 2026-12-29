@@ -185,7 +185,7 @@ What we do, in one or two sentences.
 | [ROBO-441](ROBO-441-fixed-function-interface-on-sdl-gpu.md) | The game keeps its fixed-function calls; `engine/render` implements them on SDL_GPU | Accepted |
 | [ROBO-411](ROBO-411-udp-peer-limits.md) | The UDP layer limits peers and waiting packets | Accepted (amended by ROBO-449) |
 | [ROBO-404](ROBO-404-one-map-transfer-per-connection.md) | A connection has one map transfer, a new request replaces it | Accepted |
-| [ROBO-396](ROBO-396-processes-on-one-host-share-the-lan-port.md) | babonet processes on one host share the LAN port | Accepted |
+| [ROBO-396](ROBO-396-processes-on-one-host-share-the-lan-port.md) | babonet processes on one host share the LAN port | Accepted (macOS check amended by ROBO-461) |
 | [ROBO-426](ROBO-426-the-proxy-names-browser-players.md) | The TLS proxy names each browser player's address; nobody else reaches the WebSocket port | Accepted |
 | [ROBO-446](ROBO-446-agent-guard-checks-worktrees.md) | The agent guard checks the worktree a session works in | Accepted |
 | [ROBO-449](ROBO-449-udp-limits-over-all-peers.md) | UDP limits over all peers, and LAN games only from the LAN port | Accepted |
