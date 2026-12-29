@@ -1,5 +1,5 @@
 # Base pack manifest (ADR 0065). One row per asset; columns separated by one TAB:
-# id: stable name code asks for; file: path under the pack root; type: texture, sound, model or font;
+# id: stable name code asks for; file: path under the pack root; type: texture, sound, model, font or video;
 # format: what the loader needs (placeholders copy it); author, tool, licence: who made it, with what, under which licence;
 # source: where it came from, `generated placeholder`, or `missing` (no file in the pack yet; tools/check-pack.py allows it).
 id	file	type	format	author	tool	licence	source

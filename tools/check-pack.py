@@ -16,7 +16,7 @@ import sys
 
 COLUMNS = ["id", "file", "type", "format", "author", "tool", "licence", "source"]
 REQUIRED = ["id", "file", "type", "author", "licence"]
-TYPES = {"texture", "sound", "model", "font"}
+TYPES = {"texture", "sound", "model", "font", "video"}
 ART_LICENCE = "LicenseRef-RV2-Art"
 
 
