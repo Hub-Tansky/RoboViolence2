@@ -35,7 +35,7 @@ private:
 					m_end;	// end of the last write: reads stop here
 
 	// Reads n bytes at m_pos; past the end of the last write (a short or hostile map download) they read as zero
-	void read(void* dst, size_t n) override;
+	void read(void* dst, size_t n);
 
 public:
 	// Constructor
