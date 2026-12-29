@@ -40,15 +40,6 @@
 	#define DLL_API(p) p
 #endif
 
-
-
-#ifdef BV2_PLATFORM_WINDOWS
-#ifndef CONSOLE
-#pragma comment( lib, "opengl32.lib" )
-#pragma comment( lib, "glu32.lib" )
-#endif
-#endif
-
 // Les constantes
 #define DKO_BUMP_MAP			0x0001
 #define DKO_COLOR_ARRAY			0x0002

@@ -99,9 +99,9 @@ def depends(binaries):
                            capture_output=True, text=True)
     if r.returncode != 0:
         sys.exit(f"dpkg-shlibdeps failed:\n{r.stderr}")
-    # SDL loads libGL.so.1 at run time (glad, no link), so dpkg-shlibdeps can't see it; the client runs curl (tar is essential)
+    # SDL loads libvulkan.so.1 at run time, so dpkg-shlibdeps can't see it; the client runs curl (tar is essential)
     # for the art pack download (ADR ROBO-260)
-    return r.stdout.strip().removeprefix("shlibs:Depends=") + ", libgl1, curl"
+    return r.stdout.strip().removeprefix("shlibs:Depends=") + ", libvulkan1, curl"
 
 
 def point_launcher_at_games(desktop):

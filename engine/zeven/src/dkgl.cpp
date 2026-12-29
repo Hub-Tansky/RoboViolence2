@@ -18,60 +18,26 @@
 
 /* TCE (c) All rights reserved */
 
-
-#include "dkgli.h"
+#include "dkgl.h"
 #include "dkw.h"
+#include "render.h"
 
-#include <SDL3/SDL.h>
 #include <cmath>
 #include <utility>
 
-int CDkgl::colorDepth=16;
-void * CDkgl::context = 0;
-
-
 void dkglEnableVsync(bool vsync)
 {
-	SDL_GL_SetSwapInterval(vsync ? 1 : 0);
+	robo::render::setVsync(vsync);
 }
 
-//
-// Pour créer le context openGL (rendering context)
-//
-int				 dkglCreateContext(int colorDepth)
+int dkglCreateContext()
 {
-	CDkgl::colorDepth = colorDepth;
-
-	SDL_Window * window = (SDL_Window *)dkwGetWindow();
-	if (!window)
-		return 0;
-
-	SDL_GLContext ctx = SDL_GL_CreateContext(window);
-	if (!ctx)
-		return 0;
-	CDkgl::context = ctx;
-	SDL_GL_MakeCurrent(window, ctx);
-
-	// Entry points for OpenGL 2.1 plus the extensions listed in the glad build
-	if (!gladLoadGL((GLADloadfunc)SDL_GL_GetProcAddress))
-	{
-		SDL_GL_DestroyContext(ctx);
-		CDkgl::context = 0;
-		return 0;
-	}
-	return 1;
+	return robo::render::start(static_cast<SDL_Window*>(dkwGetWindow()));
 }
 
-
-
-//
-// Pour afficher le back buffer
-//
-void			 dkglSwapBuffers()
+void dkglSwapBuffers()
 {
-	SDL_Window * window = (SDL_Window *)dkwGetWindow();
-	if (window && CDkgl::context)
-		SDL_GL_SwapWindow(window);
+	robo::render::present(dkwIsVisible());
 }
 
 //
@@ -167,11 +133,7 @@ void			 dkglSetProjection(float mFieldOfView, float mNear, float mFar, float mWi
 //
 void			 dkglShutDown()
 {
-	if (CDkgl::context)
-	{
-		SDL_GL_DestroyContext((SDL_GLContext)CDkgl::context);
-		CDkgl::context = 0;
-	}
+	robo::render::stop();
 }
 
 void dkglLookAt(float eyeX, float eyeY, float eyeZ, float targetX, float targetY, float targetZ, float upX, float upY, float upZ)

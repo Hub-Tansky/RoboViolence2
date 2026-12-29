@@ -35,11 +35,7 @@
 #endif
 
 #ifdef BV2_PLATFORM_WINDOWS
-#pragma comment( lib, "opengl32.lib" )
-#pragma comment( lib, "glu32.lib" )
-
-
-#include <windows.h>
+#	include <windows.h>
 #endif
 
 #include <vector>

@@ -1265,10 +1265,7 @@ void Map::renderSprays()
 				glActiveTexture(GL_TEXTURE1);
 				glEnable(GL_TEXTURE_2D);
 				glBindTexture(GL_TEXTURE_2D, tex_sprayWear);
-				glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
 				const GLfloat ps[4] = {1.6f, 0, 0, 0.37f * (GLfloat)S.x}, pt[4] = {0, 1.6f, 0, 0.53f * (GLfloat)S.y}; // 1.6 tiles a cell
-				glTexGeni(GL_S, GL_TEXTURE_GEN_MODE, GL_EYE_LINEAR);
-				glTexGeni(GL_T, GL_TEXTURE_GEN_MODE, GL_EYE_LINEAR);
 				glTexGenfv(GL_S, GL_EYE_PLANE, ps); // taken in this glyph space: the modelview now
 				glTexGenfv(GL_T, GL_EYE_PLANE, pt);
 				glEnable(GL_TEXTURE_GEN_S);

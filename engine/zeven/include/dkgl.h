@@ -16,22 +16,12 @@
 	BaboViolent 2 source code. If not, see http://www.gnu.org/licenses/.
 */
 
-/// \brief Module de gestion d'OpenGL
-///
 /// \file dkgl.h
-/// Ce module prend en charge la gestion d'un contexte OpenGL et offre plusieurs fonctions utilitaires lui étant rattaché. Ceci comprend :
-/// 	- une fonction de création d'un contexte OpenGL
-/// 	- une fonction de terminaison d'utilisation du module
-/// 	- une fonction de permettant de vérifier le support d'extensions d'OpenGL
-/// 	- des fonctions permettant de changer la façon dont l'environnement 3D est transféré sur une surface 2D (vue de perspective ou orthogonale)
-/// 	- diverses autres fonctions utilitaires
-///
-/// Le contexte OpenGL est une structure de donnée utilisé par OpenGL qui contient une instance de cette librairie graphique.
+/// Starts and ends drawing (engine/render), the 2D and 3D projections, lights and the camera
 ///
 /// \author David St-Louis (alias Daivuk)
 /// \author Louis Poirier (à des fins de documentation seulement)
 ///
-
 
 #ifndef DKGL_H
 #define DKGL_H
@@ -42,19 +32,11 @@
 
 // Les fonction du DKG
 
-/// \brief crée un contexte OpenGL
-///
-/// Cette fonction crée un contexte OpenGL essentiel au rendu. Elle doit être appelé avant tout autres appels à des fonctions de ce module ou d'OpenGL.
-///
-/// \param mDC Device Context de la fenêtre Windows
-/// \param colorDepth nombre de bit utiliser pour chaque composant de couleur d'un pixel (16 ou 32.....donc 32)
-/// \return true si la création du contexte a réussi, false sinon
-/// Creates the OpenGL 2.1 compatibility context for the dkw window, makes it current and loads the entry points.
-/// Returns 1 on success.
-int				 dkglCreateContext(int colorDepth);
+/// Starts drawing into the dkw window (engine/render). Returns 0 on failure; SDL_GetError() says why.
+int dkglCreateContext();
 
 /// Presents the back buffer.
-void			 dkglSwapBuffers();
+void dkglSwapBuffers();
 
 /// \brief permet de revenir en mode de rendu en perspective
 ///
@@ -106,12 +88,7 @@ void			dkglSetPointLight(int ID, float x, float y, float z, float r, float g, fl
 /// \param mHeight hauteur de la fenètre (unité arbitraire)
 void			dkglSetProjection(float mFieldOfView, float mNear, float mFar, float mWidth, float mHeight);
 
-
-
-/// \brief détruit le contexte OpenGL précédemment créé
-///
-/// Cette fonction détruit le contexte OpenGL précédemment créé. Après l'appel, un nouvel appel à dkglCreateContext() devra être fait avant tout autres appels de fonctions de ce module ainsi que de fonctions provenant d'OpenGL.
-///
+/// Ends drawing; dkglCreateContext() may start it again
 void			dkglShutDown();
 
 

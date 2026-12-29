@@ -42,7 +42,7 @@ check(older.returncode == 0, "0.1.0~rc1 does not sort before 0.1.0")
 build, scratch = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]) / "make_deb"
 shutil.rmtree(scratch, ignore_errors=True)
 (scratch / "licenses").mkdir(parents=True)
-(scratch / "licenses" / "glad.txt").write_text("stand-in\n")
+(scratch / "licenses" / "sqlite3.txt").write_text("stand-in\n")
 for f in ("LICENSE-ART.txt", "TRADEMARKS.md"):  # make-package.py LEGAL, staged into licenses/
     shutil.copy2(root / "packaging" / "legal" / f, scratch / "licenses")
 deb = make_deb.build_deb(build, scratch / "licenses", scratch / "test.deb", "v0.1.0-rc1")
@@ -62,7 +62,7 @@ for path, mode in (("/usr/games/bv2", "-rwxr-xr-x"), ("/usr/games/bv2dedicated",
                    ("/usr/share/doc/roboviolence2/licenses/LICENSE-ART.txt", "-rw-r--r--"),
                    ("/usr/share/doc/roboviolence2/licenses/TRADEMARKS.md", "-rw-r--r--"),
                    ("/usr/share/doc/roboviolence2/changelog.gz", "-rw-r--r--"),
-                   ("/usr/share/doc/roboviolence2/licenses/glad.txt", "-rw-r--r--")):
+                   ("/usr/share/doc/roboviolence2/licenses/sqlite3.txt", "-rw-r--r--")):
     check(entries.get(path, ("missing",))[0] == mode, f"{path}: {entries.get(path, ('missing',))[0]}, expected {mode}")
 check("License: GPL-3+" in make_deb.COPYRIGHT and "License: LicenseRef-RV2-Art" in make_deb.COPYRIGHT,
       "copyright does not list both the GPL and the art licence")
@@ -80,7 +80,7 @@ check(dpkg_deb("-f", deb, "Version").strip() == "0.1.0~rc1", "Version is not 0.1
 # ROBO-320: the summary comes from packaging/l10n/installer.pot
 check(dpkg_deb("-f", deb, "Description").splitlines()[0].strip() == make_deb.deb_summary(), "Description is not installer.pot's deb_summary")
 depends = dpkg_deb("-f", deb, "Depends")
-check(all(p in depends for p in ("libc6", "libgl1", "curl")) and "unzip" not in depends, f"Depends lacks libc6, libgl1 or curl, or still has unzip: {depends}")
+check(all(p in depends for p in ("libc6", "libvulkan1", "curl")) and "unzip" not in depends, f"Depends lacks libc6, libvulkan1 or curl, or still has unzip: {depends}")
 
 unpacked = scratch / "unpacked"
 dpkg_deb("-x", deb, unpacked)

@@ -5,7 +5,7 @@ Usage: make-package.py <runtime dir> <preset> <out dir> <version>
 
 Writes <out dir>/roboviolence2-<preset>.<zip|tar.gz> holding one folder with the client, bv2dedicated,
 bv2master, main/ (links resolved), the generated databases, the run scripts from packaging/scripts/, LICENSE.txt
-and licenses/<port>.txt for every vcpkg port and glad.
+and licenses/<port>.txt for every vcpkg port.
 The macOS bundle gets a real Contents/Resources/main instead of the build's symlink and its own copy of the
 licences, then an ad-hoc signature; the servers read the folder's own main/ (docs/build/macos.md).
 Also writes roboviolence2-<preset>-setup.exe on Windows (Inno Setup, packaging/windows/roboviolence2.iss) and
@@ -32,7 +32,6 @@ PACKAGING = Path(__file__).resolve().parent
 SCRIPTS = PACKAGING / "scripts"
 # The art licence and trademark policy, verbatim copies of Hub-Tansky/rv2-art's (packaging/legal/README.md)
 LEGAL = ("LICENSE-ART.txt", "TRADEMARKS.md")
-GLAD = PACKAGING.parent / "engine" / "zeven" / "third_party" / "glad"
 ISCC = r"C:\Program Files (x86)\Inno Setup 6\ISCC.exe"  # its default install, as on the GitHub Windows runner
 APP = "Robo Violence 2.app"  # the bundle's name in the package and the .dmg: what Finder, Launchpad and the Dock show
 
@@ -169,8 +168,8 @@ PLATFORMS = {
 
 
 def stage_licences(runtime, stage):
-    """LICENSE.txt, NOTICE.txt, the art licence and trademark policy (the art pack is downloaded, ADR ROBO-266),
-    each vcpkg port's copyright (helper ports vcpkg-* ship no code) and glad's notice"""
+    """LICENSE.txt, NOTICE.txt, the art licence and trademark policy (the art pack is downloaded, ADR ROBO-266)
+    and each vcpkg port's copyright (helper ports vcpkg-* ship no code)"""
     shutil.copy2(PACKAGING.parent / "LICENSE.txt", stage)
     shutil.copy2(PACKAGING.parent / "NOTICE.txt", stage)
     licences = stage / "licenses"
@@ -180,7 +179,6 @@ def stage_licences(runtime, stage):
     for f in sorted((runtime.parent / "vcpkg_installed").glob("*/share/*/copyright")):
         if not f.parent.name.startswith("vcpkg-"):
             shutil.copy2(f, licences / (f.parent.name + ".txt"))
-    shutil.copy2(GLAD / "LICENSE.txt", licences / "glad.txt")
 
 
 def main():
@@ -208,7 +206,7 @@ def main():
 
     # sqlite3 is a dependency on every OS: its licence proves the vcpkg glob found the ports
     required = [client, *servers_and_dbs, *scripts, "main/LaunchScript/CTF.cfg", "main/languages/en.pot",
-                "LICENSE.txt", "NOTICE.txt", *("licenses/" + f for f in LEGAL), "licenses/sqlite3.txt", "licenses/glad.txt"]
+                "LICENSE.txt", "NOTICE.txt", *("licenses/" + f for f in LEGAL), "licenses/sqlite3.txt"]
     missing = [f for f in required if not (stage / f).is_file()]
     if missing:
         sys.exit(f"package {name} is missing: {', '.join(missing)}")

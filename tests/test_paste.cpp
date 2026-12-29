@@ -21,7 +21,7 @@ int main()
 {
 	Loop loop;
 	char title[] = "test_paste";
-	// The dummy video driver has no OpenGL window, so dkwInit fails, but only after it took the loop and started SDL video
+	// On the dummy video driver (tests/CMakeLists.txt)
 	dkwInit(64, 64, 32, title, &loop, false);
 	if (!SDL_SetClipboardText("Caf\xC3\xA9\r\n\tbot"))
 	{

@@ -44,22 +44,16 @@ const int DKT_FILTER_LINEAR = 1;
 const int DKT_FILTER_BILINEAR = 2;
 const int DKT_FILTER_TRILINEAR = 3;
 
-
-
-
 // Les fonction du DKT
-DLL_API void			 dktBlurTexture(unsigned int textureID, int nbPass);
 DLL_API void			 dktChangeFilter(int filter);
 DLL_API unsigned int	 dktCreateEmptyTexture(int w, int h, int bpp, int filter);
 DLL_API void			 dktCreateTextureFromBuffer(unsigned int *textureID, unsigned char *buffer, int w, int h, int bpp, int filter);
 DLL_API unsigned int	 dktCreateTextureFromFile(char *filename, int filter);
 DLL_API void			 dktDeleteTexture(unsigned int *textureID);
 DLL_API char*		 dktGetLastError();
-DLL_API int			 dktGetTextureBytePerPixel(unsigned int textureID);
-DLL_API void			 dktGetTextureData(unsigned int textureID, unsigned char * data);
+DLL_API int dktGetTextureBytePerPixel(unsigned int textureID);
 DLL_API CVector2i				 dktGetTextureSize(unsigned int textureID);
-DLL_API void			 dktInit();
-DLL_API void			 dktRenderToTexture(unsigned int textureID, int x, int y, int w, int h, unsigned int internalFormat);
+DLL_API void dktInit();
 DLL_API void dktShutDown();
 
 // La class pour tenir une texture, son ID et son filename

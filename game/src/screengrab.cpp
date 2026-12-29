@@ -31,25 +31,11 @@
 #	include "Game.h"
 #	include "Player.h"
 #	include "Scene.h"
-#	include "glheaders.h"
+#	include "render.h"
 #	include <time.h>
 #	include <stdio.h>
 
 extern Scene* scene;
-
-// Reads the back buffer (call after rendering, before the swap) as top-down RGB rows
-static std::vector<unsigned char> readFrame(int width, int height)
-{
-	const size_t stride = (size_t)width * 3;
-	std::vector<unsigned char> pixels(stride * height);
-	glReadBuffer(GL_BACK);
-	glPixelStorei(GL_PACK_ALIGNMENT, 1);
-	glReadPixels(0, 0, width, height, GL_RGB, GL_UNSIGNED_BYTE, pixels.data());
-	glPixelStorei(GL_PACK_ALIGNMENT, 4);
-	for (int y = 0; y < height / 2; ++y) // OpenGL rows start at the bottom
-		std::swap_ranges(pixels.begin() + y * stride, pixels.begin() + (y + 1) * stride, pixels.end() - (y + 1) * stride);
-	return pixels;
-}
 
 // The next frame's file for SaveRequestedScreenGrab: the screenshot console command's path, or, with requestedByKey
 // (P and L keys), a name without extension for bv2::saveScreenshot
@@ -155,7 +141,7 @@ void SaveRequestedScreenGrab()
 		return;
 	CVector2i res = dkwGetResolution();
 	const int width = res.x(), height = res.y();
-	const auto savePng = [width, height, frame = readFrame(width, height)](const std::string& path)
+	const auto savePng = [width, height, frame = robo::render::readFrame(width, height)](const std::string& path)
 	{ return dkwSavePng(path.c_str(), width, height, frame.data()); };
 	if (requestedByKey)
 	{

@@ -1,7 +1,8 @@
 #include "draw.h"
 
+#include "gl_state.h"
+
 #include <cmath>
-#include <glad/gl.h>
 #include <vector>
 
 namespace robo::draw

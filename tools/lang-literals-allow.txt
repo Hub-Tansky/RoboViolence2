@@ -773,7 +773,7 @@ game/src/main.cpp	Built-in window icon doesn't decode:
 game/src/main.cpp	Can not load language file\nTry deleting the config file.
 game/src/main.cpp	Error
 game/src/main.cpp	Error creating Input
-game/src/main.cpp	Error creating openGL context
+game/src/main.cpp	Error starting the graphics device
 game/src/main.cpp	Error creating the audio engine
 game/src/main.cpp	Error initiating baboNet
 game/src/main.cpp	Error initiating baboNet\n
