@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-28
-- Affects: ROBO-392, `content/base-pack.tsv`, `tools/gen-placeholder-content.py`, `engine/zeven/src/dks.cpp`, `engine/zeven/CMakeLists.txt`, art pack 26 (the game pins 27, ROBO-444); amends [0006](0006-sdl3-miniaudio-glad-platform-layer.md), [0065](0065-asset-pack-manifest.md) and [ROBO-278](ROBO-278-drop-bv2-asset-compatibility.md) decision 1
+- Affects: ROBO-392, `content/base-pack.tsv`, `tools/gen-placeholder-content.py`, `engine/zeven/src/dks.cpp`, `engine/zeven/CMakeLists.txt`, art pack 26 (the game pins 28, ROBO-444); amends [0006](0006-sdl3-miniaudio-glad-platform-layer.md), [0065](0065-asset-pack-manifest.md) and [ROBO-278](ROBO-278-drop-bv2-asset-compatibility.md) decision 1
 
 ## Context
 - Both packs still had 48 WAV sounds; only the music was OGG. As OGG they make the art pack download 8 MB smaller.
