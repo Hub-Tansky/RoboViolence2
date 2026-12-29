@@ -5,6 +5,8 @@
 
 #include "ViewGeometry.h"
 
+#include <cmath>
+
 namespace ui
 {
 	const float GRID_H = 600;
@@ -56,6 +58,17 @@ namespace ui
 		const float sx = static_cast<float>(v.w) / gridWidth(v.w, v.h);
 		const float sy = static_cast<float>(v.h) / GRID_H;
 		return {x * sx, static_cast<float>(v.h) - (y + h) * sy, w * sx, h * sy};
+	}
+
+	struct PixelBox
+	{
+		int x, y, w, h;
+	};
+	// Every pixel the rectangle touches. Rounding its size on its own cuts the right or top edge at some window sizes.
+	inline PixelBox touchedPixels(const PixelRect& r)
+	{
+		const int x = static_cast<int>(std::floor(r.x)), y = static_cast<int>(std::floor(r.y));
+		return {x, y, static_cast<int>(std::ceil(r.x + r.w)) - x, static_cast<int>(std::ceil(r.y + r.h)) - y};
 	}
 
 	// This frame's grid (client only, UiGrid.cpp)

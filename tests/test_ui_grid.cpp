@@ -42,6 +42,10 @@ int main()
 	const ui::PixelRect c = ui::toPixels(0, 0, w, 600, full);
 	check(near(c.x, 0) && near(c.w, 1920) && near(c.h, 1080), "16:9 scissor spans the window");
 
+	// ROBO-457: a border drawn at the right or top end keeps its last pixel
+	const ui::PixelBox box = ui::touchedPixels({100.9f, 20.9f, 50.9f, 30.9f});
+	check(box.x == 100 && box.x + box.w == 152 && box.y == 20 && box.y + box.h == 52, "the scissor holds every touched pixel");
+
 	if (failures == 0)
 		std::printf("ok\n");
 	return failures ? 1 : 0;
