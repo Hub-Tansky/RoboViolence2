@@ -91,6 +91,12 @@ namespace bv2
 		const bool build = useBuildPacks && !buildPacks.empty();
 		if (build && fs::is_regular_file(fs::path(buildPacks) / "url" / "main" / "pack.tsv", ec))
 			stack.roots.push_back((fs::path(buildPacks) / "url").generic_string());
+		const bool themePack = dataRoot != packageRoot;
+		if (themePack)
+		{
+			stack.cwdPack = stack.roots.size(); // the data root stays the working directory
+			stack.roots.push_back(dataRoot);
+		}
 		if (build && artPackInstalled((fs::path(buildPacks) / "robo_art").generic_string(), version))
 		{
 			stack.roots.push_back((fs::path(buildPacks) / "robo_art").generic_string());
@@ -98,8 +104,8 @@ namespace bv2
 		}
 		else if (artPackInstalled(artDir, version))
 			stack.roots.push_back(artDir);
-		stack.cwdPack = stack.roots.size(); // the data root stays the working directory
-		stack.roots.push_back(dataRoot);
+		if (!themePack)
+			stack.cwdPack = stack.roots.size();
 		stack.roots.push_back(packageRoot);
 		return stack;
 	}
