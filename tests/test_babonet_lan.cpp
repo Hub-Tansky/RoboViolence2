@@ -1,7 +1,15 @@
 // ROBO-396: two babonet processes on one host, as a local server and client, share the LAN port: both receive a LAN
 // broadcast. This process starts itself a second time and sends broadcasts until both have one.
+// Exit 77 (skipped) when plain sockets get no broadcast on this machine either, as GitHub's hosted Mac may (ROBO-461).
 #include "baboNet.h"
 
+#ifdef _WIN32
+#	include <winsock2.h>
+#else
+#	include <netinet/in.h>
+#	include <sys/select.h>
+#	include <sys/socket.h>
+#endif
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -33,6 +41,35 @@ static bool receives(const std::atomic<bool>* isDone)
 	return isReceived;
 }
 
+// Without babonet: one socket sends a broadcast to its own port, up to 20 times in 2 s
+static bool machineDeliversBroadcasts()
+{
+	const int fd = (int)socket(AF_INET, SOCK_DGRAM, 0);
+	const int yes = 1;
+	setsockopt(fd, SOL_SOCKET, SO_BROADCAST, (const char*)&yes, sizeof(yes));
+	sockaddr_in at = {};
+	at.sin_family = AF_INET;
+	at.sin_addr.s_addr = htonl(INADDR_ANY);
+	at.sin_port = htons(10213); // no other test uses it
+	if (bind(fd, (sockaddr*)&at, sizeof(at)))
+	{
+		std::printf("port 10213 is taken, can't tell whether this machine delivers broadcasts\n");
+		return true;
+	}
+	at.sin_addr.s_addr = htonl(INADDR_BROADCAST);
+	for (int i = 0; i < 20; ++i)
+	{
+		sendto(fd, "lan", 4, 0, (sockaddr*)&at, sizeof(at));
+		fd_set readable;
+		FD_ZERO(&readable);
+		FD_SET((unsigned int)fd, &readable);
+		timeval wait = {0, 100000};
+		if (select(fd + 1, &readable, nullptr, nullptr, &wait) == 1)
+			return true;
+	}
+	return false;
+}
+
 int main(int argc, char** argv)
 {
 	bb_init();
@@ -49,6 +86,11 @@ int main(int argc, char** argv)
 						  isDone = true; });
 	const bool isHere = receives(&isDone);
 	process.join();
+	if (!isHere && other != 0 && !machineDeliversBroadcasts())
+	{
+		std::printf("SKIP: this machine delivers no broadcast\n");
+		return 77;
+	}
 	if (!isHere || other != 0)
 	{
 		std::printf("FAIL: broadcast received here: %d, in the other process: %d\n", isHere, other == 0);

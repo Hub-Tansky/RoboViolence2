@@ -51,6 +51,7 @@ CMaster::CMaster()
 	uniqueClientID = 0;
 	m_isConnected = false;
 	m_nbGameFound = 0;
+	m_nbLanGames = 0;
 	m_ping = 0;
 	RunningServer = 0;
 
@@ -312,14 +313,20 @@ void CMaster::ReceivePeersPacket()
 			{
 				if (size < (int)sizeof(net_svcl_broadcast_game_info))
 					break;
+				if (peerID != NET_BROADCAST || m_nbLanGames >= MAX_LAN_GAMES)
+					break; // only the LAN port brings LAN games
 
 				net_svcl_broadcast_game_info lanGame;
 
 				memcpy( &lanGame , buf , sizeof(net_svcl_broadcast_game_info));
 				lanGame.key[sizeof(lanGame.key) - 1] = '\0';
 
+				if (stricmp(lanGame.key, "3333113333") != 0)
+					break;
+				++m_nbLanGames;
+
 #ifndef CONSOLE // a dedicated server has no lobby to list the game in
-				if (lobby && !stricmp(lanGame.key, "3333113333"))
+				if (lobby)
 				{
 					SBrowsableGame* browsableGame = new SBrowsableGame();
 					//--- Add that BV2 to the GUIs
@@ -577,6 +584,7 @@ void CMaster::requestGames()
 	ZEVEN_SAFE_DELETE(m_ping);
 	eraseGames();
 	m_nbGameFound = 0;
+	m_nbLanGames = 0;
 
 	// Every list request goes out on a fresh master session (ROBO-217). A player's session sits idle
 	// while they browse, and a home router can drop an idle TCP connection without either end noticing:

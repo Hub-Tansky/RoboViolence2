@@ -107,6 +107,13 @@ if(TARGET bv2server_lib)
   bv2_target_defaults(test_browsable_game)
   add_test(NAME browsable_game COMMAND test_browsable_game)
 
+  add_executable(test_lan_games test_lan_games.cpp)
+  target_link_libraries(test_lan_games PRIVATE bv2server_lib)
+  bv2_target_defaults(test_lan_games)
+  add_test(NAME lan_games COMMAND test_lan_games)
+  set_tests_properties(lan_games PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77 RESOURCE_LOCK bv2_lan_port
+    ENVIRONMENT "BV2_PREF_DIR=${BV2_TEST_SCRATCH}/lan-games-pref;BV2_MASTER_SERVERS=none")
+
   add_executable(test_crash_fixes test_crash_fixes.cpp)
   target_link_libraries(test_crash_fixes PRIVATE bv2_server_harness)
   target_include_directories(test_crash_fixes PRIVATE ${CMAKE_SOURCE_DIR}/engine/dko/src)  # ePTexture (R18)
@@ -389,7 +396,7 @@ add_executable(test_babonet_lan test_babonet_lan.cpp)
 target_link_libraries(test_babonet_lan PRIVATE babonet)
 bv2_target_defaults(test_babonet_lan)
 add_test(NAME babonet_lan_port_shared COMMAND test_babonet_lan)
-set_tests_properties(babonet_lan_port_shared PROPERTIES TIMEOUT 60 RESOURCE_LOCK bv2_lan_port)
+set_tests_properties(babonet_lan_port_shared PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77 RESOURCE_LOCK bv2_lan_port)
 
 if(UNIX AND NOT APPLE)
   add_executable(test_babonet_no_network test_babonet_no_network.cpp)
