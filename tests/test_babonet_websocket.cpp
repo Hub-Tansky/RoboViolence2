@@ -44,6 +44,17 @@ struct Peer
 static std::vector<INT4> events; // what bb_serverUpdate reported
 static char newIP[16]; // of the last client it reported
 
+// macOS reports the close of a client with unread answers only after about 5 s
+static void waitForEvent()
+{
+	const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+	while (events.empty() && std::chrono::steady_clock::now() < end)
+		if (INT4 r = bb_serverUpdate(1 / 30.0f, UPDATE_SEND_RECV))
+			events.push_back(r);
+		else
+			std::this_thread::sleep_for(std::chrono::milliseconds(1));
+}
+
 static void closePeer(Peer& p)
 {
 #ifdef _WIN32
@@ -260,9 +271,7 @@ int main()
 	watch.join();
 	closePeer(third);
 	third = Peer();
-	for (int i = 0; i < 100 && events.empty(); ++i)
-		if (INT4 r = bb_serverUpdate(1 / 30.0f, UPDATE_SEND_RECV))
-			events.push_back(r);
+	waitForEvent();
 	CHECK(events.size() == 1 && events[0] == -thirdID);
 	events.clear();
 
@@ -278,9 +287,7 @@ int main()
 	const INT4 playerID = events[0];
 	events.clear();
 	closePeer(player);
-	for (int i = 0; i < 100 && events.empty(); ++i)
-		if (INT4 r = bb_serverUpdate(1 / 30.0f, UPDATE_SEND_RECV))
-			events.push_back(r);
+	waitForEvent();
 	CHECK(events.size() == 1 && events[0] == -playerID);
 	events.clear();
 	// All of them are given up in one go once their 5 s are over
