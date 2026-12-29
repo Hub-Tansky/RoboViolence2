@@ -396,7 +396,7 @@ add_executable(test_babonet_lan test_babonet_lan.cpp)
 target_link_libraries(test_babonet_lan PRIVATE babonet)
 bv2_target_defaults(test_babonet_lan)
 add_test(NAME babonet_lan_port_shared COMMAND test_babonet_lan)
-set_tests_properties(babonet_lan_port_shared PROPERTIES TIMEOUT 60 RESOURCE_LOCK bv2_lan_port)
+set_tests_properties(babonet_lan_port_shared PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77 RESOURCE_LOCK bv2_lan_port)
 
 if(UNIX AND NOT APPLE)
   add_executable(test_babonet_no_network test_babonet_no_network.cpp)
