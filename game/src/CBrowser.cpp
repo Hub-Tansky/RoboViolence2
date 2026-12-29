@@ -253,6 +253,8 @@ void CBrowser::Click(CControl * control)
 	{
 		pnl_direct->visible = !pnl_direct->visible;
 		btn_advanced->icon = pnl_direct->visible ? "up" : "down";
+		if (!pnl_direct->visible)
+			txt_pw->text = ""; // else a join from the list would send a password the player no longer sees
 	}
 	if (control == btn_refresh)
 	{
