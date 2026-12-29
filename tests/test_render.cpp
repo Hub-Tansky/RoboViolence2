@@ -1,5 +1,6 @@
 // ROBO-441: engine/render keeps OpenGL's normals under GL_RESCALE_NORMAL, and frees textures while the window is hidden.
 // ROBO-442: MSAA smooths a slanted edge and leaves a menu's one pixel line sharp; a level the device can't do gets a lower one.
+// A smoothed edge doesn't show the next picture of an atlas, and a texture seen at a slant keeps its stripes.
 #include "gl_state.h"
 #include "gpu.h"
 #include "render.h"
@@ -76,12 +77,18 @@ namespace
 		int grey, white;
 	};
 
-	Counted drawWhite(GLenum mode, const std::vector<float>& positions)
+	Counted draw(GLenum mode, const std::vector<float>& positions, const std::vector<float>& uvs = {})
 	{
 		glClearColor(0, 0, 0, 1);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		glVertexPointer(3, GL_FLOAT, 0, positions.data());
+		if (!uvs.empty())
+		{
+			glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+			glTexCoordPointer(2, GL_FLOAT, 0, uvs.data());
+		}
 		glDrawArrays(mode, 0, static_cast<GLsizei>(positions.size() / 3));
+		glDisableClientState(GL_TEXTURE_COORD_ARRAY);
 		const std::vector<unsigned char> rgb = robo::render::readFrame(64, 64);
 		Counted out = {};
 		for (size_t i = 0; i < rgb.size(); i += 3)
@@ -89,6 +96,47 @@ namespace
 				++out.white;
 			else if (rgb[i] > 5)
 				++out.grey;
+		return out;
+	}
+
+	// 64 x 64, white where white(x) is true, black elsewhere
+	template <class White>
+	GLuint makeStriped(White white, GLenum min, GLenum mag)
+	{
+		std::vector<unsigned char> rgb;
+		for (int i = 0; i < 64 * 64; ++i)
+			rgb.insert(rgb.end(), 3, white(i % 64) ? 255 : 0);
+		GLuint texture = 0;
+		glGenTextures(1, &texture);
+		glEnable(GL_TEXTURE_2D);
+		glBindTexture(GL_TEXTURE_2D, texture);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, min);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, mag);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, 64, 64, 0, GL_RGB, GL_UNSIGNED_BYTE, rgb.data());
+		return texture;
+	}
+
+	// The black half of an atlas, on a rectangle that ends inside a pixel: no white from the other half
+	Counted drawAtlasHalf()
+	{
+		const GLuint atlas = makeStriped([](int x)
+										 { return x >= 32; }, GL_NEAREST, GL_NEAREST);
+		const Counted out = draw(GL_TRIANGLES, {8, 8, 0, 8, 56, 0, 20.3f, 8, 0, 20.3f, 8, 0, 8, 56, 0, 20.3f, 56, 0},
+								 {0, 0, 0, 1, .5f, 0, .5f, 0, 0, 1, .5f, 1});
+		glDeleteTextures(1, &atlas);
+		glDisable(GL_TEXTURE_2D);
+		return out;
+	}
+
+	// Stripes two texels wide, squeezed 8 times along their length as on a wall seen from above
+	Counted drawSqueezedStripes()
+	{
+		const GLuint stripes = makeStriped([](int x)
+										   { return (x & 2) != 0; }, GL_LINEAR_MIPMAP_LINEAR, GL_LINEAR);
+		const Counted out = draw(GL_TRIANGLES, {0, 0, 0, 0, 64, 0, 64, 0, 0, 64, 0, 0, 0, 64, 0, 64, 64, 0},
+								 {0, 0, 0, 8, 1, 0, 1, 0, 0, 8, 1, 8});
+		glDeleteTextures(1, &stripes);
+		glDisable(GL_TEXTURE_2D);
 		return out;
 	}
 
@@ -112,13 +160,16 @@ namespace
 			glLoadIdentity();
 			glColor4f(1, 1, 1, 1);
 			glEnableClientState(GL_VERTEX_ARRAY);
-			const Counted slanted = drawWhite(GL_TRIANGLES, {0, 0, 0, 0, 64, 0, 40, 64, 0});
-			const Counted line = drawWhite(GL_QUADS, {8.3f, 20.3f, 0, 8.3f, 21.3f, 0, 40.3f, 21.3f, 0, 40.3f, 20.3f, 0});
+			const Counted slanted = draw(GL_TRIANGLES, {0, 0, 0, 0, 64, 0, 40, 64, 0});
+			const Counted line = draw(GL_QUADS, {8.3f, 20.3f, 0, 8.3f, 21.3f, 0, 40.3f, 21.3f, 0, 40.3f, 20.3f, 0});
+			const Counted atlas = drawAtlasHalf(), stripes = drawSqueezedStripes();
 			robo::render::stop();
 			SDL_DestroyWindow(window);
 			SDL_Quit();
 			printf("MSAA %d: %d grey pixels on the slanted edge; line of %d white and %d grey\n", msaa, slanted.grey, line.white, line.grey);
-			if ((slanted.grey > 0) != (msaa > 0) || line.white != 32 || line.grey != 0)
+			printf("  atlas: %d from the next picture; stripes: %d white\n", atlas.white + atlas.grey, stripes.white);
+			if ((slanted.grey > 0) != (msaa > 0) || line.white != 32 || line.grey != 0 ||
+				atlas.white + atlas.grey != 0 || stripes.white < 1500)
 				return false;
 		}
 		return true;

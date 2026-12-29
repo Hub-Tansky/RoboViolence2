@@ -11,10 +11,11 @@
 ## Decision
 - The frame has 4 samples a pixel by default. `r_msaa` (0, 2, 4, 8) is read when the window opens and isn't in Options. A device that can't do the level gets the next lower one, and the log says which.
 - `engine/render` moves the edges of upright rectangles in a flat projection to pixel edges, and their texture coordinates with them (`snapToPixels` in `gl_state.cpp`). They cover the same pixels as without MSAA.
+- The shader reads texture coordinates inside the surface (`centroid`). At a pixel's middle they can point at the next picture of an atlas, which showed as a line at pipe joints (ROBO-399).
 - A texture with blended mipmaps (`DKT_FILTER_TRILINEAR`) also gets 8x anisotropic filtering. World textures, skins and icons use it.
 
 ## Consequences
-- Menus and text look the same at every `r_msaa`. Turned rectangles in the interface are smoothed.
+- Menus and text look the same at every `r_msaa`. Turned rectangles are smoothed, and so are `GL_LINES`: the `r_showLatency` graph gets paler bars.
 - MSAA 4x takes about 66 MB more graphics memory at 1080p and 265 MB at 4K (calculated).
 - Rejected: resolving before the interface and drawing it without MSAA. The menus draw 3D between their parts, so the frame would have to switch back.
 - Rejected: smoothing in a shader afterwards (FXAA). It blurs text and texture detail.

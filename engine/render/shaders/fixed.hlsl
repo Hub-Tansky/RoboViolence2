@@ -41,7 +41,8 @@ struct Vertex
 struct Varying
 {
 	[[vk::location(0)]] float4 color : TEXCOORD0;
-	[[vk::location(1)]] float4 uv : TEXCOORD1; // unit 0, unit 1
+	// centroid: with MSAA the pixel's middle can be off the surface, on the next picture of an atlas
+	[[vk::location(1)]] centroid float4 uv : TEXCOORD1; // unit 0, unit 1
 	[[vk::location(2)]] float distance : TEXCOORD2;
 	float4 position : SV_Position;
 };

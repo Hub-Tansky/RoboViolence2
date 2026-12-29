@@ -13,4 +13,4 @@ Takes geometry and state from the client and draws them with SDL_GPU: Metal, Dir
 
 - **Depends on:** SDL3. No other engine module, and no graphics header in `include/`.
 - **Used by:** `bv2`, `zeven_client`, `dko`.
-- **Gotchas:** upright rectangles in a flat projection move to pixel edges ([ADR ROBO-442](../../docs/decisions/ROBO-442-msaa-with-interface-on-pixel-edges.md)). a direct `glColor*` inside a `draw::begin`/`end` block applies to the whole block. Wide lines are quads; one with an end behind the camera is left out, and polygons drawn as lines are one pixel wide. A hidden window still needs `present(false)`, or deleted textures pile up.
+- **Gotchas:** upright rectangles in a flat projection move to pixel edges ([ADR ROBO-442](../../docs/decisions/ROBO-442-msaa-with-interface-on-pixel-edges.md)). A direct `glColor*` inside a `draw::begin`/`end` block applies to the whole block. Wide lines are quads; one with an end behind the camera is left out, and polygons drawn as lines are one pixel wide. A hidden window still needs `present(false)`, or deleted textures pile up.
