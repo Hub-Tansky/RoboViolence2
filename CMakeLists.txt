@@ -256,10 +256,8 @@ if(RV2_INSTALL_ART_PACK)
   rv2_prepare_art_install("${RV2_INSTALL_ART_PACK}" "${CMAKE_BINARY_DIR}/install-art" "${rv2_art_sha256}" "${rv2_art_version}")
   install(DIRECTORY "${CMAKE_BINARY_DIR}/install-art/" DESTINATION ${CMAKE_INSTALL_DATADIR}/bv2/packs/robo_art)
   install(FILES LICENSE.txt NOTICE.txt DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/roboviolence2)
-  # glad's notice, as packaging/make-package.py copies it; the packager adds those of the libraries it builds
+  # The packager adds the notices of the libraries it builds
   install(FILES packaging/legal/LICENSE-ART.txt packaging/legal/TRADEMARKS.md
-          DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/roboviolence2/licenses)
-  install(FILES engine/zeven/third_party/glad/LICENSE.txt RENAME glad.txt
           DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/roboviolence2/licenses)
 endif()
 # ROBO-261: an install (and so the .deb) fails when a file it wrote matches an original BV2 asset; the original data is

@@ -98,17 +98,6 @@ const int DKT_RGBA = 4;
 
 // Les fonction du DKT
 
-
-/// \brief effectue une effet de bluring sur une texture déjà chargée en mémoire
-///
-/// Cette fonction permet de modifier une texture chargée en mémoire en prenant la moyenne des 8 pixels adjacents pour chaque pixel de l'image. Le nombre d'itération est déterminé par nbPass.
-///
-/// \param textureID identifiant unique de la texture
-/// \param nbPass nombre d'itération de l'effet de bluring
-void			 dktBlurTexture(unsigned int textureID, int nbPass);
-
-
-
 /// \brief permet de changer le filtre de texturage utilisée pour toute les textures présentement chargées en mémoire
 ///
 /// Cette fonction permet de changer le filtre de texturage utilisée pour toute les textures présentement chargées en mémoire.
@@ -181,18 +170,6 @@ int				 dktGetTextureBytePerPixel(unsigned int textureID);
 /// \return description de la dernière erreur encourue par ce module
 char*			 dktGetLastError();
 
-
-
-/// \brief obtient le tableau des pixels qui définissent une texture déjà chargée
-///
-/// Cette fonction permet d'obtenir le tableau des pixels qui définissent une texture déjà chargée.
-///
-/// \param textureID identifiant unique de la texture cible
-/// \param data pointeur qui contiendra l'adresse du tableau des pixels de la texture cible
-void			 dktGetTextureData(unsigned int textureID, unsigned char * data);
-
-
-
 /// \brief obtient les dimensions d'une texture déjà chargée
 ///
 /// Cette fonction permet d'obtenir les dimensions d'une texture déjà chargée.
@@ -205,22 +182,6 @@ CVector2i		 dktGetTextureSize(unsigned int textureID);
 
 /// n'est plus utilisé
 void			 dktInit();
-
-
-
-/// \brief remplace une texture existante par le contenu d'une portion du framebuffer (la dernière image affichée à l'écran)
-///
-/// Cette fonction permet de capturer une partie de l'écran en la mettant dans une texture existante. Le rectangle de la capture de l'écran est défini en pixel par la position (x,y) et la dimension wXh (la position désignant le coin inférieur gauche du rectangle).
-///
-/// \param textureID identifiant unique de la texture
-/// \param x coordonnée de la position du coin inférieur gauche du rectangle de capture
-/// \param y coordonnée de la position du coin inférieur gauche du rectangle de capture
-/// \param w dimension de la nouvelle texture (doit être une puissance de 2)
-/// \param h dimension de la nouvelle texture (doit être une puissance de 2)
-/// \param internalFormat drapeau du format de pixel à être utilisé pour la nouvelle texture
-void			 dktRenderToTexture(unsigned int textureID, int x, int y, int w, int h, unsigned int internalFormat);
-
-
 
 /// \brief désalloue toute la mémoire allouée par la création de textures
 ///

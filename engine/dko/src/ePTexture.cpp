@@ -17,8 +17,7 @@
 */
 
 #include "ePTexture.h"
-
-
+#include <vector>
 
 //
 // Constructeur
@@ -215,20 +214,20 @@ void ePTexture::loadTexture(_typLayer* ptrLayer, FILE* ficIn)
 			}
 		case CHUNK_MAP_TEXTURE_DATA:
 			{
-				// R18: sizes come from the file; a real DKT texture is at most 4096x4096 RGBA
+				// R18: sizes come from the file; a real DKT texture is RGB or RGBA, at most 4096x4096
 				// A bad size makes the rest of the file untrustworthy: stop reading it instead of parsing pixels as chunks
-				if (ptrLayer->w < 1 || ptrLayer->w > 4096 || ptrLayer->h < 1 || ptrLayer->h > 4096 || ptrLayer->bpp < 1 || ptrLayer->bpp > 4)
+				if (ptrLayer->w < 1 || ptrLayer->w > 4096 || ptrLayer->h < 1 || ptrLayer->h > 4096 || ptrLayer->bpp < 3 || ptrLayer->bpp > 4)
 				{
 					fseek(ficIn, 0, SEEK_END);
 					return;
 				}
 				size_t size = (size_t)ptrLayer->w*ptrLayer->h*ptrLayer->bpp; // one size for the buffer and the read
-				unsigned char* imageData = new unsigned char [size];
-				bv2ReadBytes(ficIn, imageData, size);
+				std::vector<unsigned char> imageData(size);
+				bv2ReadBytes(ficIn, imageData.data(), size);
 				if (ptrLayer->bpp == 4)
-					ptrLayer->textureID = createTextureFromBuffer(imageData, ptrLayer->w, ptrLayer->h, ptrLayer->bpp, 1, false);
+					ptrLayer->textureID = createTextureFromBuffer(imageData.data(), ptrLayer->w, ptrLayer->h, ptrLayer->bpp, 1, false);
 				else
-					ptrLayer->textureID = createTextureFromBuffer(imageData, ptrLayer->w, ptrLayer->h, ptrLayer->bpp, 2, false);
+					ptrLayer->textureID = createTextureFromBuffer(imageData.data(), ptrLayer->w, ptrLayer->h, ptrLayer->bpp, 2, false);
 				break;
 			}
 		}
@@ -330,8 +329,7 @@ unsigned int createTextureFromBuffer(unsigned char *Buffer, int Width, int Heigh
 		}
 	}
 
-	// On construit les mipmap maintenant
-	glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, GL_TRUE);
+	// Makes the smaller levels too
 	glTexImage2D(GL_TEXTURE_2D, 0, BytePerPixel, Width, Height, 0, Level, GL_UNSIGNED_BYTE, Buffer);
 
 	return Texture;

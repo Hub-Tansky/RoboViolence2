@@ -88,7 +88,7 @@ Not required:
 - `lint`: ruff, shellcheck and actionlint on the changed lines of a PR or push. Run locally with `pre-commit run lint-changed-lines --from-ref origin/main --to-ref HEAD`. Required since 2026-12-24 (ROBO-351).
 - `package-check`: Linux package in a clean `ubuntu:24.04`.
 - `macos`: macOS arm64 build, tests, packages and the package start check in one job, on pushes to `main` and `release/*` and nightly, not on PRs. Red with a cancelled job means GitHub had no runner ([ADR ROBO-388](../decisions/ROBO-388-macos-builds-in-their-own-workflow.md)).
-- `package-smoke`: the Windows package: server, master, and client for 10 s, on Mesa llvmpipe.
+- `package-smoke`: the Windows package: server, master, and client for 10 s, on Windows' software Direct3D 12 (WARP).
 - `containers`: server images and the compose example; pushes `:<sha>` and `:latest` to GHCR from `main`, `:<sha>` only from `release/**` and `:<tag>` also from a `v*` tag ([ADR 0061](../decisions/0061-release-branch-for-production-hotfixes.md)).
 - `ci-retry`: re-runs a `build` or `macos` run whose job never got a hosted runner. `macos`: about hourly, up to 8 attempts, while the commit is the branch head and has no green macOS run ([ADR ROBO-388](../decisions/ROBO-388-macos-builds-in-their-own-workflow.md)). `build`: at once, up to 3 attempts; a PR run only while it is the branch head ([ADR 0041](../decisions/0041-macos-ci-runner-not-acquired-retry.md)).
 - `dependabot-automerge`: turns on auto-merge for Dependabot's GitHub Actions minor and patch PRs; majors and Docker stay manual, and a push by anyone else, a major or a Docker update turns auto-merge off ([ADR ROBO-250](../decisions/ROBO-250-dependabot-actions-auto-merge.md)).

@@ -313,7 +313,10 @@ public:
 		if (frame.minInterval > pacing::Clock::duration::zero())
 			std::this_thread::sleep_until(pacing::schedule(nextFrame, pacing::Clock::now(), frame.minInterval));
 		if (!frame.render)
+		{
+			dkglSwapBuffers(); // frees deleted textures
 			return;
+		}
 
 		// On render le tout
 		scene->render();
@@ -619,19 +622,18 @@ int main(int argc, char* argv[])
 	}
 
 #ifdef BV2_PLATFORM_WINDOWS
-	// Set single CPU usage while the GL driver starts (some old drivers misbehave on many cores)
+	// Set single CPU usage while the graphics driver starts (some old drivers misbehave on many cores)
 	if(gameVar.cl_affinityMode > 0)
 	{
 		::SetProcessAffinityMask(::GetCurrentProcess(), 0x1);
 	}
 #endif
 
-	// On cree notre API openGL
-	if (!dkglCreateContext(gameVar.r_bitdepth))
+	if (!dkglCreateContext())
 	{
 		dkiShutDown();
 		dkwShutDown();
-		return initFailed("Error creating openGL context");
+		return initFailed("Error starting the graphics device");
 	}
 
 #ifdef BV2_PLATFORM_WINDOWS

@@ -8,10 +8,10 @@
 
 FROM mirror.gcr.io/library/ubuntu:26.04 AS build
 ARG DEBIAN_FRONTEND=noninteractive
-# The server-only build: compiler, Ninja, CMake, autotools (vcpkg ports), Python (placeholder data), GL and GLU headers
+# The server-only build: compiler, Ninja, CMake, autotools (vcpkg ports), Python (placeholder data)
 RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential ninja-build cmake git curl ca-certificates zip unzip tar pkg-config \
-        autoconf autoconf-archive automake libtool libltdl-dev python3 libgl1-mesa-dev libglu1-mesa-dev \
+        autoconf autoconf-archive automake libtool libltdl-dev python3 \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 # Dependencies first, in their own layer: it changes only with vcpkg.json (vcpkg at the manifest's pinned baseline)
@@ -46,8 +46,6 @@ VOLUME /var/lib/bv2
 WORKDIR /opt/bv2
 
 FROM runtime AS server
-# The headless server still links GL and GLU (PNS-3)
-RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglu1-mesa && rm -rf /var/lib/apt/lists/*
 COPY --from=build /out/bv2dedicated /opt/bv2/
 COPY --from=build /out/main /opt/bv2/main
 USER bv2

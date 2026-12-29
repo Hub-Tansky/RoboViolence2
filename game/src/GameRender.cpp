@@ -56,9 +56,7 @@ void Game::render()
 		if (map->fogDensity > 0 && gameVar.r_weatherEffects)
 		{
 			glEnable(GL_FOG);
-			glFogi(GL_FOG_MODE, GL_LINEAR);
 			glFogfv(GL_FOG_COLOR, map->fogColor.s);
-			glFogf(GL_FOG_DENSITY, map->fogDensity);
 			glFogf(GL_FOG_START, map->camPos[2] - map->fogStart);
 			glFogf(GL_FOG_END, map->camPos[2] - map->fogEnd);
 		}

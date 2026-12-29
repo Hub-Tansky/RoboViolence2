@@ -1,6 +1,6 @@
 # ROBO-018: Draw through an independent `engine/render` module, then move it to SDL_GPU
 
-- Status: Accepted
+- Status: Accepted (backend: [ROBO-441](ROBO-441-fixed-function-interface-on-sdl-gpu.md))
 - Date: 2026-12-28
 - Affects: ROBO-018, ROBO-433 to ROBO-435, ROBO-441, `engine/render`; confirms [0003](0003-keep-opengl-2.1-then-sdl-gpu.md) after the re-check that [0062](0062-asset-packs-mode-modules-client-independent-server.md) asked for
 
