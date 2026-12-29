@@ -1,6 +1,6 @@
 // ROBO-396: two babonet processes on one host, as a local server and client, share the LAN port: both receive a LAN
 // broadcast. This process starts itself a second time and sends broadcasts until both have one.
-// Exit 77 (skipped) when plain sockets get no broadcast on this machine either, as on GitHub's hosted Mac (ROBO-461).
+// Exit 77 (skipped) when plain sockets get no broadcast on this machine either, as GitHub's hosted Mac may (ROBO-461).
 #include "baboNet.h"
 
 #ifdef _WIN32
@@ -52,7 +52,10 @@ static bool machineDeliversBroadcasts()
 	at.sin_addr.s_addr = htonl(INADDR_ANY);
 	at.sin_port = htons(10213); // no other test uses it
 	if (bind(fd, (sockaddr*)&at, sizeof(at)))
-		return true; // can't tell: the failure stands
+	{
+		std::printf("port 10213 is taken, can't tell whether this machine delivers broadcasts\n");
+		return true;
+	}
 	at.sin_addr.s_addr = htonl(INADDR_BROADCAST);
 	for (int i = 0; i < 20; ++i)
 	{
