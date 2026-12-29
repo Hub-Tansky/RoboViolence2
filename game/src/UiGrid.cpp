@@ -38,7 +38,7 @@ namespace ui
 
 	void scissor(float x, float y, float w, float h)
 	{
-		const PixelRect r = toPixels(x, y, w, h, view::current());
-		glScissor((GLint)r.x, (GLint)r.y, (GLsizei)(r.w + 1), (GLsizei)(r.h + 1));
+		const PixelBox b = touchedPixels(toPixels(x, y, w, h, view::current()));
+		glScissor(b.x, b.y, b.w, b.h);
 	}
 }
