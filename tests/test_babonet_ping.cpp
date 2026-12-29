@@ -1,5 +1,5 @@
 // PNS-56: the server browser's ping (game/src/CPing.cpp) gets an answer even when another process on this host holds
-// babonet's LAN port, as when master, server and client run on one machine. This process holds the port, starts itself
+// babonet's LAN port and doesn't share it. This process holds the port, starts itself
 // as the game server (bb_peerBindPort) and pings it the way CPing does, within CPing's 1 s budget.
 #include "baboNet.h"
 

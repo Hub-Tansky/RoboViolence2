@@ -18,6 +18,16 @@
 		root * /srv
 		file_server
 	}
+	# Browser players (WebSocket, ADR ROBO-426), with BV2_WEBSOCKET_PORT=8081
+	handle /play {
+		reverse_proxy server:8081
+	}
+	handle /tdm/play {
+		reverse_proxy tdm:8081
+	}
+	handle /ffa/play {
+		reverse_proxy ffa:8081
+	}
 	handle_path /tdm/* {
 		reverse_proxy tdm:8080
 	}

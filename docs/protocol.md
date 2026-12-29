@@ -6,7 +6,7 @@ All integers and floats are little endian, structs have no padding.
 
 ## Connection
 
-TCP, default port 3333. With `sv_webSocketPort` set, the server also takes WebSocket clients there (on 127.0.0.1 only, behind a TLS proxy): the same byte stream in binary messages, whose borders mean nothing (ADR ROBO-017).
+TCP, default port 3333. With `sv_webSocketPort` set, the server also takes WebSocket clients there (only from its TLS proxy, whose `X-Forwarded-For` names the client, ADR ROBO-426): the same byte stream in binary messages, whose borders mean nothing (ADR ROBO-017).
 
 1. The server sends 37 bytes: 33 bytes to ignore, then `uint32` packet counter.
 2. From then on both sides send batches: `RND1`, a 4-character key, `uint8` number of messages (at least 1), then the messages.
@@ -18,7 +18,7 @@ TCP, default port 3333. With `sv_webSocketPort` set, the server also takes WebSo
 1. The server sends `NET_SVCL_NEWPLAYER` to everyone. The first one you receive is yours: `newPlayerID` is your `playerID` (your slot, 0 to 31) and `baboNetID` your `babonetID` (your connection). `NET_SVCL_JOIN_CHALLENGE` and `NET_SVCL_GAMEVERSION` follow. The version must equal yours: `GAME_VERSION_CL` in `game/src/Client.h`.
 2. Answer with `NET_CLSV_GAMEVERSION_ACCEPTED` within 10 seconds. `proof` is HMAC-SHA256 with the join password as key over `join`, a zero byte and the challenge nonce. A server without a password ignores it. Until the proof passes, the server accepts only this message, `NET_CLSV_SVCL_PLAYER_INFO` and `NET_CLSV_PONG`. After it, `NET_CLSV_ADMIN_REQUEST` proves the admin name and password the same way, with the labels `admin user` and `admin password`.
 3. Send `NET_CLSV_SVCL_PLAYER_INFO` with your name. Leave `password` zero: it travels unprotected. After the version answer you may send `NET_CLSV_CAPABILITIES`: a sum of the `CAPABILITY_*` bits in `game/src/netPacket.h` you understand. The server sends the messages they name only to clients that announced them (ADR ROBO-137).
-4. The server sends the game's state: server info, game state, `sv_` variables, players, projectiles and, in CTF, flags. If you lack the map, send `NET_CLSV_MAP_REQUEST`, collect `NET_SVCL_MAP_CHUNK` until one has `size` 0, then send `NET_CLSV_GAMEVERSION_ACCEPTED` again for fresh state. The server ignores any other repeat.
+4. The server sends the game's state: server info, game state, `sv_` variables, players, projectiles and, in CTF, flags. If you lack the map, send `NET_CLSV_MAP_REQUEST` (a new request ends the download in progress), collect `NET_SVCL_MAP_CHUNK` until one has `size` 0, then send `NET_CLSV_GAMEVERSION_ACCEPTED` again for fresh state. The server ignores any other repeat.
 5. Ask for a team with `NET_CLSV_SVCL_TEAM_REQUEST`, then spawn with `NET_CLSV_SPAWN_REQUEST`. `NET_SVCL_PLAYER_SPAWN` answers with the position.
 6. Answer every `NET_SVCL_PING` with `NET_CLSV_PONG`.
 

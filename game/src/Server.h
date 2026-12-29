@@ -150,6 +150,8 @@ public:
 		int		chunkNum;
 	};
 	std::vector<SMapTransfer> mapTransfers;
+	// Ends the map download of a connection, if it has one
+	void dropMapTransfer(unsigned long babonetID);
 
 	// List of commands that can be used with vote
 	std::vector<CString> voteList;

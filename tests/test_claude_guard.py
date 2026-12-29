@@ -133,19 +133,29 @@ with tempfile.TemporaryDirectory() as tmp:
     for args in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "base"]):
         subprocess.run(git + args, cwd=tmp, check=True, capture_output=True)
 
-    def bash(change, post="PostToolUse"):
-        """The hook's (exit code, stderr) after a command that writes `change` = (path, text)"""
+    tree = os.path.join(tmp, ".claude", "worktrees", "w")  # another worktree of the repository (ROBO-446)
+    subprocess.run(git + ["worktree", "add", "-q", "--detach", tree], cwd=tmp, check=True, capture_output=True)
+    for path, ask in [("REVIEW.md", True), (".claude/hooks/guard.py", True), ("game/src/a.cpp", False)]:
+        r = subprocess.run([sys.executable, "-B", os.path.join(tmp, ".claude", "hooks", "guard.py")], input=json.dumps({"tool_name": "Edit", "tool_input": {"file_path": os.path.join(tree, path)}}), capture_output=True, text=True)
+        check(f"Edit {path} in another worktree", ('"ask"' in r.stdout and f"{path} is a guard file" in r.stdout) if ask else r.stdout == "", (r.stdout, r.stderr))
+
+    def bash(change, post="PostToolUse", cwd=tmp):
+        """The hook's (exit code, stderr) after a command that writes `change` = (path, text) in cwd"""
         def hook(event):
-            data = {"hook_event_name": event, "tool_name": "Bash", "tool_use_id": f"test-{os.getpid()}", "tool_input": {"command": "x"}}
+            data = {"hook_event_name": event, "tool_name": "Bash", "tool_use_id": f"test-{os.getpid()}", "tool_input": {"command": "x"}, "cwd": cwd}
             command = SETTINGS["hooks"][event][0]["hooks"][0]["command"].replace("python3", f'"{sys.executable}" -B'.replace(os.sep, "/"))
             return subprocess.run(["sh", "-c", command], env=dict(os.environ, CLAUDE_PROJECT_DIR=tmp), input=json.dumps(data), capture_output=True, text=True)
         before = hook("PreToolUse")
         check("nothing said before the command", (before.returncode, before.stdout, before.stderr) == (0, "", ""), before)
-        open(os.path.join(tmp, change[0]), "w").write(change[1])
+        open(os.path.join(cwd, change[0]), "w").write(change[1])
         after = hook(post)
         check("the hook registered twice says the same", hook(post).stderr == after.stderr)
         return after.returncode, after.stderr
 
+    got = bash(("REVIEW.md", "b\n"), cwd=tree)
+    check("Bash: guard file in another worktree", got[0] == 2 and "changed REVIEW.md" in got[1], got)
+    got = bash(("game/src/a.cpp", "b\n"), cwd=tree)
+    check("Bash: game file in another worktree", got == (0, ""), got)
     for name, change, post, code, text in [
         ("game file", ("game/src/a.cpp", "b\n"), "PostToolUse", 0, ""),
         ("guard file", ("REVIEW.md", "b\n"), "PostToolUse", 2, "changed REVIEW.md: guard files; stop and ask the owner"),

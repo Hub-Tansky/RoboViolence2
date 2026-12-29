@@ -774,8 +774,9 @@ int cServer::CreateListener()
 	return 0;
 }
 
-bool cServer::ListenWebSocket(unsigned short port)
+bool cServer::ListenWebSocket(unsigned short port, const char* proxy)
 {
+	WebProxy = proxy ? proxy : "";
 	const int fd = (int)socket(PF_INET, SOCK_STREAM, 0);
 #ifdef BV2_PLATFORM_WINDOWS
 	char yes = '1';
@@ -784,7 +785,7 @@ bool cServer::ListenWebSocket(unsigned short port)
 #endif
 	sockaddr_in address = {};
 	address.sin_family = AF_INET;
-	address.sin_addr.s_addr = htonl(INADDR_LOOPBACK); // only the TLS proxy on this machine connects
+	address.sin_addr.s_addr = htonl(WebProxy.empty() ? INADDR_LOOPBACK : INADDR_ANY);
 	address.sin_port = htons(port);
 	if (fd == -1 || setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes)) == -1 ||
 		bind(fd, (sockaddr*)&address, sizeof(address)) == -1 || listen(fd, 10) == -1)
@@ -841,6 +842,15 @@ void cServer::AcceptConnection(UINT4 id, int listener)
 
 	//update the connection
 	int u = ic->Update();
+	if (!u && isWeb && !WebProxy.empty())
+	{
+		const hostent* proxy = gethostbyname(WebProxy.c_str()); // each time: a container's address changes
+		if (!proxy || proxy->h_addrtype != AF_INET || memcmp(proxy->h_addr_list[0], &ic->IP.sin_addr, sizeof(in_addr)) != 0)
+		{
+			CloseSocket(ic->NewFD);
+			u = -2;
+		}
+	}
 
 	// problem occured while accepting connection
 	if( u )

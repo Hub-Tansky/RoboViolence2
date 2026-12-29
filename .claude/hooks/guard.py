@@ -55,14 +55,21 @@ def guards():
     return risk.GUARDS
 
 
-def dirty():
-    """Changed and untracked paths of this checkout"""
-    out = subprocess.run(["git", "--no-optional-locks", "status", "--porcelain", "-z", "--no-renames", "--untracked-files=all"], cwd=ROOT, capture_output=True, check=True).stdout
+def checkout(path):
+    """The worktree of this repo that holds path, else ROOT (ROBO-446: a session can work in another worktree)"""
+    out = subprocess.run(["git", "worktree", "list", "--porcelain"], cwd=ROOT, capture_output=True, check=True).stdout.decode("utf-8", "replace")
+    trees = [os.path.realpath(line[len("worktree "):]) for line in out.splitlines() if line.startswith("worktree ")]
+    return max((t for t in trees if (os.path.realpath(path) + os.sep).startswith(t + os.sep)), key=len, default=os.path.realpath(ROOT))
+
+
+def dirty(top):
+    """Changed and untracked paths of the checkout top"""
+    out = subprocess.run(["git", "--no-optional-locks", "status", "--porcelain", "-z", "--no-renames", "--untracked-files=all"], cwd=top, capture_output=True, check=True).stdout
     return [entry[3:] for entry in out.decode("utf-8", "replace").split("\0") if entry]
 
 
 def before_file(event):
-    """Holds dirty() from before this Bash command. Never deleted: a session can run the hook twice, from the managed and
+    """Holds {checkout: dirty()} from before this Bash command. Never deleted: a session can run the hook twice, from the managed and
     the project settings"""
     return os.path.join(tempfile.gettempdir(), f"rv2-guard-{zlib.crc32(ROOT.encode())}-{event['tool_use_id']}.json")
 
@@ -71,7 +78,7 @@ def changed_guards(event):
     """Guard files that are dirty after the command and were not before it"""
     with open(before_file(event), encoding="utf-8") as f:
         before = json.load(f)
-    new = [p for p in dirty() if p not in before]
+    new = [p for top, paths in before.items() if os.path.isdir(top) for p in dirty(top) if p not in paths]
     return [p for p in new if SELF.match(p) or guards().match(p)]
 
 
@@ -95,7 +102,7 @@ def decide(event):
         return ("deny", f"ROBO-256 guard: {rule}") if rule else None
     if tool in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
         path = data.get("file_path") or data.get("notebook_path") or ""
-        rel = os.path.relpath(os.path.abspath(path), ROOT).replace(os.sep, "/")
+        rel = os.path.relpath(os.path.realpath(path), checkout(path)).replace(os.sep, "/")
         if not rel.startswith("../") and (SELF.match(rel) or guards().match(rel)):
             return "ask", f"ROBO-256 guard: {rel} is a guard file; the owner approves changes to it (REVIEW.md)"
     return None
@@ -114,7 +121,7 @@ def main():
     elif event.get("tool_name") == "Bash":
         try:
             with open(before_file(event), "w", encoding="utf-8") as f:
-                json.dump(dirty(), f)
+                json.dump({top: dirty(top) for top in (os.path.realpath(ROOT), checkout(event.get("cwd") or ROOT))}, f)
         except Exception as e:  # not a deny: Bash may be needed to repair the checkout, and after_bash reports the missing file
             print(f"ROBO-257 guard: {type(e).__name__}: {e}", file=sys.stderr)
     return 0

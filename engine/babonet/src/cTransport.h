@@ -5,14 +5,17 @@
 
 #include <string>
 
+struct in_addr;
+
 class cTransport
 {
 public:
 	static const int NOTHING = -2; // Receive: only transport data arrived, the connection is fine
 
 	virtual ~cTransport() {}
-	// Before the first Send, called until it isn't 0: 1 the stream is open, 0 not yet, -1 refused
-	virtual int Open(int) { return 1; }
+	// Before the first Send, called until it isn't 0: 1 the stream is open, 0 not yet, -1 refused. A proxy's word for
+	// the client's address replaces the one given (ADR ROBO-426)
+	virtual int Open(int, in_addr&) { return 1; }
 	// All of the bytes; false when the connection is gone
 	virtual bool Send(int fd, const char* data, int size) = 0;
 	// Once the socket is readable: how many bytes of the stream it put in buffer, 0 or -1 when the connection is gone,
@@ -33,7 +36,7 @@ public:
 class cWebSocketTransport : public cTransport
 {
 public:
-	int Open(int fd) override;
+	int Open(int fd, in_addr& client) override;
 	bool Send(int fd, const char* data, int size) override;
 	int Receive(int fd, char* buffer, int size) override;
 	bool HasEnded() const override { return isEnded; }

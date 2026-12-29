@@ -34,6 +34,7 @@ The compose example runs three game servers from the same image and the same env
 
 - The server reads `BV2_SV_PASSWORD` (join password), `BV2_ADMIN_USER` (`zsv_adminUser`, the in-game admin login name; empty keeps `roboviolence.cfg`'s), `BV2_ADMIN_PASS` (`zsv_adminPass`; in-game admin login needs 15 characters or more; five failures disconnect, and from five failures an IP waits 60 s, doubling with each failure after a lock up to an hour; it resets an hour after the last failure or lock ends) and `BV2_MASTER_SERVERS` and never saves them (ADR 0007). Empty means none, except `BV2_MASTER_SERVERS`: unset, the server lists itself on the public master `master.roboviolence.com:10207`; `none` lists it nowhere (ADR 0028).
 - `BV2_SV_BOTS` (not a secret; compose default 0, staging and prod env files set 8, staging first): `sv_bots`, the target population bots fill each game server to (ADR 0049). `set sv_bots N` in the console or admin API changes it until restart. Bots count in the browser's player count; `/status` adds `humans N`, and `deploy.sh` waits for 0 humans.
+- `BV2_WEBSOCKET_PORT` (not a secret; default 0, off): `8081` lets browser players in through the TLS proxy at `/play` (CTF), `/tdm/play` and `/ffa/play`. The host name needs an A record and no AAAA record ([ADR ROBO-426](../decisions/ROBO-426-the-proxy-names-browser-players.md)).
 - `BV2_PUBLIC_ADDRESS`: the server's public IPv4, listed by the master instead of the compose network address (ADR 0022).
 - `BV2_MASTER_BAN_PASS` (master, 15 characters or more): needed for `cacheban`/`cacheunban`; empty or shorter refuses them. It never crosses the network: the game server signs each ban with an HMAC keyed by it, which the master accepts within 5 minutes (ADR 0038).
 - In-game admin login needs both the user and the password: `admin <user> <password>` in the client console, then `- <command>`. Without a user from the env or any config layer (`roboviolence.cfg`, `config/local/*.cfg`, `--config`), only the admin API works.
@@ -59,7 +60,7 @@ From the repository root (or the folder holding the compose file):
 
 ## Ports
 
-Open inbound TCP and UDP 3333 (CTF), 3334 (TDM) and 3335 (FFA), and TCP 10207 (master) on the host firewall; TCP `BV2_ADMIN_PORT` only for remote admins (8443; 443 for a public name). Game traffic is TCP; UDP on the game port only answers the server browser's ping (without it the browser shows `???`). Check it from another machine: `tools/babonet-ping.py <host> <port>`. Never publish the admin API port (8080).
+Open inbound TCP and UDP 3333 (CTF), 3334 (TDM) and 3335 (FFA), and TCP 10207 (master) on the host firewall; TCP `BV2_ADMIN_PORT` only for remote admins and browser players (8443; 443 for a public name). Game traffic is TCP; UDP on the game port only answers the server browser's ping (without it the browser shows `???`). Check it from another machine: `tools/babonet-ping.py <host> <port>`. Never publish the admin API port (8080) or the WebSocket port (8081).
 
 ## Remote admin
 

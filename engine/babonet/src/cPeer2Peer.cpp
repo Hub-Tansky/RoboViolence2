@@ -103,7 +103,12 @@ int cPeer2Peer::PrepareSockets()
         return 1;
     }
 
-/*	int Tio = 10;
+#ifdef __APPLE__
+	// macOS shares the LAN port between processes only with this one (ADR ROBO-396)
+	setsockopt(BCfd, SOL_SOCKET, SO_REUSEPORT, &yes, sizeof(yes));
+#endif
+
+	/*	int Tio = 10;
 
 	if(setsockopt(UDPfd, SOL_SOCKET, SO_SNDTIMEO,(const char*)&Tio,sizeof(Tio)) == -1)
 	{
@@ -134,7 +139,7 @@ int cPeer2Peer::PrepareSockets()
     ipAdress.sin_port			=	htons(BB_BROADCAST_PORT);
     memset(&(ipAdress.sin_zero), '\0', 8);
 
-	// Another babonet process on this host (a local server or client) may hold the LAN port. Then only LAN discovery
+	// Another process on this host may hold the LAN port and not share it. Then only LAN discovery
 	// is lost: the unicast socket still sends and answers server-browser pings (PNS-56)
 	// The LAN socket is in `master` only when bound; SendTo(-1) reads that
 	bool lanBound = bind(BCfd, (sockaddr *)&ipAdress, sizeof(sockaddr_in)) == 0;
@@ -231,6 +236,17 @@ int cPeer2Peer::CreatePeer(struct sockaddr_in ip,bool *exist)
 
 }
 
+bool cPeer2Peer::PeerListFull(in_addr from) const
+{
+	int peers = 0, sameAddress = 0;
+	for (const cPeer* P = PeerList; P; P = P->Next)
+	{
+		++peers;
+		sameAddress += P->IpAdress.sin_addr.s_addr == from.s_addr;
+	}
+	return peers >= MAX_REMOTE_PEERS || sameAddress >= MAX_PEERS_PER_ADDRESS;
+}
+
 cPeer* cPeer2Peer::broadcastPeer()
 {
 	if(!BCPeer)
@@ -257,6 +273,13 @@ int cPeer2Peer::SendTo(INT4 peerID,cUDPpacket *newPacket,UINT4 exception)
 			delete newPacket;
 			return 0;
 		}
+		// One waiting packet of a type is enough: every LAN query makes the server queue the same answer
+		for (const cUDPpacket* P = broadcastPeer()->PacketsToSend; P; P = P->Next)
+			if (P->TypeID == newPacket->TypeID)
+			{
+				delete newPacket;
+				return 0;
+			}
 		newPacket->Safe = false; //on force le broadcast packet a etre unsafe
 		newPacket->InterfaceID	=	INTERFACE_P2P;
 		broadcastPeer()->CreatePacket(newPacket);
@@ -412,8 +435,9 @@ int cPeer2Peer::ReceiveFromPeers()
 					if (!packet)
 						break; // the rest of the datagram is not a whole packet
 					BytesReceived += packet->Size;
-					
-					broadcastPeer()->AddReceivedPacket(new cUDPpacket(packet));				
+
+					if (packet->ID == 0) // SendTo(-1) sends no other; a numbered one could wait in the list forever
+						broadcastPeer()->AddReceivedPacket(new cUDPpacket(packet));
 
 					delete packet;
 				}
@@ -489,7 +513,7 @@ void cPeer2Peer::ReceiveDatagram(cUDPpacket *packet,sockaddr_in fromIP)
 	}
 	else //ici le peer ne fais pas partie dla liste des peer
 	{
-		if(packet->ID==1) //si c le premier packet qu'on recoit, on va creer un peer et commencer a parler avec
+		if (packet->ID == 1 && !PeerListFull(fromIP.sin_addr)) //si c le premier packet qu'on recoit, on va creer un peer et commencer a parler avec
 		{
 			bool exist=false;
 			int newID = CreatePeer(fromIP,&exist);
@@ -655,33 +679,7 @@ void cPeer2Peer::AnalyzeSystemDatagram(cUDPpacket *packet,cPeer *fromPeer)
 		}
 		case TYPE_PEER:
 		{
-			if(fromPeer->Need2Delete) return;
-			if (packet->Size < 18)
-				return; // 16 bytes of address text, 2 of port
-
-			fromPeer->AddAck(packet->ID);
-
-			//on va creer un nouveau peer quia besoin d'etre publisher
-			char ip[16];
-			unsigned short port;
-			memcpy(ip,packet->Data,16);
-			ip[15] = '\0';
-			memcpy(&port,packet->Data + 16,2);
-
-			sockaddr_in ipAdress;
-			
-			ipAdress.sin_family			=	AF_INET;
-			ipAdress.sin_addr.s_addr	=	inet_addr(ip);
-			ipAdress.sin_port			=	htons(port);
-			memset(&(ipAdress.sin_zero), '\0', 8);
-
-			bool exist = false;
-            int newID = CreatePeer(ipAdress,&exist);
-
-			cPeer *P = GetPeerByID(newID);
-
-			P->Need2Publish = true;
-
+			// Nothing sends it (NET_PUBLISH_PEERS is never set), and one datagram could name dozens of made-up peers
 			break;
 		}
 		case TYPE_DEMAND:
