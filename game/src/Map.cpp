@@ -27,6 +27,7 @@
 #include "Game.h"
 #include "Scene.h"
 #include "CMenuManager.h"
+#include <memory>
 
 #ifndef CONSOLE
 #include "IntroScreen.h"
@@ -61,14 +62,14 @@ static bool saneMapSize(int x, int y)
 }
 
 // The size and the cells of a map file, each cell's dirt in its own splater[1]; null when the size is wrong (R5)
-static map_cell* readCells(FileIO& file, CVector2i& size)
+static std::unique_ptr<map_cell[]> readCells(FileIO& file, CVector2i& size)
 {
 	size[0] = file.getInt();
 	size[1] = file.getInt();
 	if (!saneMapSize(size[0], size[1]))
 		return nullptr;
 	const int count = size[0] * size[1];
-	map_cell* cells = new map_cell[count];
+	std::unique_ptr<map_cell[]> cells(new map_cell[count]);
 	for (int i = 0; i < count; ++i)
 	{
 		const unsigned char data = file.getUByte();
@@ -235,7 +236,7 @@ Map::Map(CString mapFilename, Game* _game, unsigned int font, bool editor, int s
 					author_name = gameVar.cl_mapAuthorName;
 				}
 #endif
-				cells = readCells(file, size);
+				cells = readCells(file, size).release();
 				if (!cells)
 				{
 					isValid = false;
@@ -252,7 +253,7 @@ Map::Map(CString mapFilename, Game* _game, unsigned int font, bool editor, int s
 					author_name = gameVar.cl_mapAuthorName;
 				}
 #endif
-				cells = readCells(file, size);
+				cells = readCells(file, size).release();
 				if (!cells)
 				{
 					isValid = false;
@@ -298,7 +299,7 @@ Map::Map(CString mapFilename, Game* _game, unsigned int font, bool editor, int s
 				theme = file.getInt();
 				int weather = file.getInt();
 #endif
-				cells = readCells(file, size);
+				cells = readCells(file, size).release();
 				if (!cells)
 				{
 					isValid = false;
@@ -351,7 +352,7 @@ Map::Map(CString mapFilename, Game* _game, unsigned int font, bool editor, int s
 
 				int i=0;
 
-				cells = readCells(file, size);
+				cells = readCells(file, size).release();
 				if (!cells)
 				{
 					isValid = false;
@@ -1213,15 +1214,13 @@ bool GetMapData(CString name, unsigned int & texture, CVector2i & textureSize, C
 	FileIO file(CString("%s", bv2::mapFileForRead(name.s).c_str()), "rb");
 	if(file.isValid())
 	{
-		map_cell * cells = 0;
+		std::unique_ptr<map_cell[]> cells;
 		unsigned long mapVersion = file.getULong();
 		bv2::decor::takeDecorSection(mapVersion); // ROBO-298: the section is not needed here
 
 		switch (mapVersion)
 		{
 		case 10010:
-			cells = readCells(file, size);
-			break;
 		case 10011:
 			cells = readCells(file, size);
 			break;
@@ -1275,7 +1274,6 @@ bool GetMapData(CString name, unsigned int & texture, CVector2i & textureSize, C
 				}
 			}
 		}
-		delete[] cells;
 		texture = dktCreateEmptyTexture(textureSize[0], textureSize[1], 3, DKT_FILTER_NEAREST);
 		dktCreateTextureFromBuffer(&texture, textureBytes, textureSize[0], textureSize[1], 3, DKT_FILTER_NEAREST);
 		delete[] textureBytes;
