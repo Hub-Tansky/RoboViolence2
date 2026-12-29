@@ -140,8 +140,8 @@ Player::Player(char pPlayerID, Map * pMap, Game * pGame): pingLogInterval(0.05f)
 	weapon = 0;
 	meleeWeapon = 0;
 #ifndef CONSOLE
-	tex_baboShadow = dktCreateTextureFromFile(bv2::assetPath("textures/BaboShadow"), DKT_FILTER_BILINEAR);
-	tex_baboHalo = dktCreateTextureFromFile(bv2::assetPath("textures/BaboHalo"), DKT_FILTER_BILINEAR);
+	tex_baboShadow = dktCreateTextureFromFile(bv2::assetPath("textures/BaboShadow"), DKT_FILTER_TRILINEAR);
+	tex_baboHalo = dktCreateTextureFromFile(bv2::assetPath("textures/BaboHalo"), DKT_FILTER_TRILINEAR);
 #endif
 	nextSpawnWeapon = gameVar.cl_primaryWeapon;//WEAPON_SMG;
 	nextMeleeWeapon = gameVar.cl_secondaryWeapon + WEAPON_KNIVES;//WEAPON_KNIVES;
@@ -167,7 +167,7 @@ Player::Player(char pPlayerID, Map * pMap, Game * pGame): pingLogInterval(0.05f)
 	//--- on load un skin par default
 	skin = "skin10";
 #ifndef CONSOLE
-	tex_skin = dktCreateEmptyTexture(64, 32, 3, DKT_FILTER_BILINEAR);
+	tex_skin = dktCreateEmptyTexture(64, 32, 3, DKT_FILTER_TRILINEAR);
 #endif
 }
 
