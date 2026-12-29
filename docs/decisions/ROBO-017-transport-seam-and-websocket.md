@@ -1,6 +1,6 @@
 # ROBO-017: The server's byte stream has a transport seam, with WebSocket beside TCP
 
-- Status: Accepted
+- Status: Accepted; the listening address and the players' addresses amended by [ROBO-426](ROBO-426-the-proxy-names-browser-players.md)
 - Date: 2026-12-26
 - Affects: `engine/babonet/src/cTransport.*`, `cIncConnection.*`, `cServer.*`, `cClient.*`; `sv_webSocketPort`; ROBO-017
 

@@ -65,6 +65,9 @@ if(BV2_BUILD_SERVER)
   add_test(NAME server_udp_packets
     COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_server_udp.py $<TARGET_FILE:bv2dedicated> "${BV2_TEST_SCRATCH}/server-udp-pref")
   set_tests_properties(server_udp_packets PROPERTIES TIMEOUT 90 RESOURCE_LOCK bv2_server_port)
+  if(BV2_SANITIZE)  # the test measures no memory when this is set
+    set_tests_properties(server_udp_packets PROPERTIES ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0")
+  endif()
   if(WIN32)  # non-ASCII install path needs the UTF-8 code page manifest (ADR 0012)
     add_test(NAME smoke_server_utf8_path
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/smoke_server.py $<TARGET_FILE:bv2dedicated> "${BV2_TEST_SCRATCH}/utf8-pref"
@@ -366,13 +369,19 @@ add_executable(test_babonet_udp test_babonet_udp.cpp)
 target_link_libraries(test_babonet_udp PRIVATE babonet)
 bv2_target_defaults(test_babonet_udp)
 add_test(NAME babonet_udp_packets COMMAND test_babonet_udp)
-set_tests_properties(babonet_udp_packets PROPERTIES TIMEOUT 60)
+set_tests_properties(babonet_udp_packets PROPERTIES TIMEOUT 60 RESOURCE_LOCK bv2_lan_port)
 
 add_executable(test_babonet_ping test_babonet_ping.cpp)
 target_link_libraries(test_babonet_ping PRIVATE babonet)
 bv2_target_defaults(test_babonet_ping)
 add_test(NAME babonet_ping_lan_port_taken COMMAND test_babonet_ping)
-set_tests_properties(babonet_ping_lan_port_taken PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)
+set_tests_properties(babonet_ping_lan_port_taken PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77 RESOURCE_LOCK bv2_lan_port)
+
+add_executable(test_babonet_lan test_babonet_lan.cpp)
+target_link_libraries(test_babonet_lan PRIVATE babonet)
+bv2_target_defaults(test_babonet_lan)
+add_test(NAME babonet_lan_port_shared COMMAND test_babonet_lan)
+set_tests_properties(babonet_lan_port_shared PROPERTIES TIMEOUT 60 RESOURCE_LOCK bv2_lan_port)
 
 if(UNIX AND NOT APPLE)
   add_executable(test_babonet_no_network test_babonet_no_network.cpp)

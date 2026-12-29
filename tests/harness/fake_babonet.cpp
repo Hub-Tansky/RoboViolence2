@@ -49,7 +49,7 @@ INT4 bb_serverUpdate(float, int, char * NewIP)
 	if (NewIP && id > 0) strcpy(NewIP, localIP);
 	return id;
 }
-int bb_serverCreate(bool, int, unsigned short, unsigned short)
+int bb_serverCreate(bool, int, unsigned short, unsigned short, const char*)
 {
 	return 0;
 }
