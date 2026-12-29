@@ -125,9 +125,11 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 			if (gameVar.c_netlog)
 				console->add(CString("server> [net] MAP_REQUEST map=\"%s\" bbnetID=%lu", mtrans.mapName.s, (unsigned long)bbnetID), true);
 
-			// Add to list, server will send chunks on each update
+			// The server sends chunks on each update. One transfer per connection (ROBO-404): a new request replaces the old
+			// one, at the back, so repeating it doesn't keep a place in front of the others
+			dropMapTransfer(bbnetID);
 			mapTransfers.push_back(mtrans);
-            
+
 			break;
 		};
 	case NET_CLSV_VOTE:
