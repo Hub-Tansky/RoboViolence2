@@ -1,6 +1,6 @@
 # ROBO-411: the UDP layer limits peers and waiting packets
 
-- Status: Accepted
+- Status: Accepted; amended by [ROBO-449](ROBO-449-udp-limits-over-all-peers.md)
 - Date: 2026-12-28
 - Affects: `engine/babonet/src/cPeer.*`, `cPeer2Peer.*`; ROBO-411
 

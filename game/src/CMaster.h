@@ -149,6 +149,8 @@ private:
 	bool m_isConnected;
 	std::vector<SMasterMessage*> messageStack;
 	int m_nbGameFound;
+	static const int MAX_LAN_GAMES = 64;
+	int m_nbLanGames; // listed since the last list request
 	std::vector<stBV2row*> m_games;
 	CPing *m_ping;
 
@@ -214,6 +216,8 @@ public:
 	bool isConnected() const {return (uniqueClientID != 0);}
 	//--- Games the master announced for the last list request (tests)
 	int gamesFound() const { return m_nbGameFound; }
+	//--- LAN games received since then (tests)
+	int lanGamesFound() const { return m_nbLanGames; }
 
 	void requestRemoteCacheList(CString& strFilter, CString& serverIP, CString& serverPort, unsigned long baboid);
 

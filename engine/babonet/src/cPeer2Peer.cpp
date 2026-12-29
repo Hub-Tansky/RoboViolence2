@@ -327,11 +327,7 @@ int	cPeer2Peer::SendToPeers(float elapsed)
 			continue;
 		}
 
-		if(P->SendPackets(UDPfd,elapsed,master,BytesSent))
-		{
-			//sprintf(LastError,"Error while sending packets to peers WSA : %i",WSAGetLastError());
-			return 1;
-		}
+		P->SendPackets(UDPfd, elapsed, master, BytesSent); // a failure concerns this peer only
 	}
 
 	if(BCPeer)

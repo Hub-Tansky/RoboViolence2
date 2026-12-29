@@ -18,6 +18,7 @@
 
 #include "cPeer.h"
 
+int cPeer::ReceivedAll = 0;
 
 cPeer::cPeer()
 {
@@ -326,6 +327,7 @@ cUDPpacket* cPeer::GetReadyPacket()
 	{
 		if(ReceivedPackets == ToKill) ReceivedPackets = ReceivedPackets->Next;
 		DeletePacket(ToKill);
+		ReceivedAll -= ID != 0;
 		ToKill = 0;
 	}
 
@@ -371,11 +373,12 @@ void cPeer::AddReceivedPacket(cUDPpacket *newPacket)
 	int held = 0;
 	for (cUDPpacket* P = ReceivedPackets; P; P = P->Next)
 		++held;
-	if (held >= MAX_RECEIVED && newPacket->ID != PendingID)
+	if ((held >= MAX_RECEIVED || (ID && ReceivedAll >= MAX_RECEIVED_ALL)) && newPacket->ID != PendingID)
 	{
 		delete newPacket;
 		return;
 	}
+	ReceivedAll += ID != 0;
 
 	//si ya deja un packet dans liste, on va aller le placer a bonne place
 	if(ReceivedPackets)
@@ -426,6 +429,7 @@ void cPeer::AddReceivedPacket(cUDPpacket *newPacket)
 				{
 					if(newPacket->ID) AddAck(newPacket->ID);
 					delete newPacket;
+					ReceivedAll -= ID != 0;
 					return ;
 				}
 			}
@@ -487,6 +491,7 @@ cPeer::~cPeer()
 	toKill=0;
 	for(P=ReceivedPackets;P;delete toKill)
 	{
+		ReceivedAll -= ID != 0;
 		toKill = P;
 		P=P->Next;
 	}
