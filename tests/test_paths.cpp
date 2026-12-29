@@ -41,6 +41,14 @@ public:
 	}
 };
 
+static const char* const PACK_HEADER = "id\tfile\ttype\tformat\tauthor\ttool\tlicence\tsource\n";
+
+static void writePack(const fs::path& pack, const std::string& text)
+{
+	fs::create_directories(pack / "main");
+	std::ofstream(pack / "main" / "pack.tsv", std::ios::binary) << text;
+}
+
 static std::string root(const fs::path & dir) { return fs::weakly_canonical(dir).generic_string() + "/"; }
 
 int main(int argc, char ** argv)
@@ -56,7 +64,7 @@ int main(int argc, char ** argv)
 	const fs::path content = base / "my-pack", bv2data = home / "Downloads" / "BaboViolent2-master" / "BaboViolent2" / "Content";
 	touch(pkg / "main" / "LaunchScript" / "CTF.cfg");
 	touch(pkg / "main" / "languages" / "en.lang");
-	touch(content / "main" / "pack.tsv");
+	writePack(content, PACK_HEADER);
 	touch(content / "main" / "LaunchScript" / "TDM.cfg");
 	touch(content / "main" / "textures" / "a.tga");
 	touch(bv2data / "main" / "textures" / "a.tga"); // BV2 data: no pack.tsv
@@ -148,6 +156,28 @@ int main(int argc, char ** argv)
 	setEnv("BV2_DATA_DIR", (base / "nowhere").string());
 	fs::current_path(pkg);
 	check(bv2::pathsInit(argv[0]) && bv2::dataRoot() == root(pkg), "invalid BV2_DATA_DIR falls back to the package");
+
+	// ROBO-280: --pack beats BV2_DATA_DIR; a name is looked up in <pref>/packs/; the rules of tools/check-pack.py
+	const fs::path named = base / "pref" / "packs" / "xmas";
+	const std::string row = "textures/a\ta.png\ttexture\t\tme\t\tCC0-1.0\t\n";
+	touch(named / "main" / "a.png");
+	const auto start = [&](const std::string& text)
+	{
+		writePack(named, text);
+		fs::current_path(pkg); // the package is found through the working directory
+		bv2::pathsInit(argv[0], "7", "xmas"); // an art version: the client
+		return bv2::dataRoot() == root(named) && bv2::packRefusal().empty();
+	};
+	setEnv("BV2_DATA_DIR", content.string());
+	check(start(PACK_HEADER + row), "--pack takes a name in the user folder's packs/");
+	for (const std::string& bad : {std::string(), std::string("id\tfile\n"), PACK_HEADER + row + row, PACK_HEADER + row + "x\ty\n",
+								   PACK_HEADER + std::string("b\tmissing.png\ttexture\t\tme\t\tCC0-1.0\t\n"),
+								   PACK_HEADER + std::string("b\t../a.png\ttexture\t\tme\t\tCC0-1.0\t\n"),
+								   PACK_HEADER + std::string("b\ta.png\tmovie\t\tme\t\tCC0-1.0\t\n"),
+								   PACK_HEADER + std::string("b\ta.png\ttexture\t\t\t\tCC0-1.0\t\n")})
+		check(!start(bad) && bv2::dataRoot() == root(pkg) && !bv2::packRefusal().empty(), ("refused pack: " + bad).c_str());
+	fs::current_path(pkg);
+	check(bv2::pathsInit(argv[0], "", "xmas") && bv2::dataRoot() == root(named), "a server keeps a pack with a bad row, for its maps");
 	check(fs::exists(base / "pref" / "data-dir.txt"), "the old data-dir.txt is left in place");
 	check(fs::exists(base / "pref" / "original" / "main" / "textures" / "x.tga"), "the old original/ folder is left in place");
 

@@ -110,7 +110,8 @@ static int initFailed(const char* message)
 // Startup options with a value, kept out of the startup console command
 static bool optionTakesValue(const char * arg)
 {
-	return std::strcmp(arg, "--config") == 0 || std::strcmp(arg, "--autotest") == 0 || std::strcmp(arg, "--timeout") == 0;
+	return std::strcmp(arg, "--config") == 0 || std::strcmp(arg, "--autotest") == 0 || std::strcmp(arg, "--timeout") == 0 ||
+		   std::strcmp(arg, "--pack") == 0;
 }
 #endif
 
@@ -569,7 +570,11 @@ int main(int argc, const char* argv[])
 int main(int argc, char* argv[])
 {
 	// PREMIERE CHOSE A FAIRE, on load les config
-	bv2::pathsInit(argv[0], bv2::ART_PACK_VERSION); // ROBO-281: copies the old BaboViolent2 user folder once
+	const char* pack = ""; // ROBO-280: the theme pack
+	for (int i = 1; i + 1 < argc; ++i)
+		if (std::strcmp(argv[i], "--pack") == 0)
+			pack = argv[i + 1];
+	bv2::pathsInit(argv[0], bv2::ART_PACK_VERSION, pack); // ROBO-281: copies the old BaboViolent2 user folder once
 	crashreport::install(bv2::prefDir(), g_releaseVersion); // ROBO-186, ADR 0048
 	if (!autotestStart(argc, argv)) return exitCode;
 	bv2::stackAssetPacks(argc, argv); // ADR 0069, ROBO-260/261: art pack (when installed) over the base pack
@@ -698,6 +703,8 @@ int main(int argc, char* argv[])
 	// On init la console
 	console = new Console();
 	console->init();
+	if (!bv2::packRefusal().empty())
+		console->add(CString("%s", bv2::packRefusal().c_str())); // a windowed client has no stdout to read
 	gameVar.showLanguageWarning();
 
 	// Create the status manager

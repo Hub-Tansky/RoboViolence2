@@ -128,7 +128,7 @@ bool Server::validateVote(CString vote)
 int Server::host()
 {
 	//permet de spawner un serveur
-	if (bb_serverCreate(false, MAX_PLAYER, gameVar.sv_port, (unsigned short)gameVar.sv_webSocketPort))
+	if (bb_serverCreate(false, MAX_PLAYER, gameVar.sv_port, (unsigned short)gameVar.sv_webSocketPort, gameVar.sv_webSocketProxy.s))
 	{
 		isRunning = false;
 		return 0;
@@ -1212,10 +1212,18 @@ void Server::freeSlot(int i)
 	cancelVoteOn(i);
 	joined.erase(game->players[i]->babonetID);
 	mapSent.erase(game->players[i]->babonetID);
+	dropMapTransfer(game->players[i]->babonetID);
 	ZEVEN_SAFE_DELETE(game->players[i]);
 	net_svcl_player_disconnect playerDisconnect = {};
 	playerDisconnect.playerID = (char)i;
 	bb_serverSend((char*)&playerDisconnect, sizeof(net_svcl_player_disconnect), NET_SVCL_PLAYER_DISCONNECT, 0);
+}
+
+void Server::dropMapTransfer(unsigned long babonetID)
+{
+	mapTransfers.erase(std::remove_if(mapTransfers.begin(), mapTransfers.end(), [&](const SMapTransfer& t)
+									  { return t.uniqueClientID == babonetID; }),
+					   mapTransfers.end());
 }
 
 void Server::cancelVoteOn(int i)

@@ -125,9 +125,11 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 			if (gameVar.c_netlog)
 				console->add(CString("server> [net] MAP_REQUEST map=\"%s\" bbnetID=%lu", mtrans.mapName.s, (unsigned long)bbnetID), true);
 
-			// Add to list, server will send chunks on each update
+			// The server sends chunks on each update. One transfer per connection (ROBO-404): a new request replaces the old
+			// one, at the back, so repeating it doesn't keep a place in front of the others
+			dropMapTransfer(bbnetID);
 			mapTransfers.push_back(mtrans);
-            
+
 			break;
 		};
 	case NET_CLSV_VOTE:
@@ -221,7 +223,7 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 			{
 				if (game->players[playerShootMelee.playerID]->status == PLAYER_STATUS_ALIVE)
 				{
-					if (game->players[playerShootMelee.playerID]->meleeWeapon)
+					if (game->players[playerShootMelee.playerID]->meleeWeapon && gameVar.sv_enableSecondary)
 					{
 						game->players[playerShootMelee.playerID]->meleeWeapon->shootMeleeSV(game->players[playerShootMelee.playerID]);
 						//--- Shoot � aux autres
@@ -410,9 +412,10 @@ void Server::recvPacket(char * wire, int size, int typeID, unsigned long bbnetID
 					playerProjectile.position[1] = (short)(projectile->currentCF.position[1] * 100);
 					playerProjectile.position[2] = (short)(projectile->currentCF.position[2] * 100);
 					playerProjectile.projectileType = projectile->projectileType;
-					playerProjectile.vel[0] = (char)(projectile->currentCF.vel[0] * 10);
-					playerProjectile.vel[1] = (char)(projectile->currentCF.vel[1] * 10);
-					playerProjectile.vel[2] = (char)(projectile->currentCF.vel[2] * 10);
+					const CVector3f vel = projectile->launchVel(); // the client launches it anew (ROBO-382)
+					playerProjectile.vel[0] = (char)(vel[0] * 10);
+					playerProjectile.vel[1] = (char)(vel[1] * 10);
+					playerProjectile.vel[2] = (char)(vel[2] * 10);
 					playerProjectile.uniqueID = projectile->uniqueID;
 					switch (playerProjectile.projectileType)
 					{

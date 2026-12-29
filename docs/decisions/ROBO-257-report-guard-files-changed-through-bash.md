@@ -1,6 +1,6 @@
 # ROBO-257: The Claude Code hook reports guard files changed through Bash
 
-- Status: Accepted
+- Status: Accepted (amended by [ROBO-446](ROBO-446-agent-guard-checks-worktrees.md))
 - Date: 2026-12-28
 - Affects: `.claude/hooks/guard.py`, `.claude/settings.json`, `tools/cloud-setup.sh`; ROBO-257, extends [ADR ROBO-256](ROBO-256-claude-code-guard-hooks.md)
 

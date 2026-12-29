@@ -3,7 +3,8 @@
 with the config lines in tests/golden/<name>.cfg if there is one, and compare the frame with tests/golden/<name>.png
 within a tolerance. A name starting with `art-pack-` runs on the fixture art pack stacked over the base pack
 (tests/art_pack_fixture.py, ROBO-264); with RV2_TEST_ART_PACK set it runs on that real pack instead (ROBO-315), keeps
-the frame as <scratch>/<name>-real.png and fails only when an asset did not load, never on the golden. A name starting
+the frame as <scratch>/<name>-real.png and fails only when an asset did not load, never on the golden. `theme-pack` runs
+with a theme pack chosen by --pack over the fixture art pack (ROBO-280). A name starting
 with `pl-` loads the test Polish tests/data/pl.po (its .cfg or script, ROBO-021); `{tests}` there is this folder.
 
 Usage: screenshots.py <bv2> <scratch dir> <name> [--update]
@@ -106,12 +107,18 @@ def main():
     if name.startswith("art-pack-"):  # the client finds the fixture through BV2_DATA_DIR (ADR 0069)
         os.environ["BV2_DATA_DIR"] = art_pack_fixture.pack_dir(os.path.join(here, "..", "content", "base-pack.tsv"),
                                                                os.path.join(scratch, name + "-pack"))
+    args, files = [], None
+    if name == "theme-pack":
+        args = ["--pack", "theme"]
+        files = art_pack_fixture.theme_pref_files(os.path.join(here, "..", "content", "base-pack.tsv"),
+                                                  os.path.join(scratch, name + "-files"))
     if "{tests}" in open(script).read():  # a script that loads a test file (pl-options sets languageFile)
         script = os.path.join(scratch, name + ".txt")
         os.makedirs(scratch, exist_ok=True)
         with open(script, "w") as f:
             f.write(open(os.path.join(here, "golden", name + ".txt")).read().replace("{tests}", here))
-    returncode, out = run_client(exe, pref, script, "r_showStats false\n" + extra, own_xvfb=True)  # no FPS counter
+    returncode, out = run_client(exe, pref, script, "r_showStats false\n" + extra, args, own_xvfb=True,
+                                 pref_files=files)  # no FPS counter
     shot = os.path.join(pref, "screenshots", name + ".png")
     if returncode != 0 or not os.path.exists(shot):
         print(out[-4000:])

@@ -4,7 +4,7 @@ Python client (net_client.py) where no picture is needed.
 
 Usage: e2e.py <runtime dir> <scratch dir> <scenario>
 Scenarios: join_leave, password, chat, kick, ban, master_list, browser_tab_list, ctf_capture, ctf_capture_art_pack,
-ctf_flag_animation, ghost, user_map, weapon_choice, grenade, rocket, flamethrower, photon_rifle, nuke.
+ctf_capture_theme_pack, ctf_flag_animation, ghost, user_map, weapon_choice, grenade, rocket, flamethrower, photon_rifle, nuke.
 Each has one observable: the admin API's `GET /status` player count or score, the server's stdout, or a client's
 state or autotest result (ADR 0025). Linux only (Xvfb).
 """
@@ -269,6 +269,15 @@ def ctf_capture_art_pack(run):
     check(not missing, "the client loaded every asset of the real art pack" + "".join("\n  " + m for m in missing))
 
 
+def ctf_capture_theme_pack(run):
+    """ctf_capture_drawn with the client on a theme pack the server doesn't have (ROBO-280)"""
+    ctf_capture_drawn(run, BV2_DATA_DIR=art_pack_fixture.make_theme(os.path.join(run.dir, "theme")))
+    for log in run.logs:
+        log.flush()
+    check("is refused" not in open(os.path.join(run.dir, "e2e-a", "client.log"), errors="replace").read(),
+          "the client plays on the theme pack")
+
+
 def ctf_flag_animation(run):
     """ROBO-247: a flag converted from an animated glTF plays in game like the BV2 flag. Two clients in turn, spawned
     beside the flag at Rig's blue pod (2.5,3.5), each take two frames 0.3 s apart: one on the flag converted as 10 frames (as BV2's
@@ -472,7 +481,7 @@ def nuke(run):
 
 
 SCENARIOS = {f.__name__: f for f in (join_leave, password, chat, kick, ban, master_list, browser_tab_list, ctf_capture,
-                                     ctf_capture_art_pack, ctf_flag_animation, ghost,
+                                     ctf_capture_art_pack, ctf_capture_theme_pack, ctf_flag_animation, ghost,
                                      user_map, weapon_choice, grenade, rocket, flamethrower, photon_rifle, nuke)}
 
 if __name__ == "__main__":

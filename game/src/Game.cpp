@@ -1310,6 +1310,7 @@ void Game::shootMinibotSV(CMiniBot * minibot, float imp, CVector3f p1, CVector3f
 
 	// On envoit le résultat à TOUT les joueurs y compris celui qui l'a tiré
 	net_svcl_player_shoot playerShootSV = {};
+	playerShootSV.playerID = minibot->owner->playerID; // before hitSV: reflected damage can kill the owner, which deletes the minibot
 	if (hitPlayer)
 	{
 		playerShootSV.hitPlayerID = hitPlayer->playerID;
@@ -1323,7 +1324,6 @@ void Game::shootMinibotSV(CMiniBot * minibot, float imp, CVector3f p1, CVector3f
 	{
 		playerShootSV.hitPlayerID = -1;
 	}
-	playerShootSV.playerID = minibot->owner->playerID;
 	playerShootSV.nuzzleID = 0;
 	playerShootSV.p1[0] = (short)(p1[0] * 100);
 	playerShootSV.p1[1] = (short)(p1[1] * 100);

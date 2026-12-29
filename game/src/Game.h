@@ -310,6 +310,9 @@ struct Projectile
 	// Constructeur
 	Projectile(CVector3f & position, CVector3f & vel, char pFromID, int pProjectileType, bool pRemoteEntity, long pUniqueProjectileID);
 
+	// The vel that makes the constructor give a new projectile this one's current speed
+	CVector3f launchVel() const;
+
 	// Son update
 	void update(float delay, Map * map);
 #ifndef CONSOLE

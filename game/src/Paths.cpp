@@ -23,6 +23,8 @@
 
 #include <algorithm>
 #include <iterator>
+#include <map>
+#include <set>
 #include <cctype>
 #include <cstdlib>
 #include <cstdio>
@@ -50,6 +52,7 @@ namespace
 	std::string g_dataRoot;
 	std::string g_packageRoot;
 	std::string g_prefDir;
+	std::string g_packRefusal;
 
 	std::string getEnv(const char * name)
 	{
@@ -103,6 +106,66 @@ namespace
 			p = p.parent_path();
 		std::error_code ec;
 		return fs::is_regular_file(p / "main" / "pack.tsv", ec) ? p : fs::path();
+	}
+
+	// Why tools/check-pack.py (without --base) fails the pack's main/pack.tsv, "" when it passes (ROBO-280)
+	std::string packProblem(const fs::path& pack)
+	{
+		std::ifstream in(pack / "main" / "pack.tsv");
+		std::vector<std::string> header;
+		std::set<std::string> ids;
+		std::string line;
+		const auto blank = [](const std::string& s)
+		{ return s.find_first_not_of(" \t\r") == std::string::npos; };
+		const auto outside = [](const std::string& path)
+		{ return path[0] == '/' || path.find_first_of(":\\") != std::string::npos ||
+				 ("/" + path + "/").find("/../") != std::string::npos; };
+		for (int n = 1; std::getline(in, line); ++n)
+		{
+			if (!line.empty() && line.back() == '\r')
+				line.pop_back();
+			if (blank(line) || line[0] == '#')
+				continue;
+			const std::string at = "pack.tsv line " + std::to_string(n) + ": ";
+			std::vector<std::string> cols(1);
+			for (char c : line)
+				if (c == '\t')
+					cols.emplace_back();
+				else
+					cols.back() += c;
+			if (header.empty())
+			{
+				header = cols;
+				for (const char* name : {"id", "file", "type", "format", "author", "tool", "licence", "source"})
+					if (std::find(header.begin(), header.end(), name) == header.end())
+						return at + "no column " + name;
+				continue;
+			}
+			if (cols.size() != header.size())
+				return at + "the number of columns differs from the header";
+			std::map<std::string, std::string> row;
+			for (size_t i = 0; i < cols.size(); ++i)
+				row[header[i]] = cols[i];
+			for (const char* name : {"id", "file", "type", "author", "licence"})
+				if (blank(row[name]))
+					return at + "empty " + name;
+			if (row["licence"] == "LicenseRef-RV2-Art" && blank(row["tool"]))
+				return at + "empty tool";
+			const std::string& type = row["type"];
+			if (type != "texture" && type != "sound" && type != "model" && type != "font")
+				return at + "unknown type " + type;
+			if (outside(row["id"]) || outside(row["file"]))
+				return at + "id and file must stay inside the pack";
+			std::string key = row["id"];
+			std::transform(key.begin(), key.end(), key.begin(), [](unsigned char c)
+						   { return (char)std::tolower(c); });
+			if (!ids.insert(key).second)
+				return at + "duplicate id " + row["id"];
+			std::error_code ec;
+			if (row["source"] != "missing" && !fs::is_regular_file(pack / "main" / row["file"], ec))
+				return at + row["file"] + " is not in the pack";
+		}
+		return header.empty() ? "pack.tsv has no header row" : "";
 	}
 
 	// Canonical form with a trailing '/'
@@ -213,7 +276,7 @@ namespace
 
 namespace bv2
 {
-	bool pathsInit(const char* argv0, const std::string& artVersion)
+	bool pathsInit(const char* argv0, const std::string& artVersion, const std::string& pack)
 	{
 		g_prefDir = computePrefDir(artVersion);
 
@@ -238,12 +301,21 @@ namespace bv2
 		if (fs::exists(fs::path(g_prefDir) / "data-dir.txt", ec)) // ADR 0042's BV2 data folder or placeholders choice
 			std::printf("data-dir.txt in %s is ignored: BV2 data is unsupported (ADR ROBO-278), the game starts on the default art\n",
 						g_prefDir.c_str());
-		const std::string env = getEnv("BV2_DATA_DIR");
-		const fs::path envRoot = findPack(env);
-		if (!env.empty() && envRoot.empty())
-			std::printf("BV2_DATA_DIR %s is refused: it needs a Robo Violence 2 pack (main/pack.tsv)\n", env.c_str());
-		if (!envRoot.empty())
-			return setDataRoot(envRoot.generic_string());
+		const std::string chosen = pack.empty() ? getEnv("BV2_DATA_DIR") : pack;
+		g_packRefusal.clear();
+		if (!chosen.empty())
+		{
+			fs::path themeRoot = findPack((fs::path(g_prefDir) / "packs" / chosen).string());
+			if (themeRoot.empty())
+				themeRoot = findPack(chosen);
+			// A server (no artVersion) may take a pack only for its maps: a bad row must not lose them
+			const std::string problem = themeRoot.empty() ? "no such pack, or its main/pack.tsv is missing" : artVersion.empty() ? ""
+																																 : packProblem(themeRoot);
+			if (problem.empty())
+				return setDataRoot(themeRoot.generic_string());
+			g_packRefusal = "theme pack " + chosen + " is refused, playing on the default art: " + problem;
+			std::printf("%s\n", g_packRefusal.c_str());
+		}
 		if (!g_packageRoot.empty())
 			return setDataRoot(g_packageRoot);
 		g_dataRoot.clear();
@@ -342,6 +414,10 @@ namespace bv2
 		return rootString(packs);
 	}
 
+	const std::string& packRefusal()
+	{
+		return g_packRefusal;
+	}
 	const std::string & dataRoot() { return g_dataRoot; }
 	const std::string & packageRoot() { return g_packageRoot; }
 	const std::string & prefDir() { return g_prefDir; }
@@ -487,6 +563,8 @@ namespace bv2
 		applyEnv("BV2_ADMIN_USER", "zsv_adminUser");
 		applyEnv("BV2_ADMIN_PASS", "zsv_adminPass");
 		applyEnv("BV2_PUBLIC_ADDRESS", "sv_publicAddress");
+		applyEnv("BV2_WEBSOCKET_PORT", "sv_webSocketPort");
+		applyEnv("BV2_WEBSOCKET_PROXY", "sv_webSocketProxy");
 		applyEnv("BV2_ADMIN_API_PORT", "zsv_adminApiPort");
 		applyEnv("BV2_ADMIN_API_BIND", "zsv_adminApiBind");
 		applyEnv("BV2_ADMIN_API_PROXY", "zsv_adminApiProxy");

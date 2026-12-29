@@ -33,8 +33,11 @@ if(BV2_BUILD_CLIENT)
   if(NOT BV2_STB_IMAGE_DIR)
     message(FATAL_ERROR "stb_image.h not found (vcpkg port stb, or apt install libstb-dev)")
   endif()
-  # OGG music needs stb_vorbis.c (vcpkg port stb). Without it .ogg files do not play.
+  # OGG sounds need stb_vorbis.c (vcpkg port stb; libstb-dev lacks it, see docs/build/linux.md).
   find_path(BV2_STB_VORBIS_DIR stb_vorbis.c PATH_SUFFIXES stb)
+  if(NOT BV2_STB_VORBIS_DIR)
+    message(FATAL_ERROR "stb_vorbis.c not found (vcpkg port stb, or docs/build/linux.md)")
+  endif()
 
   add_library(zeven_client STATIC
     src/dkw.cpp
@@ -54,12 +57,7 @@ if(BV2_BUILD_CLIENT)
   # SYSTEM: the stb_image and stb_truetype implementations compile in dkt_image.cpp and dkf_ttf.cpp; their warnings
   # are not ours.
   target_include_directories(zeven_client SYSTEM PRIVATE "${BV2_STB_IMAGE_DIR}")
-  if(BV2_STB_VORBIS_DIR)
-    target_include_directories(zeven_client PRIVATE "${BV2_STB_VORBIS_DIR}")
-    target_compile_definitions(zeven_client PRIVATE BV2_HAVE_STB_VORBIS)
-  else()
-    message(STATUS "stb_vorbis.c not found: OGG music will not play")
-  endif()
+  target_include_directories(zeven_client PRIVATE "${BV2_STB_VORBIS_DIR}")
   # dks.cpp compiles the miniaudio and stb_vorbis implementations; their warnings are not ours.
   if(MSVC)
     set_source_files_properties(src/dks.cpp PROPERTIES COMPILE_OPTIONS "/W0")
