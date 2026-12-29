@@ -1,6 +1,6 @@
 # ROBO-396: babonet processes on one host share the LAN port
 
-- Status: Accepted
+- Status: Accepted (since ROBO-461 `babonet_lan_port_shared` checks macOS only on a Mac that delivers broadcasts; the `macos` workflow skips it where the hosted Mac delivers none)
 - Date: 2026-12-28
 - Affects: `engine/babonet/src/cPeer2Peer.cpp`; ROBO-396
 
