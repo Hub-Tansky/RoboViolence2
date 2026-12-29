@@ -54,11 +54,14 @@ namespace
 		const long before = residentMb();
 		for (int i = 0; i < 1500; ++i)
 		{
-			robo::render::releaseTexture(robo::render::makeTexture(512, 256, rgba.data()));
+			SDL_GPUTexture* texture = robo::render::makeTexture(512, 256, rgba.data());
+			if (!texture)
+				return false;
+			robo::render::releaseTexture(texture);
 			robo::render::present(false);
 		}
 		const long grown = residentMb() - before;
-		robo::render::present(); // the window comes back
+		robo::render::present(true); // the window comes back
 		printf("grew by %ld MB\n", grown);
 		robo::render::stop();
 		SDL_DestroyWindow(window);

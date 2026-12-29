@@ -16,7 +16,7 @@ namespace robo::render
 
 	// Shows what was drawn since the last call. While the window is hidden, call it with false: it doesn't wait for the
 	// screen, and it frees deleted textures.
-	void present(bool visible = true);
+	void present(bool visible);
 
 	// The frame drawn so far (call before present) as top-down RGB rows
 	std::vector<unsigned char> readFrame(int width, int height);

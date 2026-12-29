@@ -359,6 +359,11 @@ namespace robo::render
 		const Uint32 bytes = static_cast<Uint32>(s_size.x * s_size.y * 4);
 		const SDL_GPUTransferBufferCreateInfo info = {SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD, bytes, 0};
 		SDL_GPUTransferBuffer* download = SDL_CreateGPUTransferBuffer(s_device, &info);
+		if (!download)
+		{
+			submit(commands);
+			return rgb;
+		}
 		SDL_GPUCopyPass* copy = SDL_BeginGPUCopyPass(commands);
 		SDL_GPUTextureRegion from = {};
 		from.texture = s_color;
@@ -398,6 +403,14 @@ namespace robo::render
 			SDL_ReleaseGPUTexture(s_device, s_depth);
 			s_color = makeTarget(COLOR_FORMAT, SDL_GPU_TEXTUREUSAGE_COLOR_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER, size);
 			s_depth = makeTarget(s_depthFormat, SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET, size);
+			if (!s_color || !s_depth) // nothing is recorded, and the next draw tries again
+			{
+				SDL_Log("render: no %dx%d target: %s", size.x, size.y, SDL_GetError());
+				SDL_ReleaseGPUTexture(s_device, s_color);
+				SDL_ReleaseGPUTexture(s_device, s_depth);
+				s_color = s_depth = nullptr;
+				return s_size = {};
+			}
 			s_size = size;
 			Command clear = {};
 			clear.clearColor = clear.clearDepth = true;

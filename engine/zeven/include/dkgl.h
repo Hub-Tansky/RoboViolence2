@@ -36,7 +36,7 @@
 int dkglCreateContext();
 
 /// Presents the back buffer.
-void dkglSwapBuffers(bool visible = true);
+void dkglSwapBuffers();
 
 /// \brief permet de revenir en mode de rendu en perspective
 ///

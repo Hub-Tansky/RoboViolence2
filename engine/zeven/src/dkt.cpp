@@ -367,7 +367,7 @@ void CDkt::updateLastError(char *error)
 	if(error)
 	{
 		lastErrorString = new char [strlen(error)+1];
-		strcpy(lastErrorString, error);
+		snprintf(lastErrorString, strlen(error) + 1, "%s", error);
 	}
 }
 

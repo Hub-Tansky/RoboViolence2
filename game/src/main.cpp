@@ -314,7 +314,7 @@ public:
 			std::this_thread::sleep_until(pacing::schedule(nextFrame, pacing::Clock::now(), frame.minInterval));
 		if (!frame.render)
 		{
-			dkglSwapBuffers(false); // frees deleted textures
+			dkglSwapBuffers(); // frees deleted textures
 			return;
 		}
 
