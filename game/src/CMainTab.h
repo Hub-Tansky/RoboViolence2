@@ -30,6 +30,10 @@
 #		include "CWelcome.h"
 #		include "COption.h"
 #		include "CMaster.h"
+#		include "dkt_image.h"
+
+#		include <future>
+#		include <vector>
 
 class CMainTab : public CListener
 {
@@ -71,6 +75,16 @@ public:
 
 	// The menu background, the title band and the footer, under the controls (ROBO-263)
 	void renderShell();
+
+private:
+	// The animated background: a file of JPEG frames, 25 a second, the next one decoded off the main thread (ADR ROBO-466)
+	std::vector<long> frameStarts; // offsets into the file
+	std::future<bv2::DecodedImage> nextFrame;
+	int frame = -1; // on screen, or being decoded
+	unsigned int frameTexture = 0;
+
+	void loadBackground();
+	void renderBackground(float x, float y, float w, float h);
 
 public:
 	CMainTab(CControl * in_parent);

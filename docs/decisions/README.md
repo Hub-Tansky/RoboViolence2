@@ -135,7 +135,7 @@ What we do, in one or two sentences.
 | [ROBO-297](ROBO-297-wall-sprays-runtime-text-from-the-map-seeds.md) | Wall sprays are runtime text over paint masks, placed from the map seeds | Accepted |
 | [ROBO-305](ROBO-305-ui-grid-follows-the-aspect.md) | The interface grid is 600 units high and as wide as the screen's aspect | Accepted (amended by ROBO-366) |
 | [ROBO-262](ROBO-262-hud-outlined-text.md) | The HUD is outlined kit text without frames | Accepted |
-| [ROBO-263](ROBO-263-noir-ui-kit.md) | One drawing kit styles every menu control; legacy pages keep their layout | Accepted (amended by ROBO-391) |
+| [ROBO-263](ROBO-263-noir-ui-kit.md) | One drawing kit styles every menu control; legacy pages keep their layout | Accepted (amended by ROBO-391 and ROBO-466) |
 | [ROBO-315](ROBO-315-ci-checks-the-pinned-art-pack.md) | CI checks the pinned art pack, without goldens | Accepted |
 | [ROBO-317](ROBO-317-en-pot-source-plurals-placeholders-tags.md) | en.pot is the English source; plurals, named placeholders and colour tags | Accepted |
 | [ROBO-318](ROBO-318-translation-kit.md) | Translation kit: context comments, box limits from a client text trace, screens, glossary, style prompt | Accepted |
@@ -191,3 +191,4 @@ What we do, in one or two sentences.
 | [ROBO-426](ROBO-426-the-proxy-names-browser-players.md) | The TLS proxy names each browser player's address; nobody else reaches the WebSocket port | Accepted |
 | [ROBO-446](ROBO-446-agent-guard-checks-worktrees.md) | The agent guard checks the worktree a session works in | Accepted |
 | [ROBO-449](ROBO-449-udp-limits-over-all-peers.md) | UDP limits over all peers, and LAN games only from the LAN port | Accepted |
+| [ROBO-466](ROBO-466-menu-background-as-jpeg-frames.md) | Play the menu background as a file of JPEG frames decoded with stb_image | Accepted |

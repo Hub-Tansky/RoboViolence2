@@ -4,6 +4,7 @@
 *.cmd text eol=crlf
 *.tga binary
 *.png binary
+*.mjpeg binary
 *.jpg binary
 *.wav binary
 *.ogg binary

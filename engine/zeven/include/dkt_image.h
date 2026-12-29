@@ -14,9 +14,11 @@ namespace bv2
 		std::vector<unsigned char> pixels;
 	};
 
-	// PNG through stb_image: RGBA when the file has alpha, otherwise RGB, flipped to bottom-up rows
-	bool decodePng(const char* path, DecodedImage& out);
+	// PNG through stb_image: RGBA when the file has alpha, otherwise RGB, flipped to bottom-up rows. It also
+	// reads a JPEG; offset is where the image starts in the file
+	bool decodePng(const char* path, DecodedImage& out, long offset = 0);
 
-	// decodePng for a path that ends in png (any case); false for anything else or an unreadable file
-	bool decodeImageFile(const char* path, DecodedImage& out);
+	// decodePng for a path that ends in png (any case), or for the JPEG frame at offset in an mjpeg file; false for
+	// anything else or an unreadable file
+	bool decodeImageFile(const char* path, DecodedImage& out, long offset = 0);
 }

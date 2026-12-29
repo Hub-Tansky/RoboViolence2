@@ -33,6 +33,10 @@
 #	include "ReleaseVersion.h"
 #	include "Autotest.h"
 
+#	include <chrono>
+#	include <fstream>
+#	include <iterator>
+
 CControl * btn_resume;
 
 extern Scene* scene;
@@ -44,6 +48,7 @@ CMainTab::CMainTab(CControl * in_parent)
 	m_sfxOver = dksCreateSoundFromFile(bv2::assetPath("sounds/ControlOver"), false);
 
 	parent = in_parent;
+	loadBackground();
 
 	// Pages snap below this anchor, under the title band (ROBO-263)
 	pageAnchor = new CControl(parent, CVector2i(ui::kit::pageLeft(), ui::kit::PAGE_TOP), CVector2i(0, 0), "", this, "LABEL");
@@ -127,31 +132,67 @@ void CMainTab::recreateHost()
 	host->setVisible(false);
 }
 
+// "Prince of Pressure" by The Tella Team, CC0 1.0: https://www.tella.com/animated-background
+void CMainTab::loadBackground()
+{
+	std::ifstream file(bv2::assetPath("videos/menu-background"), std::ios::binary);
+	const std::string video((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+	for (size_t at = video.find("\xFF\xD8\xFF"); at != std::string::npos; at = video.find("\xFF\xD8\xFF", at + 1)) // a JPEG starts
+		frameStarts.push_back((long)at);
+}
+
+void CMainTab::renderBackground(float x, float y, float w, float h)
+{
+	const int count = (int)frameStarts.size();
+	if (!count)
+		return;
+	if (nextFrame.valid() && nextFrame.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
+	{
+		bv2::DecodedImage image = nextFrame.get();
+		if (!image.pixels.empty())
+			dktCreateTextureFromBuffer(&frameTexture, image.pixels.data(), image.width, image.height, image.bytesPerPixel, DKT_FILTER_LINEAR);
+	}
+	const auto now = std::chrono::steady_clock::now().time_since_epoch();
+	const int due = autotest ? 0 : (int)(std::chrono::duration_cast<std::chrono::milliseconds>(now).count() / 40 % count); // screenshots need one frame
+	if (!nextFrame.valid() && due != frame)
+	{
+		frame = due;
+		nextFrame = std::async(std::launch::async, [path = bv2::assetPath("videos/menu-background"), start = frameStarts[due]]
+							   {
+			bv2::DecodedImage image;
+			bv2::decodeImageFile(path, image, start);
+			return image; });
+	}
+	ui::kit::image(frameTexture, x, y, w, h);
+}
+
 void CMainTab::renderShell()
 {
 	namespace k = ui::kit;
 	const float W = ui::gridWidth(), H = ui::GRID_H, R = k::R;
 	if (scene->client)
+	{
 		k::flat(0, 0, W, H, k::PANEL, .63f); // over the live game
+		k::flat(0, 0, W, 179 * R, k::PANEL, .91f);
+		k::flat(0, 992 * R, W, H - 992 * R, k::RAISED);
+	}
 	else
 	{
-		// the menu floor, 16:9, covering the grid, under a 40% panel
+		// 16:9, covering the grid, also under the title band and the footer
 		k::flat(0, 0, W, H, k::PANEL);
 		const float w = W / H > 16.f / 9 ? W : H * 16 / 9, h = w * 9 / 16;
-		k::image(k::texture("textures/ui/menu-background"), (W - w) / 2, (H - h) / 2, w, h);
-		k::flat(0, 0, W, H, k::PANEL, .40f);
+		renderBackground((W - w) / 2, (H - h) / 2, w, h);
 	}
-	k::flat(0, 0, W, 179 * R, k::PANEL, .91f);
 	k::line(0, 178 * R, W);
 
 	// footer: the version on the right of the content column, Resume on its left while a game runs
 	const float width = std::min(W - 180 * R, 1540 * R), left = (W - width) / 2;
 	if (current && current->statusLine)
 	{
-		k::flat(0, 950 * R, W, 42 * R, k::PANEL, .94f);
+		if (scene->client)
+			k::flat(0, 950 * R, W, 42 * R, k::PANEL, .94f);
 		k::text(current->statusLine, left, 956 * R, 23 * R, k::BODY_STRONG);
 	}
-	k::flat(0, 992 * R, W, H - 992 * R, k::RAISED);
 	k::line(0, 992 * R, W);
 	k::text(lang::format(gameVar.lang_version.s, {{"version", g_releaseVersion}}).c_str(), left + width, 1020 * R, 22 * R, k::BODY, k::DIM, k::RIGHT);
 	btn_resume->localPos.set((int)(left - ui::shift(ui::ANCHOR_CENTRE)), (int)(1007 * R));
@@ -164,6 +205,7 @@ void CMainTab::renderShell()
 
 CMainTab::~CMainTab()
 {
+	dktDeleteTexture(&frameTexture);
 	dksDeleteSound(m_sfxClic);
 	dksDeleteSound(m_sfxOver);
 }

@@ -1,6 +1,6 @@
 # ROBO-263: One drawing kit styles every menu control; legacy pages keep their layout
 
-- Status: Accepted; amended by [ROBO-391](ROBO-391-png-and-teko-in-the-base-pack.md)
+- Status: Accepted; amended by [ROBO-391](ROBO-391-png-and-teko-in-the-base-pack.md) and [ROBO-466](ROBO-466-menu-background-as-jpeg-frames.md)
 - Date: 2026-12-03
 - Affects: `game/src/UiKit.h`, `CControl::renderLook`, `CMainTab::renderShell`, `engine/zeven/src/dkf_ttf.cpp`; base of the ROBO-263 page rewrites and ROBO-262 (HUD)
 
