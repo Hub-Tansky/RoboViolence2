@@ -672,10 +672,8 @@ void Map::buildWallPieces(CMeshBuilder& builder)
 			if (w.base == BASE_PILLAR && anyEdge && tex_piece[bv2::PIECE_TOP_PILLAR])
 			{
 				builder.bind(CMaterial(tex_piece[bv2::PIECE_TOP_PILLAR], CMaterial::BLEND_NONE, true));
-				const float RIM = 0.125f;
-				const float u0 = g.at(i - 1, j) < hh ? RIM : 0, u1 = g.at(i + 1, j) < hh ? 1 - RIM : 1;
-				const float v0 = g.at(i, j - 1) < hh ? RIM : 0, v1 = g.at(i, j + 1) < hh ? 1 - RIM : 1;
-				const float c[4][2] = {{u0, v0}, {u1, v0}, {u1, v1}, {u0, v1}};
+				const PillarHead h = pillarHead(g, w, i, j);
+				const float c[4][2] = {{h.u0, h.v0}, {h.u1, h.v0}, {h.u1, h.v1}, {h.u0, h.v1}};
 				float p[4][3], uv[4][2], sh[4];
 				for (int k = 0; k < 4; ++k)
 				{
