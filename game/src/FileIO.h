@@ -34,6 +34,9 @@ private:
 protected:
 	FileIO();
 
+	// Every get goes through this: the next n bytes, zeros past the end
+	virtual void read(void* dst, size_t n);
+
 public:
 	// Constructeur
 	FileIO(CString filename, CString how);
@@ -53,25 +56,25 @@ public:
 	virtual bool isValid() {return (m_file != 0);}
 
 	// Les get pour le binairy
-	virtual bool getBool();
-	virtual char getByte();
-	virtual char * getByteArray(int size);
-	virtual unsigned char getUByte();
-	virtual unsigned char * getUByteArray(int size);
-	virtual int getInt(); // short
-	virtual unsigned int getUInt(); // unsigned short
-	virtual int32_t getLong();
-	virtual int32_t * getLongArray(int size);
-	virtual uint32_t getULong();
-	virtual uint32_t * getULongArray(int size);
-	virtual float getFloat();
-	virtual float * getFloatArray(int size);
-	virtual double getDouble();
-	virtual double * getDoubleArray(int size);
-	virtual CString getString();
-	virtual CString getFixedString();
-	virtual CVector3f getVector3f();
-	virtual CVector4f getVector4f();
+	bool getBool();
+	char getByte();
+	char* getByteArray(int size);
+	unsigned char getUByte();
+	unsigned char* getUByteArray(int size);
+	int getInt(); // short
+	unsigned int getUInt(); // unsigned short
+	int32_t getLong();
+	int32_t* getLongArray(int size);
+	uint32_t getULong();
+	uint32_t* getULongArray(int size);
+	float getFloat();
+	float* getFloatArray(int size);
+	double getDouble();
+	double* getDoubleArray(int size);
+	CString getString();
+	CString getFixedString();
+	CVector3f getVector3f();
+	CVector4f getVector4f();
 
 	// Les puts, pour �crire en binaire dans le fichier
 	virtual void put(bool data);

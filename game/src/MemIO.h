@@ -35,8 +35,7 @@ private:
 					m_end;	// end of the last write: reads stop here
 
 	// Reads n bytes at m_pos; past the end of the last write (a short or hostile map download) they read as zero
-	void read(void * dst, size_t n);
-
+	void read(void* dst, size_t n) override;
 
 public:
 	// Constructor
@@ -72,27 +71,6 @@ public:
 
 	// Reset position
 	void reset() { m_pos = 0; }
-
-	// Les get pour le binairy
-	bool getBool();
-	char getByte();
-	char * getByteArray(int size);
-	unsigned char getUByte();
-	unsigned char * getUByteArray(int size);
-	int getInt(); // short
-	unsigned int getUInt(); // unsigned short
-	int32_t getLong();
-	int32_t * getLongArray(int size);
-	uint32_t getULong();
-	uint32_t * getULongArray(int size);
-	float getFloat();
-	float * getFloatArray(int size);
-	double getDouble();
-	double * getDoubleArray(int size);
-	CString getString();
-	CString getFixedString();
-	CVector3f getVector3f();
-	CVector4f getVector4f();
 
 	// Les puts, pour �crire en binaire dans le fichier
 	void put(unsigned char * data, int size);
