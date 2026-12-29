@@ -291,6 +291,50 @@ int main()
 	livePeers.clear();
 	bb_peerBindPort(PORT);
 	{
+		char nothing[1] = "";
+		char ip[] = "127.0.0.1";
+		livePeers.push_back(bb_peerSend(ip, 0, nothing, 7, 0, true)); // a send that fails
+		Remote remote;
+		remote.send(packet(USER, 1, 7, ""));
+		Received got = runUntil(remote, [&remote](const Received&)
+								{ return remote.acked.count(1) != 0; });
+		check(got.packets == 1 && remote.acked.count(1) != 0, "a peer after one that can't be sent to is still served");
+		check(got.newPeer != 0, "and is reported");
+		deletePeers();
+	}
+	{
+		std::vector<Remote> remotes(32); // each peer may hold 128 packets, all of them together 1024
+		for (Remote& remote : remotes)
+		{
+			remote.send(packet(USER, 1, 7, ""));
+			runUntilPackets(remote, 1);
+		}
+		Received got;
+		for (Remote& remote : remotes)
+		{
+			std::string first, second;
+			for (UINT4 id = 3; id <= 130; ++id)
+				(id < 100 ? first : second) += packet(USER, id, 7, "");
+			remote.send(first);
+			remote.send(second);
+			frame(remote, got);
+		}
+		check(got.packets == 0, "packets of 32 peers wait for the missing ones");
+		remotes[31].send(packet(USER, 2, 7, "next"));
+		got = runUntilPackets(remotes[31], 1);
+		check(got.packets == 1 && got.lastData == "next", "the next packet in order still arrives when no more are held");
+		got = Received();
+		for (size_t i = 0; i < 31; ++i)
+		{
+			remotes[i].send(packet(USER, 2, 7, ""));
+			frame(remotes[i], got);
+		}
+		for (int i = 0; i < 5; ++i)
+			frame(remotes[0], got);
+		check(got.packets == 1024 + 31, "all peers together held 1024 packets");
+		deletePeers();
+	}
+	{
 		Remote remote; // addresses another peer names are not taken
 		std::string address("192.0.2.1");
 		address.resize(18, '1');
