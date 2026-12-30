@@ -119,7 +119,6 @@ Map::Map(CString mapFilename, Game* _game, unsigned int font, bool editor, int s
 		t = 0;
 	tex_floorAO = 0;
 	tex_light = 0;
-	lightTexW = lightTexH = 0;
 	tex_glow = 0;
 	glowAtlas = false;
 	for (unsigned int& t : tex_effect)
