@@ -471,12 +471,22 @@ def grenade(run):
 def nuke(run):
     """Admin nuke on the bot: an explosion with no owner (playerID -1), which the client dropped at random before
     cf6a98e. The blast counts as the nuked player's (Server::nukePlayer), so it kills e2e-a beside it. Pro rules with
-    zero SMG damage and the bot on the SMG: only the nuke can kill e2e-a (friendly fire on: no bot grenades)"""
+    zero SMG damage and the bot on the SMG: only the nuke can kill e2e-a (friendly fire on: no bot grenades).
+    A position sent before forceplayerspawn can put either of them back out of the blast (ROBO-471), so each try places
+    both again"""
     human, bot, client = fight(run, "Nuke Bot", b"set sv_serverType 1\nset sv_smgDamage 0\nset sv_friendlyFire true\n")
-    run.command(f"forceplayerspawn {bot} 8 12.5 0")
-    run.command(f"forceplayerspawn {human} 6 12.5")
-    run.command(f"nukeid {bot}")
-    wait(lambda: killed(run, human, NUCLEAR), 20, "e2e-a killed by the nuke")
+    tries = 5
+    for n in range(1, tries + 1):
+        run.command(f"forceplayerspawn {bot} 8 12.5 0")
+        run.command(f"forceplayerspawn {human} 6 12.5")
+        run.command(f"nukeid {bot}")
+        try:
+            wait(lambda: killed(run, human, NUCLEAR), 4, f"e2e-a killed by the nuke, try {n} of {tries}")
+            break
+        except AssertionError as e:
+            if n == tries:
+                raise
+            print(f"nuke: {e}")
     no_dropped_messages(run, client)
 
 
