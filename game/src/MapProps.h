@@ -40,14 +40,20 @@ namespace bv2
 		{
 			int runPerMille;
 			int loosePerMille;
+			unsigned hiddenCells; // bit per loose cell the game never shows; its wall top stays plain (ROBO-476)
 		};
 
 		const LookProps LOOK_PROPS[LOOK_COUNT] = {
-			{150, 70}, // Wasteland: sandbags, rubble, jerrycans
-			{200, 60}, // Foundry: pipes everywhere, scrap metal
-			{120, 80}, // Winter Coming: shovel, a lashed crate, sandbags (ROBO-311)
-			{160, 80}, // Scrap Deck: tyres, doors, drums, an exhaust pipe (cell 5, smoking: ROBO-311)
+			{150, 70, 0}, // Wasteland: sandbags, rubble, jerrycans
+			{200, 60, 0}, // Foundry: pipes everywhere, scrap metal
+			{120, 80, 1u << 9 | 1u << 11 | 1u << 14}, // Winter Coming: shovel, ice; hidden: snowdrift, lashed crate, sandbags
+			{160, 80, 1u << 5}, // Scrap Deck: tyres, doors, drums; hidden: the exhaust pipe (its smoke goes with it: ROBO-311)
 		};
+
+		inline const LookProps& lookProps(int look)
+		{
+			return LOOK_PROPS[look >= 0 && look < LOOK_COUNT ? look : LOOK_FALLBACK];
+		}
 
 		// MapOverrides.h cycles prop overrides over cells 4 .. 15 and checks decal cells against a 4 x 4 atlas
 		static_assert(PC_LOOSE_FIRST == 4 && PC_COUNT == 16, "update overrideChoices in MapOverrides.h");
@@ -160,10 +166,11 @@ namespace bv2
 		}
 
 		// Where the look's props go on this map. Salts 50-59, apart from MapDecor's and MapLight's (59: smoke phase).
-		// A prop override (ROBO-298) replaces whatever the cell got: a loose prop of its choice, or none.
+		// A prop override (ROBO-298) replaces whatever the cell got: a loose prop of its choice, or none. Hidden cells are
+		// dropped last, never re-picked, so the other props keep their places (ADR ROBO-476).
 		inline std::vector<Prop> placeProps(const Grid& g, int look, const decor::Overrides& ov = decor::Overrides())
 		{
-			const LookProps& L = LOOK_PROPS[look >= 0 && look < LOOK_COUNT ? look : LOOK_FALLBACK];
+			const LookProps& L = lookProps(look);
 			std::vector<Prop> out;
 			std::vector<char> used((size_t)g.w * (size_t)g.h, 0);
 			auto top = [&](int x, int y)
@@ -250,6 +257,9 @@ namespace bv2
 				P.size = 0.8f;
 				out.push_back(P);
 			}
+			out.erase(std::remove_if(out.begin(), out.end(), [&](const Prop& P)
+									 { return (L.hiddenCells >> P.cell) & 1; }),
+					  out.end());
 			return out;
 		}
 	}

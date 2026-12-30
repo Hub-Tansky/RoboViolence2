@@ -131,7 +131,7 @@ What we do, in one or two sentences.
 | [ROBO-289](ROBO-289-automatic-map-decoration-and-faked-lighting.md) | Map decoration is automatic with optional overrides; map lighting is faked without shaders | Accepted (amended by ROBO-292) |
 | [ROBO-292](ROBO-292-map-pieces-seeded-by-local-content.md) | Map pieces are seeded by the cells around them, not the whole map | Accepted |
 | [ROBO-295](ROBO-295-baked-light-map-over-map-pieces.md) | Map lighting is a baked light map with a modulate 2x blend, only over the map pieces | Accepted (amended by ROBO-469) |
-| [ROBO-296](ROBO-296-wall-top-props-from-the-map-seeds.md) | Wall-top props are flat sprites placed from the map seeds, runs along straight walls | Accepted |
+| [ROBO-296](ROBO-296-wall-top-props-from-the-map-seeds.md) | Wall-top props are flat sprites placed from the map seeds, runs along straight walls | Accepted (amended by ROBO-476) |
 | [ROBO-297](ROBO-297-wall-sprays-runtime-text-from-the-map-seeds.md) | Wall sprays are runtime text over paint masks, placed from the map seeds | Accepted |
 | [ROBO-305](ROBO-305-ui-grid-follows-the-aspect.md) | The interface grid is 600 units high and as wide as the screen's aspect | Accepted (amended by ROBO-366) |
 | [ROBO-262](ROBO-262-hud-outlined-text.md) | The HUD is outlined kit text without frames | Accepted |
@@ -197,3 +197,4 @@ What we do, in one or two sentences.
 | [ROBO-466](ROBO-466-menu-background-as-jpeg-frames.md) | Play the menu background as a file of JPEG frames decoded with stb_image | Accepted |
 | [ROBO-474](ROBO-474-client-binary-is-roboviolence.md) | The client binary is `roboviolence`; its CMake target stays `bv2` | Accepted |
 | [ROBO-475](ROBO-475-server-binaries-are-roboviolence-server-and-master.md) | The server binaries are `roboviolence-server` and `roboviolence-master`; hosts keep their paths | Accepted |
+| [ROBO-476](ROBO-476-hidden-wall-props-leave-the-wall-top-plain.md) | Hidden wall-top props are dropped after placement, not re-picked | Accepted |

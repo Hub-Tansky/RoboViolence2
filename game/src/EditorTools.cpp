@@ -864,7 +864,8 @@ void ToolDecor::cycle(Editor2* editor, bool left)
 																: (left ? OV_WALL_TOP : OV_WALL_SIDE);
 		if (kind < 0)
 			return;
-		cycleOverride(map->decorOverrides, x, y, kind, map->floorPlateCount());
+		cycleOverride(map->decorOverrides, x, y, kind, map->floorPlateCount(), 0,
+					  bv2::props::lookProps(map->mapLook()).hiddenCells);
 		int v;
 		if (!map->decorOverrides.get(x, y, kind, v))
 			console->add(CString("\x3> Tile %i, %i %s: auto", x, y, NAMES[kind]));

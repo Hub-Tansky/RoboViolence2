@@ -206,6 +206,37 @@ int main()
 		check(uv[0] == 1 && uv[1] == 0, "frame 31 is the bottom-right cell");
 	}
 
+	// ROBO-476: the owner's four hidden props never show, picked by the seeds or by hand; everything else does
+	{
+		const std::set<std::pair<int, int>> hidden = {
+			{LOOK_WINTER_COMING, 9}, {LOOK_WINTER_COMING, 11}, {LOOK_WINTER_COMING, 14}, {LOOK_SCRAP_DECK, 5}};
+		for (int look = 0; look < LOOK_COUNT; ++look)
+		{
+			std::set<int> placed;
+			for (const Prop& P : placeProps(g, look))
+			{
+				placed.insert(P.cell);
+				const uint32_t r = decor::cellHash(decor::contentSeed(g, P.x, P.y), P.x, P.y, 52);
+				check(P.cell < PC_LOOSE_FIRST || P.cell == PC_LOOSE_FIRST + (int)((r >> 10) % (PC_COUNT - PC_LOOSE_FIRST)),
+					  "hiding a prop re-picks no other");
+			}
+			const std::vector<int> offered =
+				decor::overrideChoices(decor::OV_PROP, 6, 0, lookProps(look).hiddenCells);
+			for (int cell = PC_LOOSE_FIRST; cell < PC_COUNT; ++cell)
+			{
+				const bool shows = hidden.count({look, cell}) == 0;
+				check(shows || !placed.count(cell), "the seeds place no hidden prop");
+				check((std::count(offered.begin(), offered.end(), cell) == 1) == shows, "the editor offers what shows");
+				decor::Overrides ov;
+				ov.set(1, 2, decor::OV_PROP, cell);
+				int byHand = 0;
+				for (const Prop& P : placeProps(g, look, ov))
+					byHand += P.x == 1 && P.y == 2;
+				check(byHand == (shows ? 1 : 0), "a hidden prop picked by hand leaves the wall top plain");
+			}
+		}
+	}
+
 	// no walls, no props; the border is not a wall top
 	check(placeProps(open(10, 10), 0).empty(), "an empty map has no props");
 
