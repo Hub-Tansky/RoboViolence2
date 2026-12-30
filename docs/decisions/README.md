@@ -58,7 +58,7 @@ What we do, in one or two sentences.
 | [0022](0022-advertised-server-address.md) | The master lists an advertised address only from private sources | Accepted |
 | [0023](0023-step-review-subagent-in-repo.md) | The step-closing review subagent and its rubric live in the repo | Superseded by 0037 |
 | [0024](0024-github-project-is-the-backlog.md) | The private GitHub Project is the backlog; no roadmap files in the repo | Superseded by 0044 |
-| [0025](0025-client-autotest-mode.md) | Test the real client through a scripted autotest mode | Accepted |
+| [0025](0025-client-autotest-mode.md) | Test the real client through a scripted autotest mode | Accepted (amended by ROBO-474) |
 | [0026](0026-screenshot-goldens.md) | Screenshot goldens are Linux llvmpipe frames compared within a tolerance | Accepted (amended by 0043, ROBO-398) |
 | [0027](0027-several-game-servers-per-host.md) | Several game servers on one host share one image, one env file and one admin proxy | Accepted |
 | [0028](0028-built-in-public-master.md) | The client and server ship with the public master built in | Accepted |
@@ -173,7 +173,7 @@ What we do, in one or two sentences.
 | [ROBO-203](ROBO-203-repeated-handshake-only-after-a-map-download.md) | The server answers a repeated join handshake only after a map download | Accepted |
 | [ROBO-398](ROBO-398-screenshots-in-the-pictures-folder.md) | P and L screenshots are PNGs in the pictures folder, with the user folder as fallback | Accepted |
 | [ROBO-413](ROBO-413-narrower-hits-and-side-barrels.md) | Narrower hits per gun and dual machine gun side barrels keep the original balance | Accepted |
-| [ROBO-069](ROBO-069-windows-ci-draws-on-mesa-llvmpipe.md) | Windows CI draws on a pinned Mesa llvmpipe build | Superseded by ROBO-441 |
+| [ROBO-069](ROBO-069-windows-ci-draws-on-mesa-llvmpipe.md) | Windows CI draws on a pinned Mesa llvmpipe build | Superseded by ROBO-441 (amended by ROBO-474) |
 | [ROBO-012](ROBO-012-headless-rules-player-commands-seeded-random.md) | Movement in the rules, player commands and one random generator per game | Accepted |
 | [ROBO-017](ROBO-017-transport-seam-and-websocket.md) | The server's byte stream has a transport seam, with WebSocket beside TCP | Accepted (amended by ROBO-426) |
 | [ROBO-280](ROBO-280-theme-pack-over-the-art-pack.md) | A player's theme pack stacks over the art pack; a pack that breaks the manifest rules is refused | Accepted (amended by ROBO-465) |
