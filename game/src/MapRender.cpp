@@ -786,14 +786,13 @@ void Map::buildLight()
 		tw <<= 1;
 	while (th < g.h * T)
 		th <<= 1;
-	// rebake when the walls change; a reload or a look change deletes tex_light
-	const bool all = !tex_light || lightTexW != tw || lightTexH != th;
-	if (all || lightHeights != g.heights)
+	// rebake when the walls change; a reload or a look change deletes tex_light, the editor can add or remove a line
+	const bool all = !tex_light || lightGrid.w != g.w || lightGrid.h != g.h;
+	if (all || lightGrid.heights != g.heights)
 	{
 		// after an edit only the cells around it, so the editor stays quick
-		const bv2::light::CellRect cells = all ? bv2::light::CellRect{0, 0, g.w, g.h} : bv2::light::relitCells(lightHeights, g);
-		lightHeights = g.heights;
-		lightTexW = tw, lightTexH = th;
+		const bv2::light::CellRect cells = all ? bv2::light::CellRect{0, 0, g.w, g.h} : bv2::light::relitCells(lightGrid, g);
+		lightGrid = g;
 		const int look = mapLook();
 		lights = bv2::light::placeLights(g, look, glowAtlas);
 		emitTimers.assign(lights.glows.size() + lights.emitters.size(), 0.0f);

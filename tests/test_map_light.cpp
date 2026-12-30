@@ -170,7 +170,7 @@ int main()
 			const int T = 4;
 			Grid e = g;
 			set(e, 20, 20, height), set(e, 21, 21, height);
-			const CellRect r = relitCells(g.heights, e);
+			const CellRect r = relitCells(g, e);
 			check(r.x1 - r.x0 < 20 && r.y1 - r.y0 < 20, "an edit relights only its surroundings");
 			const int width = 256; // wider than the map, as a power-of-two texture is
 			auto texels = [&](const Grid& m)
@@ -185,7 +185,13 @@ int main()
 			storeLight(bakeLight(e, look, placeLights(e, look), T, r), r, T, width, edited);
 			check(edited == full, "a partial bake matches a full one");
 		}
-	check(relitCells(g.heights, g).empty(), "no edit, nothing to relight");
+	check(relitCells(g, g).empty(), "no edit, nothing to relight");
+	{
+		// the editor adds and removes lines
+		const Grid one = open(40, 40);
+		const CellRect a = relitCells(one, open(40, 41)), b = relitCells(one, open(39, 40));
+		check(a.x0 == 0 && a.y0 == 0 && a.x1 == 40 && a.y1 == 41 && b.x0 == 0 && b.y0 == 0 && b.x1 == 39 && b.y1 == 40, "a map of another size is relit whole");
+	}
 
 	// light pools stop at walls
 	{

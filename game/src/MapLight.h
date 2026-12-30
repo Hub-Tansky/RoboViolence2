@@ -330,14 +330,16 @@ namespace bv2
 		};
 
 		// The cells whose light can differ after the walls changed from `before` to g: the changed cells and as far around
-		// them as a shadow or a moved glow's pool reaches
-		inline CellRect relitCells(const std::vector<int>& before, const Grid& g)
+		// them as a shadow or a moved glow's pool reaches. All of them on a map of another size.
+		inline CellRect relitCells(const Grid& before, const Grid& g)
 		{
+			if (before.w != g.w || before.h != g.h)
+				return {0, 0, g.w, g.h};
 			const int REACH = 6;
 			CellRect r = {g.w, g.h, 0, 0};
 			for (int y = 0; y < g.h; ++y)
 				for (int x = 0; x < g.w; ++x)
-					if (before[(size_t)y * g.w + x] != g.at(x, y))
+					if (before.at(x, y) != g.at(x, y))
 					{
 						r.x0 = x - REACH < r.x0 ? x - REACH : r.x0, r.x1 = x + REACH + 1 > r.x1 ? x + REACH + 1 : r.x1;
 						r.y0 = y - REACH < r.y0 ? y - REACH : r.y0, r.y1 = y + REACH + 1 > r.y1 ? y + REACH + 1 : r.y1;
