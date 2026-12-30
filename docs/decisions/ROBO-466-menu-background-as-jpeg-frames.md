@@ -15,6 +15,6 @@
 - `--autotest` runs show the first frame only, so screenshots repeat.
 
 ## Consequences
-- Packages grow by about 8 MB. No new dependency. Each frame is read from the file when it is due.
+- Packages grow by about 5 MB. No new dependency. Each frame is read from the file when it is due.
 - The art pack's `textures/ui/menu-background` is no longer drawn.
 - Rejected: an H.264, VP9 or Theora decoder (a new dependency on three platforms for one loop); the frames as textures in memory (about 2.5 GB at this size).
