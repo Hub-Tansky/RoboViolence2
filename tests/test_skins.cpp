@@ -31,10 +31,10 @@ int main()
 	check(shellId(SHELLS[0], FREE) == "models/shells/current-free" && shellId(SHELLS[0], BLUE) == "models/shells/current-blue" &&
 			  shellId(SHELLS[0], RED) == "models/shells/current-red",
 		  "a model for each team");
-	// An old face or any other name is the default shell, Olivine
-	check(std::string(DEFAULT_SKIN) == "ball25", "Olivine is the default");
-	for (const char* name : {"", "ball99", "Ball25", "ball07x", "../x", "a/b", "face05", "skin10"})
-		check(std::string(shellFor(name).model) == "basalt", (std::string("the default shell for ") + name).c_str());
+	// An old face or any other name is the default shell, Gravel
+	check(std::string(DEFAULT_SKIN) == "ball27", "Gravel is the default");
+	for (const char* name : {"", "ball99", "Ball27", "ball07x", "../x", "a/b", "face05", "skin10"})
+		check(std::string(shellFor(name).model) == "gravel", (std::string("the default shell for ") + name).c_str());
 
 	// Bot shells: random among the free ones, never one another bot wears while one is free
 	std::vector<int> taken;

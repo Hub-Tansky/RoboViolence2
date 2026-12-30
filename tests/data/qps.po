@@ -2158,8 +2158,8 @@ msgstr "[Mřš Höñéý ~]"
 
 #. Name of a ball skin on its card on the Appearance page
 msgctxt "lang_skin_interlace"
-msgid "Band-Aid"
-msgstr "[Báñď-Åíď~]"
+msgid "Bandage Boy"
+msgstr "[Báñďáğé Böý ~]"
 
 #. Name of a ball skin on its card on the Appearance page
 msgctxt "lang_skin_kDrop"

@@ -9,7 +9,7 @@ the client draws floor and walls from pieces in every look (tests/autotest/art-p
 writes a flat-colour textures/splash, unused under --placeholders. Stacked over the base pack (BV2_DATA_DIR, ADR 0069), it
 makes the game draw PNGs from a pack with its own manifest, as the art will. It has no font: the real pack carries
 fonts/babo as a TTF (Teko, ROBO-271), and text_fit tests that bake.
-It also holds two ball shells (ROBO-465), the default (models/shells/basalt) and the picker's first (current), as plain balls: -free green, -blue blue, -red red.
+It also holds the default ball shell, models/shells/gravel (ROBO-465), as plain balls: -free green, -blue blue, -red red.
 And the interface glyph textures/ui/dot, a white square, so a frame shows where it is drawn and in which tint (ROBO-337).
 Then it runs tools/check-pack.py --base on it; exit 0 when the pack passes.
 """
@@ -84,11 +84,10 @@ def make(base, out):
         rows.append("\t".join([cols[0], file, "texture", f"PNG {size[1]}×{size[2]}×{size[3]}", "RV2 tests",
                                "tests/art_pack_fixture.py", "LicenseRef-RV2-Art", "generated fixture"]))
     for finish, rgb in (("free", [.1, .8, .2]), ("blue", [.1, .3, .9]), ("red", [.9, .1, .1])):
-        for name in ("basalt", "current"):
-            file = f"models/shells/{name}-{finish}.DKO"
-            size = shell(os.path.join(out, "main", file), rgb)
-            rows.append("\t".join([file[:-4], file, "model", size, "RV2 tests", "tests/art_pack_fixture.py",
-                                   "LicenseRef-RV2-Art", "generated fixture"]))
+        file = f"models/shells/gravel-{finish}.DKO"
+        size = shell(os.path.join(out, "main", file), rgb)
+        rows.append("\t".join([file[:-4], file, "model", size, "RV2 tests", "tests/art_pack_fixture.py", "LicenseRef-RV2-Art",
+                               "generated fixture"]))
     png(os.path.join(out, "main", "textures", "ui", "dot.png"), 32, 32, [255, 255, 255, 255], True)
     rows.append("\t".join(["textures/ui/dot", "textures/ui/dot.png", "texture", "PNG 32×32×32", "RV2 tests",
                            "tests/art_pack_fixture.py", "LicenseRef-RV2-Art", "generated fixture"]))
@@ -98,7 +97,7 @@ def make(base, out):
 
 
 def make_theme(out):
-    """A theme pack (ROBO-280): a red ball shell (models/shells/current-free), a white HUD flag icon and a silent sounds/Music"""
+    """A theme pack (ROBO-280): a red ball shell (models/shells/gravel-free), a white HUD flag icon and a silent sounds/Music"""
     main = os.path.join(out, "main")
     shell(os.path.join(main, "shell.DKO"), [.9, .1, .1])
     png(os.path.join(main, "flag.png"), 64, 64, [255, 255, 255, 255], True)
@@ -108,7 +107,7 @@ def make_theme(out):
     rows = [("id", "file", "type", "format", "author", "tool", "licence", "source")]
     rows += [(i, file, kind, "", "RV2 tests", "", "GPL-3.0-or-later", "generated fixture") for i, file, kind in (
         ("textures/BlueFlag", "flag.png", "texture"),
-        ("sounds/Music", "music.wav", "sound"), ("models/shells/current-free", "shell.DKO", "model"))]
+        ("sounds/Music", "music.wav", "sound"), ("models/shells/gravel-free", "shell.DKO", "model"))]
     with open(os.path.join(main, "pack.tsv"), "w", encoding="utf-8") as f:
         f.write("".join("\t".join(row) + "\n" for row in rows))
     return out

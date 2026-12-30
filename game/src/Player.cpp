@@ -165,7 +165,7 @@ Player::Player(char pPlayerID, Map * pMap, Game * pGame): pingLogInterval(0.05f)
 #endif
 
 	//--- on load un skin par default
-	skin = "ball25";
+	skin = "ball27";
 }
 
 

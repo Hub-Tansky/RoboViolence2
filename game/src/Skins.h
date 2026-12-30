@@ -13,8 +13,8 @@ namespace bv2
 	{
 		// Network packets carry a skin name in 7 bytes, so a name has at most 6 characters
 		const size_t SKIN_NAME_MAX = 6;
-		// The default skin (cl_skin): Olivine (owner 2026-12-30)
-		const char* const DEFAULT_SKIN = "ball25";
+		// The default skin (cl_skin): Gravel (owner 2026-12-30)
+		const char* const DEFAULT_SKIN = "ball27";
 
 		// The ball bodies v2 (ROBO-465): modelled shells from the art pack, in picker order: by the name shown. Peers send the skin name; the
 		// model ids come only from this table.
