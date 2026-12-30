@@ -102,6 +102,8 @@ constexpr GLenum GL_CLAMP = 0x2900;
 constexpr GLenum GL_CLAMP_TO_EDGE = 0x812f;
 constexpr GLenum GL_TEXTURE_MAX_LEVEL = 0x813d;
 constexpr GLenum GL_TEXTURE_LOD_BIAS = 0x8501;
+// Not in OpenGL. 1: the picture goes on past the edge of a surface, so MSAA needs no centroid there (ROBO-467)
+constexpr GLenum GL_TEXTURE_SEAMLESS = 0x10000;
 constexpr GLenum GL_VERTEX_ARRAY = 0x8074;
 constexpr GLenum GL_NORMAL_ARRAY = 0x8075;
 constexpr GLenum GL_COLOR_ARRAY = 0x8076;
