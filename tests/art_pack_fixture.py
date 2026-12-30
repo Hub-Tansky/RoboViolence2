@@ -97,7 +97,8 @@ def make(base, out):
 
 
 def make_theme(out):
-    """A theme pack (ROBO-280): a red ball shell (models/shells/gravel-free), a white HUD flag icon and a silent sounds/Music"""
+    """A theme pack (ROBO-280): two red ball shells (models/shells/gravel-free, and current-free,
+    which the fixture art pack lacks), a white HUD flag icon and a silent sounds/Music"""
     main = os.path.join(out, "main")
     shell(os.path.join(main, "shell.DKO"), [.9, .1, .1])
     png(os.path.join(main, "flag.png"), 64, 64, [255, 255, 255, 255], True)
@@ -107,7 +108,8 @@ def make_theme(out):
     rows = [("id", "file", "type", "format", "author", "tool", "licence", "source")]
     rows += [(i, file, kind, "", "RV2 tests", "", "GPL-3.0-or-later", "generated fixture") for i, file, kind in (
         ("textures/BlueFlag", "flag.png", "texture"),
-        ("sounds/Music", "music.wav", "sound"), ("models/shells/gravel-free", "shell.DKO", "model"))]
+        ("sounds/Music", "music.wav", "sound"), ("models/shells/gravel-free", "shell.DKO", "model"),
+        ("models/shells/current-free", "shell.DKO", "model"))]
     with open(os.path.join(main, "pack.tsv"), "w", encoding="utf-8") as f:
         f.write("".join("\t".join(row) + "\n" for row in rows))
     return out

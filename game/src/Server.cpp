@@ -28,6 +28,7 @@
 #include <time.h>
 #include <fstream>
 #include <algorithm>
+#include <limits>
 #ifdef BV2_PLATFORM_WINDOWS
 	#include <direct.h>
 #else
@@ -1354,7 +1355,7 @@ void Server::updateBots(float delay)
 			for (int i = 0; i < MAX_PLAYER; ++i)
 				if (bots[i])
 					shells.push_back(bots[i]->shell);
-			bots[slot].reset(new Bot(slot, index, team, bv2::skins::pickShell(shells, game->random.below(bv2::skins::SHELL_COUNT))));
+			bots[slot].reset(new Bot(slot, index, team, bv2::skins::pickShell(shells, game->random.below(std::numeric_limits<int>::max()))));
 			net_clsv_svcl_player_info info = {};
 			info.playerID = (int8_t)slot;
 			snprintf(info.playerName, sizeof(info.playerName), "%s", p->name.s);
