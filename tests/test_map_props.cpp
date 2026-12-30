@@ -214,7 +214,12 @@ int main()
 		{
 			std::set<int> placed;
 			for (const Prop& P : placeProps(g, look))
+			{
 				placed.insert(P.cell);
+				const uint32_t r = decor::cellHash(decor::contentSeed(g, P.x, P.y), P.x, P.y, 52);
+				check(P.cell < PC_LOOSE_FIRST || P.cell == PC_LOOSE_FIRST + (int)((r >> 10) % (PC_COUNT - PC_LOOSE_FIRST)),
+					  "hiding a prop re-picks no other");
+			}
 			const std::vector<int> offered =
 				decor::overrideChoices(decor::OV_PROP, 6, 0, lookProps(look).hiddenCells);
 			for (int cell = PC_LOOSE_FIRST; cell < PC_COUNT; ++cell)
