@@ -1,5 +1,5 @@
-# Appearance tab with a theme pack (--pack) over the fixture art pack (ROBO-280): Gravel's shell is the theme's red one, not
-# the art pack's green one, and Atom has the theme's too; one ball alone is under the pixel limit.
+# Appearance tab with a theme pack (--pack) over the fixture art pack (ROBO-280): Gravel and Atom have the theme's red shell,
+# not the art pack's green one; one ball alone is under the pixel limit.
 expect-scene menu
 menutab profile
 wait 2

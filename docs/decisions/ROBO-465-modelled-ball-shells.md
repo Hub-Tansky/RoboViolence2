@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-30
-- Affects: `game/src/Skins.h`, `game/src/ShellModel.cpp`, `game/src/Player.cpp` (`render`), `game/src/Weapon.cpp` (`render`), `game/src/CUserLogin.cpp`, `engine/dko` (`dkoTintMaterial`); ROBO-465; supersedes [ROBO-258](ROBO-258-full-colour-skins-with-team-mask.md), amends [ROBO-285](ROBO-285-remove-bv2-shaped-assets.md)
+- Affects: `game/src/Skins.h`, `game/src/ShellModel.cpp`, `game/src/Player.cpp` (`render`), `game/src/Weapon.cpp` (`render`), `game/src/CUserLogin.cpp`, `engine/dko` (`dkoTintMaterial`); ROBO-465; supersedes [ROBO-258](ROBO-258-full-colour-skins-with-team-mask.md), amends [ROBO-264](ROBO-264-art-pack-checks-and-fixture.md), [ROBO-280](ROBO-280-theme-pack-over-the-art-pack.md) and [ROBO-285](ROBO-285-remove-bv2-shaped-assets.md)
 
 ## Context
 - The owner replaces the painted face skins with 28 modelled shells, each with a free, a blue and a red version (art pack 31).
