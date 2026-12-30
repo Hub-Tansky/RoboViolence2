@@ -399,8 +399,6 @@ public:
 	bool lastShootWasNade;
 
 	//--- Notre skin
-#ifndef CONSOLE
-#endif
 	CString skin;
 	CString lastSkin;
 
