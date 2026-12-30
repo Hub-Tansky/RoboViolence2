@@ -9,7 +9,7 @@ Robo Violence 2 is built on the GPLv3 source release of **BaboViolent 2**: [gith
 The GPL covers the code only. The original assets (maps, models, textures, sounds, music, fonts), the non-English translations and the name "BaboViolent 2" are not part of this project and are not redistributed here. Robo Violence 2 has its own art, sounds and maps; the original data is not supported ([ADR ROBO-278](docs/decisions/ROBO-278-drop-bv2-asset-compatibility.md)).
 
 ## License
-- Code and the free placeholder pack: GPLv3 ([LICENSE.txt](LICENSE.txt)); the pack's Teko font: OFL-1.1 ([content/fonts/OFL.txt](content/fonts/OFL.txt)).
+- Code and the free placeholder pack: GPLv3 ([LICENSE.txt](LICENSE.txt)); the pack's Teko font: OFL-1.1 ([content/fonts/OFL.txt](content/fonts/OFL.txt)), its menu background by [The Tella Team](https://www.tella.com/animated-background): CC0 1.0.
 - Art: the game downloads its art pack from [Hub-Tansky/rv2-art](https://github.com/Hub-Tansky/rv2-art) on first start. The art is proprietary, under the [Robo Violence 2 Art Licence](packaging/legal/LICENSE-ART.txt), and is not in this repository or the packages ([NOTICE.txt](NOTICE.txt)).
 - The name "Robo Violence 2" and its logo are trademarks of Piotr Pełzowski ([TRADEMARKS.md](packaging/legal/TRADEMARKS.md)).
 

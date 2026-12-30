@@ -67,6 +67,12 @@ Copyright: 2023 The Teko Project Authors
 License: OFL-1.1
  SIL Open Font License 1.1. Full text in OFL.txt beside the font.
 
+Files: */main/videos/*
+Copyright: The Tella Team
+License: CC0-1.0
+ From https://www.tella.com/animated-background. On Debian systems the full
+ text of CC0 1.0 is in /usr/share/common-licenses/CC0-1.0.
+
 License: LicenseRef-RV2-Art
  Robo Violence 2 Art Licence, version 1.0. Not a free software licence; it
  covers only the downloaded art pack, not the files in this package. Full text

@@ -23,7 +23,7 @@ downloads it on first start, unless the package holds it beside the program (pac
    their authors, sources and licences are in main/sounds/CREDITS.txt in the pack.
 
 The program also runs without the art pack, using the free placeholder pack (main/pack.tsv,
-GPL-3.0-or-later; its font OFL-1.1). Third-party licences are in licenses/.
+GPL-3.0-or-later; its font OFL-1.1, its menu background CC0-1.0). Third-party licences are in licenses/.
 
 "Robo Violence 2" and its logo: see licenses/TRADEMARKS.md.
 Contact: floss@pelzowski.eu
