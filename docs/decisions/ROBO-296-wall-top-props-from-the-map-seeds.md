@@ -1,6 +1,6 @@
 # ROBO-296: Wall-top props are flat sprites placed from the map seeds, runs along straight walls
 
-- Status: Accepted
+- Status: Accepted (amended by ROBO-476)
 - Date: 2026-12-01
 - Affects: `game/src/MapProps.h`, `game/src/MapRender.cpp`, cvar `r_mapProps`; implements [ROBO-289](ROBO-289-automatic-map-decoration-and-faked-lighting.md) (wall-top props); rv2-docs ROBO-294 (prop art, `wall_props` in art pack 14), ROBO-296
 
