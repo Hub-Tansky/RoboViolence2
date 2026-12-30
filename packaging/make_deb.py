@@ -1,8 +1,8 @@
 """Builds the Linux .deb from a Release build's `cmake --install` (ADR 0031). Needs dpkg-deb and dpkg-shlibdeps (dpkg-dev).
 
 The install rules (CMakeLists.txt) define the layout: binaries, share/roboviolence/main (the game looks in <exe>/../share/roboviolence,
-game/src/Paths.cpp), the .desktop file and the hicolor icons. The .deb moves the client and bv2dedicated to /usr/games
-and adds the licences, copyright and changelog in /usr/share/doc/roboviolence2. bv2master (install component master)
+game/src/Paths.cpp), the .desktop file and the hicolor icons. The .deb moves the client and roboviolence-server to /usr/games
+and adds the licences, copyright and changelog in /usr/share/doc/roboviolence2. roboviolence-master (install component master)
 stays in the .tar.gz: it keeps master.db and web.db in its working directory.
 """
 import email.utils
@@ -21,7 +21,7 @@ PACKAGE = "roboviolence2"
 APP_ID = "com.roboviolence.RoboViolence2"  # names the .desktop file and icons (ADR ROBO-378)
 MAINTAINER = "Robo Violence 2 contributors <337104978+Hub-Tansky@users.noreply.github.com>"
 REPO = "https://github.com/Hub-Tansky/RoboViolence2"
-BINARIES = ("roboviolence", "bv2dedicated")
+BINARIES = ("roboviolence", "roboviolence-server")
 
 CONTROL = """\
 Package: {package}
@@ -36,8 +36,8 @@ Homepage: https://roboviolence.com
 Description: {summary}
  Robo Violence 2 is a free top-down multiplayer arena shooter: no
  microtransactions, ads or tracking. This package holds the game client
- (roboviolence) and the dedicated server (bv2dedicated). The client downloads
- the game's art pack on first start.
+ (roboviolence) and the dedicated server (roboviolence-server). The client
+ downloads the game's art pack on first start.
  .
  Online play sends your IP address, nickname and chat to the servers you join;
  privacy policy: https://roboviolence.com/privacy.html

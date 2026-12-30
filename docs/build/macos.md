@@ -82,7 +82,7 @@ cmake --build --preset macos-arm64
 `build/macos-arm64/runtime/`:
 
 - `roboviolence.app`: the client (CMake target `bv2`). The build links `Contents/Resources/main` to `runtime/main` and signs the bundle ad hoc.
-- `bv2dedicated`, `bv2master`: the servers. Run them from `runtime/`.
+- `roboviolence-server`, `roboviolence-master`: the servers. Run them from `runtime/`.
 
 ## Run
 
@@ -93,7 +93,7 @@ build/macos-arm64/runtime/roboviolence.app/Contents/MacOS/roboviolence
 Starting the binary directly shows its log in the terminal. `open roboviolence.app` hides the log and drops environment variables, so use it only when nothing goes wrong.
 
 ```bash
-cd build/macos-arm64/runtime && ./bv2dedicated CTF
+cd build/macos-arm64/runtime && ./roboviolence-server CTF
 ```
 
 ## Troubleshooting

@@ -10,6 +10,7 @@ add_executable(bv2master
 target_include_directories(bv2master PRIVATE src ${CMAKE_SOURCE_DIR}/engine/babonet/src)
 target_link_libraries(bv2master PRIVATE babonet zeven_core ${BV2_SQLITE_TARGET} credentials Threads::Threads)
 bv2_target_defaults(bv2master)
+set_target_properties(bv2master PROPERTIES OUTPUT_NAME roboviolence-master)  # the target keeps its name (ROBO-475)
 bv2_target_legacy_strict(bv2master)
 add_dependencies(bv2master bv2_seed_master_db)
 if(WIN32)

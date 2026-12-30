@@ -6,8 +6,8 @@ Hosting the game server and the master server as containers (Phase B step 11). I
 
 | Image | Process | Port | Volume |
 |---|---|---|---|
-| `ghcr.io/hub-tansky/roboviolence2-server` | `bv2dedicated CTF` (service `server`), `bv2dedicated TDM` (service `tdm`), `bv2dedicated FFA` (service `ffa`) | TCP and UDP 3333 (CTF), 3334 (TDM), 3335 (FFA) | `/var/lib/bv2`: saved config, `roboviolence.db`, logs, downloaded maps; one volume per server (`server-data`, `tdm-data`, `ffa-data`) |
-| `ghcr.io/hub-tansky/roboviolence2-master` | `bv2master` | TCP 10207 | `/var/lib/bv2`: `master.db` (bans), `web.db` (game list), seeded on first start |
+| `ghcr.io/hub-tansky/roboviolence2-server` | `roboviolence-server CTF` (service `server`), `roboviolence-server TDM` (service `tdm`), `roboviolence-server FFA` (service `ffa`) | TCP and UDP 3333 (CTF), 3334 (TDM), 3335 (FFA) | `/var/lib/bv2`: saved config, `roboviolence.db`, logs, downloaded maps; one volume per server (`server-data`, `tdm-data`, `ffa-data`) |
+| `ghcr.io/hub-tansky/roboviolence2-master` | `roboviolence-master` | TCP 10207 | `/var/lib/bv2`: `master.db` (bans), `web.db` (game list), seeded on first start |
 
 - CI pushes multi-arch (amd64, arm64) `latest` and the commit SHA from `main`, and the version from a `v*` tag. GHCR packages start private: make them public, or `docker login ghcr.io` with a token that can read packages.
 - Both run as uid 10001. A local build follows the host (amd64 or arm64). The game data in the image is the generated placeholder set plus the game's own maps (`content/maps`, [ADR 0054](../decisions/0054-game-ships-its-own-maps.md)), which the CTF, TDM and FFA services play. The original BV2 data is unsupported ([ADR ROBO-278](../decisions/ROBO-278-drop-bv2-asset-compatibility.md)); `BV2_DATA_DIR` accepts only a pack with `main/pack.tsv` ([ADR ROBO-279](../decisions/ROBO-279-remove-bv2-data-paths.md)).
@@ -120,7 +120,7 @@ Health: install `tools/staging/health-watch.sh` from the same commit as `deploy.
 
 ## Crash reports
 
-A player's `crash-*.txt` (ADR 0048) names its version on the first line. Unzip `roboviolence2-<preset>-<tag>-symbols.zip` for that tag and platform from the private vault rv2-docs, `30-dev/crash-debug/<tag>/` (ADR 0051). The tag is `v` plus that version. Frames from a `0.0.0-dev` build have no stored symbols. Up to v0.0.9 the client is `bv2`, not `roboviolence` (ADR ROBO-474).
+A player's `crash-*.txt` (ADR 0048) names its version on the first line. Unzip `roboviolence2-<preset>-<tag>-symbols.zip` for that tag and platform from the private vault rv2-docs, `30-dev/crash-debug/<tag>/` (ADR 0051). The tag is `v` plus that version. Frames from a `0.0.0-dev` build have no stored symbols. Up to v0.0.9 the programs are `bv2`, `bv2dedicated` and `bv2master` (ADRs ROBO-474, ROBO-475).
 
 | Platform | Frame looks like | Resolve |
 |---|---|---|

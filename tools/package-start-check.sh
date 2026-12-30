@@ -8,7 +8,7 @@ export MSYS_NO_PATHCONV=1  # Git Bash would turn cmd's /c and taskkill's /F into
 export BV2_PREF_DIR="$RUNNER_TEMP/pref-server"
 if [ "$RUNNER_OS" = Windows ]; then
   printf 'quit\n' | cmd /c run-server.cmd > server.log 2>&1  # pipefail: the server's exit code counts
-  cmd /c run-master.cmd &   # $! would be cmd's pid, not bv2master's: stopped by name below
+  cmd /c run-master.cmd &   # $! would be cmd's pid, not roboviolence-master's: stopped by name below
 else
   printf 'quit\n' | ./run-server.sh > server.log 2>&1
   ./run-master.sh & pid=$!
@@ -17,4 +17,4 @@ cat server.log
 grep "Server Created on port 3333" server.log           # printed after data root, launch script, map and network init
 for _ in $(seq 1 20); do (exec 3<>/dev/tcp/127.0.0.1/10207) 2>/dev/null && break; sleep 0.5; done
 (exec 3<>/dev/tcp/127.0.0.1/10207)
-if [ "$RUNNER_OS" = Windows ]; then taskkill /F /IM bv2master.exe; else kill "$pid"; fi
+if [ "$RUNNER_OS" = Windows ]; then taskkill /F /IM roboviolence-master.exe; else kill "$pid"; fi

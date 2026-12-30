@@ -42,8 +42,10 @@ Source: "{#SourceDir}\master.db"; DestDir: "{app}"; Flags: onlyifdoesntexist uni
 Source: "{#SourceDir}\web.db"; DestDir: "{app}"; Flags: onlyifdoesntexist uninsneveruninstall
 
 [InstallDelete]
-; The client's name up to 0.0.9 (ROBO-474), and the desktop shortcut to it: [Icons] makes a new one when the task is on
+; The programs' names up to 0.0.9 (ROBO-474, ROBO-475), and the desktop shortcut to the client: [Icons] makes a new one when the task is on
 Type: files; Name: "{app}\bv2.exe"
+Type: files; Name: "{app}\bv2dedicated.exe"
+Type: files; Name: "{app}\bv2master.exe"
 Type: files; Name: "{autodesktop}\Robo Violence 2.lnk"
 
 [Icons]

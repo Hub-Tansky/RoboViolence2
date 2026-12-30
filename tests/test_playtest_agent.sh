@@ -84,6 +84,11 @@ expect "launch script with the map swapped, no comments, blanks or endscript" \
 	"$(launch_script "$scratch/CTF.cfg" CTF-Alert | tr '\n' '|')"
 expect "packaged CTF script gets the map once, none of its own maps left" "1 0" \
 	"$(launch_script "$here/../content/LaunchScript/CTF.cfg" CTF-Alert | grep -c '^dedicate CTF-Alert$') $(launch_script "$here/../content/LaunchScript/CTF.cfg" CTF-Alert | grep -cE 'DirtyTroll|Rig|GrimSiege|Relay|RuinDome|ThunderWorld')"
+mkdir -p "$scratch/pkg-old" "$scratch/pkg-new"
+for f in pkg-old/bv2dedicated pkg-old/bv2master pkg-new/roboviolence-server pkg-new/roboviolence-master; do touch "$scratch/$f"; chmod +x "$scratch/$f"; done
+expect "programs of a package before ROBO-475" "bv2dedicated bv2master" "$(basename "$(program "$scratch/pkg-old" server)") $(basename "$(program "$scratch/pkg-old" master)")"
+expect "programs of a package since ROBO-475" "roboviolence-server roboviolence-master" "$(basename "$(program "$scratch/pkg-new" server)") $(basename "$(program "$scratch/pkg-new" master)")"
+expect "a package without a server is refused" no "$(program "$scratch" server >/dev/null && echo yes || echo no)"
 expect "DirtyTroll by default" DirtyTroll "$(unset RV2_PLAYTEST_MAP; playtest_map)"
 expect "RV2_PLAYTEST_MAP picks the map" CTF-Bunker "$(RV2_PLAYTEST_MAP=CTF-Bunker playtest_map)"
 expect "map name with other characters refused" no "$(launch_script "$scratch/CTF.cfg" 'x/;e' >/dev/null && echo yes || echo no)"

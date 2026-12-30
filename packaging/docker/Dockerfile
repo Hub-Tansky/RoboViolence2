@@ -32,7 +32,7 @@ RUN cmake --preset linux-x64-release -DBV2_BUILD_CLIENT=OFF -DBV2_BUILD_TESTS=OF
         -DVCPKG_MANIFEST_INSTALL=OFF -DVCPKG_INSTALLED_DIR=/opt/vcpkg_installed -DVCPKG_TARGET_TRIPLET="$(cat /opt/triplet)" \
     && cmake --build --preset linux-x64-release --target bv2dedicated bv2master \
     && runtime=build/linux-x64-release/runtime && mkdir -p /out/seed \
-    && cp "$runtime/bv2dedicated" "$runtime/bv2master" /out/ \
+    && cp "$runtime/roboviolence-server" "$runtime/roboviolence-master" /out/ \
     && cp -rL "$runtime/main" /out/main \
     && cp "$runtime/master.db" "$runtime/web.db" /out/seed/
 
@@ -46,7 +46,7 @@ VOLUME /var/lib/bv2
 WORKDIR /opt/bv2
 
 FROM runtime AS server
-COPY --from=build /out/bv2dedicated /opt/bv2/
+COPY --from=build /out/roboviolence-server /opt/bv2/
 COPY --from=build /out/main /opt/bv2/main
 USER bv2
 EXPOSE 3333/tcp 3333/udp 3334/tcp 3334/udp 3335/tcp 3335/udp
@@ -56,11 +56,11 @@ ENV BV2_HEALTH_PORT=3333
 HEALTHCHECK --interval=10s --timeout=3s --start-period=10s \
     CMD grep -q ":$(printf %04X "$BV2_HEALTH_PORT") 00000000:0000 0A" /proc/net/tcp
 # Arguments: a launch script in main/LaunchScript (CTF, the default, TDM or FFA); with --config <file>, name the script too
-ENTRYPOINT ["/opt/bv2/bv2dedicated"]
+ENTRYPOINT ["/opt/bv2/roboviolence-server"]
 CMD ["CTF"]
 
 FROM runtime AS master
-COPY --from=build /out/bv2master /opt/bv2/
+COPY --from=build /out/roboviolence-master /opt/bv2/
 COPY --from=build /out/seed /opt/bv2/seed
 COPY packaging/docker/master-entrypoint.sh /opt/bv2/
 USER bv2
