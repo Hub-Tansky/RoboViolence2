@@ -169,6 +169,7 @@ public:
 	// and emitters of the map, and the glow and particle art (0: the game's own soft glow, the stock particles)
 	unsigned int tex_light;
 	std::vector<int> lightHeights; // the wall layout tex_light was baked for
+	std::vector<unsigned char> lightTexels; // tex_light's picture: an edit replaces a part of it
 	int lightTexW, lightTexH;
 	unsigned int tex_glow;
 	bool glowAtlas; // tex_glow is the look's 4 x 4 glow_sprites, not the game's single soft glow

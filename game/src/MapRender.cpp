@@ -779,15 +779,19 @@ void Map::buildLight()
 	}
 
 	const Grid g = decorGrid();
-	const int T = 4; // light changes slowly: 4 texels a cell, filtered
+	// 16 texels a cell keep a shadow's edge straight; a big map gets fewer, for memory and loading time
+	const int T = g.w > 128 || g.h > 128 ? 8 : 16;
 	int tw = 1, th = 1;
 	while (tw < g.w * T)
 		tw <<= 1;
 	while (th < g.h * T)
 		th <<= 1;
 	// rebake when the walls change; a reload or a look change deletes tex_light
-	if (!tex_light || lightHeights != g.heights || lightTexW != tw || lightTexH != th)
+	const bool all = !tex_light || lightTexW != tw || lightTexH != th;
+	if (all || lightHeights != g.heights)
 	{
+		// after an edit only the cells around it, so the editor stays quick
+		const bv2::light::CellRect cells = all ? bv2::light::CellRect{0, 0, g.w, g.h} : bv2::light::relitCells(lightHeights, g);
 		lightHeights = g.heights;
 		lightTexW = tw, lightTexH = th;
 		const int look = mapLook();
@@ -795,16 +799,19 @@ void Map::buildLight()
 		emitTimers.assign(lights.glows.size() + lights.emitters.size(), 0.0f);
 		for (size_t i = 0; i < emitTimers.size(); ++i)
 			emitTimers[i] = i < lights.glows.size() ? lights.glows[i].phase : lights.emitters[i - lights.glows.size()].phase;
-		const std::vector<float> light = bv2::light::bakeLight(g, look, lights, T);
+		const std::vector<float> light = bv2::light::bakeLight(g, look, lights, T, cells);
 		// stored halved for the 2x blend; outside the map stays neutral
-		std::vector<unsigned char> data((size_t)tw * th * 4, 128);
-		for (int y = 0; y < g.h * T; ++y)
-			for (int x = 0; x < g.w * T; ++x)
-				for (int c = 0; c < 3; ++c)
-					data[((size_t)y * tw + x) * 4 + c] = (unsigned char)(light[((size_t)y * g.w * T + x) * 3 + c] * 127.5f + 0.5f);
+		if (all)
+			lightTexels.assign((size_t)tw * th * 4, 128);
+		const size_t w = (size_t)(cells.x1 - cells.x0) * T * 3;
+		for (size_t i = 0; i < light.size(); ++i)
+		{
+			const size_t x = (size_t)cells.x0 * T + i % w / 3, y = (size_t)cells.y0 * T + i / w;
+			lightTexels[(y * tw + x) * 4 + i % 3] = (unsigned char)std::lround(light[i] * 127.5f);
+		}
 		if (tex_light)
 			dktDeleteTexture(&tex_light);
-		dktCreateTextureFromBuffer(&tex_light, data.data(), tw, th, 4, DKT_FILTER_LINEAR);
+		dktCreateTextureFromBuffer(&tex_light, lightTexels.data(), tw, th, 4, DKT_FILTER_LINEAR);
 		glBindTexture(GL_TEXTURE_2D, tex_light);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);

@@ -228,43 +228,87 @@ namespace bv2
 			return h == decor::BORDER ? 0 : h;
 		}
 
-		// Sun shadow at a point at height z0: 0 lit, 1 fully shaded. Walks toward the sun while the ray is under the
-		// tallest wall (5); a wall taller than the ray where it passes shades the point, softly at its top edge.
-		inline float sunShadow(const Grid& g, const LookLight& L, float px, float py, float z0)
+		// Walks the cells a ray crosses, from (px, py) along the unit direction (dx, dy) for `length` cells. True when a wall
+		// stands higher than the ray where the ray enters its cell; the ray starts at z0 and climbs `climb` a cell.
+		inline bool rayBlocked(const Grid& g, float px, float py, float z0, float dx, float dy, float climb, float length)
 		{
-			if (L.shadow <= 0 || L.sunRun <= 0)
-				return 0;
-			const float maxT = (5.0f - z0) * L.sunRun;
-			float occ = 0;
-			for (float t = 0.12f; t < maxT; t += 0.18f)
+			int x = (int)std::floor(px), y = (int)std::floor(py);
+			const int stepX = dx > 0 ? 1 : -1, stepY = dy > 0 ? 1 : -1;
+			const float perX = dx != 0 ? std::fabs(1 / dx) : length, perY = dy != 0 ? std::fabs(1 / dy) : length;
+			float nextX = dx != 0 ? (dx > 0 ? x + 1 - px : px - x) * perX : length;
+			float nextY = dy != 0 ? (dy > 0 ? y + 1 - py : py - y) * perY : length;
+			for (;;)
 			{
-				const float sx = px + L.sunX * t, sy = py + L.sunY * t;
-				const int H = blockerHeight(g, (int)std::floor(sx), (int)std::floor(sy));
-				const float z = z0 + t / L.sunRun;
-				if ((float)H > z)
-				{
-					const float o = (H - z) * 4.0f;
-					occ = o > occ ? (o > 1 ? 1 : o) : occ;
-					if (occ >= 1)
-						break;
-				}
+				float t;
+				if (nextX < nextY)
+					t = nextX, nextX += perX, x += stepX;
+				else
+					t = nextY, nextY += perY, y += stepY;
+				if (t >= length)
+					return false;
+				if ((float)blockerHeight(g, x, y) > z0 + t * climb)
+					return true;
 			}
-			return occ;
 		}
 
-		// A light ray from a pool to a floor point gets through when no wall stands between them
-		inline bool floorVisible(const Grid& g, float ax, float ay, float bx, float by)
+		// Point i of n spread evenly over a disc of radius 1
+		inline void discPoint(int i, int n, float& x, float& y)
 		{
-			const float dx = bx - ax, dy = by - ay;
-			const float len = std::sqrt(dx * dx + dy * dy);
-			const int steps = (int)(len / 0.25f);
-			for (int i = 1; i < steps; ++i)
+			const float r = std::sqrt((i + 0.5f) / n), a = i * 2.39996323f; // the golden angle
+			x = r * std::cos(a), y = r * std::sin(a);
+		}
+
+		const float TALLEST = 5; // a wall's shadow is no longer than one this tall casts
+		const float SUN_SIZE = 0.13f; // half the sun's width at distance 1: a shadow gets softer away from its wall
+		const int SUN_RAYS = 16;
+
+		// Sun shadow at a point at height z0: 0 lit, 1 fully shaded, between where a wall hides a part of the sun.
+		// `tallest` is the map's highest wall if known.
+		inline float sunShadow(const Grid& g, const LookLight& L, float px, float py, float z0, float tallest = TALLEST)
+		{
+			if (L.shadow <= 0 || L.sunRun <= 0 || z0 >= tallest)
+				return 0;
+			int hidden = 0;
+			for (int i = 0; i < SUN_RAYS; ++i)
 			{
-				const float t = (float)i / steps;
-				if (blockerHeight(g, (int)std::floor(ax + dx * t), (int)std::floor(ay + dy * t)) > 0)
-					return false;
+				float side, up;
+				discPoint(i, SUN_RAYS, side, up);
+				side *= SUN_SIZE, up *= SUN_SIZE;
+				const float dx = L.sunX - L.sunY * side, dy = L.sunY + L.sunX * side;
+				const float len = std::sqrt(dx * dx + dy * dy), run = L.sunRun * (1 + up);
+				hidden += rayBlocked(g, px, py, z0, dx / len, dy / len, 1 / run, (tallest - z0) * run);
 			}
-			return true;
+			return (float)hidden / SUN_RAYS;
+		}
+
+		// Can a wall shade any point of cell (x, y)? Saves the rays in the open.
+		inline bool sunBlockerNear(const Grid& g, const LookLight& L, int x, int y, float tallest)
+		{
+			const int z0 = blockerHeight(g, x, y);
+			const int reach = (int)std::ceil((tallest - z0) * L.sunRun * (1 + SUN_SIZE));
+			for (int j = -reach; j <= reach; ++j)
+				for (int i = -reach; i <= reach; ++i)
+					if (i * L.sunX + j * L.sunY > -1.5f && blockerHeight(g, x + i, y + j) > z0)
+						return true;
+			return false;
+		}
+
+		const float POOL_SOURCE = 0.2f; // radius of the light that throws a pool: softens the edge behind a wall corner
+		const int POOL_RAYS = 8;
+
+		// Part of a pool's light source a floor point sees past the walls, 0..1
+		inline float poolVisible(const Grid& g, float poolX, float poolY, float px, float py)
+		{
+			int seen = 0;
+			for (int i = 0; i < POOL_RAYS; ++i)
+			{
+				float ox, oy;
+				discPoint(i, POOL_RAYS, ox, oy);
+				const float dx = poolX + ox * POOL_SOURCE - px, dy = poolY + oy * POOL_SOURCE - py;
+				const float len = std::sqrt(dx * dx + dy * dy);
+				seen += len <= 0 || !rayBlocked(g, px, py, 0, dx / len, dy / len, 0, len);
+			}
+			return (float)seen / POOL_RAYS;
 		}
 
 		inline float shaftBand(const LookLight& L, float px, float py)
@@ -278,43 +322,80 @@ namespace bv2
 			return b <= 0 ? 0 : b * b * (3 - 2 * b);
 		}
 
-		// The light map: `texelsPerCell` texels per cell, RGB floats row by row from y = 0. A floor texel holds the light
-		// on the floor; a wall texel the light on that wall's top.
-		inline std::vector<float> bakeLight(const Grid& g, int look, const Lights& lights, int texelsPerCell)
+		// Cells x0 <= x < x1, y0 <= y < y1
+		struct CellRect
 		{
+			int x0, y0, x1, y1;
+			bool empty() const { return x0 >= x1 || y0 >= y1; }
+		};
+
+		// The cells whose light can differ after the walls changed from `before` to g: the changed cells and as far around
+		// them as a shadow or a moved glow's pool reaches
+		inline CellRect relitCells(const std::vector<int>& before, const Grid& g)
+		{
+			const int REACH = 6;
+			CellRect r = {g.w, g.h, 0, 0};
+			for (int y = 0; y < g.h; ++y)
+				for (int x = 0; x < g.w; ++x)
+					if (before[(size_t)y * g.w + x] != g.at(x, y))
+					{
+						r.x0 = x - REACH < r.x0 ? x - REACH : r.x0, r.x1 = x + REACH + 1 > r.x1 ? x + REACH + 1 : r.x1;
+						r.y0 = y - REACH < r.y0 ? y - REACH : r.y0, r.y1 = y + REACH + 1 > r.y1 ? y + REACH + 1 : r.y1;
+					}
+			r.x0 = r.x0 < 0 ? 0 : r.x0, r.y0 = r.y0 < 0 ? 0 : r.y0;
+			r.x1 = r.x1 > g.w ? g.w : r.x1, r.y1 = r.y1 > g.h ? g.h : r.y1;
+			return r;
+		}
+
+		// The light map of `cells`: `texelsPerCell` texels per cell, RGB floats row by row from the lowest y. A floor texel
+		// holds the light on the floor; a wall texel the light on that wall's top.
+		inline std::vector<float> bakeLight(const Grid& g, int look, const Lights& lights, int texelsPerCell, const CellRect& cells)
+		{
+			if (cells.empty())
+				return {};
 			const LookLight& L = LOOK_LIGHTS[look >= 0 && look < LOOK_COUNT ? look : LOOK_FALLBACK];
-			const int T = texelsPerCell, W = g.w * T, H = g.h * T;
+			const int T = texelsPerCell, W = (cells.x1 - cells.x0) * T, H = (cells.y1 - cells.y0) * T;
+			float tallest = 0;
+			for (const int h : g.heights)
+				tallest = (float)h > tallest ? (float)h : tallest;
+			tallest = tallest > TALLEST ? TALLEST : tallest;
 			std::vector<float> light((size_t)W * H * 3);
-			for (int ty = 0; ty < H; ++ty)
-				for (int tx = 0; tx < W; ++tx)
+			for (int cy = cells.y0; cy < cells.y1; ++cy)
+				for (int cx = cells.x0; cx < cells.x1; ++cx)
 				{
-					const float px = (tx + 0.5f) / T, py = (ty + 0.5f) / T;
-					const int z0 = blockerHeight(g, tx / T, ty / T);
-					const float shade = sunShadow(g, L, px, py, (float)z0);
-					float v = L.ambient * (1 - L.shadow * shade);
-					if (!z0)
-						v += L.shafts * shaftBand(L, px, py) * (1 - shade);
-					float* o = &light[((size_t)ty * W + tx) * 3];
-					o[0] = v, o[1] = v, o[2] = v;
+					const int z0 = blockerHeight(g, cx, cy);
+					const bool shaded = sunBlockerNear(g, L, cx, cy, tallest);
+					for (int v = 0; v < T; ++v)
+						for (int u = 0; u < T; ++u)
+						{
+							const float px = cx + (u + 0.5f) / T, py = cy + (v + 0.5f) / T;
+							const float shade = shaded ? sunShadow(g, L, px, py, (float)z0, tallest) : 0;
+							float value = L.ambient * (1 - L.shadow * shade);
+							if (!z0)
+								value += L.shafts * shaftBand(L, px, py) * (1 - shade);
+							float* o = &light[((size_t)((cy - cells.y0) * T + v) * W + (cx - cells.x0) * T + u) * 3];
+							o[0] = value, o[1] = value, o[2] = value;
+						}
 				}
 			// light pools: floor only, blocked by walls
 			for (const Glow& G : lights.glows)
 			{
 				if (G.pool <= 0 || G.poolRadius <= 0)
 					continue;
-				const int x0 = (int)std::floor((G.poolX - G.poolRadius) * T), x1 = (int)std::ceil((G.poolX + G.poolRadius) * T);
-				const int y0 = (int)std::floor((G.poolY - G.poolRadius) * T), y1 = (int)std::ceil((G.poolY + G.poolRadius) * T);
+				const float left = G.poolX - cells.x0, low = G.poolY - cells.y0;
+				const int x0 = (int)std::floor((left - G.poolRadius) * T), x1 = (int)std::ceil((left + G.poolRadius) * T);
+				const int y0 = (int)std::floor((low - G.poolRadius) * T), y1 = (int)std::ceil((low + G.poolRadius) * T);
 				for (int ty = y0 < 0 ? 0 : y0; ty < (y1 > H ? H : y1); ++ty)
 					for (int tx = x0 < 0 ? 0 : x0; tx < (x1 > W ? W : x1); ++tx)
 					{
-						if (blockerHeight(g, tx / T, ty / T))
+						if (blockerHeight(g, cells.x0 + tx / T, cells.y0 + ty / T))
 							continue;
-						const float px = (tx + 0.5f) / T, py = (ty + 0.5f) / T;
+						const float px = cells.x0 + tx / T + (tx % T + 0.5f) / T, py = cells.y0 + ty / T + (ty % T + 0.5f) / T;
 						const float dx = px - G.poolX, dy = py - G.poolY;
 						const float d = std::sqrt(dx * dx + dy * dy) / G.poolRadius;
-						if (d >= 1 || !floorVisible(g, G.poolX, G.poolY, px, py))
+						if (d >= 1)
 							continue;
-						const float f = (1 - d) * (1 - d) * G.pool;
+						const float f = (1 - d) * (1 - d) * G.pool * poolVisible(g, G.poolX, G.poolY, px, py);
 						float* o = &light[((size_t)ty * W + tx) * 3];
 						o[0] += G.colour.r * f, o[1] += G.colour.g * f, o[2] += G.colour.b * f;
 					}
@@ -326,6 +407,11 @@ namespace bv2
 				light[i] = v < 0 ? 0 : (v > MAX_LIGHT ? MAX_LIGHT : v);
 			}
 			return light;
+		}
+
+		inline std::vector<float> bakeLight(const Grid& g, int look, const Lights& lights, int texelsPerCell)
+		{
+			return bakeLight(g, look, lights, texelsPerCell, {0, 0, g.w, g.h});
 		}
 
 		// Glow sprite brightness at time t (seconds): a slow, small flicker so nothing flashes. Lava breathes, lamps

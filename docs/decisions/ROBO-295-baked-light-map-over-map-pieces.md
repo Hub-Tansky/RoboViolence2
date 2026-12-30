@@ -1,6 +1,6 @@
 # ROBO-295: Map lighting is a baked light map with a modulate 2x blend, only over the map pieces
 
-- Status: Accepted
+- Status: Accepted (texels a cell and the sun shadow amended by [ROBO-469](ROBO-469-sun-rays-baked-at-sixteen-texels.md))
 - Date: 2026-12-01
 - Affects: `game/src/MapLight.h`, `game/src/MapRender.cpp`, `game/src/CMaterial.*`, cvar `r_mapLighting`; implements [ROBO-289](ROBO-289-automatic-map-decoration-and-faked-lighting.md) decision 4; rv2-docs ROBO-294 (glow art), ROBO-295
 
