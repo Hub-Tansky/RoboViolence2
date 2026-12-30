@@ -2,6 +2,7 @@
 #include "dkt_image.h"
 
 #include <cstdio>
+#include <fstream>
 #include <string>
 #include <vector>
 
@@ -61,6 +62,21 @@ int main(int argc, char** argv)
 	bv2::DecodedImage ga;
 	check(bv2::decodePng(gaPath.c_str(), ga) && ga.bytesPerPixel == 4 && ga.pixels.size() == 4 && ga.pixels[3] == 100,
 		  "grey + alpha PNG is not RGBA");
+
+	// ROBO-466: the second of two JPEG frames in one file
+	const std::string clip = dir + "/clip.mjpeg", second = dir + "/second.jpg";
+	const std::vector<unsigned char> black(8 * 8 * 3, 0), white(8 * 8 * 3, 255);
+	stbi_write_jpg(clip.c_str(), 8, 8, 3, black.data(), 90);
+	stbi_write_jpg(second.c_str(), 8, 8, 3, white.data(), 90);
+	std::ifstream in(second, std::ios::binary);
+	std::ofstream out(clip, std::ios::binary | std::ios::app);
+	out.seekp(0, std::ios::end);
+	const long offset = (long)out.tellp();
+	out << in.rdbuf();
+	out.close();
+	bv2::DecodedImage frame;
+	check(bv2::decodeImageFile(clip.c_str(), frame, offset) && frame.width == 8 && frame.pixels.size() == 192 && frame.pixels[0] > 240,
+		  "the second JPEG frame didn't decode");
 
 	// Failures: missing file, not a PNG, unknown extension
 	bv2::DecodedImage none;
