@@ -375,7 +375,7 @@ namespace bv2
 							float value = L.ambient * (1 - L.shadow * shade);
 							if (!z0)
 								value += L.shafts * shaftBand(L, px, py) * (1 - shade);
-							float* o = &light[(((size_t)(cy - cells.y0) * T + v) * W + (cx - cells.x0) * T + u) * 3];
+							float* o = &light[(((size_t)(cy - cells.y0) * T + v) * W + (size_t)(cx - cells.x0) * T + u) * 3];
 							o[0] = value, o[1] = value, o[2] = value;
 						}
 				}
