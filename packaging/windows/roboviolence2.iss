@@ -21,7 +21,7 @@ MinVersion=10.0.19045
 InfoBeforeFile={#InfoFile}
 OutputDir={#OutputDir}
 OutputBaseFilename={#OutputName}
-UninstallDisplayIcon={app}\bv2.exe
+UninstallDisplayIcon={app}\roboviolence.exe
 ; The installer exe shows the game icon (relative to this script, ADR 0030)
 SetupIconFile=..\icons\roboviolence2.ico
 Compression=lzma2
@@ -41,14 +41,19 @@ Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "master.db,web.db"; Flags:
 Source: "{#SourceDir}\master.db"; DestDir: "{app}"; Flags: onlyifdoesntexist uninsneveruninstall
 Source: "{#SourceDir}\web.db"; DestDir: "{app}"; Flags: onlyifdoesntexist uninsneveruninstall
 
+[InstallDelete]
+; The client's name up to 0.0.9 (ROBO-474), and the desktop shortcut to it: [Icons] makes a new one when the task is on
+Type: files; Name: "{app}\bv2.exe"
+Type: files; Name: "{autodesktop}\Robo Violence 2.lnk"
+
 [Icons]
-Name: "{group}\Robo Violence 2"; Filename: "{app}\bv2.exe"; WorkingDir: "{app}"
+Name: "{group}\Robo Violence 2"; Filename: "{app}\roboviolence.exe"; WorkingDir: "{app}"
 Name: "{group}\{cm:UninstallProgram,Robo Violence 2}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\Robo Violence 2"; Filename: "{app}\bv2.exe"; WorkingDir: "{app}"; Tasks: desktopicon
+Name: "{autodesktop}\Robo Violence 2"; Filename: "{app}\roboviolence.exe"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [UninstallDelete]
 ; Installers up to 0.0.9 wrote it to turn the public server list off (ADR ROBO-155): an upgrade keeps it
 Type: files; Name: "{app}\config\local\no-master.cfg"
 
 [Run]
-Filename: "{app}\bv2.exe"; Description: "{cm:LaunchProgram,Robo Violence 2}"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\roboviolence.exe"; Description: "{cm:LaunchProgram,Robo Violence 2}"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent

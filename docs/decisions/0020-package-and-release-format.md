@@ -1,6 +1,6 @@
 # 0020: Package and release format; engine-only public releases
 
-- Status: Accepted (amended by [ROBO-441](ROBO-441-fixed-function-interface-on-sdl-gpu.md): no `glad.txt`)
+- Status: Accepted (amended by [ROBO-441](ROBO-441-fixed-function-interface-on-sdl-gpu.md): no `glad.txt`; [ROBO-474](ROBO-474-client-binary-is-roboviolence.md): the client is `roboviolence`)
 - Date: 2026-10-14
 - Affects: [Phase C step 3](https://github.com/Hub-Tansky/RoboViolence2/blob/58c91b2a660db2b290b0b5f504381980a6aedba2/docs/roadmap/phase-c-installers-and-fixes/step3-unsigned-installers.md); PNS-16, PNS-20, PNS-23
 

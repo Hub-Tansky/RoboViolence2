@@ -29,7 +29,7 @@ COMPILE = r"""[12/365] Building CXX object tests\test_paste.cpp.obj
 FAILED: [code=2] tests/test_paste.cpp.obj 
 fatal error C1083: The process cannot access the file because it is being used by another process.
 """
-PASSED = "[345/365] Linking CXX executable runtime\\bv2.exe\n"
+PASSED = "[345/365] Linking CXX executable runtime\\roboviolence.exe\n"
 STOPPED = "ninja: build stopped: cannot make progress due to previous errors.\n"
 
 # A build that prints argv[2], argv[3], ... on its first, second, ... run; "ok" is a run that passes. argv[1] counts the runs.

@@ -1,6 +1,6 @@
 """Builds the Linux .deb from a Release build's `cmake --install` (ADR 0031). Needs dpkg-deb and dpkg-shlibdeps (dpkg-dev).
 
-The install rules (CMakeLists.txt) define the layout: binaries, share/bv2/main (the game looks in <exe>/../share/bv2,
+The install rules (CMakeLists.txt) define the layout: binaries, share/roboviolence/main (the game looks in <exe>/../share/roboviolence,
 game/src/Paths.cpp), the .desktop file and the hicolor icons. The .deb moves the client and bv2dedicated to /usr/games
 and adds the licences, copyright and changelog in /usr/share/doc/roboviolence2. bv2master (install component master)
 stays in the .tar.gz: it keeps master.db and web.db in its working directory.
@@ -21,7 +21,7 @@ PACKAGE = "roboviolence2"
 APP_ID = "com.roboviolence.RoboViolence2"  # names the .desktop file and icons (ADR ROBO-378)
 MAINTAINER = "Robo Violence 2 contributors <337104978+Hub-Tansky@users.noreply.github.com>"
 REPO = "https://github.com/Hub-Tansky/RoboViolence2"
-BINARIES = ("bv2", "bv2dedicated")
+BINARIES = ("roboviolence", "bv2dedicated")
 
 CONTROL = """\
 Package: {package}
@@ -35,9 +35,9 @@ Priority: optional
 Homepage: https://roboviolence.com
 Description: {summary}
  Robo Violence 2 is a free top-down multiplayer arena shooter: no
- microtransactions, ads or tracking. This package holds the game client (bv2)
- and the dedicated server (bv2dedicated). The client downloads the game's art
- pack on first start.
+ microtransactions, ads or tracking. This package holds the game client
+ (roboviolence) and the dedicated server (bv2dedicated). The client downloads
+ the game's art pack on first start.
  .
  Online play sends your IP address, nickname and chat to the servers you join;
  privacy policy: https://roboviolence.com/privacy.html
@@ -111,11 +111,11 @@ def depends(binaries):
 
 
 def point_launcher_at_games(desktop):
-    """Exec=bv2 becomes Exec=/usr/games/bv2: a launcher can't count on /usr/games being in its PATH"""
+    """Exec=roboviolence becomes Exec=/usr/games/roboviolence: a launcher can't count on /usr/games being in its PATH"""
     text = desktop.read_text()
-    if "\nExec=bv2\n" not in text:
-        sys.exit(f"{desktop.name}: expected the line Exec=bv2")
-    desktop.write_text(text.replace("\nExec=bv2\n", "\nExec=/usr/games/bv2\n"))
+    if "\nExec=roboviolence\n" not in text:
+        sys.exit(f"{desktop.name}: expected the line Exec=roboviolence")
+    desktop.write_text(text.replace("\nExec=roboviolence\n", "\nExec=/usr/games/roboviolence\n"))
 
 
 def build_deb(build, licences, deb, version):
@@ -126,7 +126,7 @@ def build_deb(build, licences, deb, version):
         subprocess.run(["cmake", "--install", build, "--prefix", "/usr", "--component", component, "--strip"],
                        env={**os.environ, "DESTDIR": str(root)}, check=True, stdout=subprocess.DEVNULL)
     usr = root / "usr"
-    (usr / "bin").rename(usr / "games")  # Debian policy: games in /usr/games; the game finds ../share/bv2 from either
+    (usr / "bin").rename(usr / "games")  # Debian policy: games in /usr/games; the game finds ../share/roboviolence from either
     binaries = [usr / "games" / b for b in BINARIES]
     point_launcher_at_games(usr / "share" / "applications" / f"{APP_ID}.desktop")
     doc = usr / "share" / "doc" / PACKAGE

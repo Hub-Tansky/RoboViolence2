@@ -1,9 +1,9 @@
-// Windows resources for bv2. The icon is packaging/icons/roboviolence2.ico (ADR 0030).
+// Windows resources for the client. The icon is packaging/icons/roboviolence2.ico (ADR 0030).
 #include <winver.h>
 
 101 ICON "@BV2_ICONS@/roboviolence2.ico"
 
-// FileDescription is the name Task Manager, the taskbar's jump list and "Open with" show instead of "bv2.exe".
+// FileDescription is the name Task Manager, the taskbar's jump list and "Open with" show instead of "roboviolence.exe".
 // No version fields: the build knows the release version only as text, for the main menu (ADR 0046) and the macOS bundle; the installer gets it from make-package.py (ADR 0020).
 VS_VERSION_INFO VERSIONINFO
 FILEOS VOS_NT_WINDOWS32
@@ -15,9 +15,9 @@ BEGIN
 		BEGIN
 			VALUE "CompanyName", "Robo Violence 2 contributors"
 			VALUE "FileDescription", "Robo Violence 2"
-			VALUE "InternalName", "bv2"
+			VALUE "InternalName", "roboviolence"
 			VALUE "LegalCopyright", "GNU GPL v3"
-			VALUE "OriginalFilename", "bv2.exe"
+			VALUE "OriginalFilename", "roboviolence.exe"
 			VALUE "ProductName", "Robo Violence 2"
 		END
 	END

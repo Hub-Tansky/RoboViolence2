@@ -1,6 +1,6 @@
 # ROBO-378: Use `com.roboviolence.RoboViolence2` as the Linux app ID
 
-- Status: Accepted
+- Status: Accepted (amended by [ROBO-474](ROBO-474-client-binary-is-roboviolence.md): the client binary is `roboviolence`)
 - Date: 2026-12-24
 - Affects: `packaging/linux/`, `packaging/icons/hicolor/`, `packaging/make_deb.py`, `engine/zeven/src/dkw.cpp`; ROBO-378, ROBO-052 (Flathub); owner 2026-12-24; amends [ADR 0008](0008-display-name-robo-violence-2.md) and [ADR 0030](0030-app-icon-and-dmg-layout.md)
 

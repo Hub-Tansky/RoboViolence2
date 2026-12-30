@@ -39,7 +39,7 @@ What a translator, human or model, gets with `en.pot` ([ADR ROBO-318](../../docs
 - Screenshots: one per menu screen and HUD state, from the English screenshot goldens and `tests/lang-kit/*.txt`; `screens.tsv` maps each key to them.
 - `glossary.csv` and `STYLE.md`. Pass STYLE.md as the system prompt, the glossary row set and the screenshots as context.
 
-Refresh the limits, the map and the screenshots after a GUI change (on Linux it needs Xvfb, as the goldens do; `<bv2>` is `$PWD/build/<preset>/runtime/bv2`, on macOS `$PWD/build/<preset>/runtime/bv2.app/Contents/MacOS/bv2`):
+Refresh the limits, the map and the screenshots after a GUI change (on Linux it needs Xvfb, as the goldens do; `<bv2>` is `$PWD/build/<preset>/runtime/roboviolence`, on macOS `$PWD/build/<preset>/runtime/roboviolence.app/Contents/MacOS/roboviolence`):
 
 ```sh
 python3 -B tools/lang-kit.py <bv2> /tmp/kit --write

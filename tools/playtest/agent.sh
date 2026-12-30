@@ -135,7 +135,7 @@ port_busy() { nc -z 127.0.0.1 "$1" >/dev/null 2>&1; }
 
 alive() { [ -n "$1" ] && kill -0 "$1" 2>/dev/null; }
 
-ours() { ps -p "$1" -o comm= 2>/dev/null | grep -qE 'bv2|sleep'; } # pid is one of our processes, not a reused one
+ours() { ps -p "$1" -o comm= 2>/dev/null | grep -qE 'bv2|roboviolence$|sleep'; } # pid is one of our processes, not a reused one
 
 lock() {
 	mkdir -p "$ROOT" && chmod 700 "$ROOT"

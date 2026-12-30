@@ -1,6 +1,6 @@
 # ROBO-380: Let a package hold the art pack through an install option
 
-- Status: Accepted
+- Status: Accepted (amended by [ROBO-474](ROBO-474-client-binary-is-roboviolence.md): `share/roboviolence`)
 - Date: 2026-12-24
 - Affects: `CMakeLists.txt`, `cmake/RV2Assets.cmake`, `NOTICE.txt`; ROBO-380, ROBO-052 (Flathub); amends ADRs [ROBO-260](ROBO-260-art-pack-downloads-beside-the-gpl-game.md), [ROBO-261](ROBO-261-build-option-fetches-game-assets.md) and [ROBO-266](ROBO-266-packages-ship-the-art-licence-texts.md)
 

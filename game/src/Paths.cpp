@@ -286,9 +286,9 @@ namespace bv2
 		{
 			fs::path e(exe);
 #ifdef BV2_PLATFORM_MACOS
-			candidates.push_back(e.parent_path() / "Resources"); // bv2.app/Contents/MacOS -> Contents/Resources
+			candidates.push_back(e.parent_path() / "Resources"); // roboviolence.app/Contents/MacOS -> Contents/Resources
 #endif
-			candidates.push_back(e.parent_path() / "share" / "bv2"); // <prefix>/bin -> <prefix>/share/bv2
+			candidates.push_back(e.parent_path() / "share" / "roboviolence"); // <prefix>/bin -> <prefix>/share/roboviolence
 			candidates.push_back(e);
 		}
 		candidates.push_back(fs::current_path());

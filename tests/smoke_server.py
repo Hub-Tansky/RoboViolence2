@@ -26,7 +26,7 @@ if len(sys.argv) == 5 and sys.argv[3] == "--install-under":
     shutil.copytree(os.path.join(cwd, "main"), os.path.join(install, "main"))  # follows junctions
     exe, cwd = os.path.join(install, os.path.basename(exe)), base
     env.pop("BV2_DATA_DIR", None)
-    # Paths.cpp also tries the working directory and <exe dir>/../share/bv2: neither may hold main/
+    # Paths.cpp also tries the working directory and <exe dir>/../share/roboviolence: neither may hold main/
     assert not os.path.exists(os.path.join(base, "main")) and not os.path.exists(os.path.join(base, "share"))
 os.makedirs(pref, exist_ok=True)
 try:
