@@ -5,7 +5,6 @@ lang_appearance_page	appearance
 lang_appearance_skin	appearance
 lang_bazooka	kit-match
 lang_browser_join	desktop,main-menu
-lang_browser_loading	desktop,main-menu
 lang_browser_lookingForServers	desktop,main-menu
 lang_browser_mode	desktop,kit-host,main-menu
 lang_browser_optional	kit-host
