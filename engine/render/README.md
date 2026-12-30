@@ -5,7 +5,7 @@ Takes geometry and state from the client and draws them with SDL_GPU: Metal, Dir
 | File | What |
 |---|---|
 | `include/draw.h` | `robo::draw` (alias `draw`): `begin`, `color`, `normal`, `texCoord`, `vertex`, `end`; `sphere`, `sphereWire` |
-| `include/gl_state.h` | The `gl*` functions and constants the game uses, OpenGL 2.1 in name and meaning. Not OpenGL: they fill the frame below |
+| `include/gl_state.h` | The `gl*` functions and constants the game uses, OpenGL 2.1 in name and meaning, except `GL_TEXTURE_SEAMLESS` ([ADR ROBO-467](../../docs/decisions/ROBO-467-centroid-only-off-the-middle.md)). Not OpenGL: they fill the frame below |
 | `include/render.h` | `robo::render`: start, stop, vsync, present, read the frame back |
 | `src/gl_state.cpp` | State, matrix and attribute stacks; moves vertices to eye space and joins neighbouring draws |
 | `src/gpu.*` | The recorded frame, pipelines, samplers, textures. The frame is drawn into its own texture, then copied to the window. MSAA level: `start()`, from `r_msaa` |

@@ -95,6 +95,7 @@ namespace
 		SamplerKey sampler;
 		bool mipmaps = true; // the minifying filter uses the smaller levels
 		float lodBias = 0;
+		bool seamless = false;
 	};
 
 	struct Array
@@ -356,6 +357,7 @@ namespace
 		}
 		fragment.alphaAbove = on(ALPHA_TEST) ? s_state.alphaAbove : -1;
 		fragment.lodBias = image ? image->lodBias : 0;
+		fragment.seamless = image && image->seamless;
 		command.fragment = append(f.fragments, fragment);
 
 		const SDL_Rect view = flipped(s_state.viewport, size.y);
@@ -887,6 +889,9 @@ void glTexParameteri(GLenum, GLenum name, GLenum value)
 			break;
 		case GL_TEXTURE_MAX_LEVEL:
 			sampler.maxLevel = static_cast<float>(value);
+			break;
+		case GL_TEXTURE_SEAMLESS:
+			texture->seamless = value;
 			break;
 		default:
 			break;

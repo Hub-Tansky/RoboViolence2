@@ -2,7 +2,8 @@
 #define ROBO_RENDER_GL_STATE_H
 
 // The part of the fixed-function OpenGL 2.1 interface the game draws with, implemented on SDL_GPU (ADR ROBO-441). Names,
-// values and meaning are OpenGL's; anything the game doesn't use is left out. C++ linkage, so a real libGL never clashes.
+// values and meaning are OpenGL's, except GL_TEXTURE_SEAMLESS; anything the game doesn't use is left out. C++ linkage, so
+// a real libGL never clashes.
 
 using GLenum = unsigned int;
 using GLbitfield = unsigned int;
@@ -102,6 +103,8 @@ constexpr GLenum GL_CLAMP = 0x2900;
 constexpr GLenum GL_CLAMP_TO_EDGE = 0x812f;
 constexpr GLenum GL_TEXTURE_MAX_LEVEL = 0x813d;
 constexpr GLenum GL_TEXTURE_LOD_BIAS = 0x8501;
+// Not in OpenGL. 1: the picture goes on past the edge of a surface, so MSAA needs no centroid there (ROBO-467)
+constexpr GLenum GL_TEXTURE_SEAMLESS = 0x10000;
 constexpr GLenum GL_VERTEX_ARRAY = 0x8074;
 constexpr GLenum GL_NORMAL_ARRAY = 0x8075;
 constexpr GLenum GL_COLOR_ARRAY = 0x8076;

@@ -183,7 +183,7 @@ What we do, in one or two sentences.
 | [ROBO-155](ROBO-155-installer-without-privacy-link-and-server-list-option.md) | The Windows installer has no privacy link and no server list option; an upgrade keeps an old opt-out | Accepted |
 | [ROBO-435](ROBO-435-driver-mipmaps-no-glu.md) | The driver makes the mipmaps, and nothing uses GLU | Superseded by ROBO-441 |
 | [ROBO-441](ROBO-441-fixed-function-interface-on-sdl-gpu.md) | The game keeps its fixed-function calls; `engine/render` implements them on SDL_GPU | Accepted |
-| [ROBO-442](ROBO-442-msaa-with-interface-on-pixel-edges.md) | Smooth the world with MSAA, and put interface rectangles on pixel edges | Accepted |
+| [ROBO-442](ROBO-442-msaa-with-interface-on-pixel-edges.md) | Smooth the world with MSAA, and put interface rectangles on pixel edges | Accepted (amended by ROBO-467) |
 | [ROBO-411](ROBO-411-udp-peer-limits.md) | The UDP layer limits peers and waiting packets | Accepted |
 | [ROBO-411](ROBO-411-udp-peer-limits.md) | The UDP layer limits peers and waiting packets | Accepted (amended by ROBO-449) |
 | [ROBO-404](ROBO-404-one-map-transfer-per-connection.md) | A connection has one map transfer, a new request replaces it | Accepted |
@@ -192,5 +192,6 @@ What we do, in one or two sentences.
 | [ROBO-446](ROBO-446-agent-guard-checks-worktrees.md) | The agent guard checks the worktree a session works in | Accepted |
 | [ROBO-449](ROBO-449-udp-limits-over-all-peers.md) | UDP limits over all peers, and LAN games only from the LAN port | Accepted |
 | [ROBO-465](ROBO-465-modelled-ball-shells.md) | Balls are modelled shells with an aimed gun mount; the team picks the model, a tint the grip | Accepted |
+| [ROBO-467](ROBO-467-centroid-only-off-the-middle.md) | At surface edges, take the mipmap from the pixel's middle; floor plates skip centroid | Accepted |
 | [ROBO-469](ROBO-469-sun-rays-baked-at-sixteen-texels.md) | Wall shadows stay baked: 16 sun rays a texel, 16 texels a cell | Accepted |
 | [ROBO-466](ROBO-466-menu-background-as-jpeg-frames.md) | Play the menu background as a file of JPEG frames decoded with stb_image | Accepted |

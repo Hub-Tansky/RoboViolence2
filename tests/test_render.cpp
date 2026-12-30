@@ -1,12 +1,15 @@
 // ROBO-441: engine/render keeps OpenGL's normals under GL_RESCALE_NORMAL, and frees textures while the window is hidden.
 // ROBO-442: MSAA smooths a slanted edge and leaves a menu's one pixel line sharp; a level the device can't do gets a lower one.
 // A smoothed edge doesn't show the next picture of an atlas, and a texture seen at a slant keeps its stripes.
+// ROBO-467: nor does it change a surface's mipmap at its edge, or the line between two floor plates.
 #include "gl_state.h"
 #include "gpu.h"
 #include "render.h"
 
 #include <SDL3/SDL.h>
+#include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <fstream>
 #include <stdio.h>
 #include <vector>
@@ -116,21 +119,31 @@ namespace
 		return texture;
 	}
 
-	// The black half of an atlas in the world, on a rectangle that ends inside a pixel: no white from the other half
-	Counted drawAtlasHalf()
+	// Perspective that maps x and y at z -1 as smoothEdgesSharpLines' flat projection does
+	void startWorld()
 	{
-		const GLuint atlas = makeStriped([](int x)
-										 { return x >= 32; }, GL_NEAREST, GL_NEAREST);
-		// Perspective that maps x and y at z -1 as smoothEdgesSharpLines' flat projection does
 		const float perspective[16] = {1 / 32.f, 0, 0, 0, 0, -1 / 32.f, 0, 0, 1, -1, 0, -1, 0, 0, 0, 0};
 		glMatrixMode(GL_PROJECTION);
 		glPushMatrix();
 		glLoadIdentity();
 		glMultMatrixf(perspective);
-		const Counted out = draw(GL_TRIANGLES, {8, 8, -1, 8, 56, -1, 20.3f, 8, -1, 20.3f, 8, -1, 8, 56, -1, 20.3f, 56, -1},
-								 {0, 0, 0, 1, .5f, 0, .5f, 0, 0, 1, .5f, 1});
+	}
+
+	void endWorld()
+	{
 		glPopMatrix();
 		glMatrixMode(GL_MODELVIEW);
+	}
+
+	// The black half of an atlas in the world, on a rectangle that ends inside a pixel: no white from the other half
+	Counted drawAtlasHalf()
+	{
+		const GLuint atlas = makeStriped([](int x)
+										 { return x >= 32; }, GL_NEAREST, GL_NEAREST);
+		startWorld();
+		const Counted out = draw(GL_TRIANGLES, {8, 8, -1, 8, 56, -1, 20.3f, 8, -1, 20.3f, 8, -1, 8, 56, -1, 20.3f, 56, -1},
+								 {0, 0, 0, 1, .5f, 0, .5f, 0, 0, 1, .5f, 1});
+		endWorld();
 		glDeleteTextures(1, &atlas);
 		glDisable(GL_TEXTURE_2D);
 		return out;
@@ -159,8 +172,37 @@ namespace
 		return out;
 	}
 
+	// Three floor plates in the world that meet inside pixels, at less than half the texture's size; the last frame's pixels
+	std::vector<unsigned char> drawPlates(GLuint plate, bool seamless)
+	{
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_SEAMLESS, seamless);
+		std::vector<float> positions, uvs;
+		for (const float x : {-4.7f, 20.3f, 45.3f})
+			for (const int corner : {0, 1, 2, 0, 2, 3})
+			{
+				const float u = corner == 1 || corner == 2, v = corner > 1;
+				positions.insert(positions.end(), {x + 25 * u, 70 * v - 3, -1});
+				uvs.insert(uvs.end(), {u, 3 * v});
+			}
+		startWorld();
+		draw(GL_TRIANGLES, positions, uvs);
+		endWorld();
+		glDeleteTextures(1, &plate);
+		glDisable(GL_TEXTURE_2D);
+		return robo::render::readFrame(64, 64);
+	}
+
+	int largestDifference(const std::vector<unsigned char>& a, const std::vector<unsigned char>& b)
+	{
+		int out = 0;
+		for (size_t i = 0; i < a.size(); ++i)
+			out = std::max(out, std::abs(a[i] - b[i]));
+		return out;
+	}
+
 	bool smoothEdgesSharpLines()
 	{
+		std::vector<unsigned char> stripedPlates, linedPlates; // without MSAA
 		for (const int msaa : {0, 4, 5, 8})
 		{
 			SDL_Window* window = SDL_Init(SDL_INIT_VIDEO) ? SDL_CreateWindow("test_render", 64, 64, 0) : nullptr;
@@ -182,14 +224,26 @@ namespace
 			const Counted slanted = draw(GL_TRIANGLES, {0, 0, 0, 0, 64, 0, 40, 64, 0});
 			const Counted line = draw(GL_QUADS, {8.3f, 20.3f, 0, 8.3f, 21.3f, 0, 40.3f, 21.3f, 0, 40.3f, 20.3f, 0});
 			const Counted atlas = drawAtlasHalf(), stripes = drawSqueezedStripes(), text = drawTextLikeStripes();
+			// One texel stripes are an even grey in the right mipmap; dark edges make the line between two plates
+			const std::vector<unsigned char> striped = drawPlates(makeStriped([](int x)
+																			  { return (x & 1) != 0; }, GL_LINEAR_MIPMAP_LINEAR, GL_LINEAR),
+																  false);
+			const std::vector<unsigned char> lined = drawPlates(makeStriped([](int x)
+																			{ return x > 1 && x < 62; }, GL_LINEAR_MIPMAP_LINEAR, GL_LINEAR),
+																true);
+			if (msaa == 0)
+				stripedPlates = striped, linedPlates = lined;
+			const int mipmap = largestDifference(striped, stripedPlates), plateLine = largestDifference(lined, linedPlates);
 			robo::render::stop();
 			SDL_DestroyWindow(window);
 			SDL_Quit();
 			printf("MSAA %d: %d grey pixels on the slanted edge; line of %d white and %d grey\n", msaa, slanted.grey, line.white, line.grey);
 			printf("  atlas: %d from the next picture; stripes: %d white; text: %d white and %d grey\n", atlas.white + atlas.grey,
 				   stripes.white, text.white, text.grey);
+			printf("  floor plates, difference from no MSAA: %d in the mipmap, %d in the line\n", mipmap, plateLine);
 			if ((slanted.grey > 0) != (msaa > 0) || line.white != 32 || line.grey != 0 ||
-				atlas.white + atlas.grey != 0 || stripes.white != 2048 || text.white != 2048 || text.grey != 0)
+				atlas.white + atlas.grey != 0 || stripes.white != 2048 || text.white != 2048 || text.grey != 0 ||
+				mipmap > 4 || plateLine > 4)
 				return false;
 		}
 		return true;

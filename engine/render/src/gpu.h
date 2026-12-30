@@ -41,6 +41,7 @@ namespace robo::render
 	{
 		float fogColor[4];
 		float fogStart, fogEnd, alphaAbove, lodBias;
+		float seamless, unused[3];
 	};
 
 	struct PipelineKey

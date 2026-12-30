@@ -380,6 +380,13 @@ void Map::loadMapPieces(const char* lookFolder)
 			tex_piece[i] = dktCreateTextureFromFile(path, DKT_FILTER_TRILINEAR);
 		loaded += tex_piece[i] != 0;
 	}
+	// every plate ends in half of the dark line between two plates, so one goes on where the next ends (ROBO-467)
+	for (int i = 0; i < bv2::FLOOR_PLATE_COUNT; ++i)
+		if (const unsigned int plate = tex_piece[bv2::PIECE_FLOOR_PLATE_0 + i])
+		{
+			glBindTexture(GL_TEXTURE_2D, plate);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_SEAMLESS, 1);
+		}
 	// one line per map load; the art-pack autotest waits for it per look (tests/autotest/art-pack-looks.txt, ROBO-302)
 	console->add(CString("Map look %s: %d of %d map pieces", lookFolder, loaded, (int)bv2::PIECE_COUNT));
 

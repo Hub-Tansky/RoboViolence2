@@ -1,6 +1,6 @@
 # ROBO-442: Smooth the world with MSAA, and put interface rectangles on pixel edges
 
-- Status: Accepted
+- Status: Accepted; amended by [ROBO-467](ROBO-467-centroid-only-off-the-middle.md)
 - Date: 2026-12-29
 - Affects: `engine/render`, `r_msaa`, textures drawn in the world and the interface
 
