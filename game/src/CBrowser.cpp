@@ -248,11 +248,10 @@ void CBrowser::Click(CControl * control)
 			if (nbGames > 0 && lst_browseList->selectedChild)
 			{
 				const SBrowsableGame* game = (SBrowsableGame*)lst_browseList->selectedChild->customData;
-				const CString address("%s %i", game->bv2Row->ip, game->bv2Row->port);
 				if (game->bv2Row->password[0])
-					IDialog::askPassword(instance->font, game->bv2Row->serverName, address);
+					IDialog::askPassword(instance->font, game->bv2Row->serverName, CString("%s %i", game->bv2Row->ip, game->bv2Row->port));
 				else
-					console->sendCommand(CString("connect %s", address.s));
+					console->sendCommand(CString("connect %s %i %s", game->bv2Row->ip, game->bv2Row->port, ""));
 			}
 		}
 		else if (!txt_ip->text.isNull())
