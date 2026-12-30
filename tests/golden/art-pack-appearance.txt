@@ -1,4 +1,4 @@
-# Appearance tab on the fixture art pack (ROBO-465): the second card, Basalt, shows the fixture's green shell. Previews stand
+# Appearance tab on the fixture art pack (ROBO-465): the first card, Atom, shows the fixture's green shell. Previews stand
 # still until clicked, so the frame is repeatable.
 expect-scene menu
 menutab profile

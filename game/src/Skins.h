@@ -13,10 +13,10 @@ namespace bv2
 	{
 		// Network packets carry a skin name in 7 bytes, so a name has at most 6 characters
 		const size_t SKIN_NAME_MAX = 6;
-		// The default skin (cl_skin): Basalt (owner 2026-12-30)
+		// The default skin (cl_skin): Olivine (owner 2026-12-30)
 		const char* const DEFAULT_SKIN = "ball25";
 
-		// The ball bodies v2 (ROBO-465): modelled shells from the art pack, in picker order. Peers send the skin name; the
+		// The ball bodies v2 (ROBO-465): modelled shells from the art pack, in picker order: by the name shown. Peers send the skin name; the
 		// model ids come only from this table.
 		struct Shell
 		{
@@ -26,35 +26,34 @@ namespace bv2
 			unsigned char grip[3]; // the gun grip's colour outside team games
 		};
 		const Shell SHELLS[] = {
-			{"ball07", "auger", "lang_skin_auger", {255, 119, 50}},
-			{"ball25", "basalt", "lang_skin_basalt", {0, 215, 147}},
+			{"ball17", "current", "lang_skin_current", {180, 42, 251}},
+			{"ball31", "interlace", "lang_skin_interlace", {216, 245, 255}},
+			{"ball40", "k-drop", "lang_skin_kDrop", {23, 132, 255}},
+			{"ball33", "spark", "lang_skin_spark", {70, 126, 255}},
 			{"ball01", "carbide", "lang_skin_carbide", {255, 25, 142}},
 			{"ball30", "caterpillar", "lang_skin_caterpillar", {156, 232, 0}},
 			{"ball26", "chevron", "lang_skin_chevron", {146, 45, 253}},
-			{"ball18", "cobalt", "lang_skin_cobalt", {65, 96, 255}},
-			{"ball17", "current", "lang_skin_current", {180, 42, 251}},
+			{"ball13", "switchback", "lang_skin_switchback", {12, 243, 136}},
 			{"ball29", "drift", "lang_skin_drift", {255, 23, 107}},
+			{"ball02", "tessera", "lang_skin_tessera", {0, 220, 189}},
 			{"ball27", "gravel", "lang_skin_gravel", {255, 98, 84}},
 			{"ball45", "hex-weave", "lang_skin_hexWeave", {187, 116, 252}},
-			{"ball22", "honeycomb", "lang_skin_honeycomb", {255, 149, 3}},
-			{"ball31", "interlace", "lang_skin_interlace", {216, 245, 255}},
-			{"ball40", "k-drop", "lang_skin_kDrop", {23, 132, 255}},
+			{"ball03", "rampart", "lang_skin_rampart", {255, 159, 8}},
 			{"ball11", "le-mans", "lang_skin_leMans", {255, 36, 123}},
 			{"ball16", "magma", "lang_skin_magma", {255, 76, 10}},
-			{"ball44", "mixer", "lang_skin_mixer", {250, 36, 178}},
-			{"ball39", "orbit", "lang_skin_orbit", {166, 187, 253}},
-			{"ball35", "pixel-m", "lang_skin_pixelM", {255, 70, 35}},
 			{"ball36", "prism", "lang_skin_prism", {17, 188, 202}},
-			{"ball03", "rampart", "lang_skin_rampart", {255, 159, 8}},
-			{"ball33", "spark", "lang_skin_spark", {70, 126, 255}},
+			{"ball44", "mixer", "lang_skin_mixer", {250, 36, 178}},
+			{"ball22", "honeycomb", "lang_skin_honeycomb", {255, 149, 3}},
+			{"ball18", "cobalt", "lang_skin_cobalt", {65, 96, 255}},
+			{"ball25", "basalt", "lang_skin_basalt", {0, 215, 147}},
+			{"ball39", "orbit", "lang_skin_orbit", {166, 187, 253}},
+			{"ball07", "auger", "lang_skin_auger", {255, 119, 50}},
+			{"ball21", "truss", "lang_skin_truss", {255, 225, 27}},
 			{"ball37", "sunburst", "lang_skin_sunburst", {235, 97, 54}},
-			{"ball13", "switchback", "lang_skin_switchback", {12, 243, 136}},
-			{"ball02", "tessera", "lang_skin_tessera", {0, 220, 189}},
+			{"ball35", "pixel-m", "lang_skin_pixelM", {255, 70, 35}},
 			{"ball05", "titan", "lang_skin_titan", {168, 77, 255}},
 			{"ball28", "traction", "lang_skin_traction", {4, 239, 238}},
-			{"ball21", "truss", "lang_skin_truss", {255, 225, 27}},
 			{"ball09", "turbine", "lang_skin_turbine", {0, 207, 250}},
-			{"ball06", "vortex", "lang_skin_vortex", {134, 247, 28}},
 		};
 		const int SHELL_COUNT = (int)(sizeof(SHELLS) / sizeof(SHELLS[0]));
 

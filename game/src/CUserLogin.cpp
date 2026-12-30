@@ -163,6 +163,8 @@ void CUserLogin::Click(CControl * control)
 	{
 		const int pages = (bv2::skins::SHELL_COUNT + CARDS - 1) / CARDS;
 		page = pages > 0 ? (page + 1) % pages : 0;
+		for (int i = 0; i < CARDS; ++i)
+			cards[i]->visible = page * CARDS + i < bv2::skins::SHELL_COUNT; // the last page may be short
 	}
 	if (control == btn_login)
 	{
@@ -257,8 +259,7 @@ void CUserLogin::Paint(CControl* control)
 		if (control == cards[i])
 		{
 			const int index = page * CARDS + i;
-			control->visible = index < bv2::skins::SHELL_COUNT;
-			if (!control->visible)
+			if (index >= bv2::skins::SHELL_COUNT)
 				return;
 			const bv2::skins::Shell& shell = bv2::skins::SHELLS[index];
 			const bool selected = std::string(shell.skin) == gameVar.cl_skin.s;

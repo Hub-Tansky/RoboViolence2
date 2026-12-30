@@ -2103,13 +2103,13 @@ msgstr "[Éñťéř ťhé páššwöřď ťö jöíñ {server}. ~~~~~~~~]"
 
 #. Name of a ball skin on its card on the Appearance page
 msgctxt "lang_skin_auger"
-msgid "Auger"
-msgstr "[Åüğéř]"
+msgid "Spinner"
+msgstr "[Špíññéř~]"
 
 #. Name of a ball skin on its card on the Appearance page
 msgctxt "lang_skin_basalt"
-msgid "Basalt"
-msgstr "[Bášáłť]"
+msgid "Olivine"
+msgstr "[Öłívíñé~]"
 
 #. Name of a ball skin on its card on the Appearance page
 msgctxt "lang_skin_carbide"
@@ -2128,13 +2128,13 @@ msgstr "[Çhévřöñ~]"
 
 #. Name of a ball skin on its card on the Appearance page
 msgctxt "lang_skin_cobalt"
-msgid "Cobalt"
-msgstr "[Çöbáłť]"
+msgid "Ninja"
+msgstr "[Ñíñjá]"
 
 #. Name of a ball skin on its card on the Appearance page
 msgctxt "lang_skin_current"
-msgid "Current"
-msgstr "[Çüřřéñť~]"
+msgid "Atom"
+msgstr "[Åťöm]"
 
 #. Name of a ball skin on its card on the Appearance page
 msgctxt "lang_skin_drift"
@@ -2148,28 +2148,28 @@ msgstr "[Ğřávéł]"
 
 #. Name of a ball skin on its card on the Appearance page
 msgctxt "lang_skin_hexWeave"
-msgid "Hex Weave"
-msgstr "[Héx Wéávé ~]"
+msgid "Hex Plex"
+msgstr "[Héx Płéx~]"
 
 #. Name of a ball skin on its card on the Appearance page
 msgctxt "lang_skin_honeycomb"
-msgid "Honeycomb"
-msgstr "[Höñéýçömb ~]"
+msgid "Mrs Honey"
+msgstr "[Mřš Höñéý ~]"
 
 #. Name of a ball skin on its card on the Appearance page
 msgctxt "lang_skin_interlace"
-msgid "Interlace"
-msgstr "[Íñťéřłáçé ~]"
+msgid "Band-Aid"
+msgstr "[Báñď-Åíď~]"
 
 #. Name of a ball skin on its card on the Appearance page
 msgctxt "lang_skin_kDrop"
-msgid "K Drop"
-msgstr "[Ķ Đřöp]"
+msgid "ButtonRobo"
+msgstr "[BüťťöñŘöbö ~]"
 
 #. Name of a ball skin on its card on the Appearance page
 msgctxt "lang_skin_leMans"
-msgid "Le Mans"
-msgstr "[Łé Máñš~]"
+msgid "LiQuid"
+msgstr "[ŁíQüíď]"
 
 #. Name of a ball skin on its card on the Appearance page
 msgctxt "lang_skin_magma"
@@ -2178,8 +2178,8 @@ msgstr "[Máğmá]"
 
 #. Name of a ball skin on its card on the Appearance page
 msgctxt "lang_skin_mixer"
-msgid "Mixer"
-msgstr "[Míxéř]"
+msgid "Mr Mixer"
+msgstr "[Mř Míxéř~]"
 
 #. Name of a ball skin on its card on the Appearance page
 msgctxt "lang_skin_orbit"
@@ -2188,23 +2188,23 @@ msgstr "[Öřbíť]"
 
 #. Name of a ball skin on its card on the Appearance page
 msgctxt "lang_skin_pixelM"
-msgid "Pixel M"
-msgstr "[Píxéł M~]"
+msgid "Tekno"
+msgstr "[Ťéķñö]"
 
 #. Name of a ball skin on its card on the Appearance page
 msgctxt "lang_skin_prism"
-msgid "Prism"
-msgstr "[Příšm]"
+msgid "Miss Wave"
+msgstr "[Míšš Wávé ~]"
 
 #. Name of a ball skin on its card on the Appearance page
 msgctxt "lang_skin_rampart"
-msgid "Rampart"
-msgstr "[Řámpářť~]"
+msgid "Lampart"
+msgstr "[Łámpářť~]"
 
 #. Name of a ball skin on its card on the Appearance page
 msgctxt "lang_skin_spark"
-msgid "Spark"
-msgstr "[Špářķ]"
+msgid "Captain"
+msgstr "[Çápťáíñ~]"
 
 #. Name of a ball skin on its card on the Appearance page
 msgctxt "lang_skin_sunburst"
@@ -2213,13 +2213,13 @@ msgstr "[Šüñbüřšť~]"
 
 #. Name of a ball skin on its card on the Appearance page
 msgctxt "lang_skin_switchback"
-msgid "Switchback"
-msgstr "[Šwíťçhbáçķ ~]"
+msgid "Crust"
+msgstr "[Çřüšť]"
 
 #. Name of a ball skin on its card on the Appearance page
 msgctxt "lang_skin_tessera"
-msgid "Tessera"
-msgstr "[Ťéššéřá~]"
+msgid "Football"
+msgstr "[Fööťbáłł~]"
 
 #. Name of a ball skin on its card on the Appearance page
 msgctxt "lang_skin_titan"
@@ -2233,18 +2233,13 @@ msgstr "[Ťřáçťíöñ~]"
 
 #. Name of a ball skin on its card on the Appearance page
 msgctxt "lang_skin_truss"
-msgid "Truss"
-msgstr "[Ťřüšš]"
+msgid "Squar'y"
+msgstr "[Šqüář'ý~]"
 
 #. Name of a ball skin on its card on the Appearance page
 msgctxt "lang_skin_turbine"
 msgid "Turbine"
 msgstr "[Ťüřbíñé~]"
-
-#. Name of a ball skin on its card on the Appearance page
-msgctxt "lang_skin_vortex"
-msgid "Vortex"
-msgstr "[Vöřťéx]"
 
 #. Map editor: Map settings, map look (theme) name in a cycle field: text
 msgctxt "lang_theme_wasteland"

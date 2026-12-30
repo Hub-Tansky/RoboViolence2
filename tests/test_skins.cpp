@@ -20,19 +20,19 @@ int main()
 {
 	using namespace bv2::skins;
 
-	// ROBO-465: 29 shells, each with its own packet-sized name that the start of the game keeps
-	check(SHELL_COUNT == 29, "29 shells");
+	// ROBO-465: 28 shells, each with its own packet-sized name that the start of the game keeps
+	check(SHELL_COUNT == 28, "28 shells");
 	for (int i = 0; i < SHELL_COUNT; ++i)
 	{
 		const std::string name = SHELLS[i].skin;
 		check(name.size() <= SKIN_NAME_MAX, ("a shell name fits a packet: " + name).c_str());
 		check(&shellFor(name.c_str()) == &SHELLS[i], ("a shell name is there once: " + name).c_str());
 	}
-	check(shellId(SHELLS[0], FREE) == "models/shells/auger-free" && shellId(SHELLS[0], BLUE) == "models/shells/auger-blue" &&
-			  shellId(SHELLS[0], RED) == "models/shells/auger-red",
+	check(shellId(SHELLS[0], FREE) == "models/shells/current-free" && shellId(SHELLS[0], BLUE) == "models/shells/current-blue" &&
+			  shellId(SHELLS[0], RED) == "models/shells/current-red",
 		  "a model for each team");
-	// An old face or any other name is the default shell, Basalt
-	check(std::string(DEFAULT_SKIN) == "ball25", "Basalt is the default");
+	// An old face or any other name is the default shell, Olivine
+	check(std::string(DEFAULT_SKIN) == "ball25", "Olivine is the default");
 	for (const char* name : {"", "ball99", "Ball25", "ball07x", "../x", "a/b", "face05", "skin10"})
 		check(std::string(shellFor(name).model) == "basalt", (std::string("the default shell for ") + name).c_str());
 
@@ -55,7 +55,7 @@ int main()
 	gripColour(SHELLS[0], RED, grip);
 	check(grip[0] == TEAM_RED[0] && grip[2] == TEAM_RED[2], "a red team grip");
 	gripColour(SHELLS[0], FREE, grip);
-	check(grip[0] == 1.0f && grip[2] == 50 / 255.0f, "the shell's own grip outside team games");
+	check(grip[0] == 180 / 255.0f && grip[2] == 251 / 255.0f, "the shell's own grip outside team games");
 
 	if (!g_fail)
 		std::printf("ok: skins\n");
