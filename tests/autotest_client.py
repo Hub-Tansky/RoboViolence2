@@ -1,4 +1,4 @@
-"""Shared by run_autotest.py, screenshots.py and e2e/e2e.py: an Xvfb display and the `bv2 --autotest` command line (ADR 0025)."""
+"""Shared by run_autotest.py, screenshots.py and e2e/e2e.py: an Xvfb display and the `roboviolence --autotest` command line (ADR 0025)."""
 import os
 import shutil
 import subprocess

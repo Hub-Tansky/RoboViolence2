@@ -109,7 +109,7 @@ jobs:
           MSYS_NO_PATHCONV: "1"  # pass /VERYSILENT etc. through unchanged
         run: |
           dir="$(cygpath -u "$RUNNER_TEMP")/rv2-install"
-          setup() { ./out/roboviolence2-${{ matrix.preset }}-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART "/DIR=$(cygpath -m "$dir")"; }
+          setup() { ./out/roboviolence2-${{ matrix.preset }}-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART "/DIR=$(cygpath -m "$dir")" "$@"; }
           setup
           ls "$dir/roboviolence.exe" "$dir/bv2dedicated.exe" "$dir/main/languages/en.pot" "$dir/licenses/sqlite3.txt" "$dir/master.db" > /dev/null
           echo kept >> "$dir/master.db"
@@ -118,6 +118,13 @@ jobs:
           touch "$dir/bv2.exe" "$old_link"
           setup
           for f in "$dir/bv2.exe" "$old_link"; do [ ! -e "$f" ] || { echo "$f left behind"; exit 1; }; done
+          # A later update leaves the player's own shortcut alone; the one from bv2.exe makes it again when its task is on
+          touch "$old_link"
+          setup
+          [ -e "$old_link" ] || { echo "a later update deleted the desktop shortcut"; exit 1; }
+          touch "$dir/bv2.exe"
+          setup /MERGETASKS=desktopicon
+          [ -s "$old_link" ] || { echo "the desktop shortcut was not made again"; exit 1; }
           tail -c 5 "$dir/master.db" | grep -q kept
           "$dir/unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
           for _ in $(seq 1 30); do [ -f "$dir/roboviolence.exe" ] || break; sleep 1; done
