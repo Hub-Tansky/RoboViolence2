@@ -1,6 +1,6 @@
 # 0025: Test the real client through a scripted autotest mode
 
-- Status: Accepted
+- Status: Accepted; amended by [ROBO-474](ROBO-474-client-binary-is-roboviolence.md)
 - Date: 2026-10-18
 - Affects: [Project item Phase T3](https://github.com/users/Hub-Tansky/projects/1), `game/src/Autotest.cpp`, `game/src/main.cpp`
 

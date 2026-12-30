@@ -1,6 +1,6 @@
 # ROBO-069: Windows CI draws on a pinned Mesa llvmpipe build
 
-- Status: Superseded by [ROBO-441](ROBO-441-fixed-function-interface-on-sdl-gpu.md) (the client draws with Direct3D 12, so CI uses WARP)
+- Status: Superseded by [ROBO-441](ROBO-441-fixed-function-interface-on-sdl-gpu.md) (the client draws with Direct3D 12, so CI uses WARP); amended by [ROBO-474](ROBO-474-client-binary-is-roboviolence.md)
 - Date: 2026-12-26
 - Affects: `.github/workflows/build.yml` (`package-smoke`: `MESA`, `MESA_SHA256`); ROBO-069
 
