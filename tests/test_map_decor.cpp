@@ -98,6 +98,16 @@ int main()
 	check(grimeSouth, "floor north of a run has grime toward the run");
 	check(std::fabs(floorAO(g, 3, 6, 0.5f, 0.0f) - 0.58f) < 1e-4f && floorAO(g, 3, 6, 0.5f, 0.5f) == 1.0f,
 		  "contact shadow: 0.58 at the wall, none half a cell away");
+	{
+		// ROBO-469: around an outer corner, as dark on the diagonal cell's side of the cell border as on the other
+		Grid c;
+		c.w = c.h = 5;
+		c.heights.assign(25, 0);
+		c.heights[2 * 5 + 2] = 1;
+		check(std::fabs(floorAO(c, 3, 3, 0.0f, 0.1f) - floorAO(c, 2, 3, 1.0f, 0.1f)) < 1e-4f && floorAO(c, 3, 3, 0.1f, 0.1f) < 0.9f &&
+				  floorAO(c, 3, 3, 0.4f, 0.4f) == 1.0f,
+			  "the contact shadow goes around an outer corner");
+	}
 	check(pickFloor(g, 4, 2, 1).plate == 0, "one plate: always the base plate");
 
 	// determinism and locality on a larger random map

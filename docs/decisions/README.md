@@ -130,7 +130,7 @@ What we do, in one or two sentences.
 | [ROBO-288](ROBO-288-red-hit-spray-again.md) | Hit spray and floor splats are red again; the art pack's splats are smaller | Accepted |
 | [ROBO-289](ROBO-289-automatic-map-decoration-and-faked-lighting.md) | Map decoration is automatic with optional overrides; map lighting is faked without shaders | Accepted (amended by ROBO-292) |
 | [ROBO-292](ROBO-292-map-pieces-seeded-by-local-content.md) | Map pieces are seeded by the cells around them, not the whole map | Accepted |
-| [ROBO-295](ROBO-295-baked-light-map-over-map-pieces.md) | Map lighting is a baked light map with a modulate 2x blend, only over the map pieces | Accepted |
+| [ROBO-295](ROBO-295-baked-light-map-over-map-pieces.md) | Map lighting is a baked light map with a modulate 2x blend, only over the map pieces | Accepted (amended by ROBO-469) |
 | [ROBO-296](ROBO-296-wall-top-props-from-the-map-seeds.md) | Wall-top props are flat sprites placed from the map seeds, runs along straight walls | Accepted |
 | [ROBO-297](ROBO-297-wall-sprays-runtime-text-from-the-map-seeds.md) | Wall sprays are runtime text over paint masks, placed from the map seeds | Accepted |
 | [ROBO-305](ROBO-305-ui-grid-follows-the-aspect.md) | The interface grid is 600 units high and as wide as the screen's aspect | Accepted (amended by ROBO-366) |
@@ -193,3 +193,4 @@ What we do, in one or two sentences.
 | [ROBO-449](ROBO-449-udp-limits-over-all-peers.md) | UDP limits over all peers, and LAN games only from the LAN port | Accepted |
 | [ROBO-465](ROBO-465-modelled-ball-shells.md) | Balls are modelled shells with an aimed gun mount; the team picks the model, a tint the grip | Accepted |
 | [ROBO-467](ROBO-467-centroid-only-off-the-middle.md) | At surface edges, take the mipmap from the pixel's middle; floor plates skip centroid | Accepted |
+| [ROBO-469](ROBO-469-sun-rays-baked-at-sixteen-texels.md) | Wall shadows stay baked: 16 sun rays a texel, 16 texels a cell | Accepted |
