@@ -5,11 +5,12 @@
 - Affects: `engine/render/shaders/fixed.hlsl`, floor plates; narrows the centroid rule in [ROBO-442](ROBO-442-msaa-with-interface-on-pixel-edges.md)
 
 ## Context
-- With MSAA the lines between floor plates blinked while the camera moved. Centroid coordinates jump from pixel to pixel at a surface's edge, so the mipmap picked from them was wrong, and the line was read beside its middle.
+- With MSAA the lines between floor plates blinked while the camera moved.
+- Centroid coordinates jump from pixel to pixel at a surface's edge. The mipmap picked from them was wrong, and the line was read beside its middle (`engine/render/shaders/fixed.hlsl:105`).
+- Each plate ends in half of the dark line, so its neighbour goes on where it ends (`game/src/MapRender.cpp:383`).
 
 ## Decision
-- The world shader uses centroid coordinates only where they differ from the pixel's middle, and picks the mipmap from the middle.
-- `GL_TEXTURE_SEAMLESS` (our own texture parameter) turns centroid off for a texture that goes on past the surface's edge. Floor plates set it. Atlases must not.
+In the world the mipmap always comes from the pixel's middle, also where the coordinates are centroid ones. Floor plates turn centroid off with `GL_TEXTURE_SEAMLESS`, a texture parameter of our own; an atlas must not.
 
 ## Consequences
 - The floor looks the same at every `r_msaa`.

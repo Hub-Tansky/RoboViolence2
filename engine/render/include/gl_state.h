@@ -2,7 +2,8 @@
 #define ROBO_RENDER_GL_STATE_H
 
 // The part of the fixed-function OpenGL 2.1 interface the game draws with, implemented on SDL_GPU (ADR ROBO-441). Names,
-// values and meaning are OpenGL's; anything the game doesn't use is left out. C++ linkage, so a real libGL never clashes.
+// values and meaning are OpenGL's, except GL_TEXTURE_SEAMLESS; anything the game doesn't use is left out. C++ linkage, so
+// a real libGL never clashes.
 
 using GLenum = unsigned int;
 using GLbitfield = unsigned int;
