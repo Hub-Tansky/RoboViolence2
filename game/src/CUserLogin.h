@@ -37,11 +37,8 @@ public:
 	// Client options
 	CControl * txt_playerName;
 
-	// Son shadow
-	unsigned int tex_baboShadow;
-	unsigned int tex_skin;
-
 	float rollingAngle;
+	int turningShell; // index in bv2::skins::SHELLS of the preview last clicked, which turns; -1 none
 
 	//--- we have 2 possible view
 	CControl * pnl_login;
@@ -56,29 +53,27 @@ public:
 
 	//--- The stats panel
 	CControl * pnl_stats;
-	
-		//--- Le render zone où on va dessiner notre babo yea poupé
-		CControl * pic_babo;
 
-		//--- GUI round 7, S04 (ROBO-263): twelve skin cards a page, and the page selector
-		static const int CARDS = 12;
-		CControl* cards[CARDS];
-		CControl* fld_page;
-		int page;
+	//--- GUI round 7, S04 (ROBO-263): skin cards in three rows a page, and the page selector
+	static const int COLUMNS = 6;
+	static const int CARDS = 3 * COLUMNS;
+	CControl* cards[CARDS];
+	CControl* fld_page;
+	int page;
 
-		//--- His medals
-		unsigned long m_medals;
-		CControl * pic_medals[32];
+	//--- His medals
+	unsigned long m_medals;
+	CControl* pic_medals[32];
 
-		//--- Other stats
-		CControl * lbl_honor;
-		CControl * lbl_xp;
-		CControl * lbl_leftToNextLevel;
-		CControl * lbl_totalKill;
-		CControl * lbl_totalDeath;
-		CControl * lbl_ratio;
-		CControl * lbl_killWeapon[20];
-		CControl * lbl_weaponOfChoice;
+	//--- Other stats
+	CControl* lbl_honor;
+	CControl* lbl_xp;
+	CControl* lbl_leftToNextLevel;
+	CControl* lbl_totalKill;
+	CControl* lbl_totalDeath;
+	CControl* lbl_ratio;
+	CControl* lbl_killWeapon[20];
+	CControl* lbl_weaponOfChoice;
 
 public:
 	CUserLogin(CControl * in_parent, CControl * in_alignTo);

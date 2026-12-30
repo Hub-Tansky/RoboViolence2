@@ -159,7 +159,7 @@ class NetClient:
         self.send("NET_CLSV_SVCL_TEAM_REQUEST", teamRequested=team)
 
     def spawn(self):
-        self.send("NET_CLSV_SPAWN_REQUEST", weaponID=SMG, meleeID=KNIVES, skin="skin10")
+        self.send("NET_CLSV_SPAWN_REQUEST", weaponID=SMG, meleeID=KNIVES, skin="ball25")
 
     def shoot(self, dx, dy):
         """Fires along the unit direction (dx, dy)"""

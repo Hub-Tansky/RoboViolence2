@@ -1,6 +1,6 @@
 # ROBO-280: A player's theme pack stacks over the art pack; a pack that breaks the manifest rules is refused
 
-- Status: Accepted
+- Status: Accepted; amended by [ROBO-465](ROBO-465-modelled-ball-shells.md) (shells have no mask)
 - Date: 2026-12-28
 - Affects: `game/src/Paths.cpp` `pathsInit`, `game/src/ArtPack.cpp` `assetPackStack`, `game/src/main.cpp`; amends [0069](0069-asset-packs-stack-over-the-base-pack.md), [ROBO-260](ROBO-260-art-pack-downloads-beside-the-gpl-game.md), [ROBO-261](ROBO-261-build-option-fetches-game-assets.md), [ROBO-279](ROBO-279-remove-bv2-data-paths.md) decision 2
 

@@ -18,6 +18,7 @@
 
 #include "SqlStatement.h"
 #include "AssetRegistry.h"
+#include "ShellModel.h"
 #include "Paths.h"
 #include "GameVar.h"
 #include "GameMode.h"
@@ -597,8 +598,8 @@ GameVar::GameVar()
 	dksvarRegister(CString("cl_greenDecal [vector3f : (default 0 0 1)]"), &cl_greenDecal, true);
 	cl_blueDecal.set(0,0,.5f);
 	dksvarRegister(CString("cl_blueDecal [vector3f : (default 0 0 .5)]"), &cl_blueDecal, true);
-	cl_skin = "skin10";
-	dksvarRegister(CString("cl_skin [string : \"skin10\"]"), &cl_skin, true);
+	cl_skin = "ball27";
+	dksvarRegister(CString("cl_skin [string : \"ball27\"]"), &cl_skin, true);
 	cl_teamIndicatorType = 0;
 	dksvarRegister(CString("cl_teamIndicatorType [int : 0=Colourize, 1=Halos 2=TeamHalosOnly(default 0)]"),
 		&cl_teamIndicatorType,0,2, LIMIT_MIN | LIMIT_MAX, true);
@@ -1052,6 +1053,7 @@ void GameVar::deleteModels()
 	dkoDeleteModel(&dko_lifePack);
 	dkoDeleteModel(&dko_cocktailMolotov);
 	dkoDeleteModel(&dko_gib);
+	bv2::releaseShellModels();
 
 #endif
 

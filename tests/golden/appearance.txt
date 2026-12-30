@@ -1,8 +1,6 @@
-# Appearance tab of the main menu: the Player name field above the skin (issue #117).
-# Without the art pack the whole ball takes the layer 1 colour (ROBO-285), so the spinning ball is one colour and the
-# frame repeatable.
+# Appearance tab of the main menu: the name field above the skins (issue #117). Without the art pack the cards have no
+# preview (ROBO-465).
 expect-scene menu
-set cl_redDecal 0 1 0
 menutab profile
 wait 2
 screenshot appearance
