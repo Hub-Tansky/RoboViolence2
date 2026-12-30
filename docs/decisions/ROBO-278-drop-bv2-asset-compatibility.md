@@ -1,6 +1,6 @@
 # ROBO-278: Drop BV2 data compatibility; name things RoboViolence outside and robo inside; rename only with big rewrites
 
-- Status: Accepted; amended by [ROBO-391](ROBO-391-png-and-teko-in-the-base-pack.md) and [ROBO-392](ROBO-392-ogg-sounds-only.md); amended by [ROBO-474](ROBO-474-client-binary-is-roboviolence.md)
+- Status: Accepted; amended by [ROBO-391](ROBO-391-png-and-teko-in-the-base-pack.md) and [ROBO-392](ROBO-392-ogg-sounds-only.md); amended by [ROBO-474](ROBO-474-client-binary-is-roboviolence.md) and [ROBO-475](ROBO-475-server-binaries-are-roboviolence-server-and-master.md)
 - Date: 2026-11-27
 - Affects: [AGENTS.md](../../AGENTS.md) ground rules 1 to 3, "Assets" and "Deprecated"; [REVIEW.md](../../REVIEW.md) section 2; [game/CONTEXT.md](../../game/CONTEXT.md); supersedes [0010](0010-bv2-asset-compat-and-gui-freeze.md) for assets and [0062](0062-asset-packs-mode-modules-client-independent-server.md) R6; amends [0009](0009-rename-internal-identifiers-continuously.md), [0040](0040-first-run-downloads-original-data.md), [0042](0042-game-assets-option-remembers-placeholders.md), [0058](0058-agent-rule-order-ground-rules-3-4-refactor-only.md), [0069](0069-asset-packs-stack-over-the-base-pack.md), [ROBO-261](ROBO-261-build-option-fetches-game-assets.md); ROBO-278 to ROBO-286 (owner request 2026-11-27)
 

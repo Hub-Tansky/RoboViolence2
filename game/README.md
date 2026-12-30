@@ -1,6 +1,6 @@
 # game
 
-The game: client, listen server, dedicated server and map editor from one codebase. `CONSOLE` selects the headless server (`bv2dedicated`); `bv2` is the client, built as `roboviolence` ([ADR ROBO-474](../docs/decisions/ROBO-474-client-binary-is-roboviolence.md)).
+The game: client, listen server, dedicated server and map editor from one codebase. `CONSOLE` selects the headless server (`bv2dedicated`, built as `roboviolence-server`); `bv2` is the client, built as `roboviolence` ([ADR ROBO-474](../docs/decisions/ROBO-474-client-binary-is-roboviolence.md)).
 
 - **Entry:** `src/main.cpp`; top-level loop in `src/Scene.cpp`, hosting in `src/SceneNet.cpp`.
 - **Simulation:** `Game.cpp` (shared state), `GameMode.cpp` (the rules, menu texts and bot goals of each mode), `Server*.cpp` (authoritative), `Client*.cpp`, `Player*.cpp`, `Map*.cpp`, `Weapon.cpp`. Input arrives as a `PlayerCommand`; the rules draw random numbers from `Game::random` only ([ADR ROBO-012](../docs/decisions/ROBO-012-headless-rules-player-commands-seeded-random.md)).

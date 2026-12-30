@@ -111,13 +111,14 @@ jobs:
           dir="$(cygpath -u "$RUNNER_TEMP")/rv2-install"
           setup() { ./out/roboviolence2-${{ matrix.preset }}-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART "/DIR=$(cygpath -m "$dir")" "$@"; }
           setup
-          ls "$dir/roboviolence.exe" "$dir/bv2dedicated.exe" "$dir/main/languages/en.pot" "$dir/licenses/sqlite3.txt" "$dir/master.db" > /dev/null
+          ls "$dir/roboviolence.exe" "$dir/roboviolence-server.exe" "$dir/roboviolence-master.exe" "$dir/main/languages/en.pot" "$dir/licenses/sqlite3.txt" "$dir/master.db" > /dev/null
           echo kept >> "$dir/master.db"
-          # An install up to v0.0.9 has bv2.exe and maybe a desktop shortcut to it: the update removes both (ROBO-474)
+          # An install up to v0.0.9 has the bv2* programs and maybe a desktop shortcut to bv2.exe: the update removes them (ROBO-474, ROBO-475)
           old_link="$(cygpath -u -D)/Robo Violence 2.lnk"
-          touch "$dir/bv2.exe" "$old_link"
+          old=("$dir/bv2.exe" "$dir/bv2dedicated.exe" "$dir/bv2master.exe" "$old_link")
+          touch "${old[@]}"
           setup
-          for f in "$dir/bv2.exe" "$old_link"; do [ ! -e "$f" ] || { echo "$f left behind"; exit 1; }; done
+          for f in "${old[@]}"; do [ ! -e "$f" ] || { echo "$f left behind"; exit 1; }; done
           # A later update leaves the player's own shortcut alone; the one from bv2.exe makes it again when its task is on
           touch "$old_link"
           setup
@@ -226,7 +227,7 @@ jobs:
           set -euo pipefail
           tar -xzf roboviolence2-linux-x64.tar.gz
           cd roboviolence2-linux-x64
-          if ldd roboviolence bv2dedicated bv2master | grep "not found"; then exit 1; fi
+          if ldd roboviolence roboviolence-server roboviolence-master | grep "not found"; then exit 1; fi
           ls LICENSE.txt licenses/sqlite3.txt > /dev/null
           ../tools/package-start-check.sh .
   # The .deb on the distributions ADR 0031 names: apt resolves its Depends in a clean image, a non-root player starts
@@ -251,19 +252,19 @@ jobs:
           set -euo pipefail
           apt-get -o Acquire::Retries=3 update
           apt-get -o Acquire::Retries=3 install -y --no-install-recommends ./roboviolence2-linux-x64.deb
-          if ldd /usr/games/roboviolence /usr/games/bv2dedicated | grep "not found"; then exit 1; fi
+          if ldd /usr/games/roboviolence /usr/games/roboviolence-server | grep "not found"; then exit 1; fi
           # Only copyright from /usr/share/doc: the Docker images tell dpkg to skip the rest (ctest make_deb checks it)
           ls /usr/lib/x86_64-linux-gnu/libvulkan.so.1 /usr/share/roboviolence/main/LaunchScript/CTF.cfg \
             /usr/share/applications/com.roboviolence.RoboViolence2.desktop /usr/share/icons/hicolor/128x128/apps/com.roboviolence.RoboViolence2.png \
             /usr/share/doc/roboviolence2/copyright > /dev/null
           useradd -m player
-          printf 'quit\n' | runuser -u player -- /usr/games/bv2dedicated CTF > server.log 2>&1
+          printf 'quit\n' | runuser -u player -- /usr/games/roboviolence-server CTF > server.log 2>&1
           grep "Server Created on port 3333" server.log
           # After the server start: its dependencies must not hide one missing from the package
           apt-get -o Acquire::Retries=3 install -y --no-install-recommends appstream
           appstreamcli validate --no-net --strict /usr/share/metainfo/com.roboviolence.RoboViolence2.metainfo.xml
           apt-get remove -y roboviolence2
-          for f in /usr/games/roboviolence /usr/games/bv2dedicated /usr/share/roboviolence; do [ ! -e "$f" ] || { echo "$f left behind"; exit 1; }; done
+          for f in /usr/games/roboviolence /usr/games/roboviolence-server /usr/share/roboviolence; do [ ! -e "$f" ] || { echo "$f left behind"; exit 1; }; done
   # Phase T step 3: the Windows package starts (macOS: macos.yml). Not required until 10 consecutive green runs on main.
   package-smoke:
     name: package-smoke (win-x64-msvc)

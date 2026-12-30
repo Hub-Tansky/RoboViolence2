@@ -89,6 +89,12 @@ launch_script() {
 	sed -E -e '/^endscript/,$d' -e '/^[[:space:]]*(\/\/|$)/d' -e "s/^(dedicate|addmap) .*/\1 $2/" "$1"
 }
 
+program() { # program <package dir> server|master: its path; builds before ROBO-475 have the old names
+	local old=bv2dedicated p; [ "$2" = master ] && old=bv2master
+	for p in "$1/roboviolence-$2" "$1/$old"; do [ -x "$p" ] && { echo "$p"; return 0; }; done
+	return 1
+}
+
 [ -n "${RV2_AGENT_SOURCE_ONLY:-}" ] && return 0
 
 # The agent tests the package as shipped, without an external data root: a BV2_DATA_DIR with original BV2 data left in an old
@@ -135,7 +141,7 @@ port_busy() { nc -z 127.0.0.1 "$1" >/dev/null 2>&1; }
 
 alive() { [ -n "$1" ] && kill -0 "$1" 2>/dev/null; }
 
-ours() { ps -p "$1" -o comm= 2>/dev/null | grep -qE 'bv2|roboviolence$|sleep'; } # pid is one of our processes, not a reused one
+ours() { ps -p "$1" -o comm= 2>/dev/null | grep -qE 'bv2|roboviolence(-server|-master)?$|sleep'; } # pid is one of our processes, not a reused one
 
 lock() {
 	mkdir -p "$ROOT" && chmod 700 "$ROOT"
@@ -198,7 +204,7 @@ fetch_install() { # sets PKG; reuses an installed copy of the same build
 	stage install # unzip beside, then swap: a failed unzip never leaves a half-installed version
 	if ! ditto -x -k "$dl/pkg.zip" "$dl/new"; then rm -rf "$dl"; fail "unzip"; fi
 	xattr -dr com.apple.quarantine "$dl/new" 2>/dev/null
-	if ! [ -x "$dl/new/$PKG_NAME/bv2dedicated" ] || ! [ -x "$dl/new/$PKG_NAME/bv2master" ] || ! [ -x "$dl/new/$PKG_NAME/run-client.sh" ]; then
+	if ! program "$dl/new/$PKG_NAME" server >/dev/null || ! program "$dl/new/$PKG_NAME" master >/dev/null || ! [ -x "$dl/new/$PKG_NAME/run-client.sh" ]; then
 		rm -rf "$dl"; fail "unexpected package layout"
 	fi
 	printf '%s %s\n' "$SHA" "$RUN_ID" >"$dl/new/BUILD" # written last: BUILD means a complete package
@@ -223,7 +229,7 @@ start_local() { # start_local <run dir>: master and server from PKG, on fixed po
 	map=$(playtest_map)
 	lines=$(launch_script "$PKG/main/LaunchScript/CTF.cfg" "$map") || fail "launch script for map $map"
 	mkdir -p "$RUN_DIR/pref" && cp "$PKG/master.db" "$PKG/web.db" "$RUN_DIR/" || fail "run dir"
-	(cd "$RUN_DIR" && exec "$PKG/bv2master" </dev/null >"$RUN_DIR/master.log" 2>&1) &
+	(cd "$RUN_DIR" && exec "$(program "$PKG" master)" </dev/null >"$RUN_DIR/master.log" 2>&1) &
 	PIDS="$PIDS $!"
 	FIFO="$RUN_DIR/server.in"
 	mkfifo "$FIFO" || fail "fifo"
@@ -232,7 +238,7 @@ start_local() { # start_local <run dir>: master and server from PKG, on fixed po
 	{ printf '%s\n' "$lines"; exec sleep 2147483647; } >"$FIFO" 2>/dev/null &
 	PIDS="$PIDS $!"
 	(cd "$PKG" && BV2_PREF_DIR="$RUN_DIR/pref" BV2_MASTER_SERVERS="127.0.0.1:$MASTER_PORT" BV2_ADMIN_API_PORT=$ADMIN_PORT \
-		BV2_ADMIN_PASS="$BV2_ADMIN_PASS" exec ./bv2dedicated <"$FIFO" >"$RUN_DIR/server.log" 2>&1) &
+		BV2_ADMIN_PASS="$BV2_ADMIN_PASS" exec "$(program "$PKG" server)" <"$FIFO" >"$RUN_DIR/server.log" 2>&1) &
 	SERVER_PID=$!
 	PIDS="$PIDS $!"
 	say "map $map"

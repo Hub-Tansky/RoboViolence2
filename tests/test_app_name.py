@@ -49,7 +49,10 @@ started = re.findall(r'(?:UninstallDisplayIcon=|Filename: "){app}\\([^"\n]+)', i
 check(len(started) == 4 and set(started) == {BINARY + ".exe"}, f"roboviolence2.iss starts {started}")
 old = [line for line in iss.splitlines() if "bv2" in line.lower() and not line.startswith(";")]
 check(old == ['Type: files; Name: "{autodesktop}\\Robo Violence 2.lnk"; Check: FileExists(ExpandConstant(\'{app}\\bv2.exe\'))',
-              'Type: files; Name: "{app}\\bv2.exe"'], f"roboviolence2.iss: an update must delete bv2.exe, and nothing else may name it: {old}")
+              *(f'Type: files; Name: "{{app}}\\{b}.exe"' for b in ("bv2", "bv2dedicated", "bv2master"))],
+      f"roboviolence2.iss: an update must delete the three old programs, and nothing else may name them: {old}")
+for f in ("run-server.cmd", "run-server.sh", "run-master.cmd", "run-master.sh"):
+    check("bv2" not in read("scripts/" + f), f"{f} names an old program (ROBO-475)")
 check(f'start "" {BINARY}.exe %*' in read("scripts/run-client.cmd"), f"run-client.cmd does not start {BINARY}.exe")
 check(f'exec ./{BINARY} "$@"' in read("scripts/run-client.sh"), f"run-client.sh does not start {BINARY}")
 

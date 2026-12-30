@@ -56,10 +56,10 @@ cmake --build --preset win-x64-msvc
 
 ## Output and run
 
-`build\win-x64-msvc\runtime\` holds `roboviolence.exe` (CMake target `bv2`), `bv2dedicated.exe`, `bv2master.exe` and `main\`.
+`build\win-x64-msvc\runtime\` holds `roboviolence.exe` (CMake target `bv2`), `roboviolence-server.exe`, `roboviolence-master.exe` and `main\`.
 
 ```powershell
-cd build\win-x64-msvc\runtime; .\bv2dedicated.exe CTF
+cd build\win-x64-msvc\runtime; .\roboviolence-server.exe CTF
 ```
 
 ```powershell

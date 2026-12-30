@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Start bv2dedicated headless on the placeholder content, run a launch script, quit.
+"""Start roboviolence-server headless on the placeholder content, run a launch script, quit.
 
-Usage: smoke_server.py <bv2dedicated> <scratch pref dir> [--install-under <dir>]
+Usage: smoke_server.py <roboviolence-server> <scratch pref dir> [--install-under <dir>]
 The typed `sayall` carries printf specifiers: console input is data, not a format (Phase B step 5).
 Fails if the server crashes, hangs, exits non-zero, doesn't create its server (the "Server Created on port" line
 comes after main/, the launch script and the map loaded) or doesn't save roboviolence.cfg in the pref dir.

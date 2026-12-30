@@ -220,6 +220,7 @@ if(BV2_BUILD_SERVER)
   add_executable(bv2dedicated src/main.cpp)
   target_link_libraries(bv2dedicated PRIVATE bv2server_lib)
   bv2_target_defaults(bv2dedicated)
+  set_target_properties(bv2dedicated PROPERTIES OUTPUT_NAME roboviolence-server)  # ROBO-475, as the client below
   bv2_target_legacy_strict(bv2dedicated)
   if(WIN32)
     set_target_properties(bv2dedicated PROPERTIES VS_DEBUGGER_WORKING_DIRECTORY "${BV2_RUNTIME_DIR}")

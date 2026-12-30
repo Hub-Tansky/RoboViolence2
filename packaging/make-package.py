@@ -3,8 +3,8 @@
 
 Usage: make-package.py <runtime dir> <preset> <out dir> <version>
 
-Writes <out dir>/roboviolence2-<preset>.<zip|tar.gz> holding one folder with the client, bv2dedicated,
-bv2master, main/ (links resolved), the generated databases, the run scripts from packaging/scripts/, LICENSE.txt
+Writes <out dir>/roboviolence2-<preset>.<zip|tar.gz> holding one folder with the client, roboviolence-server,
+roboviolence-master, main/ (links resolved), the generated databases, the run scripts from packaging/scripts/, LICENSE.txt
 and licenses/<port>.txt for every vcpkg port.
 The macOS bundle gets a real Contents/Resources/main instead of the build's symlink and its own copy of the
 licences, then an ad-hoc signature; the servers read the folder's own main/ (docs/build/macos.md).
@@ -196,7 +196,7 @@ def main():
     # copytree follows symlinks and Windows junctions by default, so main/ arrives as real files.
     shutil.copytree(runtime / "main", stage / "main")
     client = platform.stage_client(runtime, stage, exe)
-    servers_and_dbs = ["bv2dedicated" + exe, "bv2master" + exe, "master.db", "web.db"]
+    servers_and_dbs = ["roboviolence-server" + exe, "roboviolence-master" + exe, "master.db", "web.db"]
     for f in servers_and_dbs:
         shutil.copy2(runtime / f, stage)
     scripts = [f"run-{s}{platform.script}" for s in ("client", "server", "master")]

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Phase T4: end-to-end scenarios: bv2dedicated with the admin API, plus bv2 autotest clients under Xvfb, or the
+"""Phase T4: end-to-end scenarios: roboviolence-server with the admin API, plus bv2 autotest clients under Xvfb, or the
 Python client (net_client.py) where no picture is needed.
 
 Usage: e2e.py <runtime dir> <scratch dir> <scenario>
@@ -64,13 +64,13 @@ class Run:
         os.makedirs(home)
         for db in ("master.db", "web.db"):
             shutil.copy(os.path.join(self.runtime, db), home)
-        self.start([os.path.join(self.runtime, "bv2master")], cwd=home, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+        self.start([os.path.join(self.runtime, "roboviolence-master")], cwd=home, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
         wait(lambda: port_open(10207), 10, "master listening on 10207")
 
     def server(self, launch=b"execute CTF\n", **env):
         env = {**os.environ, "BV2_MASTER_SERVERS": "none", "BV2_PREF_DIR": os.path.join(self.dir, "server"),  # ADR 0028
                "BV2_ADMIN_PASS": ADMIN_PASS, "BV2_ADMIN_API_PORT": str(ADMIN_PORT), **env}
-        p = self.start([os.path.join(self.runtime, "bv2dedicated")], cwd=self.runtime, env=env, stdin=subprocess.PIPE,
+        p = self.start([os.path.join(self.runtime, "roboviolence-server")], cwd=self.runtime, env=env, stdin=subprocess.PIPE,
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         threading.Thread(target=self.collect, args=(p.stdout, self.server_out), daemon=True).start()
         p.stdin.write(launch)

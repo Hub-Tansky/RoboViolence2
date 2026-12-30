@@ -18,7 +18,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-BINARIES = ["roboviolence", "bv2dedicated", "bv2master"]
+BINARIES = ["roboviolence", "roboviolence-server", "roboviolence-master"]
 
 
 def run(*cmd, **kw):

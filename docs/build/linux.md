@@ -14,11 +14,11 @@ Releases ([GitHub](https://github.com/Hub-Tansky/RoboViolence2/releases)) carry 
 sudo apt install ./roboviolence2-linux-x64.deb
 ```
 
-apt installs the libraries it needs. Start **Robo Violence 2** from the applications menu, or run `roboviolence` (`bv2dedicated CTF` for a server). Settings, logs and saved maps go to `~/.local/share/RoboViolence/`. To upgrade, run the same command with the newer file; `sudo apt remove roboviolence2` uninstalls. The `.deb` holds the client and `bv2dedicated`; for the master server use the `.tar.gz` ([ADR 0031](../decisions/0031-linux-deb-package.md)).
+apt installs the libraries it needs. Start **Robo Violence 2** from the applications menu, or run `roboviolence` (`roboviolence-server CTF` for a server). Settings, logs and saved maps go to `~/.local/share/RoboViolence/`. To upgrade, run the same command with the newer file; `sudo apt remove roboviolence2` uninstalls. The `.deb` holds the client and `roboviolence-server`; for the master server use the `.tar.gz` ([ADR 0031](../decisions/0031-linux-deb-package.md)).
 
 ### The .tar.gz (any distribution)
 
-1. Install the runtime libraries: the client loads Vulkan; `bv2dedicated` and `bv2master` need nothing extra. On Ubuntu 24.04:
+1. Install the runtime libraries: the client loads Vulkan; `roboviolence-server` and `roboviolence-master` need nothing extra. On Ubuntu 24.04:
 
    ```bash
    sudo apt install libvulkan1
@@ -133,10 +133,10 @@ Locally, run `ctest --test-dir build/local -R screenshot_<name>` about 10 times:
 
 ## Output and run
 
-`build/linux-x64/runtime/` holds `roboviolence` (CMake target `bv2`), `bv2dedicated`, `bv2master` and `main/`.
+`build/linux-x64/runtime/` holds `roboviolence` (CMake target `bv2`), `roboviolence-server`, `roboviolence-master` and `main/`.
 
 ```bash
-cd build/linux-x64/runtime && ./bv2dedicated CTF
+cd build/linux-x64/runtime && ./roboviolence-server CTF
 ```
 
 ```bash

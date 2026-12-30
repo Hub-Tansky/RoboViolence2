@@ -51,7 +51,7 @@ entries = {}
 for line in dpkg_deb("-c", deb).splitlines():  # "-rwxr-xr-x root/root 1234 2026-10-22 12:00 ./usr/games/roboviolence"
     fields = line.split(None, 5)
     entries[fields[5].removeprefix(".")] = (fields[0], fields[1])
-for path, mode in (("/usr/games/roboviolence", "-rwxr-xr-x"), ("/usr/games/bv2dedicated", "-rwxr-xr-x"),
+for path, mode in (("/usr/games/roboviolence", "-rwxr-xr-x"), ("/usr/games/roboviolence-server", "-rwxr-xr-x"),
                    ("/usr/share/roboviolence/main/LaunchScript/CTF.cfg", "-rw-r--r--"),
                    ("/usr/share/applications/com.roboviolence.RoboViolence2.desktop", "-rw-r--r--"),
                    ("/usr/share/metainfo/com.roboviolence.RoboViolence2.metainfo.xml", "-rw-r--r--"),
@@ -67,7 +67,7 @@ for path, mode in (("/usr/games/roboviolence", "-rwxr-xr-x"), ("/usr/games/bv2de
 check("License: GPL-3+" in make_deb.COPYRIGHT and "License: LicenseRef-RV2-Art" in make_deb.COPYRIGHT,
       "copyright does not list both the GPL and the art licence")
 check(all(owner == "root/root" for _, owner in entries.values()), "files not owned by root/root")
-check(not any("bv2master" in p for p in entries), "bv2master is in the .deb (it belongs to the .tar.gz)")
+check(not any("roboviolence-master" in p for p in entries), "roboviolence-master is in the .deb (it belongs to the .tar.gz)")
 runtime_main = build / "runtime" / "main"
 expected = {"/usr/share/roboviolence/main/" + (pathlib.Path(d) / f).relative_to(runtime_main).as_posix()
             for d, _, files in os.walk(runtime_main, followlinks=True) for f in files}  # through the links to content/
