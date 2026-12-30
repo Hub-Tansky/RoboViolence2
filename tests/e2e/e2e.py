@@ -483,9 +483,10 @@ def nuke(run):
         try:
             wait(lambda: killed(run, human, NUCLEAR), 4, f"e2e-a killed by the nuke, try {n} of {tries}")
             break
-        except AssertionError:
+        except AssertionError as e:
             if n == tries:
                 raise
+            print(f"nuke: {e}")
     no_dropped_messages(run, client)
 
 
