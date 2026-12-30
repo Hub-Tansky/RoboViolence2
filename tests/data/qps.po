@@ -935,22 +935,16 @@ msgid "Large"
 msgstr "[Łářğé]"
 
 #. Options: text
-#. box: 146 px, font 32 px title
-#, max-length:10, max-size:146
 msgctxt "lang_options_controls"
 msgid "Controls"
 msgstr "[Çöñťřöłš~]"
 
 #. Options: text
-#. box: 175 px, font 32 px title
-#, max-length:13, max-size:175
 msgctxt "lang_options_videoAudio"
 msgid "Video & audio"
 msgstr "[Víďéö & áüďíö ~~]"
 
 #. Options: text
-#. box: 223 px, font 32 px title
-#, max-length:17, max-size:223
 msgctxt "lang_options_headsUpDisplay"
 msgid "Heads-up display"
 msgstr "[Héáďš-üp ďíšpłáý ~~~]"

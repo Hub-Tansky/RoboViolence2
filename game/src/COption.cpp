@@ -30,6 +30,7 @@
 #	include "Scene.h"
 #	include "MenuKey.h"
 #	include <algorithm>
+#	include <cmath>
 
 extern Scene * scene;
 
@@ -96,7 +97,6 @@ namespace
 	const char* const SUB_COPY[COption::SUBS] = {"lang_options_selectABindingThenPress",
 												 "lang_options_chooseYourDisplayGraphicsAnd",
 												 "lang_options_chooseHowChatMatchEvents"};
-	const float SUB_WIDTHS[COption::SUBS] = {145, 174, 223};
 
 	// A round 7 block: a plate with a heading and a rule; returns the content's top
 	float block(float x, float y, float w, float h, const char* label)
@@ -145,12 +145,17 @@ COption::COption(CControl * in_parent, CControl * in_alignTo)
 	instance->noFill = true;
 	instance->scrolls = false;
 
+	// ROBO-472: each tab is as wide as its label, so the first label starts at the title's left edge; as high as the
+	// main menu's tabs, so the underline of the current one shows
+	const int tabHeight = u(51);
 	int at = 0;
 	for (int i = 0; i < SUBS; ++i)
 	{
-		tabs[i] = new CControl(instance, CVector2i(at, u(144)), CVector2i(u(SUB_WIDTHS[i]), u(47)), lang::tr(SUB_NAMES[i]), this, "BUTTON");
+		const char* label = lang::tr(SUB_NAMES[i]);
+		const int width = (int)std::ceil(ui::kit::textWidth(label, (float)tabHeight * .68f, ui::kit::HEADING)); // CControl's tab text size
+		tabs[i] = new CControl(instance, CVector2i(at, u(98)), CVector2i(width, tabHeight), label, this, "BUTTON");
 		tabs[i]->look = CControl::LOOK_TAB;
-		at += u(SUB_WIDTHS[i] + 12);
+		at += width + u(40);
 	}
 	// the pages after the tabs: children take the mouse in order, and a page covers the whole frame
 	for (int i = 0; i < SUBS; ++i)
@@ -364,7 +369,8 @@ void COption::Paint(CControl* control)
 	const k::State state = menuManager.hoveringControl == control ? k::HOVER : k::NORMAL;
 	if (control == instance)
 	{
-		k::pageTitle(lang::tr(SUB_NAMES[sub]), lang::tr(SUB_COPY[sub]), x, y);
+		k::pageTitle(lang::tr(SUB_NAMES[sub]), "", x, y);
+		k::text(lang::tr(SUB_COPY[sub]), x, y + 160 * R, 27 * R, k::BODY, k::DIM); // under the tabs
 		const float half = (w - 24 * R) / 2, rx = x + half + 24 * R, inner = half - 48 * R;
 		if (sub == SUB_CONTROLS)
 		{
