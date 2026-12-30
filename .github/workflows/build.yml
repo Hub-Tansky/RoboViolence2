@@ -75,7 +75,7 @@ jobs:
         shell: bash
         run: |
           dir=build/${{ matrix.preset }}-release/runtime
-          for f in bv2 bv2.exe; do [ -f "$dir/$f" ] && B="$dir/$f"; done
+          for f in roboviolence roboviolence.exe; do [ -f "$dir/$f" ] && B="$dir/$f"; done
           ${{ runner.os == 'Windows' && 'python' || 'python3' }} tests/test_client_version.py "$B" "${BV2_VERSION#v}"
       # Screenshot regression (T7, ADR 0026): the frame and diff of each failed screenshot_* test, Debug and Release
       - uses: actions/upload-artifact@v7
@@ -111,13 +111,17 @@ jobs:
           dir="$(cygpath -u "$RUNNER_TEMP")/rv2-install"
           setup() { ./out/roboviolence2-${{ matrix.preset }}-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART "/DIR=$(cygpath -m "$dir")"; }
           setup
-          ls "$dir/bv2.exe" "$dir/bv2dedicated.exe" "$dir/main/languages/en.pot" "$dir/licenses/sqlite3.txt" "$dir/master.db" > /dev/null
+          ls "$dir/roboviolence.exe" "$dir/bv2dedicated.exe" "$dir/main/languages/en.pot" "$dir/licenses/sqlite3.txt" "$dir/master.db" > /dev/null
           echo kept >> "$dir/master.db"
+          # An install up to v0.0.9 has bv2.exe and maybe a desktop shortcut to it: the update removes both (ROBO-474)
+          old_link="$(cygpath -u -D)/Robo Violence 2.lnk"
+          touch "$dir/bv2.exe" "$old_link"
           setup
+          for f in "$dir/bv2.exe" "$old_link"; do [ ! -e "$f" ] || { echo "$f left behind"; exit 1; }; done
           tail -c 5 "$dir/master.db" | grep -q kept
           "$dir/unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
-          for i in $(seq 1 30); do [ -f "$dir/bv2.exe" ] || break; sleep 1; done
-          [ ! -f "$dir/bv2.exe" ]
+          for _ in $(seq 1 30); do [ -f "$dir/roboviolence.exe" ] || break; sleep 1; done
+          [ ! -f "$dir/roboviolence.exe" ]
           ls "$dir/master.db" "$dir/web.db" > /dev/null
       # archive: false uploads each file as-is (no zip around the zip); the artifact takes the file's name.
       - uses: actions/upload-artifact@v7
@@ -215,7 +219,7 @@ jobs:
           set -euo pipefail
           tar -xzf roboviolence2-linux-x64.tar.gz
           cd roboviolence2-linux-x64
-          if ldd bv2 bv2dedicated bv2master | grep "not found"; then exit 1; fi
+          if ldd roboviolence bv2dedicated bv2master | grep "not found"; then exit 1; fi
           ls LICENSE.txt licenses/sqlite3.txt > /dev/null
           ../tools/package-start-check.sh .
   # The .deb on the distributions ADR 0031 names: apt resolves its Depends in a clean image, a non-root player starts
@@ -240,9 +244,9 @@ jobs:
           set -euo pipefail
           apt-get -o Acquire::Retries=3 update
           apt-get -o Acquire::Retries=3 install -y --no-install-recommends ./roboviolence2-linux-x64.deb
-          if ldd /usr/games/bv2 /usr/games/bv2dedicated | grep "not found"; then exit 1; fi
+          if ldd /usr/games/roboviolence /usr/games/bv2dedicated | grep "not found"; then exit 1; fi
           # Only copyright from /usr/share/doc: the Docker images tell dpkg to skip the rest (ctest make_deb checks it)
-          ls /usr/lib/x86_64-linux-gnu/libvulkan.so.1 /usr/share/bv2/main/LaunchScript/CTF.cfg \
+          ls /usr/lib/x86_64-linux-gnu/libvulkan.so.1 /usr/share/roboviolence/main/LaunchScript/CTF.cfg \
             /usr/share/applications/com.roboviolence.RoboViolence2.desktop /usr/share/icons/hicolor/128x128/apps/com.roboviolence.RoboViolence2.png \
             /usr/share/doc/roboviolence2/copyright > /dev/null
           useradd -m player
@@ -252,7 +256,7 @@ jobs:
           apt-get -o Acquire::Retries=3 install -y --no-install-recommends appstream
           appstreamcli validate --no-net --strict /usr/share/metainfo/com.roboviolence.RoboViolence2.metainfo.xml
           apt-get remove -y roboviolence2
-          for f in /usr/games/bv2 /usr/games/bv2dedicated /usr/share/bv2; do [ ! -e "$f" ] || { echo "$f left behind"; exit 1; }; done
+          for f in /usr/games/roboviolence /usr/games/bv2dedicated /usr/share/roboviolence; do [ ! -e "$f" ] || { echo "$f left behind"; exit 1; }; done
   # Phase T step 3: the Windows package starts (macOS: macos.yml). Not required until 10 consecutive green runs on main.
   package-smoke:
     name: package-smoke (win-x64-msvc)
@@ -317,7 +321,7 @@ jobs:
           BV2_PREF_DIR: ${{ runner.temp }}/bv2-pref
         run: |
           set +e
-          xvfb-run -a -s "-screen 0 1280x720x24" timeout 10 ./bv2 --placeholders
+          xvfb-run -a -s "-screen 0 1280x720x24" timeout 10 ./roboviolence --placeholders
           rc=$?
           # 124 = still running when the timeout fired: it did not crash.
           [ "$rc" = 124 ] || { echo "client exited early with $rc"; exit 1; }

@@ -48,7 +48,7 @@ jobs:
           before="$RUNNER_TEMP/before" after="$RUNNER_TEMP/after" shots="$RUNNER_TEMP/shots"
           mkdir -p "$before" "$after" "$RUNNER_TEMP/commit/tests/golden"
           cp tests/golden/*.png "$before/"
-          exe="$PWD/build/linux-x64-asan/runtime/bv2"
+          exe="$PWD/build/linux-x64-asan/runtime/roboviolence"
           for n in $names; do
             python3 -B tests/screenshots.py "$exe" "$shots" "$n" --update
             cp "tests/golden/$n.png" "$after/"

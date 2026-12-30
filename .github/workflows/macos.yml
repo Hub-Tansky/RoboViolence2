@@ -41,7 +41,7 @@ jobs:
         if: failure()
         run: python3 tools/ci-test-summary.py build/macos-arm64 build/macos-arm64-release
       - name: The release binary holds this run's version
-        run: python3 tests/test_client_version.py build/macos-arm64-release/runtime/bv2.app/Contents/MacOS/bv2 "${BV2_VERSION#v}"
+        run: python3 tests/test_client_version.py build/macos-arm64-release/runtime/roboviolence.app/Contents/MacOS/roboviolence "${BV2_VERSION#v}"
       # dmgbuild lays out the disk image window (ADR 0030); a venv, since the runner's Python is externally managed
       - name: dmgbuild
         run: |
