@@ -38,7 +38,7 @@ What we do, in one or two sentences.
 | [0002](0002-compile-out-libcurl.md) | Compile out libcurl in Phase A | Accepted |
 | [0003](0003-keep-opengl-2.1-then-sdl-gpu.md) | Keep OpenGL 2.1 for Phase A; isolate the renderer, then move it to SDL_GPU | Done (ROBO-441) |
 | [0004](0004-project-name-roboviolence2.md) | Name the project RoboViolence 2, an unofficial fork of BaboViolent 2 | Superseded by 0008 |
-| [0005](0005-runtime-main-data-root.md) | Keep the `main/` data root; the runtime dir assembles it | Accepted (amended by 0016) |
+| [0005](0005-runtime-main-data-root.md) | Keep the `main/` data root; the runtime dir assembles it | Accepted (amended by 0016; amended by ROBO-474) |
 | [0006](0006-sdl3-miniaudio-glad-platform-layer.md) | SDL3, miniaudio and glad behind the unchanged dk* APIs | Accepted (amended by ROBO-392, ROBO-435, ROBO-441) |
 | [0007](0007-data-root-pref-dir-config-layers.md) | Data root, per-user pref dir and layered config | Accepted (amended by 0016, 0028, ROBO-281; layer 1 renamed by ROBO-060; `share/` folder by ROBO-474) |
 | [0008](0008-display-name-robo-violence-2.md) | Spell the display name "Robo Violence 2" | Accepted (identifier timing amended by 0009; Linux app ID by ROBO-378; in-game name by 0017; fork wording dropped by ROBO-346) |
@@ -84,7 +84,7 @@ What we do, in one or two sentences.
 | [0048](0048-client-crash-report-in-pref-dir.md) | Write client crash reports as a text file in the pref dir | Accepted |
 | [0049](0049-server-side-bots-for-empty-servers.md) | Server-side bots fill empty servers to a target population | Accepted (amended by ROBO-338) |
 | [0050](0050-client-frame-pacing-and-sleep.md) | Client frame pacing follows vsync and window state; the display sleeps outside play | Accepted |
-| [0051](0051-release-symbols-kept-privately-per-tag.md) | Keep release debug symbols privately, per tag in the rv2-docs vault | Accepted |
+| [0051](0051-release-symbols-kept-privately-per-tag.md) | Keep release debug symbols privately, per tag in the rv2-docs vault | Accepted (amended by ROBO-474) |
 | [0052](0052-public-servers-play-pro-ruleset.md) | The shipped launch scripts play the Pro ruleset | Accepted |
 | [0053](0053-three-public-servers-and-owner-defaults.md) | Three public servers, the owner's defaults, disabled secondaries hidden | Accepted (amended by 0054, ROBO-343) |
 | [0054](0054-game-ships-its-own-maps.md) | The game ships its own maps in content/maps | Accepted (amended by ROBO-330, ROBO-358) |
@@ -124,7 +124,7 @@ What we do, in one or two sentences.
 | [ROBO-274](ROBO-274-art-pack-hits-oil-and-coolant.md) | Art pack hits spray oil and coolant; BV2 blood stays red | Superseded by ROBO-288 |
 | [ROBO-266](ROBO-266-packages-ship-the-art-licence-texts.md) | Packages ship the art licence texts and a NOTICE; the art stays downloaded | Accepted (amended by ROBO-380) |
 | [ROBO-275](ROBO-275-free-splash-in-content-textures.md) | The free first-run splash is a real image in content/textures, drawn at 16:9 covering the window | Accepted (amended by ROBO-391) |
-| [ROBO-278](ROBO-278-drop-bv2-asset-compatibility.md) | Drop BV2 data compatibility; name things RoboViolence outside and robo inside; rename only with big rewrites | Accepted (amended by ROBO-391, ROBO-392) |
+| [ROBO-278](ROBO-278-drop-bv2-asset-compatibility.md) | Drop BV2 data compatibility; name things RoboViolence outside and robo inside; rename only with big rewrites | Accepted (amended by ROBO-391, ROBO-392; amended by ROBO-474) |
 | [ROBO-281](ROBO-281-user-folder-roboviolence.md) | The user folder is RoboViolence, copied once from BaboViolent2/bv2 | Accepted |
 | [ROBO-279](ROBO-279-remove-bv2-data-paths.md) | The game reads no BV2 data; a data root must be a pack with main/pack.tsv | Accepted (amended by ROBO-280, ROBO-285) |
 | [ROBO-288](ROBO-288-red-hit-spray-again.md) | Hit spray and floor splats are red again; the art pack's splats are smaller | Accepted |

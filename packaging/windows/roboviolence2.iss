@@ -42,9 +42,10 @@ Source: "{#SourceDir}\master.db"; DestDir: "{app}"; Flags: onlyifdoesntexist uni
 Source: "{#SourceDir}\web.db"; DestDir: "{app}"; Flags: onlyifdoesntexist uninsneveruninstall
 
 [InstallDelete]
-; The client's name up to 0.0.9 (ROBO-474), and the desktop shortcut to it: [Icons] makes a new one when the task is on
+; An update from 0.0.9 or older removes the client's old name and the desktop shortcut to it (ROBO-474); [Icons] makes a
+; new shortcut when the task is on. The shortcut goes first: later updates, without a bv2.exe, leave the player's own alone
+Type: files; Name: "{autodesktop}\Robo Violence 2.lnk"; Check: FileExists(ExpandConstant('{app}\bv2.exe'))
 Type: files; Name: "{app}\bv2.exe"
-Type: files; Name: "{autodesktop}\Robo Violence 2.lnk"
 
 [Icons]
 Name: "{group}\Robo Violence 2"; Filename: "{app}\roboviolence.exe"; WorkingDir: "{app}"
