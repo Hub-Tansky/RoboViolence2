@@ -2104,91 +2104,6 @@ msgctxt "lang_dialog_enterPassword"
 msgid "Enter the password to join {server}."
 msgstr "Add meg a jelszót a csatlakozáshoz: {server}."
 
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_fracturedPorcelain"
-msgid "Fractured Porcelain"
-msgstr "Repedt porcelán"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_redlineBrow"
-msgid "Redline Brow"
-msgstr "Vörös szemöldök"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_salvagedJaw"
-msgid "Salvaged Jaw"
-msgstr "Bontott állkapocs"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_amberObsidian"
-msgid "Amber Obsidian"
-msgstr "Borostyán obszidián"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_tungstenGoggles"
-msgid "Tungsten Goggles"
-msgstr "Volfrám szemüveg"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_veteranIron"
-msgid "Veteran Iron"
-msgstr "Veterán vas"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_ivorySerenity"
-msgid "Ivory Serenity"
-msgstr "Elefántcsont-nyugalom"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_neonTemple"
-msgid "Neon Temple"
-msgstr "Neon halánték"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_tripleAperture"
-msgid "Triple Aperture"
-msgstr "Hármas lencse"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_halfLit"
-msgid "Half-Lit"
-msgstr "Félfény"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_furnaceFrown"
-msgid "Furnace Frown"
-msgstr "Komor kohó"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_pressureMask"
-msgid "Pressure Mask"
-msgstr "Nyomásmaszk"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_crosshairEye"
-msgid "Crosshair Eye"
-msgstr "Célkereszt-szem"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_copperSmile"
-msgid "Copper Smile"
-msgstr "Rézmosoly"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_twinShutters"
-msgid "Twin Shutters"
-msgstr "Ikerredőny"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_porcelainFault"
-msgid "Porcelain Fault"
-msgstr "Porcelánrepedés"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_brassMonocle"
-msgid "Brass Monocle"
-msgstr "Sárgaréz monokli"
-
 #. Map editor: Map settings, map look (theme) name in a cycle field: text
 msgctxt "lang_theme_wasteland"
 msgid "Wasteland"
@@ -2241,23 +2156,18 @@ msgstr "Minibot"
 
 #. Appearance page: label
 msgctxt "lang_appearance_chooseYourName"
-msgid "Choose your name"
-msgstr "Válassz nevet"
+msgid "Your name"
+msgstr "A neved"
 
 #. Appearance page: text
 msgctxt "lang_appearance_chooseTheNameAndSkin"
-msgid "Choose the name and skin other players see in matches."
-msgstr "Válaszd ki a nevet és a skint, amit a többi játékos lát a meccseken."
+msgid "Choose your Clanker skin and fighting name."
+msgstr "Válaszd ki a Clankered skinjét és harci nevét."
 
 #. Appearance page: label
 msgctxt "lang_appearance_skin"
 msgid "Skin"
 msgstr "Skin"
-
-#. Appearance page: label
-msgctxt "lang_appearance_skinPreview"
-msgid "Skin preview"
-msgstr "Skin-előnézet"
 
 #. Appearance page: field under the face cards that cycles pages; {page} and {pages} are numbers
 msgctxt "lang_appearance_page"

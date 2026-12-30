@@ -9,13 +9,14 @@ the client draws floor and walls from pieces in every look (tests/autotest/art-p
 writes a flat-colour textures/splash, unused under --placeholders. Stacked over the base pack (BV2_DATA_DIR, ADR 0069), it
 makes the game draw PNGs from a pack with its own manifest, as the art will. It has no font: the real pack carries
 fonts/babo as a TTF (Teko, ROBO-271), and text_fit tests that bake.
-It also holds one full-colour skin with its team mask, skins/skin10 (ROBO-258): grey above, dark below, a red equator
-band the mask covers and a red stripe above it that the mask leaves out, so a frame shows team colour lands on the mask only.
+It also holds two ball shells (ROBO-465), models/shells/gravel (the default) and current, as plain balls: -free green, -blue blue, -red red.
 And the interface glyph textures/ui/dot, a white square, so a frame shows where it is drawn and in which tint (ROBO-337).
 Then it runs tools/check-pack.py --base on it; exit 0 when the pack passes.
 """
 import os
+import math
 import re
+import runpy
 import shutil
 import struct
 import subprocess
@@ -41,28 +42,21 @@ def png(path, width, height, rgba, alpha):
     png_rows(path, width, [pixel * width] * height, 6 if alpha else 2)
 
 
-SKIN_W, SKIN_H = 512, 256
-PAINT_RED = bytes([232, 52, 58])  # the red the art paints team parts in (game/src/Skins.h PAINT_RED)
-
-
-def skin_row(y):
-    """Kind of row y of the fixture skin: band (masked red), stripe (red, not masked), top or bottom"""
-    if SKIN_H * 7 // 16 <= y < SKIN_H * 9 // 16:
-        return "band"
-    if SKIN_H * 5 // 16 <= y < SKIN_H * 6 // 16:
-        return "stripe"
-    return "top" if y < SKIN_H // 2 else "bottom"
-
-
-def full_colour_skin(out, name):
-    """skins/<name> and skins/<name>_mask (ROBO-258); rows only, so the ball looks the same however it spins"""
-    fill = {"band": PAINT_RED, "stripe": PAINT_RED, "top": bytes([170, 170, 180]), "bottom": bytes([60, 60, 70])}
-    png_rows(os.path.join(out, "main", "skins", name + ".png"), SKIN_W,
-             [fill[skin_row(y)] * SKIN_W for y in range(SKIN_H)], 2)
-    png_rows(os.path.join(out, "main", "skins", name + "_mask.png"), SKIN_W,
-             [bytes([255 if skin_row(y) == "band" else 0]) * SKIN_W for y in range(SKIN_H)], 0)
-    return [(f"skins/{name}", f"skins/{name}.png", f"PNG {SKIN_W}×{SKIN_H}×24"),
-            (f"skins/{name}_mask", f"skins/{name}_mask.png", f"PNG {SKIN_W}×{SKIN_H}×8")]
+def shell(path, rgb):
+    """A ball shell (ROBO-465): a sphere of radius 50 DKO units in one colour; returns its manifest format"""
+    def point(i, j):
+        a, b = math.tau * i / 16, math.pi * j / 8 - math.pi / 2
+        return [math.cos(a) * math.cos(b), math.sin(a) * math.cos(b), math.sin(b)]
+    normals = [p for i in range(16) for j in range(8)
+               for p in (point(i, j), point(i + 1, j), point(i + 1, j + 1), point(i, j), point(i + 1, j + 1), point(i, j + 1))]
+    group = {"material": 0, "uvs": [[0, 0]] * len(normals), "normals": [normals],
+             "vertices": [[[50 * c for c in n] for n in normals]]}
+    material = {"name": "Shell", "diffuse": [*rgb, 1], "texture": None, "two_sided": False}
+    tool = runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "gltf-to-dko.py"))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as f:
+        f.write(tool["write_dko"]([material], [{"name": "Shell", "groups": [group]}], []))
+    return f"DKO v2, {len(normals) // 3} triangles, 1 frame"
 
 
 CLEAR_TEXTURES = {"textures/effects/exhaust_smoke_atlas", "textures/effects/spray_paint", "textures/effects/spray_marks"}
@@ -89,9 +83,12 @@ def make(base, out):
         png(os.path.join(out, "main", file), int(size[1]), int(size[2]), rgba, size[3] == "32")
         rows.append("\t".join([cols[0], file, "texture", f"PNG {size[1]}×{size[2]}×{size[3]}", "RV2 tests",
                                "tests/art_pack_fixture.py", "LicenseRef-RV2-Art", "generated fixture"]))
-    for skin_id, file, size in full_colour_skin(out, "skin10"):
-        rows.append("\t".join([skin_id, file, "texture", size, "RV2 tests", "tests/art_pack_fixture.py", "LicenseRef-RV2-Art",
-                               "generated fixture"]))
+    for finish, rgb in (("free", [.1, .8, .2]), ("blue", [.1, .3, .9]), ("red", [.9, .1, .1])):
+        for name in ("gravel", "current"):
+            file = f"models/shells/{name}-{finish}.DKO"
+            size = shell(os.path.join(out, "main", file), rgb)
+            rows.append("\t".join([file[:-4], file, "model", size, "RV2 tests", "tests/art_pack_fixture.py",
+                                   "LicenseRef-RV2-Art", "generated fixture"]))
     png(os.path.join(out, "main", "textures", "ui", "dot.png"), 32, 32, [255, 255, 255, 255], True)
     rows.append("\t".join(["textures/ui/dot", "textures/ui/dot.png", "texture", "PNG 32×32×32", "RV2 tests",
                            "tests/art_pack_fixture.py", "LicenseRef-RV2-Art", "generated fixture"]))
@@ -101,17 +98,19 @@ def make(base, out):
 
 
 def make_theme(out):
-    """A theme pack (ROBO-280): a red skins/skin10 without its mask, a white HUD flag icon and a silent sounds/Music"""
+    """A theme pack (ROBO-280): two red ball shells (models/shells/gravel-free and current-free),
+    a white HUD flag icon and a silent sounds/Music"""
     main = os.path.join(out, "main")
-    png(os.path.join(main, "skin10.png"), SKIN_W, SKIN_H, PAINT_RED, False)
+    shell(os.path.join(main, "shell.DKO"), [.9, .1, .1])
     png(os.path.join(main, "flag.png"), 64, 64, [255, 255, 255, 255], True)
     with wave.open(os.path.join(main, "music.wav"), "wb") as f:
         f.setparams((1, 2, 44100, 0, "NONE", ""))
         f.writeframes(bytes(88200))
     rows = [("id", "file", "type", "format", "author", "tool", "licence", "source")]
     rows += [(i, file, kind, "", "RV2 tests", "", "GPL-3.0-or-later", "generated fixture") for i, file, kind in (
-        ("skins/skin10", "skin10.png", "texture"), ("textures/BlueFlag", "flag.png", "texture"),
-        ("sounds/Music", "music.wav", "sound"))]
+        ("textures/BlueFlag", "flag.png", "texture"),
+        ("sounds/Music", "music.wav", "sound"), ("models/shells/gravel-free", "shell.DKO", "model"),
+        ("models/shells/current-free", "shell.DKO", "model"))]
     with open(os.path.join(main, "pack.tsv"), "w", encoding="utf-8") as f:
         f.write("".join("\t".join(row) + "\n" for row in rows))
     return out

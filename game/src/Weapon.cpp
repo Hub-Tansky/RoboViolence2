@@ -18,6 +18,7 @@
 
 #include "Weapon.h"
 #include "AssetRegistry.h"
+#include "ShellModel.h"
 #include "GameVar.h"
 #include "Player.h"
 #include "Map.h"
@@ -696,7 +697,7 @@ void Weapon::update(float delay)
 //
 // On l'affiche
 //
-void Weapon::render()
+void Weapon::render(const float* grip)
 {
 	if (weaponID == WEAPON_KNIVES)
 	{
@@ -786,7 +787,8 @@ void Weapon::render()
 	}
 	else
 	{
-		dkoRender(dkoModel);
+		if (!grip || !bv2::drawMount(weaponID, grip))
+			dkoRender(dkoModel);
 		for (int i=0;i<(int)nuzzleFlashes.size();++i)
 		{
 			nuzzleFlashes[i]->render();

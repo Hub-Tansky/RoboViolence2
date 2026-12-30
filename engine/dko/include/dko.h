@@ -81,6 +81,7 @@ void			dkoRender(unsigned int modelID); // Va renderer automatiquement le premie
 void			dkoRender(unsigned int modelID, unsigned short frameID); // Sp�ifions un frame
 void			dkoRender(unsigned int modelID, float frameID); // Avec interpolation (MaLaDe)
 void			dkoShutDown();
+void dkoTintMaterial(const char* name, const float* rgb); // colour (0..1) of the untextured material `name` in the draws that follow; nullptr ends it
 bool			dkoSphereIntersection(unsigned int modelID, float *p1, float *p2, float rayon, float *intersect, float *normal, int &n);
 
 

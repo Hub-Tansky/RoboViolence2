@@ -29,6 +29,7 @@
 #	include "CLobby.h"
 #	include "CMaster.h"
 #	include "CMenuManager.h"
+#	include "Paths.h"
 #	include <algorithm>
 
 // Sorting functor
@@ -258,14 +259,8 @@ void CBrowser::Click(CControl * control)
 		{
 			gameVar.cl_lastUsedIP = txt_ip->text;
 
-			CString copy = txt_ip->text;
-			CString ip  = copy.getFirstToken(' ');
-			CString port = copy.getNextToken(' ');
-
-			if (port != "")
-				console->sendCommand(CString("connect %s %i %s", ip.s, port.toInt(), txt_pw->text.s));
-			else
-				console->sendCommand(CString("connect %s %i %s", ip.s, gameVar.cl_port, txt_pw->text.s));
+			const bv2::HostPort server = bv2::parseServerAddress(txt_ip->text.s, gameVar.cl_port);
+			console->sendCommand(CString("connect %s %i %s", server.host.c_str(), server.port, txt_pw->text.s));
 		}
 	}
 	if (control == btn_advanced)

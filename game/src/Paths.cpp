@@ -622,4 +622,16 @@ namespace bv2
 		}
 		return out;
 	}
+
+	HostPort parseServerAddress(std::string address, int defaultPort)
+	{
+		std::replace(address.begin(), address.end(), ':', ' ');
+		std::istringstream words(address);
+		HostPort server{"", defaultPort};
+		std::string port;
+		words >> server.host;
+		if (words >> port)
+			server.port = (int)std::strtol(port.c_str(), nullptr, 10);
+		return server;
+	}
 }
