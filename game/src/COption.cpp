@@ -315,7 +315,7 @@ void COption::Click(CControl * control)
 	if (control == chk_groundMark)
 		gameVar.r_showGroundMark = chk_groundMark->check;
 	if (control == chk_halo)
-		gameVar.cl_teamIndicatorType = chk_halo->check ? 2 : 0; // halo on your team, or team skins
+		gameVar.cl_teamIndicatorType = chk_halo->check ? 2 : 0; // halo on your team, or no halo
 	if (control == chk_music)
 		gameVar.s_inGameMusic = chk_music->check;
 	if (control == fld_chatSize)

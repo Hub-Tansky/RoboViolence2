@@ -133,7 +133,7 @@ int main(int, char ** argv)
 
 	// Q-S7: a skin update is broadcast once, not once per player
 	net_clsv_svcl_player_update_skin skin = {};
-	strcpy(skin.skin, "skin10");
+	strcpy(skin.skin, "ball25");
 	deliver(a, NET_CLSV_SVCL_PLAYER_UPDATE_SKIN, skin);
 	CHECK(sentOfType(NET_CLSV_SVCL_PLAYER_UPDATE_SKIN) == 1);
 

@@ -192,8 +192,8 @@ public:
 	void update(float delay);
 
 #ifndef CONSOLE
-	// On l'affiche
-	void render();
+	// On l'affiche. With grip (0..1), a gun is drawn on its ball mount, the grip in that colour (ROBO-465)
+	void render(const float* grip = nullptr);
 #endif
 };
 

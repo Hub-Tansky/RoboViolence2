@@ -2104,91 +2104,6 @@ msgctxt "lang_dialog_enterPassword"
 msgid "Enter the password to join {server}."
 msgstr "Inserisci la password per unirti a {server}."
 
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_fracturedPorcelain"
-msgid "Fractured Porcelain"
-msgstr "Porcellana incrinata"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_redlineBrow"
-msgid "Redline Brow"
-msgstr "Fronte zona rossa"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_salvagedJaw"
-msgid "Salvaged Jaw"
-msgstr "Mascella di recupero"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_amberObsidian"
-msgid "Amber Obsidian"
-msgstr "Ossidiana ambra"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_tungstenGoggles"
-msgid "Tungsten Goggles"
-msgstr "Occhialoni al tungsteno"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_veteranIron"
-msgid "Veteran Iron"
-msgstr "Ferro veterano"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_ivorySerenity"
-msgid "Ivory Serenity"
-msgstr "Avorio sereno"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_neonTemple"
-msgid "Neon Temple"
-msgstr "Tempia al neon"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_tripleAperture"
-msgid "Triple Aperture"
-msgstr "Tripla apertura"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_halfLit"
-msgid "Half-Lit"
-msgstr "Mezza luce"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_furnaceFrown"
-msgid "Furnace Frown"
-msgstr "Broncio rovente"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_pressureMask"
-msgid "Pressure Mask"
-msgstr "Maschera a pressione"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_crosshairEye"
-msgid "Crosshair Eye"
-msgstr "Occhio mirino"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_copperSmile"
-msgid "Copper Smile"
-msgstr "Sorriso di rame"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_twinShutters"
-msgid "Twin Shutters"
-msgstr "Persiane gemelle"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_porcelainFault"
-msgid "Porcelain Fault"
-msgstr "Crepa di porcellana"
-
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_brassMonocle"
-msgid "Brass Monocle"
-msgstr "Monocolo d'ottone"
-
 #. Map editor: Map settings, map look (theme) name in a cycle field: text
 msgctxt "lang_theme_wasteland"
 msgid "Wasteland"
@@ -2241,23 +2156,18 @@ msgstr "Minibot"
 
 #. Appearance page: label
 msgctxt "lang_appearance_chooseYourName"
-msgid "Choose your name"
-msgstr "Scegli il tuo nome"
+msgid "Your name"
+msgstr "Il tuo nome"
 
 #. Appearance page: text
 msgctxt "lang_appearance_chooseTheNameAndSkin"
-msgid "Choose the name and skin other players see in matches."
-msgstr "Scegli il nome e la skin che gli altri giocatori vedono nelle partite."
+msgid "Choose your Clanker skin and fighting name."
+msgstr "Scegli la skin e il nome di battaglia del tuo Clanker."
 
 #. Appearance page: label
 msgctxt "lang_appearance_skin"
 msgid "Skin"
 msgstr "Skin"
-
-#. Appearance page: label
-msgctxt "lang_appearance_skinPreview"
-msgid "Skin preview"
-msgstr "Anteprima skin"
 
 #. Appearance page: field under the face cards that cycles pages; {page} and {pages} are numbers
 msgctxt "lang_appearance_page"

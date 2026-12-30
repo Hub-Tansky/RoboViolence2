@@ -126,6 +126,9 @@ namespace bv2
 	// "host:port" entries from cl_masterServers (comma or space separated); port defaults to 11112; a "none" entry is skipped, so "none" alone means no master
 	struct HostPort { std::string host; int port; };
 	std::vector<HostPort> parseHostPorts(const std::string & list);
+
+	// "host", "host:port" or "host port" as typed into Direct connect (ROBO-468)
+	HostPort parseServerAddress(std::string address, int defaultPort);
 }
 
 #endif

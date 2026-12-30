@@ -61,7 +61,14 @@ namespace corpus
 		switch (id)
 		{
 		case NET_CLSV_PONG: { net_clsv_pong m = {}; return bytes(m); }
-		case NET_CLSV_SPAWN_REQUEST: { net_clsv_spawn_request m = {}; m.weaponID = 0; /* SMG */ m.meleeID = 10; /* knives; others are kicked */ strcpy(m.skin, "skin10"); return bytes(m); }
+		case NET_CLSV_SPAWN_REQUEST:
+		{
+			net_clsv_spawn_request m = {};
+			m.weaponID = 0; /* SMG */
+			m.meleeID = 10; /* knives; others are kicked */
+			strcpy(m.skin, "ball25");
+			return bytes(m);
+		}
 		case NET_CLSV_PLAYER_SHOOT: { net_clsv_player_shoot m = {}; m.p2[0] = 500; return bytes(m); }
 		case NET_CLSV_GAMEVERSION_ACCEPTED: { net_clsv_gameversion_accepted m = {}; return bytes(m); }
 		case NET_CLSV_PICKUP_REQUEST: { net_clsv_pickup_request m = {}; return bytes(m); }
@@ -85,7 +92,12 @@ namespace corpus
 		case NET_CLSV_SVCL_VOTE_REQUEST: { net_clsv_svcl_vote_request m = {}; strcpy(m.vote, "changemap Rig"); return bytes(m); }
 		case NET_CLSV_MAP_REQUEST: { net_clsv_map_request m = {}; strcpy(m.mapName, "Rig"); return bytes(m); }
 		// clang-format on
-		case NET_CLSV_SVCL_PLAYER_UPDATE_SKIN: { net_clsv_svcl_player_update_skin m = {}; strcpy(m.skin, "skin10"); return bytes(m); }
+		case NET_CLSV_SVCL_PLAYER_UPDATE_SKIN:
+		{
+			net_clsv_svcl_player_update_skin m = {};
+			strcpy(m.skin, "ball25");
+			return bytes(m);
+		}
 		case NET_SVCL_PLAY_SOUND: { net_svcl_play_sound m = {}; m.volume = 100; return bytes(m); }
 		case NET_SVCL_CONSOLE: { const char text[] = "status"; return std::vector<char>(text, text + sizeof(text)); }
 		}
