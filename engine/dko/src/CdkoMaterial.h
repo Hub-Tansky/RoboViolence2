@@ -63,6 +63,10 @@ public:
 	float wireSize;
 
 public:
+	// dkoTintMaterial: the material name and its colour, nullptr when off
+	static const char* tintName;
+	static float tint[4];
+
 	// Constructeur / Destructeur
 	CdkoMaterial(); virtual ~CdkoMaterial();
 

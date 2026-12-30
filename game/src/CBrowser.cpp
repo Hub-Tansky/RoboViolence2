@@ -29,6 +29,7 @@
 #	include "CLobby.h"
 #	include "CMaster.h"
 #	include "CMenuManager.h"
+#	include "Paths.h"
 #	include <algorithm>
 
 // Sorting functor
@@ -79,12 +80,20 @@ CBrowser::CBrowser(CControl * in_parent, CControl * in_alignTo)
 	lst_browseList = new CControl(instance, CVector2i(0, u(268)), CVector2i(w + 20, u(4 * 59)), "", this, "LISTBOX");
 	lst_browseList->noFill = true;
 
-	instance->addText(CVector2i(0, u(574)), CVector2i(w, u(28)), lang::tr("lang_browser_joinPrivateServerByEntering"), 22 * ui::kit::R);
-	instance->addText(CVector2i(0, u(616)), CVector2i(split, u(28)), lang::tr("lang_browser_serverIpAddress"), 22 * ui::kit::R);
-	txt_ip = new CControl(instance, CVector2i(0, u(646)), CVector2i(split, u(46)), (gameVar.cl_lastUsedIP != "0.0.0.0") ? gameVar.cl_lastUsedIP : "", this, "EDIT");
+	btn_advanced = new CControl(instance, CVector2i(w - u(283), u(512)), CVector2i(u(283), u(53)), lang::tr("lang_host_advancedSettings"), this, "BUTTON");
+	btn_advanced->icon = "down";
+
+	//--- Direct connect, shown by the Advanced button (ROBO-463)
+	pnl_direct = new CControl(instance, CVector2i(0, u(574)), CVector2i(w, u(118)), "", this, "FRAME");
+	pnl_direct->noFill = true;
+	pnl_direct->scrolls = false;
+	pnl_direct->visible = false;
+	pnl_direct->addText(CVector2i(0, 0), CVector2i(w, u(28)), lang::tr("lang_browser_joinPrivateServerByEntering"), 22 * ui::kit::R);
+	pnl_direct->addText(CVector2i(0, u(42)), CVector2i(split, u(28)), lang::tr("lang_browser_serverIpAddress"), 22 * ui::kit::R);
+	txt_ip = new CControl(pnl_direct, CVector2i(0, u(72)), CVector2i(split, u(46)), (gameVar.cl_lastUsedIP != "0.0.0.0") ? gameVar.cl_lastUsedIP : "", this, "EDIT");
 	txt_ip->placeholder = lang::tr("lang_browser_ex203011342");
-	instance->addText(CVector2i(split + u(23), u(616)), CVector2i(w - split - u(23), u(28)), lang::tr("lang_browser_serverPassword"), 22 * ui::kit::R);
-	txt_pw = new CControl(instance, CVector2i(split + u(23), u(646)), CVector2i(w - split - u(23), u(46)), "", this, "EDIT");
+	pnl_direct->addText(CVector2i(split + u(23), u(42)), CVector2i(w - split - u(23), u(28)), lang::tr("lang_browser_serverPassword"), 22 * ui::kit::R);
+	txt_pw = new CControl(pnl_direct, CVector2i(split + u(23), u(72)), CVector2i(w - split - u(23), u(46)), "", this, "EDIT");
 	txt_pw->password = true;
 	txt_pw->placeholder = lang::tr("lang_browser_optional");
 	txt_pw->SetMaxCarac(15); // Client::join keeps 15 bytes
@@ -97,6 +106,7 @@ CBrowser::CBrowser(CControl * in_parent, CControl * in_alignTo)
 
 	sinceRefresh = 0;
 	nbGames = 0;
+	rowClicked = false;
 	clickInterval = 0;
 	lastClicked = 0;
 }
@@ -116,6 +126,8 @@ void CBrowser::updatePerso(float delay)
 	}
 	clickInterval += delay;
 	sinceRefresh += delay;
+	if (nbGames == 0)
+		rowClicked = false; // the list was cleared
 	if (lobby)
 	{
 		SBrowsableGame* bv2Row = 0;
@@ -151,6 +163,10 @@ void CBrowser::updatePerso(float delay)
 		}
 
 	}
+	// Until the player clicks a server, the first one is picked; not while Direct connect shows, where Join takes its address
+	if (!rowClicked)
+		lst_browseList->selectChild(nbGames > 0 && !pnl_direct->visible ? 0 : -1);
+	btn_join->enable = nbGames > 0 || pnl_direct->visible;
 }
 
 void CBrowser::Paint(CControl* control)
@@ -166,15 +182,14 @@ void CBrowser::Paint(CControl* control)
 		const float columns[4] = {x + 23 * R, x + 625 * R, x + w - 298 * R, x + w - 23 * R};
 		for (int i = 0; i < 4; ++i)
 			k::text(heads[i], columns[i], y + 231 * R, 22 * R, k::BODY_STRONG, k::DIM, i == 3 ? k::RIGHT : k::LEFT);
-		k::text(lang::tr("lang_browser_directConnect"), x, y + 529 * R, 37 * R, k::HEADING);
+		if (pnl_direct->visible)
+			k::text(lang::tr("lang_browser_directConnect"), x, y + 529 * R, 37 * R, k::HEADING);
 		if (nbGames == 0)
 		{
-			// the list is empty: still looking for a while after a refresh, then nothing found
-			const bool loading = sinceRefresh < 3;
-			const float bw = (w - 22 * R) / 2, by = y + 282 * R; // in the list's first row
-			k::plate(x, by, bw, 62 * R, k::PANEL, &k::STEEL, .86f);
-			k::text(loading ? lang::tr("lang_browser_loading") : lang::tr("lang_browser_empty"), x + 15 * R, by + 17 * R, 21 * R, k::BODY_STRONG, k::DIM);
-			k::text(loading ? lang::tr("lang_browser_lookingForServers") : lang::tr("lang_browser_noServersFound"), x + 121 * R, by + 14 * R, 24 * R);
+			// the list is empty: still looking for a while after a refresh, then nothing found; drawn as a loaded server's row and name
+			const float rowY = y + (float)k::u(268), h = (float)k::u(59), size = 27 * R;
+			k::optionRow(x, rowY, w, h, k::NORMAL);
+			k::text(sinceRefresh < 3 ? lang::tr("lang_browser_lookingForServers") : lang::tr("lang_browser_noServersFound"), x + (float)k::u(23) + 3, rowY + (h - 1.1f * size) / 2, size, k::BODY_STRONG);
 		}
 	}
 	else if (control->parent == lst_browseList && control->customData)
@@ -226,19 +241,32 @@ void CBrowser::Click(CControl * control)
 	}
 	if (control == btn_join)
 	{
-		if (!txt_ip->text.isNull())
+		if (!pnl_direct->visible)
+		{
+			// the picked server; clearList() frees the rows but keeps selectedChild, so ask nbGames first
+			if (nbGames > 0 && lst_browseList->selectedChild)
+			{
+				const SBrowsableGame* game = (SBrowsableGame*)lst_browseList->selectedChild->customData;
+				if (game->bv2Row->password[0])
+					IDialog::askPassword(instance->font, game->bv2Row->serverName, CString("%s %i", game->bv2Row->ip, game->bv2Row->port));
+				else
+					console->sendCommand(CString("connect %s %i %s", game->bv2Row->ip, game->bv2Row->port, ""));
+			}
+		}
+		else if (!txt_ip->text.isNull())
 		{
 			gameVar.cl_lastUsedIP = txt_ip->text;
 
-			CString copy = txt_ip->text;
-			CString ip  = copy.getFirstToken(' ');
-			CString port = copy.getNextToken(' ');
-
-			if (port != "")
-				console->sendCommand(CString("connect %s %i %s", ip.s, port.toInt(), txt_pw->text.s));
-			else
-				console->sendCommand(CString("connect %s %i %s", ip.s, gameVar.cl_port, txt_pw->text.s));
+			const bv2::HostPort server = bv2::parseServerAddress(txt_ip->text.s, gameVar.cl_port);
+			console->sendCommand(CString("connect %s %i %s", server.host.c_str(), server.port, txt_pw->text.s));
 		}
+	}
+	if (control == btn_advanced)
+	{
+		pnl_direct->visible = !pnl_direct->visible;
+		btn_advanced->icon = pnl_direct->visible ? "up" : "down";
+		if (!pnl_direct->visible)
+			txt_pw->text = ""; // else a join from the list would send a password the player no longer sees
 	}
 	if (control == btn_refresh)
 	{
@@ -261,6 +289,7 @@ void CBrowser::DbClick(CControl * control)
 	// on check si y a un custom data
 	if (control->customData)
 	{
+		rowClicked = true;
 		txt_ip->text = ((SBrowsableGame*)(control->customData))->bv2Row->ip;
 		txt_ip->text += CString(" " ) + CString("%i", ((SBrowsableGame*)(control->customData))->bv2Row->port);
 	}

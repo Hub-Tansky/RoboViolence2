@@ -2101,90 +2101,145 @@ msgctxt "lang_dialog_enterPassword"
 msgid "Enter the password to join {server}."
 msgstr "[Éñťéř ťhé páššwöřď ťö jöíñ {server}. ~~~~~~~~]"
 
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_fracturedPorcelain"
-msgid "Fractured Porcelain"
-msgstr "[Fřáçťüřéď Pöřçéłáíñ ~~~~~]"
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_auger"
+msgid "Spinner"
+msgstr "[Špíññéř~]"
 
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_redlineBrow"
-msgid "Redline Brow"
-msgstr "[Řéďłíñé Břöw ~~]"
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_basalt"
+msgid "Olivine"
+msgstr "[Öłívíñé~]"
 
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_salvagedJaw"
-msgid "Salvaged Jaw"
-msgstr "[Šáłváğéď Jáw ~~]"
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_carbide"
+msgid "Carbide"
+msgstr "[Çářbíďé~]"
 
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_amberObsidian"
-msgid "Amber Obsidian"
-msgstr "[Åmbéř Öbšíďíáñ ~~~]"
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_caterpillar"
+msgid "Caterpillar"
+msgstr "[Çáťéřpíłłář ~]"
 
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_tungstenGoggles"
-msgid "Tungsten Goggles"
-msgstr "[Ťüñğšťéñ Ğöğğłéš ~~~]"
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_chevron"
+msgid "Chevron"
+msgstr "[Çhévřöñ~]"
 
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_veteranIron"
-msgid "Veteran Iron"
-msgstr "[Véťéřáñ Ířöñ ~~]"
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_cobalt"
+msgid "Ninja"
+msgstr "[Ñíñjá]"
 
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_ivorySerenity"
-msgid "Ivory Serenity"
-msgstr "[Ívöřý Šéřéñíťý ~~~]"
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_current"
+msgid "Atom"
+msgstr "[Åťöm]"
 
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_neonTemple"
-msgid "Neon Temple"
-msgstr "[Ñéöñ Ťémpłé ~]"
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_drift"
+msgid "Drift"
+msgstr "[Đřífť]"
 
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_tripleAperture"
-msgid "Triple Aperture"
-msgstr "[Ťřípłé Åpéřťüřé ~~~]"
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_gravel"
+msgid "Gravel"
+msgstr "[Ğřávéł]"
 
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_halfLit"
-msgid "Half-Lit"
-msgstr "[Háłf-Łíť~]"
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_hexWeave"
+msgid "Hex Plex"
+msgstr "[Héx Płéx~]"
 
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_furnaceFrown"
-msgid "Furnace Frown"
-msgstr "[Füřñáçé Fřöwñ ~~]"
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_honeycomb"
+msgid "Mrs Honey"
+msgstr "[Mřš Höñéý ~]"
 
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_pressureMask"
-msgid "Pressure Mask"
-msgstr "[Přéššüřé Mášķ ~~]"
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_interlace"
+msgid "Bandage Boy"
+msgstr "[Báñďáğé Böý ~]"
 
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_crosshairEye"
-msgid "Crosshair Eye"
-msgstr "[Çřöššháíř Éýé ~~]"
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_kDrop"
+msgid "ButtonRobo"
+msgstr "[BüťťöñŘöbö ~]"
 
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_copperSmile"
-msgid "Copper Smile"
-msgstr "[Çöppéř Šmíłé ~~]"
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_leMans"
+msgid "LiQuid"
+msgstr "[ŁíQüíď]"
 
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_twinShutters"
-msgid "Twin Shutters"
-msgstr "[Ťwíñ Šhüťťéřš ~~]"
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_magma"
+msgid "Magma"
+msgstr "[Máğmá]"
 
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_porcelainFault"
-msgid "Porcelain Fault"
-msgstr "[Pöřçéłáíñ Fáüłť ~~~]"
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_mixer"
+msgid "Mr Mixer"
+msgstr "[Mř Míxéř~]"
 
-#. Appearance page: face (skin) name under the preview and in the picker; a product-style name, keep it short: text
-msgctxt "lang_skin_brassMonocle"
-msgid "Brass Monocle"
-msgstr "[Břášš Möñöçłé ~~]"
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_orbit"
+msgid "Orbit"
+msgstr "[Öřbíť]"
+
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_pixelM"
+msgid "Tekno"
+msgstr "[Ťéķñö]"
+
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_prism"
+msgid "Miss Wave"
+msgstr "[Míšš Wávé ~]"
+
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_rampart"
+msgid "Lampart"
+msgstr "[Łámpářť~]"
+
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_spark"
+msgid "Captain"
+msgstr "[Çápťáíñ~]"
+
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_sunburst"
+msgid "Sunburst"
+msgstr "[Šüñbüřšť~]"
+
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_switchback"
+msgid "Crust"
+msgstr "[Çřüšť]"
+
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_tessera"
+msgid "Football"
+msgstr "[Fööťbáłł~]"
+
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_titan"
+msgid "Titan"
+msgstr "[Ťíťáñ]"
+
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_traction"
+msgid "Traction"
+msgstr "[Ťřáçťíöñ~]"
+
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_truss"
+msgid "Squar'y"
+msgstr "[Šqüář'ý~]"
+
+#. Name of a ball skin on its card on the Appearance page
+msgctxt "lang_skin_turbine"
+msgid "Turbine"
+msgstr "[Ťüřbíñé~]"
 
 #. Map editor: Map settings, map look (theme) name in a cycle field: text
 msgctxt "lang_theme_wasteland"
@@ -2238,23 +2293,18 @@ msgstr "[Míñí Böť~]"
 
 #. Appearance page: label
 msgctxt "lang_appearance_chooseYourName"
-msgid "Choose your name"
-msgstr "[Çhööšé ýöüř ñámé ~~~]"
+msgid "Your name"
+msgstr "[Ýöüř ñámé ~]"
 
 #. Appearance page: text
 msgctxt "lang_appearance_chooseTheNameAndSkin"
-msgid "Choose the name and skin other players see in matches."
-msgstr "[Çhööšé ťhé ñámé áñď šķíñ öťhéř płáýéřš šéé íñ máťçhéš. ~~~~~~~~~~~~~~~~~~~]"
+msgid "Choose your Clanker skin and fighting name."
+msgstr "[Çhööšé ýöüř Çłáñķéř šķíñ áñď fíğhťíñğ ñámé. ~~~~~~~~~~~~~~]"
 
 #. Appearance page: label
 msgctxt "lang_appearance_skin"
 msgid "Skin"
 msgstr "[Šķíñ]"
-
-#. Appearance page: label
-msgctxt "lang_appearance_skinPreview"
-msgid "Skin preview"
-msgstr "[Šķíñ přévíéw ~~]"
 
 #. Appearance page: field under the face cards that cycles pages; {page} and {pages} are numbers
 msgctxt "lang_appearance_page"

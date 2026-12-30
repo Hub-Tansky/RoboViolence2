@@ -74,7 +74,7 @@ set(BV2_GAME_SOURCES
   src/PacketCheck.cpp
   src/ArtDownloader.cpp
   src/ArtPack.cpp
-  src/SkinTexture.cpp
+  src/ShellModel.cpp
   src/Paths.cpp
   src/MenuSetup.cpp
   src/MessageDialog.cpp
