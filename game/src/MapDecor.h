@@ -7,6 +7,7 @@
 #ifndef BV2_MAP_DECOR_H
 #define BV2_MAP_DECOR_H
 
+#include <cmath>
 #include <cstdint>
 #include <vector>
 
@@ -164,6 +165,15 @@ namespace bv2
 				ao *= ramp(1.0f - v);
 			if (g.at(x - 1, y))
 				ao *= ramp(u);
+			// a wall that only touches the cell's corner: the shadow goes around it
+			for (int q = 0; q < 4; ++q)
+			{
+				const int dx = q == 1 || q == 2 ? 1 : -1, dy = q >= 2 ? 1 : -1;
+				if (!g.at(x + dx, y + dy) || g.at(x + dx, y) || g.at(x, y + dy))
+					continue;
+				const float a = dx > 0 ? 1.0f - u : u, b = dy > 0 ? 1.0f - v : v;
+				ao *= ramp(std::sqrt(a * a + b * b));
+			}
 			return ao;
 		}
 
