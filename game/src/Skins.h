@@ -3,6 +3,7 @@
 #ifndef BV2_SKINS_H
 #define BV2_SKINS_H
 
+#include <cstring>
 #include <string>
 #include <vector>
 
@@ -59,14 +60,14 @@ namespace bv2
 
 		// The shell a skin name stands for. Any other name (an old face, which older clients still send, or anything invalid)
 		// is the default shell, so a peer can't make the game open another file
-		inline const Shell& shellFor(const std::string& name)
+		inline const Shell& shellFor(const char* name)
 		{
 			const Shell* found = &SHELLS[0];
 			for (const Shell& shell : SHELLS)
 			{
-				if (name == shell.skin)
+				if (std::strcmp(name, shell.skin) == 0)
 					return shell;
-				if (std::string(DEFAULT_SKIN) == shell.skin)
+				if (std::strcmp(DEFAULT_SKIN, shell.skin) == 0)
 					found = &shell;
 			}
 			return *found;

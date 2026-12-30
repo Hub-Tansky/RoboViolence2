@@ -584,7 +584,7 @@ int main(int argc, char* argv[])
 	gameVar.k_menuAccess = bv2::menuKeyOrEscape(gameVar.k_menuAccess); // ROBO-304
 	// ROBO-279, ROBO-465: a saved name that is no shell (an old face or a BV2 skin) becomes the default skin
 	const std::string oldSkin = gameVar.cl_skin.s ? gameVar.cl_skin.s : "";
-	const std::string keptSkin = bv2::skins::shellFor(oldSkin).skin;
+	const std::string keptSkin = bv2::skins::shellFor(oldSkin.c_str()).skin;
 	if (keptSkin != oldSkin)
 		gameVar.cl_skin = CString("%s", keptSkin.c_str());
 	roboviolence2ApplyNetlogFromEnv();

@@ -26,7 +26,7 @@ int main()
 	{
 		const std::string name = SHELLS[i].skin;
 		check(name.size() <= SKIN_NAME_MAX, ("a shell name fits a packet: " + name).c_str());
-		check(&shellFor(name) == &SHELLS[i], ("a shell name is there once: " + name).c_str());
+		check(&shellFor(name.c_str()) == &SHELLS[i], ("a shell name is there once: " + name).c_str());
 	}
 	check(shellId(SHELLS[0], FREE) == "models/shells/auger-free" && shellId(SHELLS[0], BLUE) == "models/shells/auger-blue" &&
 			  shellId(SHELLS[0], RED) == "models/shells/auger-red",
