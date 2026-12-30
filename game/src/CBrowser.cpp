@@ -105,6 +105,7 @@ CBrowser::CBrowser(CControl * in_parent, CControl * in_alignTo)
 
 	sinceRefresh = 0;
 	nbGames = 0;
+	rowClicked = false;
 	clickInterval = 0;
 	lastClicked = 0;
 }
@@ -125,7 +126,7 @@ void CBrowser::updatePerso(float delay)
 	clickInterval += delay;
 	sinceRefresh += delay;
 	if (nbGames == 0)
-		lst_browseList->selectChild(-1); // the list was cleared: a new row can get the freed picked row's address
+		rowClicked = false; // the list was cleared
 	if (lobby)
 	{
 		SBrowsableGame* bv2Row = 0;
@@ -161,6 +162,10 @@ void CBrowser::updatePerso(float delay)
 		}
 
 	}
+	// Until the player clicks a server, the first one is picked; not while Direct connect shows, where Join takes its address
+	if (!rowClicked)
+		lst_browseList->selectChild(nbGames > 0 && !pnl_direct->visible ? 0 : -1);
+	btn_join->enable = nbGames > 0 || pnl_direct->visible;
 }
 
 void CBrowser::Paint(CControl* control)
@@ -237,17 +242,18 @@ void CBrowser::Click(CControl * control)
 	}
 	if (control == btn_join)
 	{
-		// clearList() frees the rows but keeps selectedChild, so look it up among the rows there are
-		const auto& rows = lst_browseList->children;
-		const auto row = std::find(rows.begin(), rows.end(), lst_browseList->selectedChild);
-		const SBrowsableGame* picked = row != rows.end() ? (SBrowsableGame*)(*row)->customData : 0;
-		if (!pnl_direct->visible && picked) // the marked server, whatever the hidden field still holds
-			txt_ip->text = CString("%s %i", picked->bv2Row->ip, picked->bv2Row->port);
-		if (!pnl_direct->visible && (!picked || picked->bv2Row->password[0]))
+		if (!pnl_direct->visible)
 		{
-			// no server picked, or a locked one: show the address and password instead of joining with hidden ones
-			pnl_direct->visible = true;
-			btn_advanced->icon = "up";
+			// the picked server; clearList() frees the rows but keeps selectedChild, so ask nbGames first
+			if (nbGames > 0 && lst_browseList->selectedChild)
+			{
+				const SBrowsableGame* game = (SBrowsableGame*)lst_browseList->selectedChild->customData;
+				const CString address("%s %i", game->bv2Row->ip, game->bv2Row->port);
+				if (game->bv2Row->password[0])
+					IDialog::askPassword(instance->font, game->bv2Row->serverName, address);
+				else
+					console->sendCommand(CString("connect %s", address.s));
+			}
 		}
 		else if (!txt_ip->text.isNull())
 		{
@@ -291,6 +297,7 @@ void CBrowser::DbClick(CControl * control)
 	// on check si y a un custom data
 	if (control->customData)
 	{
+		rowClicked = true;
 		txt_ip->text = ((SBrowsableGame*)(control->customData))->bv2Row->ip;
 		txt_ip->text += CString(" " ) + CString("%i", ((SBrowsableGame*)(control->customData))->bv2Row->port);
 	}

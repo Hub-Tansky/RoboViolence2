@@ -49,6 +49,7 @@ public:
 	float clickInterval;
 
 	int nbGames;
+	bool rowClicked; // the player clicked a server since the list was last cleared
 	float sinceRefresh; // seconds since the list was last asked for
 
 	CString command;
