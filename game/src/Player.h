@@ -400,7 +400,6 @@ public:
 
 	//--- Notre skin
 #ifndef CONSOLE
-	unsigned int tex_skin;
 #endif
 	CString skin;
 	CString lastSkin;

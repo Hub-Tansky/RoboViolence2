@@ -18,7 +18,6 @@
 
 #include <cfloat>
 #include "AssetRegistry.h"
-#include "SkinTexture.h"
 #include "Skins.h"
 #include "ShellModel.h"
 #include "Player.h"
@@ -166,10 +165,7 @@ Player::Player(char pPlayerID, Map * pMap, Game * pGame): pingLogInterval(0.05f)
 #endif
 
 	//--- on load un skin par default
-	skin = "skin10";
-#ifndef CONSOLE
-	tex_skin = dktCreateEmptyTexture(64, 32, 3, DKT_FILTER_TRILINEAR);
-#endif
+	skin = "ball25";
 }
 
 
@@ -183,7 +179,6 @@ Player::~Player()
 	ZEVEN_SAFE_DELETE(weapon);
 	dktDeleteTexture(&tex_baboShadow);
 	dktDeleteTexture(&tex_baboHalo);
-	dktDeleteTexture(&tex_skin);
 #endif
 	if (minibot) delete minibot;
 	//--- Est-ce qu'on est server et que ce player poc�e le flag???
@@ -526,19 +521,27 @@ void Player::render()
 				glTranslatef(currentCF.position[0], currentCF.position[1], currentCF.position[2]);
 				matrix.MultOglMatrix();
 				glEnable(GL_COLOR_MATERIAL);
-				glEnable(GL_TEXTURE_2D);
-				glBindTexture(GL_TEXTURE_2D, tex_skin);
 				glColor3f(1,1,1);
 				glPolygonMode(GL_FRONT, GL_FILL);
 				// The team shell whatever cl_teamIndicatorType says; its glow is drawn above (ROBO-465)
-				const bv2::skins::Shell* shell = bv2::skins::findShell(skin.s ? skin.s : "");
+				const bv2::skins::Shell& shell = bv2::skins::shellFor(skin.s ? skin.s : "");
 				const bool onTeam = game->mode().teams() && (teamID == PLAYER_TEAM_RED || teamID == PLAYER_TEAM_BLUE);
 				const bv2::skins::Finish finish = !onTeam ? bv2::skins::FREE : teamID == PLAYER_TEAM_RED ? bv2::skins::RED
 																										 : bv2::skins::BLUE;
-				if (shell && !bv2::drawShell(*shell, finish, .25f))
-					shell = nullptr;
-				if (!shell)
-					draw::sphere(.25f, 48, 24);
+				float grip[3];
+				bv2::skins::gripColour(shell, finish, grip);
+				// Without the art pack the ball is a plain sphere in the grip's colour
+				const auto drawBall = [&](float radius, int slices, int stacks)
+				{
+					if (bv2::drawShell(shell, finish, radius))
+						return;
+					glDisable(GL_TEXTURE_2D);
+					glColor3fv(grip);
+					draw::sphere(radius, slices, stacks);
+					glColor3f(1, 1, 1);
+					glEnable(GL_TEXTURE_2D);
+				};
+				drawBall(.25f, 48, 24);
 
 				//--- On pogne la position sur l'�ran
 				CVector3f screenPos = dkglProject(CVector3f(0,0,0));
@@ -554,13 +557,7 @@ void Player::render()
 				glRotatef(currentCF.angle, 0, 0, 1);
 				glScalef(0.005f, 0.005f, 0.005f);
 				if (weapon)
-				{
-					float grip[3];
-					for (int i = 0; shell && i < 3; ++i)
-						grip[i] = finish == bv2::skins::RED ? bv2::skins::TEAM_RED[i] : finish == bv2::skins::BLUE ? bv2::skins::TEAM_BLUE[i]
-																												   : (float)shell->grip[i] / 255.0f;
-					weapon->render(shell ? grip : nullptr);
-				}
+					weapon->render(grip);
 				if (meleeWeapon)
 				{
 					if(meleeWeapon->weaponID == WEAPON_NUCLEAR)
@@ -581,11 +578,9 @@ void Player::render()
 					glTranslatef(minibot->currentCF.position[0], minibot->currentCF.position[1], minibot->currentCF.position[2]);
 					minibot->matrix.MultOglMatrix();
 					glEnable(GL_COLOR_MATERIAL);
-					glEnable(GL_TEXTURE_2D);
-					glBindTexture(GL_TEXTURE_2D, tex_skin);
 					glColor3f(1,1,1);
 					glPolygonMode(GL_FRONT, GL_FILL);
-					draw::sphere(.15f, 32, 16);
+					drawBall(.15f, 32, 16);
 					glPopMatrix();
 
 					glPushMatrix();
@@ -698,29 +693,6 @@ void Player::updateSkin()
 	greenDecal = greenDecalT;
 	blueDecal = blueDecalT;
 	lastSkin = skin;
-
-	//--- Celon son team, on set la couleur du babo en cons�uence
-	//--- A full-colour skin (ROBO-258) takes the team colour on its mask only; outside team games its mask takes the
-	//--- player's layer 1 colour.
-	CColor3f maskColour = redDecal;
-	if (game->mode().teams() && gameVar.cl_teamIndicatorType == 0)
-	{
-		switch (teamID)
-		{
-		case PLAYER_TEAM_RED:
-		{
-			maskColour.set(bv2::skins::TEAM_RED[0], bv2::skins::TEAM_RED[1], bv2::skins::TEAM_RED[2]);
-			break;
-		}
-		case PLAYER_TEAM_BLUE:
-		{
-			maskColour.set(bv2::skins::TEAM_BLUE[0], bv2::skins::TEAM_BLUE[1], bv2::skins::TEAM_BLUE[2]);
-			break;
-		}
-		}
-	}
-
-	bv2::paintSkinTexture(&tex_skin, skin, maskColour);
 }
 #endif
 

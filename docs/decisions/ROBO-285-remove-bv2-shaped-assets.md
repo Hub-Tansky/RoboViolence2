@@ -1,6 +1,6 @@
 # ROBO-285: The base pack lists only assets the game can show
 
-- Status: Accepted
+- Status: Accepted; amended by [ROBO-465](ROBO-465-modelled-ball-shells.md): the faces are removed too
 - Date: 2026-12-24
 - Affects: `content/base-pack.tsv`, `game/src/Skins.h`, `game/src/SkinTexture.cpp`, `game/src/Map.cpp` (`reloadTheme`), `game/src/GameVar.cpp`, `game/src/Game.cpp`; ROBO-285; amends [ROBO-258](ROBO-258-full-colour-skins-with-team-mask.md), [ROBO-259](ROBO-259-four-map-looks-alias-theme-ids.md) and [ROBO-279](ROBO-279-remove-bv2-data-paths.md)
 

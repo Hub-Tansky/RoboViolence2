@@ -1,7 +1,6 @@
-# Appearance tab on the fixture art pack (ROBO-465): the first card, Auger, shows the fixture's green shell. Previews stand
+# Appearance tab on the fixture art pack (ROBO-465): the second card, Basalt, shows the fixture's green shell. Previews stand
 # still until clicked, so the frame is repeatable.
 expect-scene menu
-set cl_skin ball07
 menutab profile
 wait 2
 screenshot art-pack-appearance
