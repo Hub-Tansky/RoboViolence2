@@ -40,6 +40,8 @@ public:
 	CControl * txt_ip;
 	CControl * txt_pw;
 	CControl * btn_refresh;
+	CControl* btn_advanced;
+	CControl* pnl_direct; // the Direct connect section, hidden until btn_advanced
 
 	CControl * lst_browseList;
 
@@ -47,6 +49,7 @@ public:
 	float clickInterval;
 
 	int nbGames;
+	bool rowClicked; // the player clicked a server since the list was last cleared
 	float sinceRefresh; // seconds since the list was last asked for
 
 	CString command;

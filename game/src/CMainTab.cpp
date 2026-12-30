@@ -118,6 +118,7 @@ void CMainTab::showBrowser()
 	showTab(btn_browser, browser);
 	// Every opening of the tab lists the games, like Refresh (ROBO-217); before, only the first one did
 	timeBrowseDelay = 2;
+	browser->sinceRefresh = 0; // now, not with the request: the old "No servers found." would flash (ROBO-455)
 }
 
 void CMainTab::recreateHost()
