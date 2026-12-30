@@ -800,15 +800,10 @@ void Map::buildLight()
 		for (size_t i = 0; i < emitTimers.size(); ++i)
 			emitTimers[i] = i < lights.glows.size() ? lights.glows[i].phase : lights.emitters[i - lights.glows.size()].phase;
 		const std::vector<float> light = bv2::light::bakeLight(g, look, lights, T, cells);
-		// stored halved for the 2x blend; outside the map stays neutral
+		// outside the map stays neutral
 		if (all)
 			lightTexels.assign((size_t)tw * th * 4, 128);
-		const size_t w = (size_t)(cells.x1 - cells.x0) * T * 3;
-		for (size_t i = 0; i < light.size(); ++i)
-		{
-			const size_t x = (size_t)cells.x0 * T + i % w / 3, y = (size_t)cells.y0 * T + i / w;
-			lightTexels[(y * tw + x) * 4 + i % 3] = (unsigned char)std::lround(light[i] * 127.5f);
-		}
+		bv2::light::storeLight(light, cells, T, tw, lightTexels);
 		if (tex_light)
 			dktDeleteTexture(&tex_light);
 		dktCreateTextureFromBuffer(&tex_light, lightTexels.data(), tw, th, 4, DKT_FILTER_LINEAR);

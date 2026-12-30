@@ -414,6 +414,17 @@ namespace bv2
 			return bakeLight(g, look, lights, texelsPerCell, {0, 0, g.w, g.h});
 		}
 
+		// Puts the baked light of `cells` into an RGBA picture `width` texels wide, halved for the modulate 2x blend
+		inline void storeLight(const std::vector<float>& light, const CellRect& cells, int texelsPerCell, int width, std::vector<unsigned char>& texels)
+		{
+			const size_t T = (size_t)texelsPerCell, row = (size_t)(cells.x1 - cells.x0) * T * 3;
+			for (size_t i = 0; i < light.size(); ++i)
+			{
+				const size_t x = (size_t)cells.x0 * T + i % row / 3, y = (size_t)cells.y0 * T + i / row;
+				texels[(y * (size_t)width + x) * 4 + i % 3] = (unsigned char)std::lround(light[i] * 127.5f);
+			}
+		}
+
 		// Glow sprite brightness at time t (seconds): a slow, small flicker so nothing flashes. Lava breathes, lamps
 		// buzz a little.
 		inline float flicker(const Glow& G, float t)

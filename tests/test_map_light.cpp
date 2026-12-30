@@ -2,7 +2,6 @@
 // the sun behind walls, light pools stop at walls, and light never passes the readability cap
 #include "MapLight.h"
 
-#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -173,11 +172,17 @@ int main()
 			set(e, 20, 20, height), set(e, 21, 21, height);
 			const CellRect r = relitCells(g.heights, e);
 			check(r.x1 - r.x0 < 20 && r.y1 - r.y0 < 20, "an edit relights only its surroundings");
-			std::vector<float> edited = bakeLight(g, look, placeLights(g, look), T);
-			const std::vector<float> part = bakeLight(e, look, placeLights(e, look), T, r), full = bakeLight(e, look, placeLights(e, look), T);
-			const size_t w = (size_t)(r.x1 - r.x0) * T * 3;
-			for (int y = 0; y < (r.y1 - r.y0) * T; ++y)
-				std::copy(part.begin() + y * w, part.begin() + (y + 1) * w, edited.begin() + ((size_t)(r.y0 * T + y) * e.w + r.x0) * T * 3);
+			const int width = 256; // wider than the map, as a power-of-two texture is
+			auto texels = [&](const Grid& m)
+			{
+				std::vector<unsigned char> t((size_t)width * m.h * T * 4, 128);
+				storeLight(bakeLight(m, look, placeLights(m, look), T), {0, 0, m.w, m.h}, T, width, t);
+				return t;
+			};
+			std::vector<unsigned char> edited = texels(g);
+			const std::vector<unsigned char> full = texels(e);
+			check(height != 5 || edited != full, "a tall wall changes the light");
+			storeLight(bakeLight(e, look, placeLights(e, look), T, r), r, T, width, edited);
 			check(edited == full, "a partial bake matches a full one");
 		}
 	check(relitCells(g.heights, g).empty(), "no edit, nothing to relight");
@@ -194,6 +199,19 @@ int main()
 		const std::vector<float> base = bakeLight(p, LOOK_FOUNDRY, Lights(), 4), lit = bakeLight(p, LOOK_FOUNDRY, l, 4);
 		check(at(lit, p, 4, 4, 2) > at(base, p, 4, 4, 2) + 0.2f, "a pool lights the floor around it");
 		check(at(lit, p, 4, 7, 2) == at(base, p, 4, 7, 2), "a pool doesn't light through a wall");
+
+		// and its edge behind a wall's corner is soft (ROBO-469)
+		Grid c = open(12, 12);
+		set(c, 6, 6, 3);
+		check(poolVisible(c, 4.5f, 5.5f, 4.5f, 8.5f) == 1, "the whole light shows in the open");
+		check(poolVisible(c, 4.5f, 5.5f, 8.5f, 7.0f) == 0, "none of it behind the wall");
+		bool partly = false;
+		for (float y = 5; y < 7; y += 0.05f)
+		{
+			const float seen = poolVisible(c, 4.5f, 5.5f, 8.5f, y);
+			partly = partly || (seen > 0 && seen < 1);
+		}
+		check(partly, "a part of it at the edge");
 	}
 
 	// flicker stays calm: nothing flashes
