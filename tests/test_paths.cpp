@@ -143,6 +143,16 @@ int main(int argc, char ** argv)
 	std::vector<bv2::HostPort> hp = bv2::parseHostPorts("master.roboviolence.com:10207, other.invalid");
 	check(hp.size() == 2 && hp[0].host == "master.roboviolence.com" && hp[0].port == 10207 && hp[1].port == 11112,
 		"host:port list");
+	for (const char* typed : {"203.0.113.42:3334", "203.0.113.42 3334", " 203.0.113.42: 3334 "}) // ROBO-468
+	{
+		const bv2::HostPort server = bv2::parseServerAddress(typed, 3333);
+		check(server.host == "203.0.113.42" && server.port == 3334, "Direct connect takes the port after a colon or a space");
+	}
+	for (const char* typed : {"203.0.113.42", "203.0.113.42:"})
+	{
+		const bv2::HostPort server = bv2::parseServerAddress(typed, 3333);
+		check(server.host == "203.0.113.42" && server.port == 3333, "Direct connect without a port uses the default one");
+	}
 
 	setEnv("BV2_DATA_DIR", (content / "main").string());
 	fs::current_path(pkg);
