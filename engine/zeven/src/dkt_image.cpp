@@ -6,19 +6,21 @@
 #include <cstdio>
 #include <cstring>
 
-// stb_image only for PNG; static so it can't clash with another copy in a linked library
+// stb_image only for PNG and JPEG; static so it can't clash with another copy in a linked library
 #define STB_IMAGE_STATIC
 #define STB_IMAGE_IMPLEMENTATION
 #define STBI_ONLY_PNG
+#define STBI_ONLY_JPEG
 #include "stb_image.h"
 
 namespace bv2
 {
-	bool decodePng(const char* path, DecodedImage& out)
+	bool decodePng(const char* path, DecodedImage& out, long offset)
 	{
 		FILE* file = fopen(path, "rb");
 		if (!file)
 			return false;
+		fseek(file, offset, SEEK_SET);
 		int w = 0, h = 0, channels = 0;
 		if (!stbi_info_from_file(file, &w, &h, &channels))
 		{
@@ -43,12 +45,14 @@ namespace bv2
 		return true;
 	}
 
-	bool decodeImageFile(const char* path, DecodedImage& out)
+	bool decodeImageFile(const char* path, DecodedImage& out, long offset)
 	{
 		// The last three letters, as dktCreateTextureFromFile always checked them
 		const size_t n = path ? strlen(path) : 0;
 		if (n >= 3 && strnicmp(path + n - 3, "png", 3) == 0)
 			return decodePng(path, out);
+		if (n >= 5 && strnicmp(path + n - 5, "mjpeg", 5) == 0)
+			return decodePng(path, out, offset);
 		return false;
 	}
 }

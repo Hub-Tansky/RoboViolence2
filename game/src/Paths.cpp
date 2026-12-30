@@ -152,7 +152,7 @@ namespace
 			if (row["licence"] == "LicenseRef-RV2-Art" && blank(row["tool"]))
 				return at + "empty tool";
 			const std::string& type = row["type"];
-			if (type != "texture" && type != "sound" && type != "model" && type != "font")
+			if (type != "texture" && type != "sound" && type != "model" && type != "font" && type != "video")
 				return at + "unknown type " + type;
 			if (outside(row["id"]) || outside(row["file"]))
 				return at + "id and file must stay inside the pack";

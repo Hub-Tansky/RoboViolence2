@@ -10,6 +10,8 @@ downloads it on first start, unless the package holds it beside the program (pac
    https://github.com/Hub-Tansky/RoboViolence2
    Exception: the Teko font in main/fonts/ is Copyright 2023 The Teko Project Authors, under the
    SIL Open Font License 1.1 (OFL.txt beside it).
+   The menu background in main/videos/ is by The Tella Team, under CC0 1.0:
+   https://www.tella.com/animated-background
 
 2. THE ART PACK (in packs/robo_art/, or downloaded on first start from
    https://github.com/Hub-Tansky/rv2-art/releases into the assets folder of the game's user
@@ -21,7 +23,7 @@ downloads it on first start, unless the package holds it beside the program (pac
    their authors, sources and licences are in main/sounds/CREDITS.txt in the pack.
 
 The program also runs without the art pack, using the free placeholder pack (main/pack.tsv,
-GPL-3.0-or-later; its font OFL-1.1). Third-party licences are in licenses/.
+GPL-3.0-or-later; its font OFL-1.1, its menu background CC0-1.0). Third-party licences are in licenses/.
 
 "Robo Violence 2" and its logo: see licenses/TRADEMARKS.md.
 Contact: floss@pelzowski.eu

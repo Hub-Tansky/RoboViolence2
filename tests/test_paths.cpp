@@ -180,6 +180,7 @@ int main(int argc, char ** argv)
 	};
 	setEnv("BV2_DATA_DIR", content.string());
 	check(start(PACK_HEADER + row), "--pack takes a name in the user folder's packs/");
+	check(start(PACK_HEADER + std::string("b\ta.png\tvideo\t\tme\t\tCC0-1.0\t\n")), "a pack may hold a video (ROBO-466)");
 	for (const std::string& bad : {std::string(), std::string("id\tfile\n"), PACK_HEADER + row + row, PACK_HEADER + row + "x\ty\n",
 								   PACK_HEADER + std::string("b\tmissing.png\ttexture\t\tme\t\tCC0-1.0\t\n"),
 								   PACK_HEADER + std::string("b\t../a.png\ttexture\t\tme\t\tCC0-1.0\t\n"),

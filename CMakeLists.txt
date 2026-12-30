@@ -150,10 +150,10 @@ foreach(map ${bv2_own_maps})
   get_filename_component(map_file "${map}" NAME)
   configure_file("${map}" "${BV2_DATA_DIR}/maps/${map_file}" COPYONLY)
 endforeach()
-# The base pack's few real files: images (content/textures, GPL, e.g. the first-run splash, ROBO-275) and the font with its
-# licence (content/fonts, OFL, ROBO-391). tools/gen-placeholder-content.py skips their pack.tsv rows.
+# The base pack's few real files: images (content/textures, GPL, e.g. the first-run splash, ROBO-275), the menu background
+# (content/videos, CC0, ROBO-466) and the font with its licence (content/fonts, OFL, ROBO-391). tools/gen-placeholder-content.py skips their pack.tsv rows.
 file(GLOB bv2_own_files RELATIVE "${CMAKE_SOURCE_DIR}/content" CONFIGURE_DEPENDS
-  "${CMAKE_SOURCE_DIR}/content/textures/*.png" "${CMAKE_SOURCE_DIR}/content/fonts/*.ttf" "${CMAKE_SOURCE_DIR}/content/fonts/*.txt")
+  "${CMAKE_SOURCE_DIR}/content/textures/*.png" "${CMAKE_SOURCE_DIR}/content/videos/*.mjpeg" "${CMAKE_SOURCE_DIR}/content/fonts/*.ttf" "${CMAKE_SOURCE_DIR}/content/fonts/*.txt")
 foreach(own_file ${bv2_own_files})
   configure_file("${CMAKE_SOURCE_DIR}/content/${own_file}" "${BV2_DATA_DIR}/${own_file}" COPYONLY)
 endforeach()

@@ -98,7 +98,7 @@ What we do, in one or two sentences.
 | [0062](0062-asset-packs-mode-modules-client-independent-server.md) | Asset packs, mode modules and a client-independent server are the long-term direction | Accepted (R6 superseded by ROBO-278) |
 | [0063](0063-architecture-lists-modules-not-files.md) | ARCHITECTURE.md lists module directories, not files | Accepted |
 | [0064](0064-nightly-flake-watch.md) | A nightly workflow repeats the e2e and bots tests and files one issue per flaky test | Accepted |
-| [0065](0065-asset-pack-manifest.md) | An asset pack is a folder with a pack.tsv manifest; the base pack's is content/base-pack.tsv | Accepted (amended by ROBO-264, ROBO-391, ROBO-392) |
+| [0065](0065-asset-pack-manifest.md) | An asset pack is a folder with a pack.tsv manifest; the base pack's is content/base-pack.tsv | Accepted (amended by ROBO-264, ROBO-391, ROBO-392, ROBO-466) |
 | [0066](0066-game-loads-assets-by-id.md) | Game code loads assets by id; the base manifest's ids are compiled in | Accepted |
 | [0067](0067-font-bytes-and-ttf-baking.md) | Text is one byte per glyph; bytes 160-255 hold 96 extra letters; a TTF is baked to babo.tga widths | Accepted (amended by ROBO-391) |
 | [0068](0068-docs-only-prs-skip-the-build.md) | A docs-only PR skips the build steps; its required checks still report success | Accepted |
@@ -135,7 +135,7 @@ What we do, in one or two sentences.
 | [ROBO-297](ROBO-297-wall-sprays-runtime-text-from-the-map-seeds.md) | Wall sprays are runtime text over paint masks, placed from the map seeds | Accepted |
 | [ROBO-305](ROBO-305-ui-grid-follows-the-aspect.md) | The interface grid is 600 units high and as wide as the screen's aspect | Accepted (amended by ROBO-366) |
 | [ROBO-262](ROBO-262-hud-outlined-text.md) | The HUD is outlined kit text without frames | Accepted |
-| [ROBO-263](ROBO-263-noir-ui-kit.md) | One drawing kit styles every menu control; legacy pages keep their layout | Accepted (amended by ROBO-391) |
+| [ROBO-263](ROBO-263-noir-ui-kit.md) | One drawing kit styles every menu control; legacy pages keep their layout | Accepted (amended by ROBO-391 and ROBO-466) |
 | [ROBO-315](ROBO-315-ci-checks-the-pinned-art-pack.md) | CI checks the pinned art pack, without goldens | Accepted |
 | [ROBO-317](ROBO-317-en-pot-source-plurals-placeholders-tags.md) | en.pot is the English source; plurals, named placeholders and colour tags | Accepted |
 | [ROBO-318](ROBO-318-translation-kit.md) | Translation kit: context comments, box limits from a client text trace, screens, glossary, style prompt | Accepted |
@@ -193,3 +193,4 @@ What we do, in one or two sentences.
 | [ROBO-449](ROBO-449-udp-limits-over-all-peers.md) | UDP limits over all peers, and LAN games only from the LAN port | Accepted |
 | [ROBO-465](ROBO-465-modelled-ball-shells.md) | Balls are modelled shells with an aimed gun mount; the team picks the model, a tint the grip | Accepted |
 | [ROBO-469](ROBO-469-sun-rays-baked-at-sixteen-texels.md) | Wall shadows stay baked: 16 sun rays a texel, 16 texels a cell | Accepted |
+| [ROBO-466](ROBO-466-menu-background-as-jpeg-frames.md) | Play the menu background as a file of JPEG frames decoded with stb_image | Accepted |
