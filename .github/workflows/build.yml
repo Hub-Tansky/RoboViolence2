@@ -109,15 +109,23 @@ jobs:
           MSYS_NO_PATHCONV: "1"  # pass /VERYSILENT etc. through unchanged
         run: |
           dir="$(cygpath -u "$RUNNER_TEMP")/rv2-install"
-          setup() { ./out/roboviolence2-${{ matrix.preset }}-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART "/DIR=$(cygpath -m "$dir")"; }
+          setup() { ./out/roboviolence2-${{ matrix.preset }}-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART "/DIR=$(cygpath -m "$dir")" "$@"; }
           setup
           ls "$dir/roboviolence.exe" "$dir/roboviolence-server.exe" "$dir/roboviolence-master.exe" "$dir/main/languages/en.pot" "$dir/licenses/sqlite3.txt" "$dir/master.db" > /dev/null
           echo kept >> "$dir/master.db"
           # An install up to v0.0.9 has the bv2* programs and maybe a desktop shortcut to bv2.exe: the update removes them (ROBO-474, ROBO-475)
-          old=("$dir/bv2.exe" "$dir/bv2dedicated.exe" "$dir/bv2master.exe" "$(cygpath -u -D)/Robo Violence 2.lnk")
+          old_link="$(cygpath -u -D)/Robo Violence 2.lnk"
+          old=("$dir/bv2.exe" "$dir/bv2dedicated.exe" "$dir/bv2master.exe" "$old_link")
           touch "${old[@]}"
           setup
           for f in "${old[@]}"; do [ ! -e "$f" ] || { echo "$f left behind"; exit 1; }; done
+          # A later update leaves the player's own shortcut alone; the one from bv2.exe makes it again when its task is on
+          touch "$old_link"
+          setup
+          [ -e "$old_link" ] || { echo "a later update deleted the desktop shortcut"; exit 1; }
+          touch "$dir/bv2.exe"
+          setup /MERGETASKS=desktopicon
+          [ -s "$old_link" ] || { echo "the desktop shortcut was not made again"; exit 1; }
           tail -c 5 "$dir/master.db" | grep -q kept
           "$dir/unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
           for _ in $(seq 1 30); do [ -f "$dir/roboviolence.exe" ] || break; sleep 1; done
