@@ -153,12 +153,9 @@ lang_pingC	desktop,main-menu
 lang_players	desktop,main-menu
 lang_quit	appearance,desktop,kit-controls,kit-editor,kit-host,kit-hud,kit-video,main-menu,options,options-custom,welcome
 lang_shotgun	kit-match
-lang_skin_auger	appearance
-lang_skin_basalt	appearance
 lang_skin_carbide	appearance
 lang_skin_caterpillar	appearance
 lang_skin_chevron	appearance
-lang_skin_cobalt	appearance
 lang_skin_current	appearance
 lang_skin_drift	appearance
 lang_skin_gravel	appearance
@@ -169,8 +166,11 @@ lang_skin_kDrop	appearance
 lang_skin_leMans	appearance
 lang_skin_magma	appearance
 lang_skin_mixer	appearance
-lang_skin_orbit	appearance
-lang_skin_pixelM	appearance
+lang_skin_prism	appearance
+lang_skin_rampart	appearance
+lang_skin_spark	appearance
+lang_skin_switchback	appearance
+lang_skin_tessera	appearance
 lang_sniper	kit-match
 lang_subMachineGun	kit-match
 lang_team	kit-match

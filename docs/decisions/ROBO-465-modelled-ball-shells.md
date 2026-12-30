@@ -20,7 +20,7 @@
 
 ## Consequences
 - Every vertex is transformed on the CPU. On the owner's Mac, 18 cards cost about 4 ms a frame and 16 bots about 3 ms, at up to 120 frames per second. Shells load in 2 to 9 ms when first drawn.
-- The art pack download grows from 55 MB to 78 MB.
+- The art pack download grows from 55 MB to 77 MB.
 - A client from before this change draws every new ball as its default face, and its player shows here as Olivine.
 - Shell names are product names and stay in English until someone translates them.
 - Rejected: the handoff's picker icons (the scope item asks for 3D previews, so pack 31 leaves them out).
