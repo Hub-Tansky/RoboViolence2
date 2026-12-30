@@ -35,7 +35,7 @@ struct sqlite3;
 //                                              saved maps (ROBO-281: was BaboViolent2/bv2/)
 namespace bv2
 {
-	// Finds packageRoot (the app bundle, <exe>/../share/bv2, next to the exe, the working directory, in that order;
+	// Finds packageRoot (the app bundle, <exe>/../share/roboviolence, next to the exe, the working directory, in that order;
 	// the first with a main/ folder wins) and dataRoot (the theme pack: pack, else BV2_DATA_DIR, as a name in
 	// prefDir()/packs/ or a folder, itself or its main/; else packageRoot; a pack whose main/pack.tsv is missing or
 	// (client only) fails the rules of tools/check-pack.py is refused, see packRefusal(), ADR ROBO-280), creates prefDir and changes

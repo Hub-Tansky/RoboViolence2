@@ -18,9 +18,9 @@ runs:
         SDL_AUDIODRIVER: dummy
       shell: bash
       run: |
-        tmp=$RUNNER_TEMP   # Windows: cygpath -m gives D:/a/_temp, one path form for Git Bash and bv2.exe
-        # run-client.cmd detaches (start ""), so its pid can't be tracked: start bv2.exe directly
-        if [ "$RUNNER_OS" = Windows ]; then tmp=$(cygpath -m "$tmp"); client=./bv2.exe; else client=./run-client.sh; fi
+        tmp=$RUNNER_TEMP   # Windows: cygpath -m gives D:/a/_temp, one path form for Git Bash and roboviolence.exe
+        # run-client.cmd detaches (start ""), so its pid can't be tracked: start roboviolence.exe directly
+        if [ "$RUNNER_OS" = Windows ]; then tmp=$(cygpath -m "$tmp"); client=./roboviolence.exe; else client=./run-client.sh; fi
         export BV2_PREF_DIR="$tmp/pref-client"
         printf 'r_fullScreen false\n' > "$tmp/smoke.cfg"   # runners have no display mode to switch to
         "$client" --placeholders --config "$tmp/smoke.cfg" > client.log 2>&1 & pid=$!

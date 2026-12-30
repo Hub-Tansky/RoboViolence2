@@ -1,7 +1,7 @@
 """packaging/make_deb.py builds a .deb that apt can install: FHS layout, modes, version mapping, Depends (ADR 0031).
 
 Builds the package from this build's `cmake --install` in a scratch folder and reads it back with dpkg-deb; its
-share/bv2/main must hold exactly what runtime/main holds, so the install rules and the packages can't drift apart.
+share/roboviolence/main must hold exactly what runtime/main holds, so the install rules and the packages can't drift apart.
 Linux client builds with dpkg-dev only. Usage: test_make_deb.py <build dir> <scratch dir>
 """
 import importlib.util
@@ -48,11 +48,11 @@ for f in ("LICENSE-ART.txt", "TRADEMARKS.md"):  # make-package.py LEGAL, staged 
 deb = make_deb.build_deb(build, scratch / "licenses", scratch / "test.deb", "v0.1.0-rc1")
 
 entries = {}
-for line in dpkg_deb("-c", deb).splitlines():  # "-rwxr-xr-x root/root 1234 2026-10-22 12:00 ./usr/games/bv2"
+for line in dpkg_deb("-c", deb).splitlines():  # "-rwxr-xr-x root/root 1234 2026-10-22 12:00 ./usr/games/roboviolence"
     fields = line.split(None, 5)
     entries[fields[5].removeprefix(".")] = (fields[0], fields[1])
-for path, mode in (("/usr/games/bv2", "-rwxr-xr-x"), ("/usr/games/bv2dedicated", "-rwxr-xr-x"),
-                   ("/usr/share/bv2/main/LaunchScript/CTF.cfg", "-rw-r--r--"),
+for path, mode in (("/usr/games/roboviolence", "-rwxr-xr-x"), ("/usr/games/bv2dedicated", "-rwxr-xr-x"),
+                   ("/usr/share/roboviolence/main/LaunchScript/CTF.cfg", "-rw-r--r--"),
                    ("/usr/share/applications/com.roboviolence.RoboViolence2.desktop", "-rw-r--r--"),
                    ("/usr/share/metainfo/com.roboviolence.RoboViolence2.metainfo.xml", "-rw-r--r--"),
                    ("/usr/share/icons/hicolor/128x128/apps/com.roboviolence.RoboViolence2.png", "-rw-r--r--"),
@@ -69,10 +69,10 @@ check("License: GPL-3+" in make_deb.COPYRIGHT and "License: LicenseRef-RV2-Art" 
 check(all(owner == "root/root" for _, owner in entries.values()), "files not owned by root/root")
 check(not any("bv2master" in p for p in entries), "bv2master is in the .deb (it belongs to the .tar.gz)")
 runtime_main = build / "runtime" / "main"
-expected = {"/usr/share/bv2/main/" + (pathlib.Path(d) / f).relative_to(runtime_main).as_posix()
+expected = {"/usr/share/roboviolence/main/" + (pathlib.Path(d) / f).relative_to(runtime_main).as_posix()
             for d, _, files in os.walk(runtime_main, followlinks=True) for f in files}  # through the links to content/
-installed = {p for p, (mode, _) in entries.items() if p.startswith("/usr/share/bv2/main/") and not mode.startswith("d")}
-check(installed == expected, f"share/bv2/main differs from runtime/main: missing {sorted(expected - installed)}, "
+installed = {p for p, (mode, _) in entries.items() if p.startswith("/usr/share/roboviolence/main/") and not mode.startswith("d")}
+check(installed == expected, f"share/roboviolence/main differs from runtime/main: missing {sorted(expected - installed)}, "
                              f"extra {sorted(installed - expected)}")
 
 check(dpkg_deb("-f", deb, "Package").strip() == "roboviolence2", "Package is not roboviolence2")
@@ -85,7 +85,7 @@ check(all(p in depends for p in ("libc6", "libvulkan1", "curl")) and "unzip" not
 unpacked = scratch / "unpacked"
 dpkg_deb("-x", deb, unpacked)
 desktop = (unpacked / "usr/share/applications/com.roboviolence.RoboViolence2.desktop").read_text()
-check("\nExec=/usr/games/bv2\n" in desktop, ".desktop does not start /usr/games/bv2")
+check("\nExec=/usr/games/roboviolence\n" in desktop, ".desktop does not start /usr/games/roboviolence")
 
 if failures:
     sys.exit("FAIL " + "\nFAIL ".join(failures))

@@ -20,8 +20,8 @@ shutil.rmtree(scratch, ignore_errors=True)
 copy = scratch / "runtime"
 copy.mkdir(parents=True)
 for name in split_symbols.BINARIES:
-    if sys.platform == "darwin" and name == "bv2":
-        shutil.copytree(runtime / "bv2.app" / "Contents" / "MacOS", copy / "bv2.app" / "Contents" / "MacOS")
+    if sys.platform == "darwin" and name == "roboviolence":
+        shutil.copytree(runtime / "roboviolence.app" / "Contents" / "MacOS", copy / "roboviolence.app" / "Contents" / "MacOS")
         continue
     src = split_symbols.binary(runtime, name)
     shutil.copy2(src, copy)
@@ -39,7 +39,7 @@ for name in split_symbols.BINARIES:
         ok = f"roboviolence2-test-9.9.9-symbols/{name}.dSYM/Contents/Resources/DWARF/{name}" in names
         stabs = subprocess.run(["nm", "-ap", path], capture_output=True, text=True).stdout
         ok = ok and " OSO " not in stabs  # strip -S removed the debug map
-        if name != "bv2":  # the servers keep a valid signature, so they still start on arm64; make-package.py re-signs the app
+        if name != "roboviolence":  # the servers keep a valid signature, so they still start on arm64; make-package.py re-signs the app
             ok = ok and subprocess.run(["codesign", "--verify", path]).returncode == 0
     else:
         bid = split_symbols.build_id(path)

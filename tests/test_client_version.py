@@ -10,7 +10,7 @@ import sys
 
 binary, version = sys.argv[1], sys.argv[2]
 folder = pathlib.Path(binary).parent
-if folder.name == "MacOS":  # bv2.app/Contents/MacOS/bv2
+if folder.name == "MacOS":  # roboviolence.app/Contents/MacOS/roboviolence
     plist = folder.parent / "Info.plist"
     shown = plistlib.loads(plist.read_bytes())["CFBundleShortVersionString"]
     if shown != version:

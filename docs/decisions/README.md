@@ -38,9 +38,9 @@ What we do, in one or two sentences.
 | [0002](0002-compile-out-libcurl.md) | Compile out libcurl in Phase A | Accepted |
 | [0003](0003-keep-opengl-2.1-then-sdl-gpu.md) | Keep OpenGL 2.1 for Phase A; isolate the renderer, then move it to SDL_GPU | Done (ROBO-441) |
 | [0004](0004-project-name-roboviolence2.md) | Name the project RoboViolence 2, an unofficial fork of BaboViolent 2 | Superseded by 0008 |
-| [0005](0005-runtime-main-data-root.md) | Keep the `main/` data root; the runtime dir assembles it | Accepted (amended by 0016) |
+| [0005](0005-runtime-main-data-root.md) | Keep the `main/` data root; the runtime dir assembles it | Accepted (amended by 0016; amended by ROBO-474) |
 | [0006](0006-sdl3-miniaudio-glad-platform-layer.md) | SDL3, miniaudio and glad behind the unchanged dk* APIs | Accepted (amended by ROBO-392, ROBO-435, ROBO-441) |
-| [0007](0007-data-root-pref-dir-config-layers.md) | Data root, per-user pref dir and layered config | Accepted (amended by 0016, 0028, ROBO-281; layer 1 renamed by ROBO-060) |
+| [0007](0007-data-root-pref-dir-config-layers.md) | Data root, per-user pref dir and layered config | Accepted (amended by 0016, 0028, ROBO-281; layer 1 renamed by ROBO-060; `share/` folder by ROBO-474) |
 | [0008](0008-display-name-robo-violence-2.md) | Spell the display name "Robo Violence 2" | Accepted (identifier timing amended by 0009; Linux app ID by ROBO-378; in-game name by 0017; fork wording dropped by ROBO-346) |
 | [0009](0009-rename-internal-identifiers-continuously.md) | Rename internal identifiers continuously; interface names wait for §H | Accepted (refactor items only since 0058; prefix and timing amended by ROBO-278) |
 | [0010](0010-bv2-asset-compat-and-gui-freeze.md) | Keep BV2 asset compatibility and the BV2 interface until replacement assets ship | Superseded for assets by ROBO-278; GUI freeze kept (amended by 0019, 0038, 0046) |
@@ -53,18 +53,18 @@ What we do, in one or two sentences.
 | [0017](0017-playtest-pull-agent.md) | Test main builds on the owner's Mac with a pull agent | Accepted (amended by ROBO-354) |
 | [0018](0018-staging-pull-deploy.md) | Staging deploys itself by pull, pinned to a commit, only when empty | Accepted |
 | [0019](0019-in-game-name-and-fork-credits.md) | The game shows its own name and credits the original as an unofficial fork | Accepted (fork wording dropped by ROBO-346) |
-| [0020](0020-package-and-release-format.md) | Package and release format; engine-only public releases | Accepted (amended by ROBO-441) |
+| [0020](0020-package-and-release-format.md) | Package and release format; engine-only public releases | Accepted (amended by ROBO-441, ROBO-474) |
 | [0021](0021-cstring-one-argument-is-text.md) | A one-argument CString is text; formatting needs arguments | Accepted |
 | [0022](0022-advertised-server-address.md) | The master lists an advertised address only from private sources | Accepted |
 | [0023](0023-step-review-subagent-in-repo.md) | The step-closing review subagent and its rubric live in the repo | Superseded by 0037 |
 | [0024](0024-github-project-is-the-backlog.md) | The private GitHub Project is the backlog; no roadmap files in the repo | Superseded by 0044 |
-| [0025](0025-client-autotest-mode.md) | Test the real client through a scripted autotest mode | Accepted |
+| [0025](0025-client-autotest-mode.md) | Test the real client through a scripted autotest mode | Accepted (amended by ROBO-474) |
 | [0026](0026-screenshot-goldens.md) | Screenshot goldens are Linux llvmpipe frames compared within a tolerance | Accepted (amended by 0043, ROBO-398) |
 | [0027](0027-several-game-servers-per-host.md) | Several game servers on one host share one image, one env file and one admin proxy | Accepted |
 | [0028](0028-built-in-public-master.md) | The client and server ship with the public master built in | Accepted |
 | [0029](https://github.com/Hub-Tansky/rv2-website/blob/main/docs/decisions/0029-static-website-on-github-pages.md) | The website is static HTML on GitHub Pages; downloads come from the GitHub releases API | Moved to rv2-website (0036) |
-| [0030](0030-app-icon-and-dmg-layout.md) | One committed application icon for every OS; the .dmg shows only the app and Applications | Accepted (Linux icon names by ROBO-378) |
-| [0031](0031-linux-deb-package.md) | A .deb with the client and bv2dedicated beside the Linux .tar.gz | Accepted (amended by ROBO-441) |
+| [0030](0030-app-icon-and-dmg-layout.md) | One committed application icon for every OS; the .dmg shows only the app and Applications | Accepted (Linux icon names by ROBO-378; client binary by ROBO-474) |
+| [0031](0031-linux-deb-package.md) | A .deb with the client and bv2dedicated beside the Linux .tar.gz | Accepted (amended by ROBO-441, ROBO-474) |
 | [0032](0032-discord-release-post.md) | The release job posts each release to Discord through a webhook | Accepted |
 | [0033](0033-first-run-dialog-recommends-bv2-zip.md) | The first-run data dialog recommends the original BV2 zip and can open it | Superseded by 0040 (removed by ROBO-279) |
 | [0034](0034-player-data-retention-and-privacy-policy.md) | Player IPs stay on the server, personal data on disk expires, and a privacy policy says so | Accepted (installer link and option dropped by ROBO-155) |
@@ -84,7 +84,7 @@ What we do, in one or two sentences.
 | [0048](0048-client-crash-report-in-pref-dir.md) | Write client crash reports as a text file in the pref dir | Accepted |
 | [0049](0049-server-side-bots-for-empty-servers.md) | Server-side bots fill empty servers to a target population | Accepted (amended by ROBO-338) |
 | [0050](0050-client-frame-pacing-and-sleep.md) | Client frame pacing follows vsync and window state; the display sleeps outside play | Accepted |
-| [0051](0051-release-symbols-kept-privately-per-tag.md) | Keep release debug symbols privately, per tag in the rv2-docs vault | Accepted |
+| [0051](0051-release-symbols-kept-privately-per-tag.md) | Keep release debug symbols privately, per tag in the rv2-docs vault | Accepted (amended by ROBO-474) |
 | [0052](0052-public-servers-play-pro-ruleset.md) | The shipped launch scripts play the Pro ruleset | Accepted |
 | [0053](0053-three-public-servers-and-owner-defaults.md) | Three public servers, the owner's defaults, disabled secondaries hidden | Accepted (amended by 0054, ROBO-343) |
 | [0054](0054-game-ships-its-own-maps.md) | The game ships its own maps in content/maps | Accepted (amended by ROBO-330, ROBO-358) |
@@ -124,7 +124,7 @@ What we do, in one or two sentences.
 | [ROBO-274](ROBO-274-art-pack-hits-oil-and-coolant.md) | Art pack hits spray oil and coolant; BV2 blood stays red | Superseded by ROBO-288 |
 | [ROBO-266](ROBO-266-packages-ship-the-art-licence-texts.md) | Packages ship the art licence texts and a NOTICE; the art stays downloaded | Accepted (amended by ROBO-380) |
 | [ROBO-275](ROBO-275-free-splash-in-content-textures.md) | The free first-run splash is a real image in content/textures, drawn at 16:9 covering the window | Accepted (amended by ROBO-391) |
-| [ROBO-278](ROBO-278-drop-bv2-asset-compatibility.md) | Drop BV2 data compatibility; name things RoboViolence outside and robo inside; rename only with big rewrites | Accepted (amended by ROBO-391, ROBO-392) |
+| [ROBO-278](ROBO-278-drop-bv2-asset-compatibility.md) | Drop BV2 data compatibility; name things RoboViolence outside and robo inside; rename only with big rewrites | Accepted (amended by ROBO-391, ROBO-392; amended by ROBO-474) |
 | [ROBO-281](ROBO-281-user-folder-roboviolence.md) | The user folder is RoboViolence, copied once from BaboViolent2/bv2 | Accepted |
 | [ROBO-279](ROBO-279-remove-bv2-data-paths.md) | The game reads no BV2 data; a data root must be a pack with main/pack.tsv | Accepted (amended by ROBO-280, ROBO-285) |
 | [ROBO-288](ROBO-288-red-hit-spray-again.md) | Hit spray and floor splats are red again; the art pack's splats are smaller | Accepted |
@@ -158,13 +158,13 @@ What we do, in one or two sentences.
 | [ROBO-349](ROBO-349-high-prs-are-playtested-on-the-mac.md) | A HIGH PR that changes the game is playtested as a Mac build of its branch, not on staging | Accepted |
 | [ROBO-350](ROBO-350-high-prs-need-a-risk-report.md) | The review gate requires a Risk report on every HIGH PR | Accepted |
 | [ROBO-351](ROBO-351-lint-python-shell-workflows-on-changed-lines.md) | ruff, shellcheck and actionlint run on commit and in CI, on changed lines only | Accepted |
-| [ROBO-378](ROBO-378-linux-app-id-com-roboviolence.md) | Use `com.roboviolence.RoboViolence2` as the Linux app ID | Accepted |
+| [ROBO-378](ROBO-378-linux-app-id-com-roboviolence.md) | Use `com.roboviolence.RoboViolence2` as the Linux app ID | Accepted (amended by ROBO-474) |
 | [ROBO-374](ROBO-374-weapon-numbers-in-tables-compiled-in.md) | Weapon, projectile and pickup numbers live in two tables, compiled in | Accepted |
 | [ROBO-379](ROBO-379-system-libsodium-without-vcpkg.md) | Use the system libsodium when vcpkg's package is missing | Accepted |
 | [ROBO-285](ROBO-285-remove-bv2-shaped-assets.md) | The base pack lists only assets the game can show; BV2 skins and old theme folders are gone | Accepted (amended by ROBO-465) |
 | [ROBO-391](ROBO-391-png-and-teko-in-the-base-pack.md) | The base pack uses PNG textures and the Teko font; the TGA and bitmap font loaders are gone | Accepted |
 | [ROBO-392](ROBO-392-ogg-sounds-only.md) | Sounds are OGG in both packs; the WAV loader is gone and `stb_vorbis.c` is required | Accepted |
-| [ROBO-380](ROBO-380-package-can-hold-the-art-pack.md) | A package can hold the art pack through an install option | Accepted |
+| [ROBO-380](ROBO-380-package-can-hold-the-art-pack.md) | A package can hold the art pack through an install option | Accepted (amended by ROBO-474) |
 | [ROBO-193](ROBO-193-osv-ignore-list.md) | osv-vcpkg skips reviewed findings until a review date | Accepted |
 | [ROBO-381](ROBO-381-linux-metainfo-file.md) | One committed MetaInfo file for every Linux package, its texts from `store.pot` | Accepted |
 | [ROBO-388](ROBO-388-macos-builds-in-their-own-workflow.md) | macOS builds run in their own workflow, in one job, retried about hourly | Accepted |
@@ -173,7 +173,7 @@ What we do, in one or two sentences.
 | [ROBO-203](ROBO-203-repeated-handshake-only-after-a-map-download.md) | The server answers a repeated join handshake only after a map download | Accepted |
 | [ROBO-398](ROBO-398-screenshots-in-the-pictures-folder.md) | P and L screenshots are PNGs in the pictures folder, with the user folder as fallback | Accepted |
 | [ROBO-413](ROBO-413-narrower-hits-and-side-barrels.md) | Narrower hits per gun and dual machine gun side barrels keep the original balance | Accepted |
-| [ROBO-069](ROBO-069-windows-ci-draws-on-mesa-llvmpipe.md) | Windows CI draws on a pinned Mesa llvmpipe build | Superseded by ROBO-441 |
+| [ROBO-069](ROBO-069-windows-ci-draws-on-mesa-llvmpipe.md) | Windows CI draws on a pinned Mesa llvmpipe build | Superseded by ROBO-441 (amended by ROBO-474) |
 | [ROBO-012](ROBO-012-headless-rules-player-commands-seeded-random.md) | Movement in the rules, player commands and one random generator per game | Accepted |
 | [ROBO-017](ROBO-017-transport-seam-and-websocket.md) | The server's byte stream has a transport seam, with WebSocket beside TCP | Accepted (amended by ROBO-426) |
 | [ROBO-280](ROBO-280-theme-pack-over-the-art-pack.md) | A player's theme pack stacks over the art pack; a pack that breaks the manifest rules is refused | Accepted (amended by ROBO-465) |
@@ -195,3 +195,4 @@ What we do, in one or two sentences.
 | [ROBO-467](ROBO-467-centroid-only-off-the-middle.md) | At surface edges, take the mipmap from the pixel's middle; floor plates skip centroid | Accepted |
 | [ROBO-469](ROBO-469-sun-rays-baked-at-sixteen-texels.md) | Wall shadows stay baked: 16 sun rays a texel, 16 texels a cell | Accepted |
 | [ROBO-466](ROBO-466-menu-background-as-jpeg-frames.md) | Play the menu background as a file of JPEG frames decoded with stb_image | Accepted |
+| [ROBO-474](ROBO-474-client-binary-is-roboviolence.md) | The client binary is `roboviolence`; its CMake target stays `bv2` | Accepted |

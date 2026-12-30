@@ -120,13 +120,13 @@ Health: install `tools/staging/health-watch.sh` from the same commit as `deploy.
 
 ## Crash reports
 
-A player's `crash-*.txt` (ADR 0048) names its version on the first line. Unzip `roboviolence2-<preset>-<tag>-symbols.zip` for that tag and platform from the private vault rv2-docs, `30-dev/crash-debug/<tag>/` (ADR 0051). The tag is `v` plus that version. Frames from a `0.0.0-dev` build have no stored symbols.
+A player's `crash-*.txt` (ADR 0048) names its version on the first line. Unzip `roboviolence2-<preset>-<tag>-symbols.zip` for that tag and platform from the private vault rv2-docs, `30-dev/crash-debug/<tag>/` (ADR 0051). The tag is `v` plus that version. Frames from a `0.0.0-dev` build have no stored symbols. Up to v0.0.9 the client is `bv2`, not `roboviolence` (ADR ROBO-474).
 
 | Platform | Frame looks like | Resolve |
 |---|---|---|
-| Linux | `bv2(+0x1a2b3) [0x...]` | `addr2line -Cfie .build-id/<xx>/<rest>.debug 0x1a2b3`; the build ID is `readelf -n bv2` of the packaged binary, or take the only `.debug` whose name matches it |
-| macOS | `bv2  0x0000000104f2c0e8 ...`, plus `load address 0x...` on line 2 | `atos -o bv2.dSYM/Contents/Resources/DWARF/bv2 -arch arm64 -l <load address> 0x0000000104f2c0e8` |
-| Windows | `bv2.exe+0x1234` | `cdb -z bv2.exe -y <unzipped dir> -c "ln bv2+0x1234; q"` with the packaged `bv2.exe` (WinDbg: same `ln`) |
+| Linux | `roboviolence(+0x1a2b3) [0x...]` | `addr2line -Cfie .build-id/<xx>/<rest>.debug 0x1a2b3`; the build ID is `readelf -n roboviolence` of the packaged binary, or take the only `.debug` whose name matches it |
+| macOS | `roboviolence  0x0000000104f2c0e8 ...`, plus `load address 0x...` on line 2 | `atos -o roboviolence.dSYM/Contents/Resources/DWARF/roboviolence -arch arm64 -l <load address> 0x0000000104f2c0e8` |
+| Windows | `roboviolence.exe+0x1234` | `cdb -z roboviolence.exe -y <unzipped dir> -c "ln roboviolence+0x1234; q"` with the packaged `roboviolence.exe` (WinDbg: same `ln`) |
 
 ## Without compose
 

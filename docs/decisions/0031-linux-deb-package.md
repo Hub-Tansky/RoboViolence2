@@ -1,6 +1,6 @@
 # 0031: A .deb with the client and bv2dedicated beside the Linux .tar.gz
 
-- Status: Accepted (amended by [ROBO-441](ROBO-441-fixed-function-interface-on-sdl-gpu.md): `libvulkan1` instead of `libgl1`)
+- Status: Accepted (amended by [ROBO-441](ROBO-441-fixed-function-interface-on-sdl-gpu.md): `libvulkan1` instead of `libgl1`; [ROBO-474](ROBO-474-client-binary-is-roboviolence.md): `roboviolence` and `share/roboviolence` instead of `bv2`)
 - Date: 2026-10-22
 - Affects: `CMakeLists.txt` (install rules), `packaging/make_deb.py`, `packaging/make-package.py`, `.github/workflows/build.yml`, `website/index.html`, `docs/build/linux.md`; amends ADR 0020
 

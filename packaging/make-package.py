@@ -53,13 +53,13 @@ def run(*cmd):
 # Per OS: put the client into the stage (returns its path in the package), then ship the stage (returns the files).
 
 def client_macos(runtime, stage, exe):
-    shutil.copytree(runtime / "bv2.app", stage / APP)  # Resources/main symlink becomes a copy
-    return APP + "/Contents/MacOS/bv2"
+    shutil.copytree(runtime / "roboviolence.app", stage / APP)  # Resources/main symlink becomes a copy
+    return APP + "/Contents/MacOS/roboviolence"
 
 
 def client_binary(runtime, stage, exe):
-    shutil.copy2(runtime / ("bv2" + exe), stage)
-    return "bv2" + exe
+    shutil.copy2(runtime / ("roboviolence" + exe), stage)
+    return "roboviolence" + exe
 
 
 def ship_macos(runtime, stage, out, name, version):

@@ -13,7 +13,7 @@ Without --write it only prints what it would change; --language <po> shoots the 
 native speaker's spot check (ROBO-321). --art-pack <dir> shoots them on that art pack (a folder holding main/pack.tsv, such
 as build/<preset>/runtime/packs/robo_art), so the fonts are the ones players see; not with --write, whose limits come from
 the base pack. A screen whose picture is missing is shot once more (a covered macOS window can skip the frame).
-On macOS the client is build/<preset>/runtime/bv2.app/Contents/MacOS/bv2. Needs Xvfb on Linux, as the goldens do.
+On macOS the client is build/<preset>/runtime/roboviolence.app/Contents/MacOS/roboviolence. Needs Xvfb on Linux, as the goldens do.
 Python 3, stdlib only.
 """
 import glob

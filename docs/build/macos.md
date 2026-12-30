@@ -29,7 +29,7 @@ CI builds no macOS package for a PR ([ADR ROBO-268](../decisions/ROBO-268-macos-
 git fetch origin <branch>
 git worktree add --detach ../rv2-pr<N> FETCH_HEAD && cd ../rv2-pr<N>
 cmake --preset macos-arm64-release && cmake --build --preset macos-arm64-release
-build/macos-arm64-release/runtime/bv2.app/Contents/MacOS/bv2
+build/macos-arm64-release/runtime/roboviolence.app/Contents/MacOS/roboviolence
 ```
 
 `macos` runs (on `main`, `release/**` and nightly) and a tag's `build` run upload `roboviolence2-macos-arm64.dmg` and `.zip` as artifacts. `gh run download` can't fetch them (they are uploaded unzipped, `archive: false`); fetch one through the API instead:
@@ -81,16 +81,16 @@ cmake --build --preset macos-arm64
 
 `build/macos-arm64/runtime/`:
 
-- `bv2.app`: the client. The build links `Contents/Resources/main` to `runtime/main` and signs the bundle ad hoc.
+- `roboviolence.app`: the client (CMake target `bv2`). The build links `Contents/Resources/main` to `runtime/main` and signs the bundle ad hoc.
 - `bv2dedicated`, `bv2master`: the servers. Run them from `runtime/`.
 
 ## Run
 
 ```bash
-build/macos-arm64/runtime/bv2.app/Contents/MacOS/bv2
+build/macos-arm64/runtime/roboviolence.app/Contents/MacOS/roboviolence
 ```
 
-Starting the binary directly shows its log in the terminal. `open bv2.app` hides the log and drops environment variables, so use it only when nothing goes wrong.
+Starting the binary directly shows its log in the terminal. `open roboviolence.app` hides the log and drops environment variables, so use it only when nothing goes wrong.
 
 ```bash
 cd build/macos-arm64/runtime && ./bv2dedicated CTF

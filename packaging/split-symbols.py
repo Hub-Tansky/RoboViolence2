@@ -18,7 +18,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-BINARIES = ["bv2", "bv2dedicated", "bv2master"]
+BINARIES = ["roboviolence", "bv2dedicated", "bv2master"]
 
 
 def run(*cmd, **kw):
@@ -26,8 +26,8 @@ def run(*cmd, **kw):
 
 
 def binary(runtime, name):
-    if sys.platform == "darwin" and name == "bv2":
-        return runtime / "bv2.app" / "Contents" / "MacOS" / "bv2"
+    if sys.platform == "darwin" and name == "roboviolence":
+        return runtime / "roboviolence.app" / "Contents" / "MacOS" / "roboviolence"
     return runtime / (name + (".exe" if sys.platform == "win32" else ""))
 
 

@@ -14,7 +14,7 @@ Releases ([GitHub](https://github.com/Hub-Tansky/RoboViolence2/releases)) carry 
 sudo apt install ./roboviolence2-linux-x64.deb
 ```
 
-apt installs the libraries it needs. Start **Robo Violence 2** from the applications menu, or run `bv2` (`bv2dedicated CTF` for a server). Settings, logs and saved maps go to `~/.local/share/RoboViolence/`. To upgrade, run the same command with the newer file; `sudo apt remove roboviolence2` uninstalls. The `.deb` holds the client and `bv2dedicated`; for the master server use the `.tar.gz` ([ADR 0031](../decisions/0031-linux-deb-package.md)).
+apt installs the libraries it needs. Start **Robo Violence 2** from the applications menu, or run `roboviolence` (`bv2dedicated CTF` for a server). Settings, logs and saved maps go to `~/.local/share/RoboViolence/`. To upgrade, run the same command with the newer file; `sudo apt remove roboviolence2` uninstalls. The `.deb` holds the client and `bv2dedicated`; for the master server use the `.tar.gz` ([ADR 0031](../decisions/0031-linux-deb-package.md)).
 
 ### The .tar.gz (any distribution)
 
@@ -124,7 +124,7 @@ When vcpkg can't download its ports (for example a proxy that blocks the gnu.org
 Goldens: `tests/golden/<name>.png` ([ADR 0026](../decisions/0026-screenshot-goldens.md)). With the build above:
 
 ```bash
-python3 -B tests/screenshots.py "$PWD/build/local/runtime/bv2" "$PWD/build/local/shots" <name> --update
+python3 -B tests/screenshots.py "$PWD/build/local/runtime/roboviolence" "$PWD/build/local/shots" <name> --update
 ```
 
 Without a Linux build, run the `goldens` workflow on the branch (`gh workflow run goldens.yml --ref <branch> -f names=<name>`; empty names: all): it regenerates in the `smoke` job's configuration, compares each new golden 3 times, shows before, after and diff in the run summary, and leaves the PNGs in the artifact `goldens` to commit ([ADR ROBO-254](../decisions/ROBO-254-regenerate-goldens-in-ci.md)). A new golden also needs its name in the `screenshot_` list in `tests/CMakeLists.txt`.
@@ -133,14 +133,14 @@ Locally, run `ctest --test-dir build/local -R screenshot_<name>` about 10 times:
 
 ## Output and run
 
-`build/linux-x64/runtime/` holds `bv2`, `bv2dedicated`, `bv2master` and `main/`.
+`build/linux-x64/runtime/` holds `roboviolence` (CMake target `bv2`), `bv2dedicated`, `bv2master` and `main/`.
 
 ```bash
 cd build/linux-x64/runtime && ./bv2dedicated CTF
 ```
 
 ```bash
-build/linux-x64/runtime/bv2
+build/linux-x64/runtime/roboviolence
 ```
 
 SDL3 picks Wayland or X11 automatically; force one with `SDL_VIDEODRIVER=x11` or `SDL_VIDEODRIVER=wayland`.

@@ -1,6 +1,6 @@
 # 0051: Keep release debug symbols privately, per tag in the rv2-docs vault
 
-- Status: Accepted
+- Status: Accepted; amended by [ROBO-474](ROBO-474-client-binary-is-roboviolence.md)
 - Date: 2026-11-10
 - Affects: ROBO-188, `CMakeLists.txt`, `packaging/split-symbols.py`, `.github/workflows/build.yml`, `game/src/CrashReport.cpp`, `docs/ops/runbook.md`
 

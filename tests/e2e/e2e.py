@@ -126,7 +126,7 @@ class Run:
         script = os.path.join(pref, "script.txt")
         with open(script, "w") as f:
             f.write("\n".join(steps) + "\n")
-        cmd, client_env = client_command(os.path.join(self.runtime, "bv2"), pref, script, f'cl_playerName "{name}"\n')
+        cmd, client_env = client_command(os.path.join(self.runtime, "roboviolence"), pref, script, f'cl_playerName "{name}"\n')
         if timeout:
             cmd += ["--timeout", str(timeout)]
         log = open(os.path.join(pref, "client.log"), "w")
