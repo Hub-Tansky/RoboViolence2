@@ -67,8 +67,9 @@ namespace bv2
 
 		const int SPRAY_MARK_VALUE = 1000, SPRAY_MARK_COUNT = 9; // MapSprays.h MARK_VALUE, MARK_COUNT
 
-		// The choices the editor cycles through for a kind, in order; past the last one the cell goes back to auto
-		inline std::vector<int> overrideChoices(int kind, int plateCount, int sprayLines = 0)
+		// The choices the editor cycles through for a kind, in order; past the last one the cell goes back to auto.
+		// hiddenProps: the look's props::LookProps::hiddenCells, which it does not offer
+		inline std::vector<int> overrideChoices(int kind, int plateCount, int sprayLines = 0, unsigned hiddenProps = 0)
 		{
 			std::vector<int> c;
 			switch (kind)
@@ -91,7 +92,8 @@ namespace bv2
 				case OV_PROP:
 					c.push_back(OV_NONE);
 					for (int i = 4; i < 16; ++i) // props::PC_LOOSE_FIRST .. PC_COUNT - 1
-						c.push_back(i);
+						if (!((hiddenProps >> i) & 1))
+							c.push_back(i);
 					break;
 				case OV_SPRAY:
 					c.push_back(OV_NONE);
@@ -105,9 +107,10 @@ namespace bv2
 		}
 
 		// Next step of the editor's cycle for (x, y, kind): auto -> first choice -> ... -> last choice -> auto
-		inline void cycleOverride(Overrides& o, int x, int y, int kind, int plateCount, int sprayLines = 0)
+		inline void cycleOverride(Overrides& o, int x, int y, int kind, int plateCount, int sprayLines = 0,
+								  unsigned hiddenProps = 0)
 		{
-			const std::vector<int> c = overrideChoices(kind, plateCount, sprayLines);
+			const std::vector<int> c = overrideChoices(kind, plateCount, sprayLines, hiddenProps);
 			int v;
 			size_t next = 0;
 			if (o.get(x, y, kind, v))
