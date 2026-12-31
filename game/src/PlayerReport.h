@@ -3,6 +3,8 @@
 // ReportScreen draws it. Texts are font bytes (FontCodes.h) until bodyText, which is UTF-8.
 #pragma once
 
+#include "dki.h"
+
 #include <ctime>
 #include <string>
 #include <vector>
@@ -70,6 +72,14 @@ namespace report
 		KEY_END,
 		KEY_ENTER
 	};
+
+	// What Tab does with these states of the Shift keys (dki.h); the tick that lets go (DKI_UP) no longer counts
+	inline Key tabKey(int leftShift, int rightShift)
+	{
+		const auto held = [](int state)
+		{ return state == DKI_DOWN || state == DKI_HOLD; };
+		return held(leftShift) || held(rightShift) ? KEY_PREVIOUS : KEY_NEXT;
+	}
 
 	// What the game has to do after a key or click
 	enum Action

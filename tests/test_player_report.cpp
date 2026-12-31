@@ -150,6 +150,9 @@ namespace
 		check(at(flow, HEADING) && flow.choice == NOBODY, "Enter doesn't choose a name scrolled out of view");
 		flow.scrollTo(0);
 
+		check(tabKey(DKI_NOTHING, DKI_NOTHING) == KEY_NEXT && tabKey(DKI_UP, DKI_UP) == KEY_NEXT, "Tab goes on, also in the tick that lets go of Shift");
+		check(tabKey(DKI_DOWN, DKI_NOTHING) == KEY_PREVIOUS && tabKey(DKI_NOTHING, DKI_HOLD) == KEY_PREVIOUS, "Tab goes back with either Shift down");
+
 		flow.openReport(match(2));
 		flow.key(KEY_PREVIOUS);
 		check(at(flow, BACK), "Shift+Tab from the heading goes to the last usable control");

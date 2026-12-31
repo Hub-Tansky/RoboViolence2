@@ -314,12 +314,10 @@ void ReportScreen::update(int menuKey)
 {
 	const auto down = [](int key)
 	{ return dkiGetState(key) == DKI_DOWN; };
-	const auto held = [](int key)
-	{ return dkiGetState(key) == DKI_DOWN || dkiGetState(key) == DKI_HOLD; }; // not the tick that lets go (DKI_UP)
 	const std::pair<int, Key> keys[] = {{DIK_UP, KEY_UP}, {DIK_DOWN, KEY_DOWN}, {DIK_HOME, KEY_HOME}, {DIK_END, KEY_END}, {DIK_RETURN, KEY_ENTER}, {DIK_NUMPADENTER, KEY_ENTER}};
 	if (down(DIK_TAB))
 	{
-		press(held(DIK_LSHIFT) || held(DIK_RSHIFT) ? KEY_PREVIOUS : KEY_NEXT);
+		press(tabKey(dkiGetState(DIK_LSHIFT), dkiGetState(DIK_RSHIFT)));
 		return;
 	}
 	for (const auto& entry : keys)

@@ -2466,7 +2466,7 @@ msgctxt "lang_report_mailFailed"
 msgid "Couldn't open email. Copy the address and details into webmail."
 msgstr ""
 
-#. Report and rules dialogs: button that closes the dialog. Shown upper-case. Keep it short
+#. Report dialog: button that closes the dialog. Shown upper-case. Keep it short
 msgctxt "lang_report_back"
 msgid "Back"
 msgstr ""
