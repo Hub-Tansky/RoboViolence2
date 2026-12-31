@@ -12,7 +12,7 @@
 ## Decision
 - `packaging/make_msix.py` repacks the released Windows `.zip`, so Store and website players run the same `roboviolence.exe`.
 - The owner's choice (2026-12-31): the pinned art pack is inside, in `packs/robo_art` (the lookup of [ADR ROBO-380](ROBO-380-package-can-hold-the-art-pack.md)), and the servers and their databases stay out. The files to take are listed by name, so a new file in the `.zip` doesn't slip in.
-- Release `vX.Y.Z` is package version `X+1.Y.Z.0`. It rises with every release, through 1.0 too.
+- Release `vX.Y.Z` is package version `X+1.Y.Z.0`. It rises with every release, through 1.0 too. A tag with a suffix (`v0.1.0-rc1`) has the version of its final release and is never submitted.
 - The package is unsigned; the Store signs it. The identity is in `packaging/windows/store.json`, with test values until the developer account exists.
 - The CI job is separate and the release job doesn't wait for it. The `.msix` is an artifact of the run only.
 

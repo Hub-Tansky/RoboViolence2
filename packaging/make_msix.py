@@ -6,10 +6,12 @@ Usage: make_msix.py <roboviolence2-win-x64-msvc.zip> <out dir> <version> [--art 
 Writes <out dir>/store-roboviolence2-x64.msix, unsigned: the Store signs it. It holds the client, main/, the licences and
 the art pack pinned in game/src/ArtPack.cpp (packs/robo_art, where the game looks first, ADR ROBO-380), and no servers.
 Without --art the pinned pack is downloaded. The identity is packaging/windows/store.json.
-Needs makepri and makeappx from the Windows SDK. Fails if the art pack isn't the pinned one or a file is missing.
+Needs makepri and makeappx from the Windows SDK. Fails if the art pack isn't the pinned one, a file is missing or a file
+is an original BV2 asset (ADR ROBO-261).
 """
 import argparse
 import hashlib
+import importlib.util
 import json
 import re
 import shutil
@@ -48,7 +50,18 @@ def store_version(version):
 def art_pin(source=PACKAGING.parent / "game" / "src" / "ArtPack.cpp"):
     """(version, url, sha256) of the art pack this game version uses"""
     text = source.read_text(encoding="utf-8")
-    return tuple(re.search(rf'^#define RV2_ART_PACK_{key} "([^"]+)"', text, re.M)[1] for key in ("VERSION", "URL", "SHA256"))
+    pin = [re.search(rf'^#define RV2_ART_PACK_{key} "([^"]+)"', text, re.M) for key in ("VERSION", "URL", "SHA256")]
+    if None in pin:
+        sys.exit(f"{source} has no complete art pack pin")
+    return tuple(m[1] for m in pin)
+
+
+def original_files(stage):
+    """make-package.py's check, on the finished package: the art is added after the Windows package passed it"""
+    spec = importlib.util.spec_from_file_location("make_package", PACKAGING / "make-package.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.original_files(stage)
 
 
 def add_art(archive, dest, version, sha256):
@@ -94,6 +107,9 @@ def stage_package(windows_zip, art, stage, version, pin, identity):
         shutil.copy2(ICONS / "hicolor" / f"{n}x{n}" / "apps" / "com.roboviolence.RoboViolence2.png",
                      stage / "Assets" / f"Square44x44Logo.targetsize-{n}_altform-unplated.png")
     (stage / "AppxManifest.xml").write_text(manifest(version, identity), encoding="utf-8")
+    originals = original_files(stage)
+    if originals:
+        sys.exit(f"the package holds original BV2 files, which may not be redistributed: {', '.join(originals)}")
 
 
 def sdk_tool(name):
@@ -138,7 +154,8 @@ def main():
         art = args.art
         if not art:
             art = work / "art.tar.gz"
-            urllib.request.urlretrieve(pin[1], art)
+            with urllib.request.urlopen(pin[1], timeout=120) as r, open(art, "wb") as f:
+                shutil.copyfileobj(r, f)
         stage = work / "stage"
         stage.mkdir()
         stage_package(args.windows_zip, art, stage, args.version, pin, identity)

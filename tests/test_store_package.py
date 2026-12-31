@@ -80,6 +80,12 @@ check((out / "packs/robo_art/VERSION").read_text().strip() == "31", "the art pac
 
 stops("an art pack with another hash is accepted", stage, art, "0" * 64, "wrong-hash")
 stops("an incomplete art pack is accepted", stage, *art_archive("short", make_msix.ART_FILES[:-1]), "short-stage")
+no_pin = scratch / "ArtPack.cpp"
+no_pin.write_text('#define RV2_ART_PACK_VERSION "31"\n')
+stops("a pin without a SHA-256 is accepted", make_msix.art_pin, no_pin)
+find_originals, make_msix.original_files = make_msix.original_files, lambda _: ["main/x.wav"]
+stops("a package with an original BV2 file is accepted", stage, art, sha256, "original-stage")
+make_msix.original_files = find_originals
 version, url, pinned = make_msix.art_pin()
 check(version in url and len(pinned) == 64, f"art pin: {version} {url} {pinned}")
 
