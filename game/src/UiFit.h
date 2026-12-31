@@ -20,6 +20,14 @@ namespace ui
 			bool cut; // text is shorter than the label
 		};
 
+		// text cut to fit box, with "..." after it
+		inline std::string shortened(std::string text, float box, const std::function<float(const std::string&)>& width)
+		{
+			while (!text.empty() && width(text + "...") > box)
+				text.pop_back();
+			return text + "...";
+		}
+
 		// width(text, size) measures in the box's units
 		inline Result fit(const std::string& label, float box, float size, const std::function<float(const std::string&, float)>& width)
 		{
@@ -30,10 +38,9 @@ namespace ui
 			// the first test: fitted fills the box exactly, and rounding can measure it a hair wider (ROBO-428)
 			if (full * MIN_SIZE <= box || width(label, fitted) <= box)
 				return {label, fitted, false};
-			std::string cut = label;
-			while (!cut.empty() && width(cut + "...", fitted) > box)
-				cut.pop_back();
-			return {cut + "...", fitted, true};
+			return {shortened(label, box, [&](const std::string& s)
+							  { return width(s, fitted); }),
+					fitted, true};
 		}
 
 		// Wrapped text (ROBO-150): lines of runs, each plain or strong. BOLD_ON and BOLD_OFF in the text switch between them

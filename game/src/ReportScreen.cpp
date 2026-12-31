@@ -65,12 +65,9 @@ namespace
 
 	std::string ellipsis(const std::string& s, float w, float size, k::Face face)
 	{
-		if (width(s, size, face) <= w)
-			return s;
-		std::string cut = s;
-		while (!cut.empty() && width(cut + "...", size, face) > w)
-			cut.pop_back();
-		return cut + "...";
+		const auto measure = [&](const std::string& part)
+		{ return width(part, size, face); };
+		return measure(s) <= w ? s : ui::fit::shortened(s, w, measure);
 	}
 
 	std::vector<ui::fit::Line> wrap(const std::string& s, float w, float size)
