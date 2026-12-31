@@ -474,8 +474,6 @@ void ReportScreen::renderRow(const Rect& r, const std::string& caption, const Fo
 	k::flat(r.x * k::R, r.y * k::R, r.w * k::R, r.h * k::R, chosen || hovered(focus) ? ROW_HOT : k::PANEL);
 	if (boxed)
 		k::border(r.x * k::R, r.y * k::R, r.w * k::R, r.h * k::R, k::STEEL);
-	else
-		line(r.x, r.y + r.h - 1, r.w);
 	if (chosen)
 		k::flat(r.x * k::R, r.y * k::R, 4 * k::R, r.h * k::R, k::AMBER);
 	const k::Face face = chosen ? k::BODY_STRONG : k::BODY;
@@ -495,7 +493,8 @@ void ReportScreen::renderRow(const Rect& r, const std::string& caption, const Fo
 	}
 	else
 		text(ellipsis(caption, room, size, face), r.x + 18, r.y, r.h, size, face, ink);
-	renderFocus(focus, r, 0);
+	if (boxed)
+		renderFocus(focus, r, 0);
 }
 
 void ReportScreen::renderReport()
@@ -516,8 +515,16 @@ void ReportScreen::renderReport()
 	glPushAttrib(GL_SCISSOR_BIT | GL_ENABLE_BIT);
 	glEnable(GL_SCISSOR_TEST);
 	ui::scissor(list.x * k::R, list.y * k::R, list.w * k::R, list.h * k::R);
-	for (int i = (int)flow.scroll; i < (int)s.players.size() && (float)i < flow.scroll + VISIBLE_ROWS; ++i)
-		renderRow({list.x, list.y + ((float)i - flow.scroll) * ROW_H, list.w, ROW_H}, s.players[(size_t)i], on(ROW, i), flow.choice == i, false);
+	const int first = (int)flow.scroll, last = std::min((int)s.players.size(), (int)std::ceil(flow.scroll + VISIBLE_ROWS));
+	const auto row = [&](int i)
+	{ return Rect{list.x, list.y + ((float)i - flow.scroll) * ROW_H, list.w, ROW_H}; };
+	for (int i = first; i < last; ++i)
+		renderRow(row(i), s.players[(size_t)i], on(ROW, i), flow.choice == i, false);
+	// over every fill, or the next row's hides the line between two pixels
+	for (int i = first; i < last; ++i)
+		line(list.x, row(i).y + ROW_H - 1, list.w);
+	if (flow.focus.control == ROW)
+		renderFocus(flow.focus, row(flow.focus.row), 0);
 	glPopAttrib();
 	if (track.w > 0)
 	{
