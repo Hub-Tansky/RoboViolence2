@@ -80,8 +80,10 @@ set(BV2_GAME_SOURCES
   src/MessageDialog.cpp
   src/Minibot.cpp
   src/Player.cpp
+  src/PlayerReport.cpp
   src/PlayerUpdate.cpp
   src/ReportGen.cpp
+  src/ReportScreen.cpp
   src/Retention.cpp
   src/Scene.cpp
   src/SceneNet.cpp

@@ -96,6 +96,13 @@ void dkwAllowScreenSaver(bool allowed);
 /// Shows a modal error box (replaces MessageBox).
 void			dkwShowMessage(const char* title, const char* text);
 
+/// Puts UTF-8 text on the clipboard. False when the system refuses it. Main thread only.
+bool dkwSetClipboardText(const std::string& utf8);
+
+/// Hands a URL to the system's own app for it (a browser, a mail app). True only means the request went out, not that
+/// anything opened. Main thread only.
+bool dkwOpenUrl(const std::string& url);
+
 /// Accumulated mouse movement since the last call, wheel in 120 per notch (the convention the game was written for), buttons 0x80 when down or pressed since the last call (ROBO-303).
 struct DkwMouseState
 {

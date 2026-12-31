@@ -1,0 +1,13 @@
+# Translation kit screen (ROBO-318, tools/lang-kit.py): the report dialog with a player chosen (ROBO-150)
+expect-scene menu
+host Rig
+expect-scene game
+wait 2
+reportui open
+reportui players 14
+reportui down
+reportui down
+reportui enter
+wait 2
+screenshot kit-report
+wait 1

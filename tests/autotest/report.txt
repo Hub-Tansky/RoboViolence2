@@ -1,0 +1,68 @@
+# ROBO-150: report a player from the match menu; an autotest prints what would go to the clipboard and the mail app
+expect-scene menu
+host Rig
+expect-scene game
+wait 2
+reportui open
+expect-console reportui: view 1 choice -1 focus 0
+# nothing chosen: Enter does nothing, and the last Tab stop is Back
+reportui enter
+expect-console reportui: view 1 choice -1 focus 0
+reportui backtab
+expect-console reportui: view 1 choice -1 focus 5
+# nobody else here: Other player or content
+reportui back
+expect-console reportui: view 0
+reportui open
+reportui down
+reportui enter
+expect-console reportui: view 1 choice -2 focus 3 row 0 players 0
+reportui tab
+reportui enter
+expect-console > report copy roboviolence+playerreports@gmail.com
+# a chosen player: Copy details, then Open email
+reportui players 14
+reportui down
+reportui enter
+expect-console reportui: view 1 choice 0 focus 2 row 0 players 14
+reportui backtab
+reportui backtab
+reportui backtab
+reportui enter
+expect-console > report copy What happened?
+expect-console status lang_report_detailsCopied
+reportui tab
+reportui enter
+expect-console > report open mailto:roboviolence%2Bplayerreports@gmail.com?subject=Robo%20Violence%202%20report&body=What%20happened%3F
+expect-console status lang_report_mailRequested
+# the mail app and then the clipboard refuse
+reportui fail 1
+reportui enter
+expect-console status lang_report_mailFailed
+reportui backtab
+reportui enter
+expect-console status lang_report_copyFailed
+reportui fail 0
+# the rules and back again
+reportui tab
+reportui tab
+reportui enter
+expect-console reportui: view 2
+reportui enter
+expect-console reportui: view 1 choice 0 focus 1
+# a report outlives the end of the round (round 2 is a draw), the menu alone doesn't, nor the focus on its action
+set sv_scoreTableTime 3
+set sv_gameType 2
+set sv_gameTimeLimit 1
+wait 2
+reportui state
+expect-console reportui: view 1 choice 0 focus 1 row 0 players 14 status lang_report_copyFailed menu 1 round 2
+reportui back
+expect-console menu 1 round 2 shown 1
+set sv_gameTimeLimit 6
+wait 5
+reportui state
+expect-console menu 1 round -1
+wait 4
+reportui state
+expect-console menu 0 round 2 shown 0

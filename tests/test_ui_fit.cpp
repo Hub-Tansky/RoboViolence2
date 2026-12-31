@@ -45,6 +45,28 @@ int main()
 			   std::string("Advanced settings").rfind(cut.text.substr(0, cut.text.size() - 3), 0) == 0,
 		   "the cut keeps the start of the label and ends with ...");
 
+	// wrapped text (ROBO-150): lines never pass the width, bold words keep their weight across a break
+	const auto measure = [](const std::string& t, bool bold)
+	{ return (float)t.size() * (bold ? 2 : 1); };
+	const std::string marked = std::string("press ") + ui::fit::BOLD_ON + "Report it" + ui::fit::BOLD_OFF + ", then wait";
+	const std::vector<ui::fit::Line> lines = ui::fit::wrap(marked, 18, measure);
+	std::string joined;
+	bool inside = true, boldOnly = true;
+	for (const ui::fit::Line& runs : lines)
+	{
+		float used = 0;
+		joined += joined.empty() ? "" : " ";
+		for (const ui::fit::Run& run : runs)
+		{
+			used += measure(run.text, run.bold);
+			joined += run.text;
+			boldOnly = boldOnly && (!run.bold || run.text == "Report" || run.text == "it");
+		}
+		inside = inside && used <= 18;
+	}
+	expect(lines.size() == 2 && inside && joined == "press Report it, then wait", "text wraps inside its width and loses nothing");
+	expect(boldOnly && lines[1].front().bold && !lines[1].back().bold, "only the marked words are bold");
+
 	expect(ui::fit::fit("x", 0, 20, width).text == "x", "a label without a box is drawn as is");
 	expect(ui::fit::tooltip("", "Advanced settings") == "Advanced settings", "a cut label's text is the tooltip");
 	expect(ui::fit::tooltip("Own hint", "Advanced settings") == "Own hint", "the control's own tooltip wins");
