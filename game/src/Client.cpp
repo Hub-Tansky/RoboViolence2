@@ -31,6 +31,7 @@
 #include "screengrab.h"
 #	include "CMenuManager.h"
 #	include "KeyManager.h"
+#	include "ReportScreen.h"
 #	include "UiGrid.h"
 #	include "UiKit.h"
 #	include <algorithm>
@@ -105,11 +106,13 @@ Client::Client(Game * pGame)
 	btn_mainMenu = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), lang::tr("lang_match_mainMenu"), this, "BUTTON");
 	btn_close = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), "", this, "BUTTON");
 	btn_close->look = CControl::LOOK_PRIMARY;
+	btn_report = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), "", this, "BUTTON");
+	btn_rules = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), "", this, "BUTTON");
 	for (int i = 0; i < 8; ++i)
 		btn_guns[i] = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), "", this, "BUTTON");
 	for (int i = 0; i < 4; ++i)
 		btn_meleeguns[i] = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), "", this, "BUTTON");
-	for (CControl* control : {btn_autoAssign, btn_blueTeam, btn_redTeam, btn_spectator})
+	for (CControl* control : {btn_autoAssign, btn_blueTeam, btn_redTeam, btn_spectator, btn_report, btn_rules})
 		control->noFill = true;
 	for (int i = 0; i < 8; ++i)
 		btn_guns[i]->noFill = true;
@@ -117,6 +120,12 @@ Client::Client(Game * pGame)
 		btn_meleeguns[i]->noFill = true;
 	currentGun = btn_guns[gameVar.cl_primaryWeapon/*0*/];
 	currentMelee = btn_meleeguns[gameVar.cl_secondaryWeapon/*0*/];
+
+	reportScreen = std::make_unique<ReportScreen>();
+	reportScreen->takeSnapshot = [this]
+	{ return reportSnapshot(); };
+	reportScreen->playSound = [this](bool click)
+	{ dksPlaySound(click ? m_sfxClic : m_sfxOver, -1, 200); };
 
 	btn_resume->enable = true;
 
@@ -166,6 +175,31 @@ namespace
 		k::line(x + 64 * R, y + 47 * R, x + w, picked ? k::AMBER : k::STEEL);
 	}
 
+	// The corner actions' label (ROBO-150): 19 px at 1080p, never under 14 window pixels
+	float cornerTextSize()
+	{
+		return std::max(19 * ui::kit::R, 14 * ui::kit::hair());
+	}
+	// Its 19 px icon, a 6 px gap and 5 px on each side
+	float cornerWidth(const char* label)
+	{
+		return ui::kit::textWidth(label, cornerTextSize(), ui::kit::BODY_STRONG) + 35 * ui::kit::R;
+	}
+}
+
+// What a report holds: names only, no slots and no address (ADR ROBO-150). Bots are listed: their tag is part of the name,
+// and a player can type it too.
+report::Snapshot Client::reportSnapshot() const
+{
+	report::Snapshot now;
+	for (int i = 0; i < MAX_PLAYER; ++i)
+		if (game->players[i] && game->players[i] != game->thisPlayer)
+			now.players.push_back(report::clean(game->players[i]->name.s));
+	now.reporter = report::clean(game->thisPlayer ? game->thisPlayer->name.s : gameVar.cl_playerName.s);
+	now.server = report::clean(gameVar.sv_gameName.s);
+	now.map = report::clean(game->map ? game->map->mapName.s : "");
+	now.time = report::utcTime(std::time(nullptr));
+	return now;
 }
 
 void Client::Paint(CControl* control)
@@ -190,6 +224,10 @@ void Client::Paint(CControl* control)
 		place(btn_disconnect, left, 985 * R, 211 * R, 61 * R);
 		place(btn_mainMenu, c - 99 * R, 985 * R, 198 * R, 61 * R);
 		place(btn_close, left + width - 231 * R, 985 * R, 231 * R, 61 * R);
+		const float rulesW = cornerWidth(lang::tr("lang_match_playerRules")), reportW = cornerWidth(lang::tr("lang_match_reportPlayer"));
+		const float rulesX = W - 48 * R - rulesW, dividerX = rulesX - 9 * R;
+		place(btn_rules, rulesX, 24 * R, rulesW, 48 * R);
+		place(btn_report, dividerX - 8 * R - reportW, 24 * R, reportW, 48 * R);
 
 		// the live game dimmed under the menu
 		k::flat(0, 0, W, ui::GRID_H, k::PANEL, .61f);
@@ -209,6 +247,7 @@ void Client::Paint(CControl* control)
 		k::text(lang::tr("lang_match_secondaryAbility"), right, top, 37 * R, k::HEADING, k::INK, k::LEFT, true);
 		k::text(lang::tr("lang_match_forYourNextSpawn"), right, top + 42 * R, 22 * R, k::BODY, k::DIM, k::LEFT, true);
 
+		k::flat(dividerX, 39.5f * R, std::max(R, k::hair()), 17 * R, k::DIM);
 		k::flat(0, 956 * R, W, 124 * R, k::PANEL, .86f);
 		k::line(0, 956 * R, W);
 		return;
@@ -223,6 +262,21 @@ void Client::Paint(CControl* control)
 		k::text(key.s, kx + kw / 2, y + 15 * R, 23 * R, k::BODY_STRONG, k::OIL, k::CENTRE);
 		return;
 	}
+	if (control == btn_report || control == btn_rules)
+	{
+		const k::Colour& ink = hot ? k::AMBER : k::INK;
+		const char* mark = control == btn_report ? "report-player" : "player-rules";
+		k::glyph(mark, x + 5 * R, y + (h - 19 * R) / 2 + R, 19 * R, k::OUTLINE);
+		k::glyph(mark, x + 5 * R, y + (h - 19 * R) / 2, 19 * R, ink);
+		const float size = cornerTextSize();
+		k::text(lang::tr(control == btn_report ? "lang_match_reportPlayer" : "lang_match_playerRules"), x + 30 * R, y + h / 2 - .43f * size, size, k::BODY_STRONG, ink, k::LEFT, true);
+		if (reportOrigin == control && reportScreen->focusShown && !reportScreen->isOpen())
+		{
+			k::border(x, y, w, h, k::AMBER);
+			k::border(x + k::hair(), y + k::hair(), w - 2 * k::hair(), h - 2 * k::hair(), k::AMBER);
+		}
+		return;
+	}
 	const int team = game->thisPlayer ? game->thisPlayer->teamID : PLAYER_TEAM_SPECTATOR;
 	const struct
 	{
@@ -231,7 +285,7 @@ void Client::Paint(CControl* control)
 		const char* label;
 		k::Colour colour;
 		bool active;
-	} teams[4] = {{btn_autoAssign, "auto", lang::tr("lang_match_autoAssignTeam"), k::INK, false}, {btn_blueTeam, "dot", lang::tr("lang_match_joinBlueTeam"), k::BLUE, team == PLAYER_TEAM_BLUE}, {btn_redTeam, "diamond", lang::tr("lang_match_joinRedTeam"), k::RED, team == PLAYER_TEAM_RED}, {btn_spectator, "spectate", lang::tr("lang_match_spectate"), k::INK, team == PLAYER_TEAM_SPECTATOR}};
+	} teams[4] = {{btn_autoAssign, "team-auto-assign", lang::tr("lang_match_autoAssignTeam"), k::INK, false}, {btn_blueTeam, "team-join-blue", lang::tr("lang_match_joinBlueTeam"), k::BLUE, team == PLAYER_TEAM_BLUE}, {btn_redTeam, "team-join-red", lang::tr("lang_match_joinRedTeam"), k::RED, team == PLAYER_TEAM_RED}, {btn_spectator, "team-spectate", lang::tr("lang_match_spectate"), k::INK, team == PLAYER_TEAM_SPECTATOR}};
 	for (const auto& row : teams)
 		if (control == row.button)
 		{
@@ -239,9 +293,13 @@ void Client::Paint(CControl* control)
 			k::plate(x, y, w, h, row.active || hot ? k::RAISED : k::PANEL, &k::STEEL, off ? .76f : .94f);
 			if (row.active)
 				k::flat(x, y, 4 * R, h, k::AMBER);
-			k::tile(x + 13 * R, y + 10 * R, 36 * R, row.active);
-			k::glyph(row.mark, x + 18 * R, y + 15 * R, 26 * R, row.active ? k::OIL : off ? k::DIM
-																						 : row.colour);
+			k::tile(x + 10 * R, y + 7 * R, 42 * R, row.active);
+			// the balls keep their colours on the amber tile; the other two take the label's (ROBO-150)
+			if (control == btn_blueTeam || control == btn_redTeam)
+				k::image(k::texture((std::string("textures/ui/") + row.mark).c_str()), x + 15 * R, y + 12 * R, 32 * R, 32 * R, off ? .5f : 1);
+			else
+				k::glyph(row.mark, x + 15 * R, y + 12 * R, 32 * R, row.active ? k::OIL : off ? k::DIM
+																							 : row.colour);
 			k::text(upper(row.label).s, x + 64 * R, y + 11 * R, 33 * R, k::HEADING, off ? k::DIM : row.colour);
 			return;
 		}
@@ -562,7 +620,11 @@ void Client::update(float delay)
 		}
 
 		// Si on fait Esc, on spawn un menu
-		if (dkiGetState(gameVar.k_menuAccess) == DKI_DOWN && !console->isActive() && isConnected && !(menuManager.root && menuManager.root->visible))
+		// The report and rules dialogs take every key while they show (ROBO-150)
+		if (!showMenu)
+			reportScreen->flow.close();
+		const bool reporting = reportScreen->isOpen();
+		if (dkiGetState(gameVar.k_menuAccess) == DKI_DOWN && !reporting && !console->isActive() && isConnected && !(menuManager.root && menuManager.root->visible))
 		{
 			if (!chatting.haveFocus())
 			{
@@ -577,12 +639,12 @@ void Client::update(float delay)
 		}
 
 		// Screenshot (P) and stats (L) save to the pictures folder (ROBO-398)
-		if (dkiGetState(gameVar.k_screenShot) == DKI_DOWN && !console->isActive() && !chatting.haveFocus() && isConnected && !(menuManager.root && menuManager.root->visible))
+		if (dkiGetState(gameVar.k_screenShot) == DKI_DOWN && !reporting && !console->isActive() && !chatting.haveFocus() && isConnected && !(menuManager.root && menuManager.root->visible))
 		{
       SaveScreenGrabAuto();
 		}
 
-		if (dkiGetState(gameVar.k_stats) == DKI_DOWN && !console->isActive() && !chatting.haveFocus() && isConnected && !(menuManager.root && menuManager.root->visible))
+		if (dkiGetState(gameVar.k_stats) == DKI_DOWN && !reporting && !console->isActive() && !chatting.haveFocus() && isConnected && !(menuManager.root && menuManager.root->visible))
 		{
       SaveStatsAuto();
 		}
@@ -590,7 +652,20 @@ void Client::update(float delay)
 		// On gère le menu (important, toujours tester si la console est là ou pas)
 		if (showMenu && !console->isActive() && isConnected)
 		{
-			menuManager.update(delay, clientRoot);
+			if (reporting)
+			{
+				menuManager.hoveringControl = nullptr; // nothing under the dialog lights up
+				reportScreen->update(gameVar.k_menuAccess);
+			}
+			else
+			{
+				if (dkiGetState(DKI_MOUSE_BUTTON1) == DKI_DOWN)
+					reportScreen->focusShown = false;
+				if (reportOrigin && reportScreen->focusShown && dkiGetState(DIK_RETURN) == DKI_DOWN)
+					openReportDialog(reportOrigin);
+				else
+					menuManager.update(delay, clientRoot);
+			}
 //			clientRoot->update(delay);
 		}
 	}
@@ -664,7 +739,15 @@ void Client::update(float delay)
 	}
 }
 
-
+// Opens what the corner action names; the dialog keeps the menu up until it closes
+void Client::openReportDialog(CControl* origin)
+{
+	reportOrigin = origin;
+	if (origin == btn_report)
+		reportScreen->openReport();
+	else
+		reportScreen->openRules();
+}
 
 void Client::Click(CControl * control)
 {
@@ -694,6 +777,11 @@ void Client::Click(CControl * control)
 	if (control == btn_close)
 	{
 		showMenu = false;
+		return;
+	}
+	if (control == btn_report || control == btn_rules)
+	{
+		openReportDialog(control);
 		return;
 	}
 	if (control == btn_autoAssign)

@@ -31,6 +31,13 @@
 #include "Writting.h"
 #include "CListener.h"
 
+#include <memory>
+
+class ReportScreen;
+namespace report
+{
+	struct Snapshot;
+}
 
 // Nos message qu'on affiche à l'écran
 struct TimedMessage
@@ -112,6 +119,10 @@ public:
 	CControl * btn_spectator;
 	CControl * btn_mainMenu;
 	CControl* btn_close; // Resume (S11)
+	CControl* btn_report; // top-right corner: reporting by email and the rules (ROBO-150)
+	CControl* btn_rules;
+	CControl* reportOrigin = nullptr; // the one that opened the dialog, focused again when it closes
+	std::unique_ptr<ReportScreen> reportScreen;
 
 	// Les boutons pour les guns
 	CControl * btn_guns[10];
@@ -194,6 +205,10 @@ public:
 	void sendVersionAccepted();
 
 	void MouseEnter(CControl * control);
+
+	// The match as a report holds it now (ROBO-150)
+	report::Snapshot reportSnapshot() const;
+	void openReportDialog(CControl* origin);
 };
 
 

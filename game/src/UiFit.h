@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <functional>
 #include <string>
+#include <vector>
 
 namespace ui
 {
@@ -33,6 +34,62 @@ namespace ui
 			while (!cut.empty() && width(cut + "...", fitted) > box)
 				cut.pop_back();
 			return {cut + "...", fitted, true};
+		}
+
+		// Wrapped text (ROBO-150): lines of runs, each plain or strong. BOLD_ON and BOLD_OFF in the text switch between them
+		const char BOLD_ON = '\x0E', BOLD_OFF = '\x0F';
+		struct Run
+		{
+			std::string text;
+			bool bold;
+		};
+		typedef std::vector<Run> Line;
+
+		// text broken at spaces into lines of at most width; a longer word gets its own line. measure(text, bold)
+		inline std::vector<Line> wrap(const std::string& text, float width, const std::function<float(const std::string&, bool)>& measure)
+		{
+			std::vector<Line> lines(1);
+			float used = 0;
+			bool bold = false;
+			Line word; // may change weight inside, as in "bold," with a plain comma
+			const auto add = [](Line& line, const std::string& s, bool strong)
+			{
+				if (line.empty() || line.back().bold != strong)
+					line.push_back({"", strong});
+				line.back().text += s;
+			};
+			const auto endWord = [&]
+			{
+				float length = 0;
+				for (const Run& run : word)
+					length += measure(run.text, run.bold);
+				if (word.empty())
+					return;
+				if (!lines.back().empty())
+				{
+					const bool strong = lines.back().back().bold && word.front().bold;
+					const float space = measure(" ", strong);
+					if (used + space + length > width)
+						lines.emplace_back(), used = 0;
+					else
+						add(lines.back(), " ", strong), used += space;
+				}
+				for (const Run& run : word)
+					add(lines.back(), run.text, run.bold);
+				used += length;
+				word.clear();
+			};
+			for (const char c : text)
+			{
+				if (c == ' ')
+					endWord();
+				else if (c == BOLD_ON || c == BOLD_OFF)
+					bold = c == BOLD_ON;
+				else
+					add(word, std::string(1, c), bold);
+			}
+			endWord();
+			return lines;
 		}
 
 		inline std::string tooltip(const std::string& own, const std::string& cutLabel)

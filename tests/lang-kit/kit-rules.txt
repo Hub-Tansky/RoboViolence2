@@ -1,0 +1,9 @@
+# Translation kit screen (ROBO-318, tools/lang-kit.py): the player rules (ROBO-150)
+expect-scene menu
+host Rig
+expect-scene game
+wait 2
+reportui rules
+wait 2
+screenshot kit-rules
+wait 1

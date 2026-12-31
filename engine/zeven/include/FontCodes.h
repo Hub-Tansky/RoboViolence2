@@ -113,4 +113,22 @@ namespace bv2
 		}
 		return out;
 	}
+
+	// Font-byte text as UTF-8, for text that leaves the game (a report email, ROBO-150); line breaks stay, colour codes go
+	inline std::string fontTextToUtf8(const std::string& text)
+	{
+		std::string out;
+		for (unsigned char b : text)
+		{
+			const unsigned int c = b == '\n' ? b : fontByteCodepoint(b);
+			if (c >= 0x80) // the font holds nothing past U+017F: two bytes at most
+			{
+				out += (char)(0xC0 | (c >> 6));
+				out += (char)(0x80 | (c & 0x3F));
+			}
+			else if (c)
+				out += (char)c;
+		}
+		return out;
+	}
 }

@@ -1,0 +1,12 @@
+# ROBO-150, pseudo-locale (tests/data/qps.po): the report dialog with 40% longer texts and nothing chosen
+expect-scene menu
+set languageFile "{tests}/data/qps.po"
+wait 2
+host Rig
+expect-scene game
+wait 2
+reportui open
+reportui players 14
+wait 2
+screenshot qps-report
+wait 1

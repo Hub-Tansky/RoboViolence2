@@ -1,0 +1,9 @@
+# ROBO-150: the player rules, opened from the match menu
+expect-scene menu
+host Rig
+expect-scene game
+wait 2
+reportui rules
+wait 2
+screenshot report-rules
+wait 1

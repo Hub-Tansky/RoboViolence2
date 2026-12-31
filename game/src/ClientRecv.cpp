@@ -24,6 +24,7 @@
 #ifndef CONSOLE
 #include "Client.h"
 #include "PacketCheck.h"
+#	include "ReportScreen.h"
 #	include <set>
 #	include <vector>
 #	include "netPacket.h"
@@ -1131,13 +1132,9 @@ void Client::recvPacket(char * wire, int size, int typeID)
 			{
 			case GAME_PLAYING: break;
 			case GAME_BLUE_WIN:
-				showMenu = false;
-				break;
 			case GAME_RED_WIN:
-				showMenu = false;
-				break;
 			case GAME_DRAW:
-				showMenu = false;
+				showMenu = reportScreen->isOpen(); // a report being written outlives the round (ROBO-150)
 				break;
 			}
 			break;

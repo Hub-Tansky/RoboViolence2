@@ -21,12 +21,12 @@
 #ifndef CONSOLE
 #include "Client.h"
 #include "KeyManager.h"
-#include "Console.h"
-#include "CControl.h"
-#include "CMenuManager.h"
+#	include "ReportScreen.h"
+#	include "Console.h"
+#	include "CControl.h"
+#	include "CMenuManager.h"
 
-
-#ifdef RENDER_LAYER_TOGGLE
+#	ifdef RENDER_LAYER_TOGGLE
 	extern int renderToggle;
 #endif
 
@@ -189,7 +189,7 @@ void Client::render(float & alphaScope)
 			renderHud();
 
 			// Les stats
-			if (game->showStats)
+			if (game->showStats && !reportScreen->isOpen()) // Tab moves the focus there (ROBO-150)
 			{
 				game->renderStats();
 
@@ -229,6 +229,7 @@ void Client::render(float & alphaScope)
 	{
 		dkwClipMouse( false );
 		menuManager.render(clientRoot);
+		reportScreen->render();
 	}
 	else
 	{

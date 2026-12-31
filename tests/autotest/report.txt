@@ -1,0 +1,37 @@
+# ROBO-150: report a player from the match menu; an autotest prints what would go to the clipboard and the mail app
+expect-scene menu
+host Rig
+expect-scene game
+wait 2
+reportui open
+expect-console reportui: view 1 choice -1 focus 0
+# nothing chosen: Enter does nothing, and the last Tab stop is Back
+reportui enter
+expect-console reportui: view 1 choice -1 focus 0
+reportui backtab
+expect-console reportui: view 1 choice -1 focus 5
+# nobody else here: Other player or content
+reportui back
+expect-console reportui: view 0
+reportui open
+reportui down
+reportui enter
+expect-console reportui: view 1 choice -2 focus 3 row 0 players 0
+reportui tab
+reportui enter
+expect-console > report copy roboviolence@gmail.com
+# a chosen player: Copy details, then Open email
+reportui players 14
+reportui down
+reportui enter
+expect-console reportui: view 1 choice 0 focus 2 row 0 players 14
+reportui backtab
+reportui backtab
+reportui enter
+expect-console > report open mailto:roboviolence@gmail.com?subject=Robo%20Violence%202%20report&body=What%20happened%3F
+# the rules and back again
+reportui tab
+reportui enter
+expect-console reportui: view 2
+reportui enter
+expect-console reportui: view 1 choice 0 focus 1
