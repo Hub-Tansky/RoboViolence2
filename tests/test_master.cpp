@@ -142,6 +142,23 @@ int main(int argc, char ** argv)
 	setenv("BV2_MASTER_BAN_PASS", BAN_PASS, 1);
 #endif
 
+	std::printf("phase: taken port\n"); // ROBO-477: the master stops
+	bb_init(); // Windows needs its WSAStartup
+	const int holder = (int)socket(AF_INET, SOCK_STREAM, 0);
+	sockaddr_in any = {};
+	any.sin_family = AF_INET;
+	any.sin_port = htons(10207);
+	CHECK(bind(holder, (sockaddr*)&any, sizeof(any)) == 0 && listen(holder, 1) == 0);
+	master = new cNetManager();
+	master->Init();
+	CHECK(!master->Update(1 / 30.0f));
+#ifdef _WIN32
+	closesocket(holder);
+#else
+	close(holder);
+#endif
+	delete master;
+
 	master = new cNetManager();
 	master->Init();
 

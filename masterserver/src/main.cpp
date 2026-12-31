@@ -54,6 +54,6 @@ int main()
 		std::this_thread::sleep_for(std::chrono::milliseconds(1));
 		
 	}
-  
-    return 0; 
+
+	return 1; // the loop ends only without a server
 }
