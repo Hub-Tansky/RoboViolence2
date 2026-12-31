@@ -20,10 +20,9 @@
 #define		SERVER_REGISTER	1007	//used to try registering with master server
 
 #define		IM_SERVER	1008	//used to tell master server, we are a server (no struct needed)
-#define		IM_PLAYER	1009	//used to tell master server, we are a player (no struct needed)	
+#define IM_PLAYER 1009 //used to tell master server, we are a player (no struct needed)
 
-
-#define		CACHE_BAN	1010	// tell the master we are sending him a cache ban, also to send a server requestiong cacheban
+#define CACHE_BAN 1010 // tell the master we are sending him a cache ban
 // 1011, 1019, 1021-1023: removed (ADR ROBO-495); released games still send all but 1023, so don't reuse
 #define		CACHE_UNBAN	1012	// tell the master we want to unban someone 
 #define		CACHE_BANNED	1013	// ask the master if the player is banned
