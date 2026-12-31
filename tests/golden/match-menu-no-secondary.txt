@@ -1,4 +1,4 @@
-# ROBO-505: with sv_enableSecondary false the whole secondary column is gone, its heading too
+# ROBO-505: with sv_enableSecondary false the whole secondary column is gone (the heading alone is under the tolerance)
 expect-scene menu
 host Rig
 expect-scene game
