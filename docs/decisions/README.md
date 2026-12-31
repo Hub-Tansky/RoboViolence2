@@ -67,7 +67,7 @@ What we do, in one or two sentences.
 | [0031](0031-linux-deb-package.md) | A .deb with the client and bv2dedicated beside the Linux .tar.gz | Accepted (amended by ROBO-441, ROBO-474, ROBO-475) |
 | [0032](0032-discord-release-post.md) | The release job posts each release to Discord through a webhook | Accepted |
 | [0033](0033-first-run-dialog-recommends-bv2-zip.md) | The first-run data dialog recommends the original BV2 zip and can open it | Superseded by 0040 (removed by ROBO-279) |
-| [0034](0034-player-data-retention-and-privacy-policy.md) | Player IPs stay on the server, personal data on disk expires, and a privacy policy says so | Accepted (installer link and option dropped by ROBO-155) |
+| [0034](0034-player-data-retention-and-privacy-policy.md) | Player IPs stay on the server, personal data on disk expires, and a privacy policy says so | Accepted (installer link and option dropped by ROBO-155; `CACHE_LIST_REMOTE` removed by ROBO-495) |
 | [0035](https://github.com/Hub-Tansky/rv2-website/blob/main/docs/decisions/0035-website-tailwind-install-page-agent-files.md) | The website uses Tailwind from its CDN, has a separate install guide and publishes files for AI agents | Moved to rv2-website (0036) |
 | [0036](0036-website-in-rv2-website-repository.md) | The website lives in Hub-Tansky/rv2-website | Accepted |
 | [0037](0037-review-rubric-single-repo-copy.md) | The review rubric has one repo copy, and the gate checks its hash | Superseded by 0047 |
@@ -199,3 +199,4 @@ What we do, in one or two sentences.
 | [ROBO-475](ROBO-475-server-binaries-are-roboviolence-server-and-master.md) | The server binaries are `roboviolence-server` and `roboviolence-master`; hosts keep their paths | Accepted |
 | [ROBO-476](ROBO-476-hidden-wall-props-leave-the-wall-top-plain.md) | Hidden wall-top props are dropped after placement, not re-picked | Accepted |
 | [ROBO-480](ROBO-480-backlog-in-openboard.md) | The backlog is an OpenBoard project on the owner's Mac; the merging agent moves the item | Accepted |
+| [ROBO-495](ROBO-495-master-hands-out-no-player-lists.md) | The master hands out no player or ban lists | Accepted |

@@ -27,15 +27,6 @@
 		return (long) rawtime;
 	}
 
-	void GetDateString( char * dateOUT , long dateLong)
-	{
-
-  		struct tm * timeinfo;
-  		timeinfo = localtime ( &dateLong );
-		
-		sprintf( dateOUT , "%d/%d/%d", timeinfo->tm_mday , timeinfo->tm_mon , timeinfo->tm_year - 100 );
-	}
-
 	int GetDayDiff( time_t time1 , time_t time2 )
 	{
 		double diff = difftime ( time2 , time1 );
@@ -87,27 +78,6 @@ cMasterServer::cMasterServer()
 	
 	//on indique la version courrante de bv2
 	sprintf(Version,"2.09");
-}
-
-void cMasterServer::SendBanList( UINT4 fromID , char * filter )
-{
-	// The filter matches nicks containing it; it is bound, so '%' or '_' in it only widen the match
-	SqlStatement bans(MasterDB, "Select Date, Duration, ID, IP, Nick From BanList Where Nick LIKE '%' || ? || '%' order by ID;");
-	bans.bindText(1, filter);
-	while (bans.row())
-	{
-		stCacheBan ban;
-		memset(&ban, 0, sizeof(ban));
-		long dateLong = (long)bans.integer(0);
-#ifndef BV2_PLATFORM_WINDOWS
-		GetDateString( ban.Date , dateLong );
-#endif
-		ban.Duration	= (char)bans.integer(1);
-		ban.ID			= (short)bans.integer(2);
-		snprintf( ban.IP , sizeof(ban.IP) , "%s" , bans.text(3).c_str() );
-		snprintf( ban.Nick, sizeof(ban.Nick), "%s" , bans.text(4).c_str() );
-		bb_serverSend( (char*)&ban, sizeof(stCacheBan) , CACHE_BAN , fromID );
-	}
 }
 
 // The ID of a ban on this IP, -1 if none (bans are by IP until accounts exist, PNS-14)
@@ -437,21 +407,6 @@ cBV2game* cMasterServer::GetGameByConnection(UINT4 baboID,unsigned short port)
 	return 0;
 }
 
-
-UINT4	cMasterServer::GetGameBaboIDByIPport(char *ip,unsigned short port)
-{
-	for(cBV2game* G = Games; G; G=G->Next)
-	{
-		if(!stricmp(G->GameInfos.ip,ip))
-		{
-			if(G->GameInfos.port == port)
-			{
-				return G->BaboID;
-			}
-		}
-	}
-	return (UINT4)-1;
-}
 
 void cMasterServer::RemoveClient(long babonetID)
 {

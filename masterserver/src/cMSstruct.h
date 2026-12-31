@@ -26,7 +26,7 @@
 
 
 #define		CACHE_BAN	1010	// tell the master we are sending him a cache ban, also to send a server requestiong cacheban
-#define		CACHE_BAN_LIST	1011	// tell the master we want the list of cached bans ( with a filter for name if any present )
+// 1011, 1019, 1021-1023: removed (ADR ROBO-495); released games still send all but 1023, so don't reuse
 #define		CACHE_UNBAN	1012	// tell the master we want to unban someone 
 #define		CACHE_BANNED	1013	// ask the master if the player is banned
 #define		CACHE_ANSWER	1014	// tell the server who ask for a banned player if it is actually banned
@@ -34,11 +34,6 @@
 #define		ACCOUNT_URL	1015	// tell the accountUrl
 
 // 1016-1018: removed in Phase C step 2 (ADR 0019); don't reuse
-
-#define		CACHE_LIST_REMOTE	1019	// tell the master we want the list of cached list of remote server
-#define		CACHE_LIST_PLAYER	1021	// received along with data of cached players
-#define		CACHE_LIST_PLAYER_END	1022	// remote server -> master, no more players in cache
-#define		CACHE_LIST_REQUEST_CANCEL	1023	// client -> master, cancel request
 
 	// Ban structs
 
@@ -52,22 +47,6 @@
 		char	Date[9];
 		uint32_t	Time;		// sender's Unix time: the master accepts it within 5 minutes of its own clock
 		uint8_t	Proof[32];	// HMAC-SHA256 keyed by BV2_MASTER_BAN_PASS over this packet with Proof zeroed (ADR 0038)
-	};
-
-	//CACHE BANLIST
-	struct stCacheList
-	{
-		char Filter[32];	// 32 char max filter, can be '\0' for none
-	};
-
-	//CACHE_LIST_REMOTE
-	struct stCacheListRemote
-	{
-		UINT4 FromID;
-		short ReqNum;		// used to number consecutive cache list requests
-		char Filter[32];	// 32 char max filter, can be '\0' for none
-		char ServerIP[16];
-		char ServerPort[6];
 	};
 
 	//CACHE_UNBAN		1012
@@ -90,21 +69,6 @@
 	{
 		short	ID;
 		char	Answer;	// 0 = no , 1 = yes
-	};
-
-	struct stCachePlayer
-	{
-		UINT4 FromID;
-		short ReqNum;		// id of request this data belong to
-		short ID;
-		char NickName[32];
-		char IP[16];
-	};
-
-	//CACHE_LIST_PLAYER_END
-	struct stCacheListEnd
-	{
-		UINT4 requestFromID;
 	};
 
 
@@ -263,13 +227,9 @@
 
 
 static_assert(sizeof(stCacheBan) == 96, "stCacheBan wire size (as engine/babonet/include/cMSstruct.h)");
-static_assert(sizeof(stCacheList) == 32, "stCacheList wire size (as engine/babonet/include/cMSstruct.h)");
-static_assert(sizeof(stCacheListRemote) == 60, "stCacheListRemote wire size (as engine/babonet/include/cMSstruct.h)");
 static_assert(sizeof(stCacheUnban) == 38, "stCacheUnban wire size (as engine/babonet/include/cMSstruct.h)");
 static_assert(sizeof(stCacheBanned) == 18, "stCacheBanned wire size (as engine/babonet/include/cMSstruct.h)");
 static_assert(sizeof(stCacheAnswer) == 3, "stCacheAnswer wire size (as engine/babonet/include/cMSstruct.h)");
-static_assert(sizeof(stCachePlayer) == 56, "stCachePlayer wire size (as engine/babonet/include/cMSstruct.h)");
-static_assert(sizeof(stCacheListEnd) == 4, "stCacheListEnd wire size (as engine/babonet/include/cMSstruct.h)");
 static_assert(sizeof(stBV2list) == 5, "stBV2list wire size (as engine/babonet/include/cMSstruct.h)");
 static_assert(sizeof(stMasterInfo) == 2, "stMasterInfo wire size (as engine/babonet/include/cMSstruct.h)");
 static_assert(sizeof(stBV2row) == 132, "stBV2row wire size (as engine/babonet/include/cMSstruct.h)");

@@ -280,7 +280,7 @@ static void r15()
 	CHECK(p->avgPing == 10);
 }
 
-// A successful cachebanremote no longer ends with "Unkown command"; "?" lists the dedicated-only commands too; sv_baboStats is gone
+// "?" lists the dedicated-only commands too; sv_baboStats and the commands that read lists from the master (ROBO-495) are gone
 static bool printed(size_t from, const char * text)
 {
 	for (size_t i = from; i < console->events().size(); ++i)
@@ -290,15 +290,17 @@ static bool printed(size_t from, const char * text)
 
 static void consoleCommands()
 {
-	master->CachedPlayersRemote[0].Valid = true; // as if a cachelistremote answer listed one player
-	std::snprintf(master->CachedPlayersRemote[0].IP, sizeof(master->CachedPlayersRemote[0].IP), "203.0.113.7");
-	size_t from = console->events().size();
-	console->sendCommand("cachebanremote pass 0");
-	CHECK(!printed(from, "Unkown command"));
-	master->CachedPlayersRemote[0].Valid = false;
+	size_t from;
+	for (const char* removed : {"cachelistremote 203.0.113.7 3333", "cachebanremote pass 0", "cachebanned"})
+	{
+		from = console->events().size();
+		console->sendCommand(removed);
+		CHECK(printed(from, "Unkown command"));
+	}
 	from = console->events().size();
 	console->sendCommand("?");
-	CHECK(printed(from, "cachebanremote"));
+	CHECK(printed(from, "cacheunban"));
+	CHECK(!printed(from, "cachebanned") && !printed(from, "listremote"));
 	CHECK(printed(from, "listredspawns"));
 	from = console->events().size();
 	console->sendCommand("set sv_baboStats false");

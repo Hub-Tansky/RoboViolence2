@@ -2301,22 +2301,6 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 		}
 	};
 
-	// see who was cachebanned by the master server
-	// parameter is a filter if we want to only list those containing some characters in the nick name
-	commands["cachebanned"] = [&]
-	{
-		if (scene->server)
-		{
-			CString strFilter = tokenize.getFirstToken(' ');
-			stCacheList cl = {};
-			snprintf(cl.Filter, sizeof(cl.Filter), "%s", strFilter.s);
-
-			// we have everything, tell the master server to send us the cachebanned
-			master->sendPacket( (char*)&cl , sizeof(stCacheList) , CACHE_BAN_LIST );
-
-		}
-	};
-
 	// unban someone from master server
 	// parameter is the pass + ID of the guy
 	commands["cacheunban"] = [&]
@@ -2343,62 +2327,6 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			// we have everything, tell the master server to unban this guy
 			master->sendPacket( (char*)&cu , sizeof(stCacheUnban) , CACHE_UNBAN );
 
-		}
-	};
-
-	// tell master to send us cache list of remote server (no need to have admin on that server)
-	commands["cachelistremote"] = [&]
-	{
-		if (scene->server && bbnetID != -1)
-		{
-			CString serverIP = tokenize.getFirstToken(' ');
-			CString serverPort = tokenize.getFirstToken(' ');
-			CString strFilter = tokenize.getFirstToken(' ');
-			add(CString("req from %lu ", bbnetID)); // R19: bbnetID is unsigned long
-			master->requestRemoteCacheList(strFilter, serverIP, serverPort, bbnetID);
-			return;
-		}
-	};
-
-	// ban remotely cached player (id from the result of last cachelistremote call)
-	// parameter are : password Id DurationInDays( 0 = unlimited ban )
-	commands["cachebanremote"] = [&]
-	{
-		if (scene->server)
-		{
-			CString strPass = tokenize.getFirstToken(' ');
-			if (strPass == "")
-				return;
-
-			CString strID = tokenize.getFirstToken(' ');
-			if (strID == "")
-				return;
-			int ID = strID.toInt();
-			if( ID >= 50 || ID < 0 || !master->CachedPlayersRemote[ID].Valid )
-			{
-				add("\x3> Invalid ID of player");
-				return;
-			}
-
-			CString strDuration = tokenize.getFirstToken(' ');
-			int duration = 0;
-			if( strDuration != "" )
-			{
-				duration = strDuration.toInt();
-				if (duration < 0)
-					duration = 1;
-			}
-
-			stCacheBan cb = {};
-			cb.Duration		=	duration;
-			cb.ID			=	ID;
-			snprintf(cb.IP, sizeof(cb.IP), "%s", master->CachedPlayersRemote[ID].IP);
-			snprintf(cb.Nick, sizeof(cb.Nick), "%s", master->CachedPlayersRemote[ID].NickName);
-			signForMaster( cb, strPass.s );
-			
-			// we have everything, tell the master server to ban him!
-			master->sendPacket( (char*)&cb , sizeof(stCacheBan) , CACHE_BAN );
-			return;
 		}
 	};
 

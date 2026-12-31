@@ -154,9 +154,6 @@ private:
 	std::vector<stBV2row*> m_games;
 	CPing *m_ping;
 
-	// id of last remote cache list request
-	short cacheListReqNum;
-
 	//--- Connecting the master
 	void connectToMaster(const char* in_IP, short in_port);
 
@@ -176,18 +173,10 @@ private:
 
 	void UpdateDB();
 
-	bool cachePlayerRemoteServer(const stCachePlayer& player);
-
-	void clearRemoteCacheList();
-
-	void sendCacheListToMaster(const stCacheListRemote& info);
-
 public:
 	AccountManagerClient AccountManager;
 
 	stCacheAnswer	BannedAnswers[64]; //we keep a max of 64 cached banned answers
-
-	cachedPlayer CachedPlayersRemote[50];
 
 	Server		*RunningServer; //the server currently running on the machine
 
@@ -218,8 +207,6 @@ public:
 	int gamesFound() const { return m_nbGameFound; }
 	//--- LAN games received since then (tests)
 	int lanGamesFound() const { return m_nbLanGames; }
-
-	void requestRemoteCacheList(CString& strFilter, CString& serverIP, CString& serverPort, unsigned long baboid);
 
 	bool hasValidHashSeed();
 
