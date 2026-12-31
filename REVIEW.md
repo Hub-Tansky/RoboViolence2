@@ -75,7 +75,7 @@ The docs or code tier comes from the changed paths, Risk from the merge tier. `t
 
 1. `tools/review.sh` passes on a clean tree.
 2. Run the `rv2-code-review` workflow (`.claude/skills/rv2-code-review/SKILL.md`, the only copy). It pins the diff, resolves the spec source and runs one fresh, isolated worker per axis, one after another. No worker sees another's report or the author's context. In a tool without that skill, follow the file by hand. If workers can't run, stop and tell the owner.
-3. Spec needs a spec source: the scope item's acceptance criteria, then its linked issue, then the PR goal, read from the local vault first. If it can't be retrieved or has no acceptance criteria, Spec is `not assessable` and the PR can't be ready.
+3. Spec needs a spec source: the scope item's acceptance criteria, then its linked issue, then the PR goal, read from OpenBoard ([ADR ROBO-480](docs/decisions/ROBO-480-backlog-in-openboard.md)). If it can't be retrieved or has no acceptance criteria, Spec is `not assessable` and the PR can't be ready.
 4. Paste each report unedited. Aggregate without merging or re-ranking. The reports are evidence, not proof: the owner may spot-check them against the session.
 5. Give every finding an outcome:
 
@@ -84,7 +84,7 @@ The docs or code tier comes from the changed paths, Risk from the merge tier. `t
    | blocker | `fixed in <commit>`; `confirmed with owner: <decision>`; `deferred → <ROBO-NNN or issue link>`; `rejected: <reason citing path:line or a URL>` |
    | suggestion | any of those, or `not taken` (no backlog item needed) |
 
-   Confirm with the owner first when a fix is outside the scope or Allowed paths, changes gameplay, protocol, file formats or anything the player sees (**[GUI]**), bends an ADR or the scope item, or is a large rewrite or new dependency. Otherwise fix directly, in its own commit (`<kind>: review: <summary>`). A deferred finding becomes a Proposed scope item in [rv2-docs](https://github.com/Hub-Tansky/rv2-docs) `40-backlog/20-proposed/` or an issue. Ask the owner all open questions in one message, each with the finding, the proposed change and a recommendation.
+   Confirm with the owner first when a fix is outside the scope or Allowed paths, changes gameplay, protocol, file formats or anything the player sees (**[GUI]**), bends an ADR or the scope item, or is a large rewrite or new dependency. Otherwise fix directly, in its own commit (`<kind>: review: <summary>`). A deferred finding becomes a new item in OpenBoard's Backlog lane or an issue. Ask the owner all open questions in one message, each with the finding, the proposed change and a recommendation.
 6. After fixes, rerun only the axes that had a blocker, on the PR's own new commits (`git log -p --text --first-parent --no-merges <last reviewed head>..HEAD`, which leaves out merges from main) plus their open findings. Rerun every axis when the skill's `Protocol:` line changed. Two rounds at most. Send what is left to the owner in one message.
 7. Write the record. In the final round, Spec `fail` and `not assessable` block; `partial` blocks unless Outcomes says `confirmed with owner`, with the criterion's text in the Finding cell. `post-deploy` does not block, and only for a criterion that starts with `(post-deploy)` in the scope item (only a running server or a release build can show it); the item then stays in Testing until the owner ticks it.
 8. Mark the PR ready only with required CI green on the PR head. A later commit that changes the diff's patch-id makes the record stale. A merge from main that leaves it unchanged does not. A PR that changes the skill needs a review on the changed skill.
@@ -99,7 +99,7 @@ Keep only each axis's latest raw report, one `<details>` block per axis, its `<d
 Diff: <merge-base>...<head>
 Patch-id: <40 hex: the Pin step's command in the rv2-code-review skill>
 Rounds: <n>
-Spec source: <ROBO-NNN> rv2-docs@<sha> blob:<12 hex> [(uncommitted)]
+Spec source: <ROBO-NNN> openboard sha256:<12 hex>
 
 ### review.sh
 

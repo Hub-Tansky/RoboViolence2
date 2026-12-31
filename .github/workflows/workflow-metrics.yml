@@ -57,7 +57,7 @@ jobs:
           auth="http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$DOCS_TOKEN" | base64 -w0)"
           git add 30-dev/workflow-metrics.csv
           git commit -q -m "$MESSAGE"
-          # Agents and backlog-move push to the same branch: rebase onto whoever pushed first and try again
+          # Agents and release symbols push to the same branch: rebase onto whoever pushed first and try again
           for attempt in 1 2 3 4 5; do
             git -c "$auth" push -q origin HEAD:main && exit 0
             git -c "$auth" pull -q --rebase origin main || { git rebase --abort; exit 1; }

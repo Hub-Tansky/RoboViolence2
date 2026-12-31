@@ -26,7 +26,7 @@ Use `linux-x64` or `win-x64-msvc` on those platforms. Run binaries from `build/<
 
 ## Work tracking
 
-Work one `ROBO-NNN` item at a time in the private rv2-docs backlog. Check known bugs before changing odd behavior. Record newly discovered work as a Proposed item there. Follow the [issue tracker guide](docs/agents/issue-tracker.md) and [backlog workflow](docs/decisions/ROBO-249-backlog-item-moves-on-merge.md). Never create `step*.md`, `NEXT_STEPS.md`, roadmap or task-list files in this repo ([ADR 0044](docs/decisions/0044-backlog-in-the-rv2-docs-vault.md)). Stop and report the blocker if the backlog is unavailable for scope work. Read rv2-docs [`30-dev/shared.md`](https://github.com/Hub-Tansky/rv2-docs/blob/main/30-dev/shared.md) at session start: owner rules, session limits, recipes.
+Work one `ROBO-NNN` item at a time from OpenBoard, the owner's local backlog ([ADR ROBO-480](docs/decisions/ROBO-480-backlog-in-openboard.md)); claim it before you start. Check known bugs before changing odd behavior. Record newly discovered work as a new item in its Backlog lane. After your PR merges, move the item to Testing while a `(post-deploy)` criterion is open, otherwise to Done; nothing moves it for you. Follow the [issue tracker guide](docs/agents/issue-tracker.md). Never create `step*.md`, `NEXT_STEPS.md`, roadmap or task-list files in this repo. Stop and report the blocker if OpenBoard is unavailable for scope work, unless the owner gave you the item's text. Read rv2-docs [`30-dev/shared.md`](https://github.com/Hub-Tansky/rv2-docs/blob/main/30-dev/shared.md) at session start: owner rules, session limits, recipes.
 
 ## Agent rules
 
