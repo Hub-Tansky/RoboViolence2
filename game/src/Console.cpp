@@ -1131,7 +1131,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			return;
 		}
 		const report::Flow& flow = screen.flow;
-		add(CString("reportui: view %i choice %i focus %i row %i players %i status %s menu %i round %i", flow.view, flow.choice, flow.focus.control, flow.focus.row, (int)flow.snapshot.players.size(), screen.status, scene->client->showMenu, scene->client->game->roundState));
+		add(CString("reportui: view %i choice %i focus %i row %i players %i status %s menu %i round %i shown %i", flow.view, flow.choice, flow.focus.control, flow.focus.row, (int)flow.snapshot.players.size(), screen.status, scene->client->showMenu, scene->client->game->roundState, screen.focusShown));
 	};
 	// Saves the next frame to <pref dir>/screenshots/<name>.png (tests/screenshots.py goldens)
 	commands["screenshot"] = [&]

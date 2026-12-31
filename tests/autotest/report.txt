@@ -50,7 +50,7 @@ reportui enter
 expect-console reportui: view 2
 reportui enter
 expect-console reportui: view 1 choice 0 focus 1
-# a report outlives the end of the round (round 2 is a draw), the menu alone doesn't
+# a report outlives the end of the round (round 2 is a draw), the menu alone doesn't, nor the focus on its action
 set sv_scoreTableTime 3
 set sv_gameType 2
 set sv_gameTimeLimit 1
@@ -58,11 +58,11 @@ wait 2
 reportui state
 expect-console reportui: view 1 choice 0 focus 1 row 0 players 14 status lang_report_copyFailed menu 1 round 2
 reportui back
-expect-console menu 1 round 2
+expect-console menu 1 round 2 shown 1
 set sv_gameTimeLimit 6
 wait 5
 reportui state
 expect-console menu 1 round -1
 wait 4
 reportui state
-expect-console menu 0 round 2
+expect-console menu 0 round 2 shown 0

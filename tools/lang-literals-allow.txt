@@ -251,7 +251,7 @@ game/src/Console.cpp	admin password
 game/src/Console.cpp	admin user
 game/src/Console.cpp	editorclick: dialog %s, map %s
 game/src/Console.cpp	editorclick: wall tool on tile %i, %i
-game/src/Console.cpp	reportui: view %i choice %i focus %i row %i players %i status %s menu %i round %i
+game/src/Console.cpp	reportui: view %i choice %i focus %i row %i players %i status %s menu %i round %i shown %i
 game/src/Console.cpp	req from %lu 
 game/src/Console.cpp	savemap %s
 game/src/Console.cpp	set 
