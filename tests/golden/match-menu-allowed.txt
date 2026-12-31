@@ -1,10 +1,10 @@
 # ROBO-505: the match menu lists only what the server allows. Auto-balance (the default) hides both team rows; the
-# picked gun (SMG) is off, so the Shotgun row is marked; Nuke Bot and Mini Bot are off.
+# picked gun (Dual Machine Gun) and the SMG are off, so the Shotgun row is marked; Nuke Bot and Mini Bot are off.
 expect-scene menu
 host Rig
 expect-scene game
 set sv_enableSMG false
-set sv_enableSniper false
+set sv_enableDualMachineGun false
 set sv_enableNuclear false
 set sv_enableMinibot false
 wait 3
