@@ -12,11 +12,12 @@ Writes, relative to the repository root:
   packaging/icons/hicolor/<n>x<n>/apps/com.roboviolence.RoboViolence2.png
                                               Linux hicolor tree (installed as is); 128 px is the client's
                                               window icon (same art as the .ico)
+  packaging/icons/store/*.png                 Microsoft Store package logos (packaging/make_msix.py, ADR ROBO-496)
   packaging/macos/dmg-background(@2x).png     the .dmg window: arrow from the app to Applications, laid out by
                                               packaging/macos/dmg-layout.json (make-package.py reads it too)
 
 The outputs are committed: run this only to change the art. Needs numpy and Pillow (not a build dependency).
-Usage: tools/gen-app-icon.py [--font <ttf/otf for the .dmg caption, default Inter Regular as on Debian/Ubuntu>]
+Usage: tools/gen-app-icon.py [--font <ttf/otf for the .dmg caption, default Inter Regular as on Debian/Ubuntu>] | --store-only
 """
 import argparse
 from collections import namedtuple
@@ -241,10 +242,25 @@ def dmg_background(scale, font_path):
     return im
 
 
+def write_store_logos(folder):
+    """Each logo at 100 % and 200 % scale; the Start tile's icon fills two thirds of its tile"""
+    os.makedirs(folder, exist_ok=True)
+    for name, size, icon in (("StoreLogo", 50, 50), ("Square44x44Logo", 44, 44), ("Square150x150Logo", 150, 100)):
+        for scale, suffix in ((1, ""), (2, ".scale-200")):
+            im = Image.new("RGBA", (size * scale, size * scale), (0, 0, 0, 0))
+            margin = (size - icon) * scale // 2
+            im.paste(render(icon * scale, "full"), (margin, margin))
+            im.save(os.path.join(folder, f"{name}{suffix}.png"), optimize=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--font", default="/usr/share/fonts/opentype/inter/Inter-Regular.otf")
+    parser.add_argument("--store-only", action="store_true", help="write only packaging/icons/store/ (needs no font)")
     args = parser.parse_args()
+    write_store_logos(os.path.join(ICONS, "store"))
+    if args.store_only:
+        return
     if not os.path.isfile(args.font):
         parser.error(f"no font at {args.font}: pass --font (the committed caption uses Inter Regular)")
     font = args.font

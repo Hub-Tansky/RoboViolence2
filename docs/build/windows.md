@@ -17,6 +17,18 @@ Download `roboviolence2-win-x64-msvc-setup.exe` from the [releases](https://gith
 3. Allow the servers through Windows Defender Firewall when asked (private networks), so other machines can join.
 4. To join from a terminal: `run-client.cmd connect 127.0.0.1`.
 
+## Microsoft Store package
+
+CI's `store-package` job builds `store-roboviolence2-x64.msix` from the Windows package on every run ([ADR ROBO-496](../decisions/ROBO-496-store-package-from-the-windows-package.md)). It is an artifact of the run, not a release file. It is unsigned, so Windows doesn't install it as it is; the job installs and starts a copy signed with a throwaway certificate.
+
+To build it from a downloaded package (needs the Windows SDK; downloads the art pack unless `--art <archive>` names it):
+
+```powershell
+python packaging\make_msix.py roboviolence2-win-x64-msvc.zip out v0.1.0
+```
+
+Before the first submission, copy the name, publisher and publisher display name from Partner Center (**Product identity**) into [`packaging/windows/store.json`](../../packaging/windows/store.json). It holds test values until then. Submit only packages built from a `v*` tag without a suffix: `v0.1.0-rc1` and `v0.1.0` get the same package version.
+
 ## Build from source
 
 Prerequisites:
