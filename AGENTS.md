@@ -39,7 +39,7 @@ Work one `ROBO-NNN` item at a time from OpenBoard, the owner's local backlog ([A
 ## Ground rules
 
 1. Preserve supported asset loaders until a replacement is ready. Test loader changes on the base and art packs. Keep original BV2 data out of assets, code, tests and docs. [ADR ROBO-278](docs/decisions/ROBO-278-drop-bv2-asset-compatibility.md)
-2. Get the owner's approval (`gui: true`) before changing anything visible to players. Stop and ask if unmarked work affects the GUI.
+2. Get the owner's approval (noted in the item, label `Player-visible`) before changing anything visible to players. Stop and ask if unmarked work affects the GUI.
 3. Rename legacy identifiers only alongside a big rewrite, in a separate mechanical commit listed in `.git-blame-ignore-revs`. Keep old environment variables and CMake options working with one warning. Follow [ADR ROBO-278](docs/decisions/ROBO-278-drop-bv2-asset-compatibility.md).
 4. In refactor items, in files the PR already touches, replace unsafe C string calls with `snprintf` or `std::string` and use `std::unique_ptr` where ownership is clear. Test each fix.
 5. Give new assets manifest IDs. Keep asset path literals out of new game code.

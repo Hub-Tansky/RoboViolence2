@@ -99,7 +99,7 @@ Keep only each axis's latest raw report, one `<details>` block per axis, its `<d
 Diff: <merge-base>...<head>
 Patch-id: <40 hex: the Pin step's command in the rv2-code-review skill>
 Rounds: <n>
-Spec source: <ROBO-NNN> openboard sha256:<12 hex>
+Spec source: <ROBO-NNN, three digits: ROBO-049> openboard sha256:<12 hex>
 
 ### review.sh
 

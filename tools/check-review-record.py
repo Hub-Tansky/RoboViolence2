@@ -17,7 +17,7 @@ BEHAVIOUR_DOCS = re.compile(r"^(REVIEW\.md$|AGENTS\.md$|CLAUDE\.md$|\.claude/|\.
 RISK_PATHS = re.compile(r"^(game/src/(netPacket\.h|ServerRecv\.cpp|ClientRecv\.cpp)$|engine/(babonet|credentials)/)")
 
 # The OpenBoard form is current (ADR ROBO-480); the rv2-docs form stays valid for records written before the backlog moved.
-SPEC_SOURCE = re.compile(r"^Spec source: (ROBO-\d{3,}) (?:openboard sha256:[0-9a-f]{12}|"
+SPEC_SOURCE = re.compile(r"^Spec source: (ROBO-\d{3}) (?:openboard sha256:[0-9a-f]{12}|"
                          r"rv2-docs@[0-9a-f]{7,40} blob:[0-9a-f]{12}(?: \(uncommitted\))?)[ \t]*$", re.M)
 DIFF = re.compile(r"^Diff: [0-9a-f]{7,40}\.\.\.([0-9a-f]{7,40})[ \t]*$", re.M)
 PATCH_ID = re.compile(r"^Patch-id: ([0-9a-f]{40})[ \t]*$", re.M)
