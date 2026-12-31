@@ -1,6 +1,6 @@
 # 0044: The backlog is one Markdown file per scope item in the private rv2-docs vault
 
-- Status: Accepted
+- Status: Superseded by ROBO-480
 - Date: 2026-11-05
 - Affects: [AGENTS.md](../../AGENTS.md) "Work tracking", [REVIEW.md](../../REVIEW.md), `tools/review.sh`, `.github/pull_request_template.md`, `docs/ops/release.md` (moved), `docs/ops/runbook.md`, `README.md`; supersedes [0024](0024-github-project-is-the-backlog.md)
 

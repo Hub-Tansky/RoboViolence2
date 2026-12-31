@@ -22,7 +22,7 @@ The game: client, listen server, dedicated server and map editor from one codeba
 - Packs a source build fetched (`-DRV2_ASSETS`) sit in `runtime/packs/` (`bv2::buildPacksDir`, found beside the real folder of the package's `main/`). `bv2::assetPackStack` stacks the build's `url` pack over the theme pack over its `robo_art` (which replaces the downloaded art pack and skips the download) over the base pack. `--placeholders` leaves them all out ([ADR ROBO-261](../docs/decisions/ROBO-261-build-option-fetches-game-assets.md)).
 - Assets are loaded by id: `bv2::assetPath("models/Rocket")` gives `main/models/Rocket.DKO` from `content/base-pack.tsv`, compiled in; an unknown id is reported and loads nothing ([ADR 0066](../docs/decisions/0066-game-loads-assets-by-id.md)). Packs stack over the package's base pack: an id resolves to the topmost pack holding its file (`bv2::setAssetPacks`, called in `main.cpp`; [ADR 0069](../docs/decisions/0069-asset-packs-stack-over-the-base-pack.md)). New code asks for an id, never a `"main/` path.
 - UBSan on the dedicated server reports member calls on a null `Server` (`Console.cpp:833`, `Server.cpp:1476`); Step 4 fixes them.
-- Analysis: [../docs/analysis/README.md](https://github.com/Hub-Tansky/RoboViolence2/blob/fc0aff7c5aa946406c7c110e8e7c2d972a7daeb8/docs/analysis/README.md), defects: backlog items with `kind: bug` ([AGENTS.md](../AGENTS.md#work-tracking)).
+- Analysis: [../docs/analysis/README.md](https://github.com/Hub-Tansky/RoboViolence2/blob/fc0aff7c5aa946406c7c110e8e7c2d972a7daeb8/docs/analysis/README.md), defects: backlog items of type `bug` ([AGENTS.md](../AGENTS.md#work-tracking)).
 
 ## Protocol
 

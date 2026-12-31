@@ -1,6 +1,6 @@
 # Architecture
 
-Robo Violence 2: a free top-down multiplayer arena shooter (C++), built on the GPLv3 source release of BaboViolent 2. State: Phases A and B done; Phase C done, first release pending; Phase T steps 1–3 done. Backlog: `40-backlog/` in the private vault repo [rv2-docs](https://github.com/Hub-Tansky/rv2-docs) (ADR 0044); public bug intake: [issues](https://github.com/Hub-Tansky/RoboViolence2/issues).
+Robo Violence 2: a free top-down multiplayer arena shooter (C++), built on the GPLv3 source release of BaboViolent 2. State: Phases A and B done; Phase C done, first release pending; Phase T steps 1–3 done. Backlog: OpenBoard on the owner's Mac (ADR ROBO-480); public bug intake: [issues](https://github.com/Hub-Tansky/RoboViolence2/issues).
 
 ## Summary
 
@@ -22,7 +22,7 @@ Robo Violence 2: a free top-down multiplayer arena shooter (C++), built on the G
 | Supply chain | Dependency graph fed by vcpkg (`dependency-graph.yml`, on push to `main`); Dependabot alerts and security updates on; Dependabot version updates for GitHub Actions (`.github/dependabot.yml`), minor and patch merged automatically when green (`dependabot-automerge.yml`); CodeQL `c-cpp` and `actions` (`codeql.yml`, not required). Dependabot and OSV can't read vcpkg purls; `osv-vcpkg.yml` (weekly) queries OSV by each port's upstream commit (`tools/osv-vcpkg.py`); reviewed findings that reach no shipped binary are in `tools/osv-ignore.json` with a review date ([ADR ROBO-193](docs/decisions/ROBO-193-osv-ignore-list.md)). `vcpkg-baseline.yml` opens a draft PR bumping the vcpkg baseline monthly (`tools/vcpkg-ports-diff.py`); bump sooner when OSV reports a port. |
 | Website | roboviolence.com is built and deployed from [Hub-Tansky/rv2-website](https://github.com/Hub-Tansky/rv2-website) ([ADR 0036](docs/decisions/0036-website-in-rv2-website-repository.md)); its tests read the release file names from `build.yml`. |
 | Hosting | Server images from `packaging/docker/Dockerfile` (GHCR on `main`; `:<sha>` only on `release/**`, `:<tag>` also on a `v*` tag, ADR 0061), runbook [docs/ops/runbook.md](docs/ops/runbook.md). |
-| Known defects | Backlog items with `kind: bug`: `40-backlog/` in [Hub-Tansky/rv2-docs](https://github.com/Hub-Tansky/rv2-docs) ([ADR 0044](docs/decisions/0044-backlog-in-the-rv2-docs-vault.md)). |
+| Known defects | Backlog items of type `bug` in OpenBoard ([ADR ROBO-480](docs/decisions/ROBO-480-backlog-in-openboard.md)). |
 | Decisions | [docs/decisions/README.md](docs/decisions/README.md) is the ADR index. |
 
 ### Open items

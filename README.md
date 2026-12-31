@@ -25,6 +25,6 @@ A source build fetches the game's art pack into its build folder; `-DRV2_ASSETS=
 
 ## Where to read more
 - [AGENTS.md](AGENTS.md): project rules for fellow robots, agents and even human contributors
-- [Issues](https://github.com/Hub-Tansky/RoboViolence2/issues): bug reports and feature requests (public intake); the backlog lives in a private repo
+- [Issues](https://github.com/Hub-Tansky/RoboViolence2/issues): bug reports and feature requests (public intake); the backlog is private
 - [ARCHITECTURE.md](ARCHITECTURE.md): architecture index
 - Community channel for direct feedback: https://discord.gg/qdMpXmJHdh 

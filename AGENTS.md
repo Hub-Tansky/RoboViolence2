@@ -26,7 +26,7 @@ Use `linux-x64` or `win-x64-msvc` on those platforms. Run binaries from `build/<
 
 ## Work tracking
 
-Work one `ROBO-NNN` item at a time in the private rv2-docs backlog. Check known bugs before changing odd behavior. Record newly discovered work as a Proposed item there. Follow the [issue tracker guide](docs/agents/issue-tracker.md) and [backlog workflow](docs/decisions/ROBO-249-backlog-item-moves-on-merge.md). Never create `step*.md`, `NEXT_STEPS.md`, roadmap or task-list files in this repo ([ADR 0044](docs/decisions/0044-backlog-in-the-rv2-docs-vault.md)). Stop and report the blocker if the backlog is unavailable for scope work. Read rv2-docs [`30-dev/shared.md`](https://github.com/Hub-Tansky/rv2-docs/blob/main/30-dev/shared.md) at session start: owner rules, session limits, recipes.
+Work one `ROBO-NNN` item at a time from OpenBoard, the owner's local backlog ([ADR ROBO-480](docs/decisions/ROBO-480-backlog-in-openboard.md)); claim it before you start. Check known bugs before changing odd behavior. Record newly discovered work as a new item in its Backlog lane. After your PR merges, move the item to Testing while a `(post-deploy)` criterion is open, otherwise to Done; nothing moves it for you. Follow the [issue tracker guide](docs/agents/issue-tracker.md). Never create `step*.md`, `NEXT_STEPS.md`, roadmap or task-list files in this repo. Stop and report the blocker if OpenBoard is unavailable for scope work, unless the owner gave you the item's text. Read rv2-docs [`30-dev/shared.md`](https://github.com/Hub-Tansky/rv2-docs/blob/main/30-dev/shared.md) at session start: owner rules, session limits, recipes.
 
 ## Agent rules
 
@@ -39,7 +39,7 @@ Work one `ROBO-NNN` item at a time in the private rv2-docs backlog. Check known 
 ## Ground rules
 
 1. Preserve supported asset loaders until a replacement is ready. Test loader changes on the base and art packs. Keep original BV2 data out of assets, code, tests and docs. [ADR ROBO-278](docs/decisions/ROBO-278-drop-bv2-asset-compatibility.md)
-2. Get the owner's approval (`gui: true`) before changing anything visible to players. Stop and ask if unmarked work affects the GUI.
+2. Get the owner's approval (noted in the item, label `Player-visible`) before changing anything visible to players. Stop and ask if unmarked work affects the GUI.
 3. Rename legacy identifiers only alongside a big rewrite, in a separate mechanical commit listed in `.git-blame-ignore-revs`. Keep old environment variables and CMake options working with one warning. Follow [ADR ROBO-278](docs/decisions/ROBO-278-drop-bv2-asset-compatibility.md).
 4. In refactor items, in files the PR already touches, replace unsafe C string calls with `snprintf` or `std::string` and use `std::unique_ptr` where ownership is clear. Test each fix.
 5. Give new assets manifest IDs. Keep asset path literals out of new game code.

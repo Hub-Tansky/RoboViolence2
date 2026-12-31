@@ -1,6 +1,6 @@
 # ROBO-249: A merged PR's backlog item moves by workflow
 
-- Status: Accepted
+- Status: Superseded by ROBO-480
 - Date: 2026-11-18
 - Affects: `.github/workflows/backlog-move.yml`, `tools/backlog-move.py`, [AGENTS.md](../../AGENTS.md) "Work tracking"; ROBO-249 (workflow audit WP-14, approved 2026-11-11, decision 7)
 
