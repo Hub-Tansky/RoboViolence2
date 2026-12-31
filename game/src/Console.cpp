@@ -1093,10 +1093,10 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 	};
 	// Drives the match menu's report and rules dialogs as keys do, then prints their state (tests/autotest/report.txt, ROBO-150).
 	// players <n> puts sample names in the open report; fail 1 makes the clipboard and mail app refuse; state only prints.
-	// Not for a remote admin: it reaches this computer's clipboard and mail app
+	// Only in an autotest and not for a remote admin: elsewhere it reaches this computer's clipboard and mail app
 	commands["reportui"] = [&]
 	{
-		if (isAdmin)
+		if (isAdmin || !autotest)
 			return;
 		if (!scene->client || !scene->client->game)
 			return;
