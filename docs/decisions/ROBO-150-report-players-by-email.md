@@ -20,5 +20,5 @@
 - SDL reports only that the system took the link, so the dialog never claims that an email was opened or sent.
 - Names are what players typed. Bots are listed too: a player can type the bot tag.
 - The game's fonts have no curly quotes, so the texts use straight ones.
-- Client only: no protocol or server change. Muting chat stays open in ROBO-150.
+- Client only: no protocol or server change. Muting chat is ROBO-503.
 - Rejected: a report packet to the server (servers are run by anyone, and logs would hold the reports); a web form (a new service that stores personal data).
