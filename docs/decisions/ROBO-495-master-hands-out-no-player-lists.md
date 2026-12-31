@@ -16,5 +16,6 @@
 ## Consequences
 - In a released game `cachelistremote` and `cachebanned` get no list, and `cachebanremote` reports an invalid ID.
 - An admin bans a player from the server the player was on. The ID for `cacheunban` comes from `master.db` on the master's host ([runbook](../ops/runbook.md#shared-bans)).
+- Anyone can still ask the master whether one IP is on the shared ban list (`CACHE_BANNED`); the answer is only yes or no.
 - The privacy policy may drop the disclosure only once the live master runs this version.
 - Rejected: a password on both requests (ROBO-130): it keeps a way to send players' IPs to other servers, for a rarely used command.
