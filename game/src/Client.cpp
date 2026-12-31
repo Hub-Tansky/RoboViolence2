@@ -301,18 +301,16 @@ void Client::Paint(CControl* control)
 	for (const auto& row : teams)
 		if (control == row.button)
 		{
-			const bool off = !control->enable;
-			k::plate(x, y, w, h, row.active || hot ? k::RAISED : k::PANEL, &k::STEEL, off ? .76f : .94f);
+			k::plate(x, y, w, h, row.active || hot ? k::RAISED : k::PANEL, &k::STEEL, .94f);
 			if (row.active)
 				k::flat(x, y, 4 * R, h, k::AMBER);
 			k::tile(x + 10 * R, y + 7 * R, 42 * R, row.active);
 			// the balls keep their colours on the amber tile; the other two take the label's (ROBO-150)
 			if (control == btn_blueTeam || control == btn_redTeam)
-				k::image(k::texture((std::string("textures/ui/") + row.mark).c_str()), x + 15 * R, y + 12 * R, 32 * R, 32 * R, off ? .5f : 1);
+				k::image(k::texture((std::string("textures/ui/") + row.mark).c_str()), x + 15 * R, y + 12 * R, 32 * R, 32 * R);
 			else
-				k::glyph(row.mark, x + 15 * R, y + 12 * R, 32 * R, row.active ? k::OIL : off ? k::DIM
-																							 : row.colour);
-			k::text(upper(row.label).s, x + 64 * R, y + 11 * R, 33 * R, k::HEADING, off ? k::DIM : row.colour);
+				k::glyph(row.mark, x + 15 * R, y + 12 * R, 32 * R, row.active ? k::OIL : row.colour);
+			k::text(upper(row.label).s, x + 64 * R, y + 11 * R, 33 * R, k::HEADING, row.colour);
 			return;
 		}
 	// while the server disables the picked gun, the row of the one it gives instead is marked
