@@ -4,8 +4,7 @@ msgstr ""
 "Language: pl\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
-"X-Machine-Translation: claude-opus-5-5, 2026-12-15\n"
-"X-Spot-Check: Piotr, 2026-12-21, lang_loading and lang_match_resume (Wznów) read in the thread; 2026-12-16 screens (art pack) and one match pass; qps by CI (ROBO-321 decision)\n"
+"X-Machine-Translation: claude-opus-5-5, 2026-12-31\n"
 
 #. The game's name, window title. Never translate it (glossary: do-not-translate)
 msgctxt "lang_gameName"
@@ -2219,3 +2218,183 @@ msgstr "Anticheat wyrzucił z gry: {player} ({reason})"
 msgctxt "lang_server_kickedWeapon"
 msgid "{player} was kicked for an invalid weapon"
 msgstr "Wyrzucono z gry: {player} (niedozwolona broń)"
+
+#. In-match menu, top-right corner: button that opens the report dialog; also that dialog's title and a button of the rules dialog (both upper-case). Keep it short
+msgctxt "lang_match_reportPlayer"
+msgid "Report a player"
+msgstr "Zgłoś gracza"
+
+#. In-match menu, top-right corner: button that opens the rules dialog; also that dialog's title (upper-case) and a button in the report dialog. Keep it short
+msgctxt "lang_match_playerRules"
+msgid "Player rules"
+msgstr "Zasady dla graczy"
+
+#. Report dialog: heading of the list of player names
+msgctxt "lang_report_choosePlayer"
+msgid "Choose a player"
+msgstr "Wybierz gracza"
+
+#. Report dialog: the last choice, for a player who left, a map, a server name or a spray. Quoted by other texts of the dialog and named in the rules
+msgctxt "lang_report_other"
+msgid "Other player or content"
+msgstr "Inny gracz lub treść"
+
+#. Report dialog: shown in place of the list when the match has no other players
+msgctxt "lang_report_nobodyHere"
+msgid "No other players are here. You can still report someone who left, a map or a server name."
+msgstr "Nie ma tu innych graczy. Nadal możesz zgłosić kogoś, kogo już nie ma, mapę lub nazwę serwera."
+
+#. Report dialog: heading above the email address the report goes to
+msgctxt "lang_report_emailTo"
+msgid "Email to"
+msgstr "E-mail na adres"
+
+#. Report dialog: button beside the email address, copies it. Keep it short
+msgctxt "lang_report_copyAddress"
+msgid "Copy address"
+msgstr "Kopiuj adres"
+
+#. Report dialog: label before the name of the player being reported. Keep it short
+msgctxt "lang_report_reporting"
+msgid "Reporting"
+msgstr "Zgłaszasz"
+
+#. Report dialog: label before the reporter's own nickname. Keep it short
+msgctxt "lang_report_yourName"
+msgid "Your name"
+msgstr "Twój nick"
+
+#. Report dialog: label before the server's name. Keep it short
+msgctxt "lang_report_server"
+msgid "Server"
+msgstr "Serwer"
+
+#. Report dialog: label before the map's name. Keep it short
+msgctxt "lang_report_map"
+msgid "Map"
+msgstr "Mapa"
+
+#. Report dialog: label before the date and time (UTC) the report was opened. Keep it short
+msgctxt "lang_report_time"
+msgid "Report time"
+msgstr "Czas zgłoszenia"
+
+#. Report dialog: in place of the reported player's name before a choice
+msgctxt "lang_report_nobodySelected"
+msgid "No player selected"
+msgstr "Nie wybrano gracza"
+
+#. Report dialog: help while nothing is chosen. Quotes lang_report_other word for word
+msgctxt "lang_report_hintNobody"
+msgid "Select a player or choose \"Other player or content\" to open an email draft."
+msgstr "Wybierz gracza lub opcję \"Inny gracz lub treść\", aby otworzyć szkic e-maila."
+
+#. Report dialog: help while nothing is chosen and the match has no other players. Quotes lang_report_other word for word
+msgctxt "lang_report_hintEmpty"
+msgid "Choose \"Other player or content\" to open an email draft."
+msgstr "Wybierz \"Inny gracz lub treść\", aby otworzyć szkic e-maila."
+
+#. Report dialog: help after a player is chosen. The draft is the email that opens in the mail app
+msgctxt "lang_report_hintPlayer"
+msgid "Describe what happened in the draft. When you send it, the developer will see your email address."
+msgstr "Opisz w szkicu, co się stało. Gdy go wyślesz, deweloper zobaczy twój adres e-mail."
+
+#. Report dialog: help after "Other player or content" is chosen. Name: write the name of
+msgctxt "lang_report_hintOther"
+msgid "Name the player or content in the draft. When you send it, the developer will see your email address."
+msgstr "Wpisz w szkicu nazwę gracza lub treści. Gdy go wyślesz, deweloper zobaczy twój adres e-mail."
+
+#. Report dialog: line above the buttons. Webmail: email read in a browser
+msgctxt "lang_report_noMailApp"
+msgid "No mail app? Copy the address and details into webmail."
+msgstr "Brak aplikacji pocztowej? Skopiuj adres i szczegóły do poczty w przeglądarce."
+
+#. Report dialog: line above the buttons after Copy address
+msgctxt "lang_report_addressCopied"
+msgid "Address copied. Paste it into your email."
+msgstr "Skopiowano adres. Wklej go do e-maila."
+
+#. Report dialog: line above the buttons after Copy details
+msgctxt "lang_report_detailsCopied"
+msgid "Report details copied. Paste it into your email."
+msgstr "Skopiowano szczegóły zgłoszenia. Wklej je do e-maila."
+
+#. Report dialog: line above the buttons when the clipboard failed
+msgctxt "lang_report_copyFailed"
+msgid "Couldn't copy. Use the address and match details shown above."
+msgstr "Nie udało się skopiować. Użyj adresu i szczegółów meczu podanych powyżej."
+
+#. Report dialog: line above the buttons after Open email; the game can't tell whether a mail app opened
+msgctxt "lang_report_mailRequested"
+msgid "If no draft opened, copy the address and details into your webmail."
+msgstr "Jeśli szkic się nie otworzył, skopiuj adres i szczegóły do poczty w przeglądarce."
+
+#. Report dialog: line above the buttons when the system refused to open a mail app
+msgctxt "lang_report_mailFailed"
+msgid "Couldn't open email. Copy the address and details into webmail."
+msgstr "Nie udało się otworzyć poczty. Skopiuj adres i szczegóły do poczty w przeglądarce."
+
+#. Report and rules dialogs: button that closes the dialog. Shown upper-case. Keep it short
+msgctxt "lang_report_back"
+msgid "Back"
+msgstr "Wstecz"
+
+#. Report dialog: button that copies the text of the report. Shown upper-case. Keep it short
+msgctxt "lang_report_copyDetails"
+msgid "Copy details"
+msgstr "Kopiuj szczegóły"
+
+#. Report dialog: button that opens the player's mail app with a draft. Shown upper-case. Keep it short
+msgctxt "lang_report_openEmail"
+msgid "Open email"
+msgstr "Otwórz e-mail"
+
+#. Text of the report email, written by the player to the developer: the player answers the question on the empty lines. {player}, {reporter} = nicknames, {server} = server name, {map} = map name, {time} = date and time in UTC
+msgctxt "lang_report_bodyPlayer"
+msgid "What happened?\n\n\nReported player: {player}\nMy nickname: {reporter}\nServer: {server}\nMap: {map}\nReport time: {time}"
+msgstr "Co się stało?\n\n\nZgłaszany gracz: {player}\nMój nick: {reporter}\nSerwer: {server}\nMapa: {map}\nCzas zgłoszenia: {time}"
+
+#. Text of the report email when no player from the list is chosen; the sender fills in the name after the colon. Other lines as lang_report_bodyPlayer
+msgctxt "lang_report_bodyOther"
+msgid "What happened?\n\n\nPlayer name or content (if known):\nMy nickname: {reporter}\nServer: {server}\nMap: {map}\nReport time: {time}"
+msgstr "Co się stało?\n\n\nNazwa gracza lub treści (jeśli znana):\nMój nick: {reporter}\nSerwer: {server}\nMapa: {map}\nCzas zgłoszenia: {time}"
+
+#. Rules dialog: first line. Sprays: painted lines and marks on walls
+msgctxt "lang_rules_scope"
+msgid "These rules apply to chat, player and server names, maps and sprays."
+msgstr "Te zasady dotyczą czatu, nazw graczy i serwerów, map oraz sprayów."
+
+#. Rules dialog: rule 1
+msgctxt "lang_rules_respect"
+msgid "Don't harass, threaten or bully other players."
+msgstr "Nie nękaj innych graczy, nie groź im ani ich nie zastraszaj."
+
+#. Rules dialog: rule 2
+msgctxt "lang_rules_content"
+msgid "Don't use hate speech or share sexual or illegal content."
+msgstr "Nie używaj mowy nienawiści i nie udostępniaj treści seksualnych ani nielegalnych."
+
+#. Rules dialog: rule 3
+msgctxt "lang_rules_privacy"
+msgid "Don't share anyone's private information, including your own."
+msgstr "Nie udostępniaj niczyich prywatnych danych, także swoich."
+
+#. Rules dialog: rule 4
+msgctxt "lang_rules_spam"
+msgid "Don't spam, scam or impersonate other people."
+msgstr "Nie spamuj, nie wyłudzaj i nie podszywaj się pod innych."
+
+#. Rules dialog: rule 5
+msgctxt "lang_rules_fairPlay"
+msgid "Play fair. Don't cheat, exploit bugs or sabotage your team."
+msgstr "Graj fair. Nie oszukuj, nie wykorzystuj błędów i nie sabotuj swojej drużyny."
+
+#. Rules dialog: under the rules. {report} = lang_match_reportPlayer and {other} = lang_report_other, both in bold
+msgctxt "lang_rules_howToReport"
+msgid "To report harmful content or behavior, choose {report} in the match menu. If the player has left, choose {other}."
+msgstr "Aby zgłosić szkodliwe treści lub zachowanie, wybierz {report} w menu meczu. Jeśli gracza już nie ma, wybierz {other}."
+
+#. Rules dialog opened from the report dialog: button that returns to it. Shown upper-case. Keep it short
+msgctxt "lang_rules_backToReport"
+msgid "Back to report"
+msgstr "Wróć do zgłoszenia"
