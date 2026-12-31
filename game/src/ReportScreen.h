@@ -63,7 +63,7 @@ private:
 
 	std::vector<Item> items; // clickable controls of this frame, rows clipped to the list
 	Rect box, list, track, address;
-	float detailsTop = 0, hintTop = 0, statusTop = 0, labelColumn = 0, footerScale = 1;
+	float detailsTop = 0, hintTop = 0, statusTop = 0, labelColumn = 0, footerScale = 1, addressSize = 26;
 	std::vector<ui::fit::Line> scope, rules[5], how, empty;
 
 	const char* status = "lang_report_noMailApp"; // key of the line above the footer

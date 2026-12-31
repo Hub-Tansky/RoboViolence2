@@ -9,7 +9,7 @@
 
 namespace report
 {
-	inline constexpr const char* ADDRESS = "roboviolence@gmail.com";
+	inline constexpr const char* ADDRESS = "roboviolence+playerreports@gmail.com";
 	inline constexpr const char* SUBJECT = "Robo Violence 2 report";
 	inline constexpr int VISIBLE_ROWS = 10;
 

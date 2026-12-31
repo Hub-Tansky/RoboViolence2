@@ -4,9 +4,11 @@ msgstr ""
 "Language: hu\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Machine-Translation: claude-opus-5-5, 2026-12-31\n"
+"X-Machine-Translation: claude-opus-5-5 + Codex, 2026-12-17; report and rules texts claude-opus-5-5, 2026-12-31\n"
 "X-Source-Review: Codex, 2026-12-17, checked label punctuation, glossary and English; native spot check not performed; owner accepted translations.\n"
 "X-Fuzzy-Review: Codex, 2026-12-17, reviewed 2 flagged entries against English, glossary and measured layout; native spot check not performed; owner accepted translations.\n"
+"X-Translation-Status: accepted-final\n"
+"X-Owner-Acceptance: Piotr, 2026-12-17; all translations accepted as finished, including 21 former fuzzy entries and known width/register issues; native and runtime QA not claimed; Piotr, 2026-12-31, the 36 report and rules texts as machine-translated (ROBO-150)\n"
 
 #. The game's name, window title. Never translate it (glossary: do-not-translate)
 msgctxt "lang_gameName"

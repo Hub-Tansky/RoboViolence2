@@ -270,8 +270,10 @@ void ReportScreen::layoutReport()
 	items.push_back({on(OTHER_ROW), {left, list.y + listH + OTHER_GAP, LEFT_W, OTHER_H}});
 
 	address = {right, top + SECTION, rightW, 56};
-	const float copyRoom = rightW - 18 - width(ADDRESS, 26, k::BODY_STRONG) - 14 - 14;
-	const float copyW = std::min(copyRoom, width(label(COPY_ADDRESS), 22, k::BODY_STRONG) + 30);
+	// the address gives way to its button's label first, then the label to the address
+	const float copyFull = width(label(COPY_ADDRESS), 22, k::BODY_STRONG) + 31;
+	addressSize = fitted(ADDRESS, rightW - 18 - 14 - 14 - copyFull, 26, k::BODY_STRONG);
+	const float copyW = std::min(copyFull, rightW - 18 - 14 - 14 - width(ADDRESS, addressSize, k::BODY_STRONG));
 	items.push_back({on(COPY_ADDRESS), {address.x + address.w - 14 - copyW, address.y + 4, copyW, 48}});
 	detailsTop = address.y + address.h + 24;
 	labelColumn = LABEL_W;
@@ -536,7 +538,7 @@ void ReportScreen::renderReport()
 	renderRow(rectOf(OTHER_ROW), label(OTHER_ROW), on(OTHER_ROW), flow.choice == OTHER, true);
 
 	k::flat(address.x * k::R, address.y * k::R, address.w * k::R, address.h * k::R, k::PANEL);
-	text(ADDRESS, address.x + 18, address.y, address.h, 26, k::BODY_STRONG);
+	text(ADDRESS, address.x + 18, address.y, address.h, addressSize, k::BODY_STRONG);
 	renderLink(COPY_ADDRESS, "report-copy", 22, label(COPY_ADDRESS), 22);
 
 	const std::string target = flow.choice == NOBODY ? lang::tr("lang_report_nobodySelected") : flow.choice == OTHER ? label(OTHER_ROW)

@@ -91,7 +91,7 @@ namespace
 		const std::string body = bodyText(s, 0), link = mailLink(body);
 		check(body.find("Reported player: M\xC5\x82ot & Co. + ? # 100% =\n") != std::string::npos, "names are UTF-8 in the text");
 		check(body.find("Map: {player}") != std::string::npos, "a placeholder in a name is not filled in");
-		const std::string start = "mailto:roboviolence@gmail.com?subject=Robo%20Violence%202%20report&body=";
+		const std::string start = "mailto:roboviolence%2Bplayerreports@gmail.com?subject=Robo%20Violence%202%20report&body=";
 		check(link.compare(0, start.size(), start) == 0, "one fixed recipient and subject");
 		const std::string encoded = link.substr(start.size());
 		check(encoded.find_first_of("&?#+= \r\n@") == std::string::npos, "nothing in the text can add a header");

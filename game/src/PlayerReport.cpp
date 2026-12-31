@@ -65,7 +65,10 @@ namespace report
 
 	std::string mailLink(const std::string& body)
 	{
-		return std::string("mailto:") + ADDRESS + "?subject=" + percentEncoded(SUBJECT) + "&body=" + percentEncoded(body);
+		// "+" as %2B: some mail apps read a bare one as a space
+		const std::string address = ADDRESS;
+		const size_t at = address.find('@');
+		return "mailto:" + percentEncoded(address.substr(0, at)) + address.substr(at) + "?subject=" + percentEncoded(SUBJECT) + "&body=" + percentEncoded(body);
 	}
 
 	void Flow::show(View next, Control focused)

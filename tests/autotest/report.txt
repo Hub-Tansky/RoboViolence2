@@ -19,7 +19,7 @@ reportui enter
 expect-console reportui: view 1 choice -2 focus 3 row 0 players 0
 reportui tab
 reportui enter
-expect-console > report copy roboviolence@gmail.com
+expect-console > report copy roboviolence+playerreports@gmail.com
 # a chosen player: Copy details, then Open email
 reportui players 14
 reportui down
@@ -28,7 +28,7 @@ expect-console reportui: view 1 choice 0 focus 2 row 0 players 14
 reportui backtab
 reportui backtab
 reportui enter
-expect-console > report open mailto:roboviolence@gmail.com?subject=Robo%20Violence%202%20report&body=What%20happened%3F
+expect-console > report open mailto:roboviolence%2Bplayerreports@gmail.com?subject=Robo%20Violence%202%20report&body=What%20happened%3F
 # the rules and back again
 reportui tab
 reportui enter
