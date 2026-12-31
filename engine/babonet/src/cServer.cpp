@@ -90,6 +90,7 @@ cServer::cServer(bool udpenabled,int maxclients,unsigned short port)
 		sprintf(LastMessage,"Error spawning server - See bb_serverGetLastError");
 		return;
 	}
+	Hosting = true;
 
 	sprintf(LastMessage,"Spawned server succesfully");
 
@@ -109,28 +110,27 @@ int cServer::PrepareHosting()
 		CloseSocket( Listener );
 	}
 
-    	// get the listener TCP
-    	if ((Listener = (int)socket(PF_INET, SOCK_STREAM, 0)) == -1) 
+	// get the listener TCP
+	if ((Listener = (int)socket(PF_INET, SOCK_STREAM, 0)) == -1)
 	{
 		printf("Error : Problem Creating Listener Socket TCP\n");
 		//sprintf(LastError,"Error : Problem Creating Listener Socket TCP");
-        	return 1;
-    	}
+		return 1;
+	}
 
 	// lose the pesky "address already in use" error message
-	#ifdef BV2_PLATFORM_WINDOWS	
-		char yes = '1';
-	#else
-		int yes = 1;
-	#endif
+#ifdef BV2_PLATFORM_WINDOWS
+	char yes = '1', reuse = 0; // 1 would let two programs listen on one port
+#else
+	int yes = 1, reuse = 1;
+#endif
 
-
-   	 if (setsockopt(Listener, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes)) == -1)
+	if (setsockopt(Listener, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse)) == -1)
 	{
 		printf("Error : setsockopt() failed TCP SO_REUSEADDR \n");
 		//sprintf(LastError,"Error : setsockopt() failed TCP");
-        	return 1;
-    	}
+		return 1;
+	}
 
 	if(UDPenabled)
 	{

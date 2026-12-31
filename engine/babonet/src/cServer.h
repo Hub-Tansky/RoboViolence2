@@ -80,6 +80,8 @@ public:
 
 	sockaddr_in		ipAdress;		//garde le IP et le Port du serveur
 
+	bool Hosting = false; // the listener is open
+
 	cServer();													//constructeur par defaut
 	cServer(bool udpenabled,int maxClient,unsigned short listenPort);			//constructeur parametrer du nombre maximal de client et du listenport
 

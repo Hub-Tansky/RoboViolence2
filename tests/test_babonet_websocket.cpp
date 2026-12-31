@@ -1,5 +1,5 @@
 // ROBO-017: a WebSocket client and a TCP client on one server exchange the same batches; frames no browser sends, and
-// clients past the server's limit, are dropped without touching the others. ROBO-426: the proxy names the players.
+// clients past the server's limit, are dropped without touching the others. ROBO-426: the proxy names the players. ROBO-477: a taken port is an error.
 #include "baboNet.h"
 #include "md5class.h"
 
@@ -21,7 +21,7 @@
 #include <thread>
 #include <vector>
 
-static const unsigned short tcpPort = 10211, webPort = 10212; // unused by other tests: ctest -j runs them side by side
+static const unsigned short tcpPort = 10211, webPort = 10212, takenPort = 10214; // unused by other tests: ctest -j runs them side by side
 
 static int failures = 0;
 #define CHECK(cond)                                                     \
@@ -344,6 +344,19 @@ int main()
 	CHECK(stranger.closed && stranger.got.empty());
 	for (Peer* p : {&one, &two, &six, &stranger})
 		closePeer(*p);
+	bb_serverShutdown();
+
+	// ROBO-477: no server while another program listens on the port
+	Peer holder;
+	holder.fd = (int)socket(AF_INET, SOCK_STREAM, 0);
+	sockaddr_in any = {};
+	any.sin_family = AF_INET;
+	any.sin_port = htons(takenPort);
+	CHECK(bind(holder.fd, (sockaddr*)&any, sizeof(any)) == 0 && listen(holder.fd, 1) == 0);
+	CHECK(bb_serverCreate(false, 3, takenPort) == 1);
+	CHECK(bb_serverShutdown() == 1); // nothing left to shut down
+	closePeer(holder);
+	CHECK(bb_serverCreate(false, 3, takenPort) == 0);
 	bb_serverShutdown();
 	if (!failures)
 		std::printf("ok: WebSocket and TCP clients share a server\n");
