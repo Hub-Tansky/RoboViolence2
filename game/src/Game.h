@@ -713,6 +713,8 @@ private:
 	void shootSV(int playerID, int nuzzleID, float imp, CVector3f p1, CVector3f p2);
 };
 
+// The gun a player gets while the server disables the one picked: the first enabled one
+int SelectToAvailableWeapon();
 
 #endif
 

@@ -200,3 +200,4 @@ What we do, in one or two sentences.
 | [ROBO-476](ROBO-476-hidden-wall-props-leave-the-wall-top-plain.md) | Hidden wall-top props are dropped after placement, not re-picked | Accepted |
 | [ROBO-480](ROBO-480-backlog-in-openboard.md) | The backlog is an OpenBoard project on the owner's Mac; the merging agent moves the item | Accepted |
 | [ROBO-495](ROBO-495-master-hands-out-no-player-lists.md) | The master hands out no player or ban lists | Accepted |
+| [ROBO-496](ROBO-496-store-package-from-the-windows-package.md) | The Microsoft Store package is an MSIX made from the Windows package, with the art and without servers | Accepted |

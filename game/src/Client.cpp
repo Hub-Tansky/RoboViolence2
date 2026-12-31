@@ -31,6 +31,7 @@
 #include "screengrab.h"
 #	include "CMenuManager.h"
 #	include "KeyManager.h"
+#	include "MatchMenuTeams.h"
 #	include "UiGrid.h"
 #	include "UiKit.h"
 #	include <algorithm>
@@ -146,6 +147,18 @@ namespace
 		return result;
 	}
 
+	// False for a spectator while sv_maxPlayerInGame players (0: no limit) are in the teams
+	bool joinOpen(const Game& game)
+	{
+		if (gameVar.sv_maxPlayerInGame == 0 || !game.thisPlayer || game.thisPlayer->teamID != PLAYER_TEAM_SPECTATOR)
+			return true;
+		int playing = 0;
+		for (int i = 0; i < MAX_PLAYER; ++i)
+			if (game.players[i] && (game.players[i]->teamID == PLAYER_TEAM_BLUE || game.players[i]->teamID == PLAYER_TEAM_RED))
+				++playing;
+		return playing < gameVar.sv_maxPlayerInGame;
+	}
+
 	void place(CControl* control, float x, float y, float w, float h)
 	{
 		control->localPos.set((int)x, (int)y);
@@ -153,16 +166,15 @@ namespace
 	}
 
 	// A weapon row: the inset tile, the icon, the name and its rule; amber when picked
-	void weaponRow(const char* mark, const CString& name, float x, float y, float w, bool picked, bool hot, bool off)
+	void weaponRow(const char* mark, const CString& name, float x, float y, float w, bool picked, bool hot)
 	{
 		namespace k = ui::kit;
 		const float R = k::R;
 		if (hot)
 			k::flat(x, y, w, 59 * R, k::RAISED, .83f);
 		k::tile(x, y, 48 * R, picked);
-		k::glyph(mark, x, y, 48 * R, off ? k::DIM : k::INK);
-		k::text(upper(name).s, x + 64 * R, y + 8 * R, 34 * R, k::HEADING, picked ? k::AMBER : off ? k::DIM
-																								  : k::INK);
+		k::glyph(mark, x, y, 48 * R, k::INK);
+		k::text(upper(name).s, x + 64 * R, y + 8 * R, 34 * R, k::HEADING, picked ? k::AMBER : k::INK);
 		k::line(x + 64 * R, y + 47 * R, x + w, picked ? k::AMBER : k::STEEL);
 	}
 
@@ -179,14 +191,17 @@ void Client::Paint(CControl* control)
 		const float usable = width - 2 * gap, teamW = usable * .30f, mainW = usable * .38f, sideW = usable - teamW - mainW;
 		const float mid = left + teamW + gap, right = mid + mainW + gap, top = 320 * R, start = 408 * R;
 		CControl* teams[4] = {btn_autoAssign, btn_blueTeam, btn_redTeam, btn_spectator};
-		for (int i = 0; i < 4; ++i)
-			place(teams[i], left, start + (float)i * 69 * R, teamW, 57 * R);
-		for (int i = 0; i < 8; ++i)
-			place(btn_guns[i], mid, start + (float)i * 64 * R, mainW, 62 * R);
-		// the secondaries the server allows close up (Game::update hides the others)
+		// the options the server allows close up (update and Game::update hide the others)
 		for (int i = 0, row = 0; i < 4; ++i)
+			if (teams[i]->visible)
+				place(teams[i], left, start + (float)row++ * 69 * R, teamW, 57 * R);
+		int guns = 0, melees = 0;
+		for (int i = 0; i < 8; ++i)
+			if (btn_guns[i]->visible)
+				place(btn_guns[i], mid, start + (float)guns++ * 64 * R, mainW, 62 * R);
+		for (int i = 0; i < 4; ++i)
 			if (btn_meleeguns[i]->visible)
-				place(btn_meleeguns[i], right, start + (float)row++ * 64 * R, sideW, 62 * R);
+				place(btn_meleeguns[i], right, start + (float)melees++ * 64 * R, sideW, 62 * R);
 		place(btn_disconnect, left, 985 * R, 211 * R, 61 * R);
 		place(btn_mainMenu, c - 99 * R, 985 * R, 198 * R, 61 * R);
 		place(btn_close, left + width - 231 * R, 985 * R, 231 * R, 61 * R);
@@ -204,10 +219,16 @@ void Client::Paint(CControl* control)
 			k::text(lang::tr("lang_match_joiningIsClosed"), left, top + 42 * R, 22 * R, k::BODY, k::DIM, k::LEFT, true);
 		else if (gameVar.sv_autoBalance)
 			k::text(lang::tr("lang_match_serverAutoBalancesTeams"), left, top + 42 * R, 22 * R, k::BODY, k::DIM, k::LEFT, true);
-		k::text(lang::tr("lang_match_primaryWeapon"), mid, top, 37 * R, k::HEADING, k::INK, k::LEFT, true);
-		k::text(lang::tr("lang_match_forYourNextSpawn"), mid, top + 42 * R, 22 * R, k::BODY, k::DIM, k::LEFT, true);
-		k::text(lang::tr("lang_match_secondaryAbility"), right, top, 37 * R, k::HEADING, k::INK, k::LEFT, true);
-		k::text(lang::tr("lang_match_forYourNextSpawn"), right, top + 42 * R, 22 * R, k::BODY, k::DIM, k::LEFT, true);
+		if (guns)
+		{
+			k::text(lang::tr("lang_match_primaryWeapon"), mid, top, 37 * R, k::HEADING, k::INK, k::LEFT, true);
+			k::text(lang::tr("lang_match_forYourNextSpawn"), mid, top + 42 * R, 22 * R, k::BODY, k::DIM, k::LEFT, true);
+		}
+		if (melees)
+		{
+			k::text(lang::tr("lang_match_secondaryAbility"), right, top, 37 * R, k::HEADING, k::INK, k::LEFT, true);
+			k::text(lang::tr("lang_match_forYourNextSpawn"), right, top + 42 * R, 22 * R, k::BODY, k::DIM, k::LEFT, true);
+		}
 
 		k::flat(0, 956 * R, W, 124 * R, k::PANEL, .86f);
 		k::line(0, 956 * R, W);
@@ -245,12 +266,14 @@ void Client::Paint(CControl* control)
 			k::text(upper(row.label).s, x + 64 * R, y + 11 * R, 33 * R, k::HEADING, off ? k::DIM : row.colour);
 			return;
 		}
+	// while the server disables the picked gun, the row of the one it gives instead is marked
+	const CControl* gun = currentGun->visible ? currentGun : btn_guns[SelectToAvailableWeapon()];
 	for (int i = 0; i < 8; ++i)
 		if (control == btn_guns[i])
-			weaponRow(GUN_MARKS[i], gameVar.weapons[GUNS[i]]->weaponName, x, y, w, currentGun == control, hot, !control->enable);
+			weaponRow(GUN_MARKS[i], gameVar.weapons[GUNS[i]]->weaponName, x, y, w, gun == control, hot);
 	for (int i = 0; i < 4; ++i)
 		if (control == btn_meleeguns[i])
-			weaponRow(MELEE_MARKS[i], gameVar.weapons[MELEES[i]]->weaponName, x, y, w, currentMelee == control, hot, !control->enable);
+			weaponRow(MELEE_MARKS[i], gameVar.weapons[MELEES[i]]->weaponName, x, y, w, currentMelee == control, hot);
 }
 
 void Client::MouseEnter(CControl * control)
@@ -327,6 +350,12 @@ void Client::update(float delay)
 					}
 				}
 			}
+
+			// Hide the team rows the server doesn't allow (ROBO-505)
+			const matchMenu::Teams allowed = matchMenu::teams(joinOpen(*game), gameVar.sv_autoBalance);
+			btn_autoAssign->visible = btn_autoAssign->enable = allowed.autoAssign;
+			btn_blueTeam->visible = btn_blueTeam->enable = allowed.blue;
+			btn_redTeam->visible = btn_redTeam->enable = allowed.red;
 		}
 
 		if (autoBalanceTimer > 0)
@@ -336,41 +365,6 @@ void Client::update(float delay)
 		}
 
 		timeSinseLastQMsg += delay;
-
-      // Enable you to set the maximum number of players allowed to be playing         
-      bool bEnableJoin = true;
-         if (gameVar.sv_maxPlayerInGame != 0)
-         {
-	      int nbPlayer = 0;
-	      for (i=0;i<MAX_PLAYER;++i)
-	      {
-            if ((game->players[i]) && 
-                ((game->players[i]->teamID == PLAYER_TEAM_BLUE)||(game->players[i]->teamID == PLAYER_TEAM_RED)))
-		      {
-			      nbPlayer++;
-		      }
-	      }
-
-         // Check if we are allowed to join the game
-         if ((nbPlayer >= gameVar.sv_maxPlayerInGame) &&  (game->thisPlayer->teamID == PLAYER_TEAM_SPECTATOR))
-            {
-            bEnableJoin = false;
-            }
-         }
-      
-      // Disable joining
-      if (bEnableJoin)
-         {
-         btn_autoAssign->enable = true;
-		   btn_blueTeam->enable =  !gameVar.sv_autoBalance;
-		   btn_redTeam->enable =  !gameVar.sv_autoBalance;
-         }
-      else
-         {
-         btn_autoAssign->enable = false;
-		   btn_blueTeam->enable   = false;
-		   btn_redTeam->enable    = false;
-         }
 
 		blink += delay;
 		while (blink >= .5f) blink -= .5f;

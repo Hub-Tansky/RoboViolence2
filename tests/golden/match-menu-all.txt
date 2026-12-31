@@ -1,0 +1,10 @@
+# ROBO-505: a server that allows everything: all four team rows, eight weapons and four abilities show
+expect-scene menu
+host Rig
+expect-scene game
+set sv_autoBalance false
+set sv_enableNuclear true
+set sv_enableMinibot true
+wait 3
+screenshot match-menu-all
+wait 1

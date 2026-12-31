@@ -285,6 +285,37 @@ jobs:
       - uses: ./.github/actions/package-smoke
         with:
           package: roboviolence2-win-x64-msvc
+  # The Microsoft Store package (ADR ROBO-496), from the same Windows package: kept as an artifact, never in the GitHub release.
+  # The release job doesn't need it, so a failure here doesn't stop a release
+  store-package:
+    name: store-package (MSIX)
+    needs: build
+    if: needs.build.outputs.docs != 'true'  # a docs-only PR built no packages (ADR 0068)
+    runs-on: windows-2025
+    env:
+      BV2_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '0.0.0-dev' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: roboviolence2-win-x64-msvc.zip
+          skip-decompress: true
+      - name: Build the package
+        shell: bash
+        run: python packaging/make_msix.py roboviolence2-win-x64-msvc.zip out "$BV2_VERSION"
+      - name: It installs, starts on its own art and uninstalls
+        shell: pwsh
+        run: tools/store-package-check.ps1 out/store-roboviolence2-x64.msix out/store-screenshot.png
+      - uses: actions/upload-artifact@v7
+        with:
+          path: out/store-roboviolence2-x64.msix
+          archive: false
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          path: out/store-screenshot.png
+          archive: false
+          if-no-files-found: ignore
   smoke:
     name: smoke (linux-x64-asan)
     runs-on: ubuntu-24.04
@@ -368,7 +399,7 @@ jobs:
   # so it reaches curl as config on stdin, never on the command line (tools/staging/deploy.sh notify)
   notify:
     name: notify (main or release failed)
-    needs: [build, release, package-check, deb-check, package-smoke, smoke]  # not tidy: continue-on-error, never red
+    needs: [build, release, package-check, deb-check, package-smoke, store-package, smoke]  # not tidy: continue-on-error, never red
     if: ${{ !cancelled() && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && contains(needs.*.result, 'failure') }}
     runs-on: ubuntu-24.04
     permissions:

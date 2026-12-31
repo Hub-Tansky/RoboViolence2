@@ -5,7 +5,7 @@ English sources and translations of the texts outside the game ([ADR ROBO-320](.
 | File | Holds |
 |---|---|
 | `installer.pot` | The `.desktop` comment, the `.deb` summary; also the Windows installer's own texts (`{cm:...}` in `packaging/windows/roboviolence2.iss`), none today (ADR ROBO-155) |
-| `store.pot` | Store and website texts, among them the Linux store page (`packaging/linux/*.metainfo.xml`); `#, max-length:N` is a hard limit |
+| `store.pot` | Store and website texts, among them the Linux store page (`packaging/linux/*.metainfo.xml`) and the Microsoft Store package's description (`packaging/make_msix.py`); `#, max-length:N` is a hard limit |
 | `<ll>/installer.po`, `<ll>/store.po` | Translations, `ll` or `ll_CC` as in `content/languages` |
 
 - A new installer language needs an Inno Setup translation: `INNO_LANGUAGES` in `packaging/l10n.py` maps bundled translations, `INNO_LOCAL_LANGUAGES` maps vendored files; the build fails without one.
