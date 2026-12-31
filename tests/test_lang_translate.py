@@ -73,7 +73,7 @@ system = open(args[args.index("--system-prompt-file") + 1], encoding="utf-8").re
 image = "screen.png" in prompt
 with open(CALLS, "a", encoding="utf-8") as f:
     f.write(json.dumps({"argv": args, "system": system, "image": image, "files": sorted(os.listdir("."))}) + "\n")
-if "Screen: kit-match" in prompt:
+if "Screen: " in prompt and '"lang_bazooka"' in prompt:
     print(json.dumps({"type": "result", "is_error": True, "result": "usage limit reached"}))
     sys.exit(1)
 entries = json.loads(prompt.split("\nEntries:\n", 1)[1])
