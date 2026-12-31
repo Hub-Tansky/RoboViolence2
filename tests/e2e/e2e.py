@@ -184,6 +184,18 @@ def password(run):
     check(run.finished(right) == 0, "right password: client script passed")
 
 
+def host_taken_port(run):
+    """ROBO-477: the client joined the server that already had the port, on that server's map"""
+    run.server()
+    client = run.client("e2e-a", ["expect-scene menu", "host Rig", "expect-console Error creating server: port already in use", "expect-scene menu"])
+    check(run.finished(client) == 0, "hosting on the server's port fails and leaves the client in the menu")
+    check("e2e-a joined" not in run.server_text(), "the client did not join the other server")
+    second = subprocess.run([os.path.join(run.runtime, "roboviolence-server"), "CTF"], input=b"quit\n", cwd=run.runtime,
+                            env={**os.environ, "BV2_MASTER_SERVERS": "none", "BV2_PREF_DIR": os.path.join(run.dir, "second")},
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=20)
+    check(b"Error creating server: port already in use" in second.stdout and second.returncode == 0, "a second dedicated server fails too")
+
+
 def chat(run):
     run.server()
     client = run.client("e2e-a", JOIN + ["wait 2", "sayall e2e-hello", "wait 3"])
@@ -490,8 +502,8 @@ def nuke(run):
     no_dropped_messages(run, client)
 
 
-SCENARIOS = {f.__name__: f for f in (join_leave, password, chat, kick, ban, master_list, browser_tab_list, ctf_capture,
-                                     ctf_capture_art_pack, ctf_capture_theme_pack, ctf_flag_animation, ghost,
+SCENARIOS = {f.__name__: f for f in (join_leave, password, host_taken_port, chat, kick, ban, master_list, browser_tab_list,
+                                     ctf_capture, ctf_capture_art_pack, ctf_capture_theme_pack, ctf_flag_animation, ghost,
                                      user_map, weapon_choice, grenade, rocket, flamethrower, photon_rifle, nuke)}
 
 if __name__ == "__main__":

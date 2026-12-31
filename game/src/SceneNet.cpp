@@ -47,9 +47,10 @@ void Scene::host(CString mapName)
 	// On start le server
 	if (!server->host())
 	{
+		const bool portTaken = server->portTaken;
 		disconnect();
-		console->add("\x4> Error creating server");
-	//	menu->show();
+		console->add(portTaken ? "\x4> Error creating server: port already in use" : "\x4> Error creating server");
+		//	menu->show();
 		menuManager.root->visible = true;
 		return;
 	}
@@ -85,8 +86,9 @@ void Scene::dedicate(CString mapName)
 	// On start le server
 	if (!server->host())
 	{
+		const bool portTaken = server->portTaken;
 		disconnect();
-		console->add("\x4> Error creating server");
+		console->add(portTaken ? "\x4> Error creating server: port already in use" : "\x4> Error creating server");
 #ifndef CONSOLE
 	//	menu->show();
 		menuManager.root->visible = true;

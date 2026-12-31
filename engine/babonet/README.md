@@ -2,7 +2,7 @@
 
 Networking library: TCP (with optional UDP) client/server, a UDP peer-to-peer manager, async DNS and a thread wrapper.
 
-- **API:** `include/baboNet.h`, prefix `bb_*` (`bb_serverCreate`, `bb_serverSend`, `bb_clientConnect`, ...). `include/CThread.h` (thread wrapper), `include/md5class.h` (`CMD5`, hex MD5), `include/cMSstruct.h` (master-server protocol structs).
+- **API:** `include/baboNet.h`, prefix `bb_*` (`bb_serverCreate`, `bb_serverSend`, `bb_clientConnect`, ...). `include/CThread.h` (thread wrapper), `include/md5class.h` (`CMD5`, hex MD5), `include/cMSstruct.h` (master-server protocol structs). `bb_serverCreate` leaves no server when it fails: it returns 2 when the TCP port is taken, else 1.
 - **Transports:** `src/cTransport.h` carries the server's stream: TCP, or WebSocket on a second port ([ADR ROBO-017](../../docs/decisions/ROBO-017-transport-seam-and-websocket.md)), whose clients the TLS proxy names ([ADR ROBO-426](../../docs/decisions/ROBO-426-the-proxy-names-browser-players.md)).
 - **Internals:** `src/` (`cClient`, `cServer`, `cConnection`, `cPeer*`, `cPacket`, `md5c`). The master server also reads `src/cPacket.h` and `src/cConnection.h`.
 - **Depends on:** `zeven_core`, pthreads; `ws2_32` and `iphlpapi` on Windows.

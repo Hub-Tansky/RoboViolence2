@@ -74,10 +74,13 @@ void cNetManager::SpawnServer(unsigned short listenPort)
 		delete Server;
 	}
 
-	
-	bb_serverCreate(false,1020,listenPort);
+	if (bb_serverCreate(false, 1020, listenPort))
+	{
+		printf("Error : port %i can't be opened, is another master server running?\n", listenPort);
+		Server = 0;
+		return;
+	}
 
-	
 	Server = new cMasterServer();
 	printf("-----------Master Server Up and Running----------\n");
 
@@ -102,7 +105,7 @@ bool cNetManager::Update(float elapsed)
 		RetreiveData();	
 	}
 
-	return 1;
+	return Server != 0; // no server: stop
 }
 
 

@@ -209,6 +209,12 @@ int bb_serverCreate(bool UDPenabled, int maxClients, unsigned short listenPort, 
 	
 	//UDPserver->BindPort(listenPort);
 	Server = new cServer(UDPenabled,maxClients,listenPort);
+	if (!Server->Hosting)
+	{
+		const int error = Server->PortTaken ? 2 : 1;
+		bb_serverShutdown();
+		return error;
+	}
 	if (webSocketPort)
 		Server->ListenWebSocket(webSocketPort, webSocketProxy);
 	//UDPserver->Server	=	Server;
