@@ -190,6 +190,10 @@ def host_taken_port(run):
     client = run.client("e2e-a", ["expect-scene menu", "host Rig", "expect-console Error creating server", "expect-scene menu"])
     check(run.finished(client) == 0, "hosting on the server's port fails and leaves the client in the menu")
     check("e2e-a joined" not in run.server_text(), "the client did not join the other server")
+    second = subprocess.run([os.path.join(run.runtime, "roboviolence-server")], input=b"dedicate Rig\nquit\n", cwd=run.runtime,
+                            env={**os.environ, "BV2_MASTER_SERVERS": "none", "BV2_PREF_DIR": os.path.join(run.dir, "second")},
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=20)
+    check(b"Error creating server" in second.stdout, "a second dedicated server fails too")
 
 
 def chat(run):

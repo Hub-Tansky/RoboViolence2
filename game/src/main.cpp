@@ -509,7 +509,9 @@ int main(int argc, const char* argv[])
 		}
 		CString executeCmd = "execute ";
 		executeCmd += (char*)(argv[i]);
+		mainLoopConsole.lock(); // a failed `dedicate` deletes the server the loop updates
 		console->sendCommand(executeCmd);
+		mainLoopConsole.unlock();
 		break;
 	}
 
