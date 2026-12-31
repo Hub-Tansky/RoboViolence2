@@ -187,13 +187,13 @@ def password(run):
 def host_taken_port(run):
     """ROBO-477: the client joined the server that already had the port, on that server's map"""
     run.server()
-    client = run.client("e2e-a", ["expect-scene menu", "host Rig", "expect-console Error creating server", "expect-scene menu"])
+    client = run.client("e2e-a", ["expect-scene menu", "host Rig", "expect-console Error creating server: port already in use", "expect-scene menu"])
     check(run.finished(client) == 0, "hosting on the server's port fails and leaves the client in the menu")
     check("e2e-a joined" not in run.server_text(), "the client did not join the other server")
     second = subprocess.run([os.path.join(run.runtime, "roboviolence-server"), "CTF"], input=b"quit\n", cwd=run.runtime,
                             env={**os.environ, "BV2_MASTER_SERVERS": "none", "BV2_PREF_DIR": os.path.join(run.dir, "second")},
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=20)
-    check(b"Error creating server" in second.stdout and second.returncode == 0, "a second dedicated server fails too")
+    check(b"Error creating server: port already in use" in second.stdout and second.returncode == 0, "a second dedicated server fails too")
 
 
 def chat(run):

@@ -118,6 +118,7 @@ public:
 
 	// Si le server run
 	bool isRunning;
+	bool portTaken = false; // host() could not open sv_port
 
 	// une erreur ou de quoi, on doit shutdowner
 	bool needToShutDown;
