@@ -199,3 +199,4 @@ What we do, in one or two sentences.
 | [ROBO-475](ROBO-475-server-binaries-are-roboviolence-server-and-master.md) | The server binaries are `roboviolence-server` and `roboviolence-master`; hosts keep their paths | Accepted |
 | [ROBO-476](ROBO-476-hidden-wall-props-leave-the-wall-top-plain.md) | Hidden wall-top props are dropped after placement, not re-picked | Accepted |
 | [ROBO-480](ROBO-480-backlog-in-openboard.md) | The backlog is an OpenBoard project on the owner's Mac; the merging agent moves the item | Accepted |
+| [ROBO-496](ROBO-496-store-package-from-the-windows-package.md) | The Microsoft Store package is an MSIX made from the Windows package, with the art and without servers | Accepted |
