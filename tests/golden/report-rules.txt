@@ -1,0 +1,11 @@
+# ROBO-150: the player rules, opened from the report dialog
+expect-scene menu
+host Rig
+expect-scene game
+wait 2
+reportui open
+reportui tab
+reportui enter
+wait 2
+screenshot report-rules
+wait 1

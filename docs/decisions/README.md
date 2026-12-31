@@ -104,6 +104,7 @@ What we do, in one or two sentences.
 | [0068](0068-docs-only-prs-skip-the-build.md) | A docs-only PR skips the build steps; its required checks still report success | Accepted |
 | [0069](0069-asset-packs-stack-over-the-base-pack.md) | Asset packs stack over the base pack; the BV2 data is an optional pack on top | Accepted (amended by ROBO-264, ROBO-260, ROBO-278, ROBO-279, ROBO-280) |
 | [0070](0070-gltf-converts-to-dko.md) | New models are authored as glTF and converted to .DKO offline | Accepted (amended by ROBO-247) |
+| [ROBO-150](ROBO-150-report-players-by-email.md) | Players report by email from the match menu; the game sends nothing | Accepted |
 | [ROBO-248](ROBO-248-adrs-named-by-scope-item.md) | Name new ADRs after their scope item, not the next number | Accepted |
 | [ROBO-249](ROBO-249-backlog-item-moves-on-merge.md) | A merged PR's backlog item moves to Done or Testing by workflow | Superseded by ROBO-480 |
 | [ROBO-250](ROBO-250-dependabot-actions-auto-merge.md) | Dependabot's GitHub Actions minor and patch updates merge themselves when green | Accepted |

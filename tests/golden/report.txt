@@ -1,0 +1,13 @@
+# ROBO-150: the report dialog with more players than fit, one of them chosen by keyboard
+expect-scene menu
+host Rig
+expect-scene game
+wait 2
+reportui open
+reportui players 14
+reportui down
+reportui down
+reportui enter
+wait 2
+screenshot report
+wait 1

@@ -27,7 +27,8 @@
 #ifndef CONSOLE
 #include "Autotest.h"
 #include "KeyManager.h"
-#include "CStatus.h"
+#	include "ReportScreen.h"
+#	include "CStatus.h"
 extern roboviolence2::Autotest * autotest; // main.cpp: the running --autotest, or null
 #endif
 #include "Scene.h"
@@ -1089,6 +1090,48 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 		scene->client->game->forceStats = tokenize == "1";
 		if (scene->client->game->forceStats)
 			scene->client->showMenu = false;
+	};
+	// Drives the match menu's report and rules dialogs as keys do, then prints their state (tests/autotest/report.txt, ROBO-150).
+	// players <n> puts sample names in the open report; fail 1 makes the clipboard and mail app refuse; state only prints.
+	// Only in an autotest and not for a remote admin: elsewhere it reaches this computer's clipboard and mail app
+	commands["reportui"] = [&]
+	{
+		if (isAdmin || !autotest)
+			return;
+		if (!scene->client || !scene->client->game)
+			return;
+		ReportScreen& screen = *scene->client->reportScreen;
+		const std::string what = tokenize.getFirstToken(' ').s, value = tokenize.s;
+		const std::map<std::string, report::Key> keys = {{"tab", report::KEY_NEXT}, {"backtab", report::KEY_PREVIOUS}, {"up", report::KEY_UP}, {"down", report::KEY_DOWN}, {"home", report::KEY_HOME}, {"end", report::KEY_END}, {"enter", report::KEY_ENTER}};
+		const auto key = keys.find(what);
+		if (what == "open")
+		{
+			scene->client->showMenu = true;
+			screen.openReport();
+		}
+		else if (what == "back")
+			screen.flow.back();
+		else if (what == "fail")
+			screen.failDesktop = value == "1";
+		else if (what == "players")
+		{
+			report::Snapshot sample = screen.flow.snapshot;
+			sample.players.clear();
+			for (int i = 1; i <= std::min(std::strtol(value.c_str(), nullptr, 10), (long)MAX_PLAYER); ++i)
+				sample.players.push_back(i == 3 ? "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW" : "player" + std::to_string(i));
+			sample.reporter = "reporter";
+			sample.time = "2026-12-31 13:59:39 UTC";
+			screen.flow.openReport(sample);
+		}
+		else if (key != keys.end())
+			screen.press(key->second);
+		else if (what != "state")
+		{
+			add("\x9> usage: reportui state|open|back|tab|backtab|up|down|home|end|enter|fail 0|1|players <n>");
+			return;
+		}
+		const report::Flow& flow = screen.flow;
+		add(CString("reportui: view %i choice %i focus %i row %i players %i status %s menu %i round %i shown %i", flow.view, flow.choice, flow.focus.control, flow.focus.row, (int)flow.snapshot.players.size(), screen.status, scene->client->showMenu, scene->client->game->roundState, screen.focusShown));
 	};
 	// Saves the next frame to <pref dir>/screenshots/<name>.png (tests/screenshots.py goldens)
 	commands["screenshot"] = [&]

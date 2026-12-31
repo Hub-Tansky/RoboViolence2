@@ -525,6 +525,16 @@ void dkwShowMessage(const char* title, const char* text)
 		fprintf(stderr, "%s: %s\n", title, text);
 }
 
+bool dkwSetClipboardText(const std::string& utf8)
+{
+	return SDL_SetClipboardText(utf8.c_str());
+}
+
+bool dkwOpenUrl(const std::string& url)
+{
+	return SDL_OpenURL(url.c_str());
+}
+
 int dkwMainLoop()
 {
 	while (!g_done)

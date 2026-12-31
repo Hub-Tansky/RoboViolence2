@@ -1,0 +1,7 @@
+# ROBO-150: the match menu with the report action in its top-right corner
+expect-scene menu
+host Rig
+expect-scene game
+wait 3
+screenshot match-menu
+wait 1

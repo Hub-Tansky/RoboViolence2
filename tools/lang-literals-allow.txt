@@ -190,6 +190,7 @@ game/src/Console.cpp	 WeaponID:
 game/src/Console.cpp	 nbSpawn:
 game/src/Console.cpp	 size:
 game/src/Console.cpp	- set 
+game/src/Console.cpp	2026-12-31 13:59:39 UTC
 game/src/Console.cpp	Blue Spawn #
 game/src/Console.cpp	Console created
 game/src/Console.cpp	Error: Bad player ID
@@ -241,6 +242,7 @@ game/src/Console.cpp	\x9> You are already server
 game/src/Console.cpp	\x9> You need to be admin for this command
 game/src/Console.cpp	\x9> usage: editorclick open|ok|cancel|gameplay|corner|pick <map>
 game/src/Console.cpp	\x9> usage: menutab profile|browser|host|editor|options|controls|video|hud|welcome
+game/src/Console.cpp	\x9> usage: reportui state|open|back|tab|backtab|up|down|home|end|enter|fail 0|1|players <n>
 game/src/Console.cpp	\x9> usage: scoreboard 0|1
 game/src/Console.cpp	\x9> usage: screenshot <name> (letters, digits, - and _)
 game/src/Console.cpp	\x9[Server Info] Game Type: %d - Port: %d - Name: %s
@@ -249,6 +251,7 @@ game/src/Console.cpp	admin password
 game/src/Console.cpp	admin user
 game/src/Console.cpp	editorclick: dialog %s, map %s
 game/src/Console.cpp	editorclick: wall tool on tile %i, %i
+game/src/Console.cpp	reportui: view %i choice %i focus %i row %i players %i status %s menu %i round %i shown %i
 game/src/Console.cpp	req from %lu 
 game/src/Console.cpp	savemap %s
 game/src/Console.cpp	set 
@@ -660,6 +663,9 @@ game/src/Paths.cpp	user folder: copied
 game/src/Paths.cpp	user folder: could not copy 
 game/src/Player.cpp	Player id:%d killed player id:%d with weapon id:%d
 game/src/Player.cpp	Unnamed Robo
+game/src/PlayerReport.cpp	%Y-%m-%d %H:%M:%S UTC
+game/src/PlayerReport.h	Robo Violence 2 report
+game/src/ReportScreen.cpp	> report %s %s
 game/src/SceneNet.cpp	MANUAL-IP-BAN
 game/src/SceneNet.cpp	\x3> Creating Client
 game/src/SceneNet.cpp	\x3> Creating Editor
