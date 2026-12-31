@@ -118,7 +118,7 @@ public:
 
 	// Si le server run
 	bool isRunning;
-	bool portTaken = false; // host() could not open sv_port
+	bool portTaken = false; // host() failed: another program listens on sv_port
 
 	// une erreur ou de quoi, on doit shutdowner
 	bool needToShutDown;

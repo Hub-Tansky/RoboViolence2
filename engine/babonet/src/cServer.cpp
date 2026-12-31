@@ -178,6 +178,11 @@ int cServer::PrepareHosting()
 	// bind TCP listener
     	if (bind(Listener, (sockaddr *)&ipAdress, sizeof(sockaddr_in)) == -1)
 	{
+#ifdef BV2_PLATFORM_WINDOWS
+		PortTaken = WSAGetLastError() == WSAEADDRINUSE;
+#else
+		PortTaken = errno == EADDRINUSE;
+#endif
 		printf("Error : Problem on bind()ing the Listener TCP\n");
 		//sprintf(LastError,"Error : Problem on bind()ing the Listener TCP");
 		return 1;

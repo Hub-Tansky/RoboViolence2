@@ -355,7 +355,7 @@ int main()
 	any.sin_family = AF_INET;
 	any.sin_port = htons(takenPort);
 	CHECK(bind(holder.fd, (sockaddr*)&any, sizeof(any)) == 0 && listen(holder.fd, 1) == 0);
-	CHECK(bb_serverCreate(false, 3, takenPort) == 1);
+	CHECK(bb_serverCreate(false, 3, takenPort) == 2);
 	CHECK(bb_serverShutdown() == 1); // nothing left to shut down
 	closePeer(holder);
 	CHECK(bb_serverCreate(false, 3, takenPort) == 0);
