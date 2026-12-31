@@ -144,7 +144,8 @@ int main(int argc, char ** argv)
 
 	std::printf("phase: taken port\n"); // ROBO-477: the master stops
 	bb_init(); // Windows needs its WSAStartup
-	const int holder = (int)socket(AF_INET, SOCK_STREAM, 0);
+	const int holder = (int)socket(AF_INET, SOCK_STREAM, 0), on = 1;
+	setsockopt(holder, SOL_SOCKET, SO_REUSEADDR, (const char*)&on, sizeof(on)); // an earlier run's connections may linger
 	sockaddr_in any = {};
 	any.sin_family = AF_INET;
 	any.sin_port = htons(10207);

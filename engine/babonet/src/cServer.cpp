@@ -120,7 +120,7 @@ int cServer::PrepareHosting()
 
 	// lose the pesky "address already in use" error message
 #ifdef BV2_PLATFORM_WINDOWS
-	char yes = '1', reuse = 0; // 1 would let two programs listen on one port
+	char yes = '1', reuse = 0; // 1 shares the port, SO_EXCLUSIVEADDRUSE can block hosting again after a game
 #else
 	int yes = 1, reuse = 1;
 #endif

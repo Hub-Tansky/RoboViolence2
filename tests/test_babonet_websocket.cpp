@@ -349,6 +349,8 @@ int main()
 	// ROBO-477: no server while another program listens on the port
 	Peer holder;
 	holder.fd = (int)socket(AF_INET, SOCK_STREAM, 0);
+	const int on = 1; // as older game servers do: on Windows such a port can be shared
+	setsockopt(holder.fd, SOL_SOCKET, SO_REUSEADDR, (const char*)&on, sizeof(on));
 	sockaddr_in any = {};
 	any.sin_family = AF_INET;
 	any.sin_port = htons(takenPort);
