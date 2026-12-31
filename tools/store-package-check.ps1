@@ -30,7 +30,7 @@ $settings = Join-Path $env:APPDATA 'RoboViolence'
 New-Item -ItemType Directory -Force $settings | Out-Null
 'r_fullScreen false' | Set-Content -Encoding ascii (Join-Path $settings 'roboviolence.cfg')
 
-# Windows keeps what a packaged game writes to AppData in the package's own folder; look in both
+# Windows may keep what a packaged game writes to AppData in the package's own folder; look in both
 $private = Join-Path $env:LOCALAPPDATA "Packages\$($installed.PackageFamilyName)\LocalCache"
 $art = "$env:LOCALAPPDATA\RoboViolence", "$private\Local\RoboViolence" | ForEach-Object { "$_\assets", "$_\assets.partial" }
 $started = Get-Date
