@@ -1,0 +1,8 @@
+# ROBO-505: with sv_enableSecondary false the whole secondary column is gone (the heading alone is under the tolerance)
+expect-scene menu
+host Rig
+expect-scene game
+set sv_enableSecondary false
+wait 3
+screenshot match-menu-no-secondary
+wait 1

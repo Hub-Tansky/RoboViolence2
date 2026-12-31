@@ -752,26 +752,23 @@ void Game::update(float delay)
 			if (viewShake < 0) viewShake = 0;
 		}
 
+		// A weapon the server disables is hidden, and Client::Paint closes up the rest (ROBO-212, ROBO-505)
+		scene->client->btn_guns[WEAPON_SMG]->visible = gameVar.sv_enableSMG;
+		scene->client->btn_guns[WEAPON_SHOTGUN]->visible = gameVar.sv_enableShotgun;
+		scene->client->btn_guns[WEAPON_SNIPER]->visible = gameVar.sv_enableSniper;
+		scene->client->btn_guns[WEAPON_DUAL_MACHINE_GUN]->visible = gameVar.sv_enableDualMachineGun;
+		scene->client->btn_guns[WEAPON_CHAIN_GUN]->visible = gameVar.sv_enableChainGun;
+		scene->client->btn_guns[WEAPON_BAZOOKA]->visible = gameVar.sv_enableBazooka;
+		scene->client->btn_guns[WEAPON_PHOTON_RIFLE]->visible = gameVar.sv_enablePhotonRifle;
+		scene->client->btn_guns[WEAPON_FLAME_THROWER]->visible = gameVar.sv_enableFlameThrower;
 
-		//-- We check for all enable guns
-		scene->client->btn_guns[WEAPON_SMG]->enable = gameVar.sv_enableSMG;
-		scene->client->btn_guns[WEAPON_SHOTGUN]->enable = gameVar.sv_enableShotgun;
-		scene->client->btn_guns[WEAPON_SNIPER]->enable = gameVar.sv_enableSniper;
-		scene->client->btn_guns[WEAPON_DUAL_MACHINE_GUN]->enable = gameVar.sv_enableDualMachineGun;
-		scene->client->btn_guns[WEAPON_CHAIN_GUN]->enable = gameVar.sv_enableChainGun;
-		scene->client->btn_guns[WEAPON_BAZOOKA]->enable = gameVar.sv_enableBazooka;
-		scene->client->btn_guns[WEAPON_PHOTON_RIFLE]->enable = gameVar.sv_enablePhotonRifle;
-		scene->client->btn_guns[WEAPON_FLAME_THROWER]->enable = gameVar.sv_enableFlameThrower;
-
-		// A secondary the server disables is hidden and the rest close up (ROBO-212); sv_enableSecondary false greys the ones shown
 		const bool secondaryOn[secondaryMenu::count] = {gameVar.sv_enableKnives, gameVar.sv_enableNuclear, gameVar.sv_enableShield, gameVar.sv_enableMinibot};
 		int secondaryRow[secondaryMenu::count];
 		secondaryMenu::layout(secondaryOn, secondaryRow);
 		for (int i = 0; i < secondaryMenu::count; ++i)
 		{
 			CControl* button = scene->client->btn_meleeguns[i];
-			button->visible = secondaryRow[i] >= 0;
-			button->enable = button->visible && gameVar.sv_enableSecondary; // Client::Paint closes up the shown ones
+			button->visible = secondaryRow[i] >= 0 && gameVar.sv_enableSecondary;
 		}
 		const int chosenSecondary = thisPlayer->nextMeleeWeapon - WEAPON_KNIVES;
 		const int usableSecondary = secondaryMenu::fallback(secondaryOn, chosenSecondary);

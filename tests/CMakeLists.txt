@@ -44,6 +44,11 @@ target_include_directories(test_secondary_menu PRIVATE ${CMAKE_SOURCE_DIR}/game/
 bv2_target_defaults(test_secondary_menu)
 add_test(NAME secondary_menu COMMAND test_secondary_menu)
 
+add_executable(test_match_menu_teams test_match_menu_teams.cpp)
+target_include_directories(test_match_menu_teams PRIVATE ${CMAKE_SOURCE_DIR}/game/src)
+bv2_target_defaults(test_match_menu_teams)
+add_test(NAME match_menu_teams COMMAND test_match_menu_teams)
+
 add_executable(test_crash_report test_crash_report.cpp ${CMAKE_SOURCE_DIR}/game/src/CrashReport.cpp)
 target_include_directories(test_crash_report PRIVATE ${CMAKE_SOURCE_DIR}/game/src)
 target_link_libraries(test_crash_report PRIVATE zeven_core)  # platform.h
@@ -637,7 +642,7 @@ endif()
 
 # Phase T7: screenshots against tests/golden/*.png (screenshots.py; Xvfb, so Linux only: goldens are Mesa software frames)
 if(TARGET bv2 AND ROBOVIOLENCE2_XVFB AND NOT APPLE)
-  foreach(shot main-menu welcome options scoreboard appearance desktop options-custom art-pack-menu art-pack-game art-pack-appearance theme-pack pl-main-menu pl-options pl-scoreboard pl-editor qps-options qps-host)
+  foreach(shot main-menu welcome options scoreboard appearance desktop options-custom art-pack-menu art-pack-game art-pack-appearance theme-pack pl-main-menu pl-options pl-scoreboard pl-editor qps-options qps-host match-menu-allowed match-menu-all match-menu-no-secondary)
     add_test(NAME screenshot_${shot} COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/screenshots.py $<TARGET_FILE:bv2> "${BV2_TEST_SCRATCH}/screenshots" ${shot})
     set_tests_properties(screenshot_${shot} PROPERTIES TIMEOUT 180 RESOURCE_LOCK bv2_server_port)
   endforeach()
