@@ -27,9 +27,7 @@
 #ifndef CONSOLE
 #include "Autotest.h"
 #include "KeyManager.h"
-#	ifndef CONSOLE
-#		include "ReportScreen.h"
-#	endif
+#	include "ReportScreen.h"
 #	include "CStatus.h"
 extern roboviolence2::Autotest * autotest; // main.cpp: the running --autotest, or null
 #endif
@@ -1094,9 +1092,12 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			scene->client->showMenu = false;
 	};
 	// Drives the match menu's report and rules dialogs as keys do, then prints their state (tests/autotest/report.txt, ROBO-150).
-	// players <n> puts sample names in the open report; fail 1 makes the clipboard and mail app refuse
+	// players <n> puts sample names in the open report; fail 1 makes the clipboard and mail app refuse; state only prints.
+	// Not for a remote admin: it reaches this computer's clipboard and mail app
 	commands["reportui"] = [&]
 	{
+		if (isAdmin)
+			return;
 		if (!scene->client || !scene->client->game)
 			return;
 		ReportScreen& screen = *scene->client->reportScreen;
@@ -1124,13 +1125,13 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 		}
 		else if (key != keys.end())
 			screen.press(key->second);
-		else
+		else if (what != "state")
 		{
-			add("\x9> usage: reportui open|rules|back|tab|backtab|up|down|home|end|enter|fail 0|1|players <n>");
+			add("\x9> usage: reportui state|open|rules|back|tab|backtab|up|down|home|end|enter|fail 0|1|players <n>");
 			return;
 		}
 		const report::Flow& flow = screen.flow;
-		add(CString("reportui: view %i choice %i focus %i row %i players %i", flow.view, flow.choice, flow.focus.control, flow.focus.row, (int)flow.snapshot.players.size()));
+		add(CString("reportui: view %i choice %i focus %i row %i players %i status %s menu %i round %i", flow.view, flow.choice, flow.focus.control, flow.focus.row, (int)flow.snapshot.players.size(), screen.status, scene->client->showMenu, scene->client->game->roundState));
 	};
 	// Saves the next frame to <pref dir>/screenshots/<name>.png (tests/screenshots.py goldens)
 	commands["screenshot"] = [&]

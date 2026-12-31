@@ -622,7 +622,10 @@ void Client::update(float delay)
 		// Si on fait Esc, on spawn un menu
 		// The report and rules dialogs take every key while they show (ROBO-150)
 		if (!showMenu)
+		{
 			reportScreen->flow.close();
+			reportScreen->focusShown = false;
+		}
 		const bool reporting = reportScreen->isOpen();
 		if (dkiGetState(gameVar.k_menuAccess) == DKI_DOWN && !reporting && !console->isActive() && isConnected && !(menuManager.root && menuManager.root->visible))
 		{

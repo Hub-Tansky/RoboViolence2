@@ -19,6 +19,7 @@ public:
 	std::function<void(bool click)> playSound; // click, or pointer over a control
 	// The system's clipboard and URL opener; an autotest never reaches them (it prints instead)
 	bool failDesktop = false; // the next ones report failure (console reportui, tests)
+	const char* status = "lang_report_noMailApp"; // key of the line above the footer
 
 	bool isOpen() const { return flow.view != report::CLOSED; }
 	// Whether the last dialog closed by keyboard, so the menu shows focus on the control that opened it
@@ -66,7 +67,6 @@ private:
 	float detailsTop = 0, hintTop = 0, statusTop = 0, labelColumn = 0, footerScale = 1, addressSize = 26;
 	std::vector<ui::fit::Line> scope, rules[5], how, empty;
 
-	const char* status = "lang_report_noMailApp"; // key of the line above the footer
 	report::Focus hover, pressed;
 	bool hovering = false, pressing = false, dragging = false;
 	float grip = 0; // where on the thumb the drag holds it
