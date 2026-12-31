@@ -360,6 +360,7 @@ int main()
 	closePeer(holder);
 	CHECK(bb_serverCreate(false, 3, takenPort) == 0);
 	bb_serverShutdown();
+	CHECK(bb_serverCreate(false, 3, 11111) == 1); // reserved, not taken
 	if (!failures)
 		std::printf("ok: WebSocket and TCP clients share a server\n");
 	return failures;
