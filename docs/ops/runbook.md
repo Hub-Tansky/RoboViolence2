@@ -66,7 +66,7 @@ From the repository root (or the folder holding the compose file):
 sudo python3 -c "import sqlite3; db = sqlite3.connect('file:/var/lib/docker/volumes/roboviolence2_master-data/_data/master.db?mode=ro', uri=True); db.text_factory = bytes; [print(*r) for r in db.execute('select ID, Nick, IP, Duration from BanList order by ID')]"
 ```
 
-Each line is ID, nickname, IP and days (0 = forever). Nicknames are raw game bytes, not UTF-8, so they print as `b'...'`.
+Each line is ID, nickname, IP and days (0 = forever). Nicknames and IPs print as `b'...'`, because nicknames are raw game bytes, not UTF-8.
 
 ## Ports
 
