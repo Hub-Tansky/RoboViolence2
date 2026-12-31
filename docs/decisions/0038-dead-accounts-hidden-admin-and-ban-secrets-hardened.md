@@ -1,6 +1,6 @@
 # 0038: Dead account pages are hidden; admin and master ban secrets meet NIST SP 800-63B-4
 
-- Status: Accepted
+- Status: Accepted (`cachebanremote` removed by [ROBO-495](ROBO-495-master-hands-out-no-player-lists.md))
 - Date: 2026-10-27
 - Affects: `game/src/CProfile.cpp`, `CMainTab.cpp`, `ClientRecv.cpp`, `ServerRecv.cpp`, `Server.h`, `Console.cpp`, `masterserver/src/cNetManager.cpp`, both `cMSstruct.h`, `engine/credentials/` (moved from `game/src/Credentials.*`); amends [0010](0010-bv2-asset-compat-and-gui-freeze.md) (owner-approved [GUI] exception) and [0014](0014-libsodium-hmac-for-credentials.md)
 

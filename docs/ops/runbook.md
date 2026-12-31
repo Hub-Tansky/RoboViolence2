@@ -63,10 +63,10 @@ From the repository root (or the folder holding the compose file):
 `cacheunban <BV2_MASTER_BAN_PASS> <ID>` needs the ban's ID. The master doesn't send its ban list (ADR ROBO-495): read it on the master's host.
 
 ```sh
-sudo python3 -c "import sqlite3; [print(*r) for r in sqlite3.connect('file:/var/lib/docker/volumes/roboviolence2_master-data/_data/master.db?mode=ro', uri=True).execute('select ID, Nick, IP, Duration from BanList order by ID')]"
+sudo python3 -c "import sqlite3; db = sqlite3.connect('file:/var/lib/docker/volumes/roboviolence2_master-data/_data/master.db?mode=ro', uri=True); db.text_factory = bytes; [print(*r) for r in db.execute('select ID, Nick, IP, Duration from BanList order by ID')]"
 ```
 
-Each line is ID, nickname, IP and days (0 = forever).
+Each line is ID, nickname, IP and days (0 = forever). Nicknames are raw game bytes, not UTF-8, so they print as `b'...'`.
 
 ## Ports
 
