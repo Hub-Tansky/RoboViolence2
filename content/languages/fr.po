@@ -2222,12 +2222,12 @@ msgctxt "lang_server_kickedWeapon"
 msgid "{player} was kicked for an invalid weapon"
 msgstr "Expulsion de {player} : arme non autorisée"
 
-#. In-match menu, top-right corner: button that opens the report dialog; also that dialog's title and a button of the rules dialog (both upper-case). Keep it short
+#. In-match menu, top-right corner: button that opens the report dialog; also that dialog's title (upper-case). Keep it short
 msgctxt "lang_match_reportPlayer"
 msgid "Report a player"
 msgstr "Signaler un joueur"
 
-#. In-match menu, top-right corner: button that opens the rules dialog; also that dialog's title (upper-case) and a button in the report dialog. Keep it short
+#. Report dialog: button that opens the rules dialog; also that dialog's title (upper-case). Keep it short
 msgctxt "lang_match_playerRules"
 msgid "Player rules"
 msgstr "Règles de conduite"

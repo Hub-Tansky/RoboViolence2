@@ -71,7 +71,7 @@ lang_match_joinBlueTeam	kit-match,kit-report,kit-rules,match-menu,report,report-
 lang_match_joinRedTeam	kit-match,kit-report,kit-rules,match-menu,report,report-rules
 lang_match_mainMenu	kit-match,kit-report,kit-rules,match-menu,report,report-rules
 lang_match_mapBy	desktop,kit-editor,kit-match,kit-report,kit-rules,main-menu,match-menu,report,report-rules
-lang_match_playerRules	kit-match,kit-report,kit-rules,match-menu,report,report-rules
+lang_match_playerRules	kit-report,kit-rules,report,report-rules
 lang_match_primaryWeapon	kit-match,kit-report,kit-rules,match-menu,report,report-rules
 lang_match_reportPlayer	kit-match,kit-report,kit-rules,match-menu,report,report-rules
 lang_match_resume	kit-match,kit-report,kit-rules,match-menu,report,report-rules
@@ -148,7 +148,7 @@ lang_options_windowed	kit-video
 lang_pingC	desktop,main-menu
 lang_players	desktop,main-menu
 lang_quit	appearance,desktop,kit-controls,kit-editor,kit-host,kit-hud,kit-video,main-menu,options,options-custom,welcome
-lang_report_back	kit-report,kit-rules,report,report-rules
+lang_report_back	kit-report,report
 lang_report_choosePlayer	kit-report,report
 lang_report_copyAddress	kit-report,report
 lang_report_copyDetails	kit-report,report
@@ -163,6 +163,7 @@ lang_report_reporting	kit-report,report
 lang_report_server	kit-report,report
 lang_report_time	kit-report,report
 lang_report_yourName	kit-report,report
+lang_rules_backToReport	kit-rules,report-rules
 lang_rules_content	kit-rules,report-rules
 lang_rules_fairPlay	kit-rules,report-rules
 lang_rules_howToReport	kit-rules,report-rules

@@ -173,20 +173,13 @@ namespace
 	void rulesDialog()
 	{
 		Flow flow;
-		flow.openRules();
-		check(flow.view == RULES && at(flow, BACK), "rules open on Back");
-		flow.key(KEY_NEXT);
-		check(at(flow, NEW_REPORT) && flow.key(KEY_ENTER) == DO_NEW_REPORT, "the match menu's rules start a report");
-		flow.back();
-		check(flow.view == CLOSED, "Back closes them");
-
 		flow.openReport(match(14));
 		flow.activate(on(ROW, 12));
 		flow.scrollTo(3);
 		flow.activate(on(RULES_LINK));
-		check(flow.view == RULES && flow.rulesOverReport, "rules open over a report");
+		check(flow.view == RULES && at(flow, BACK), "rules open over a report, on Back");
 		flow.key(KEY_NEXT);
-		check(at(flow, BACK), "with only the way back");
+		check(at(flow, BACK), "their only control");
 		flow.key(KEY_ENTER);
 		check(flow.view == REPORT && flow.choice == 12 && flow.scroll == 3 && flow.snapshot.time == "2026-12-31 13:59:39 UTC" && at(flow, RULES_LINK),
 			  "the report comes back as it was");

@@ -50,8 +50,7 @@ namespace report
 		COPY_ADDRESS,
 		BACK,
 		COPY_DETAILS,
-		OPEN_EMAIL,
-		NEW_REPORT // the rules' "Report a player"
+		OPEN_EMAIL
 	};
 
 	struct Focus
@@ -78,8 +77,7 @@ namespace report
 		NOTHING,
 		DO_COPY_ADDRESS,
 		DO_COPY_DETAILS,
-		DO_OPEN_EMAIL,
-		DO_NEW_REPORT // take a snapshot and call openReport
+		DO_OPEN_EMAIL
 	};
 
 	class Flow
@@ -90,10 +88,8 @@ namespace report
 		int choice = NOBODY;
 		Focus focus;
 		float scroll = 0; // rows above the list's top edge
-		bool rulesOverReport = false;
 
 		void openReport(const Snapshot& taken);
-		void openRules(); // from the match menu
 		void back(); // one level: rules over a report return to it as it was; else closed, and the report is dropped
 		void close();
 

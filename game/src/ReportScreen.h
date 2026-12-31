@@ -26,7 +26,6 @@ public:
 	bool focusShown = false;
 
 	void openReport();
-	void openRules();
 	void update(int menuKey); // once per step while open, with the key that toggles the match menu
 	void render();
 

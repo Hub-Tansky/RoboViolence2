@@ -107,12 +107,11 @@ Client::Client(Game * pGame)
 	btn_close = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), "", this, "BUTTON");
 	btn_close->look = CControl::LOOK_PRIMARY;
 	btn_report = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), "", this, "BUTTON");
-	btn_rules = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), "", this, "BUTTON");
 	for (int i = 0; i < 8; ++i)
 		btn_guns[i] = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), "", this, "BUTTON");
 	for (int i = 0; i < 4; ++i)
 		btn_meleeguns[i] = new CControl(clientRoot, CVector2i(0, 0), CVector2i(0, 0), "", this, "BUTTON");
-	for (CControl* control : {btn_autoAssign, btn_blueTeam, btn_redTeam, btn_spectator, btn_report, btn_rules})
+	for (CControl* control : {btn_autoAssign, btn_blueTeam, btn_redTeam, btn_spectator, btn_report})
 		control->noFill = true;
 	for (int i = 0; i < 8; ++i)
 		btn_guns[i]->noFill = true;
@@ -175,15 +174,10 @@ namespace
 		k::line(x + 64 * R, y + 47 * R, x + w, picked ? k::AMBER : k::STEEL);
 	}
 
-	// The corner actions' label (ROBO-150): 19 px at 1080p, never under 14 window pixels
+	// The corner action's label (ROBO-150): 19 px at 1080p, never under 14 window pixels
 	float cornerTextSize()
 	{
 		return std::max(19 * ui::kit::R, 14 * ui::kit::hair());
-	}
-	// Its 19 px icon, a 6 px gap and 5 px on each side
-	float cornerWidth(const char* label)
-	{
-		return ui::kit::textWidth(label, cornerTextSize(), ui::kit::BODY_STRONG) + 35 * ui::kit::R;
 	}
 }
 
@@ -224,10 +218,9 @@ void Client::Paint(CControl* control)
 		place(btn_disconnect, left, 985 * R, 211 * R, 61 * R);
 		place(btn_mainMenu, c - 99 * R, 985 * R, 198 * R, 61 * R);
 		place(btn_close, left + width - 231 * R, 985 * R, 231 * R, 61 * R);
-		const float rulesW = cornerWidth(lang::tr("lang_match_playerRules")), reportW = cornerWidth(lang::tr("lang_match_reportPlayer"));
-		const float rulesX = W - 48 * R - rulesW, dividerX = rulesX - 9 * R;
-		place(btn_rules, rulesX, 24 * R, rulesW, 48 * R);
-		place(btn_report, dividerX - 8 * R - reportW, 24 * R, reportW, 48 * R);
+		// its 19 px icon, a 6 px gap and 5 px on each side
+		const float reportW = k::textWidth(lang::tr("lang_match_reportPlayer"), cornerTextSize(), k::BODY_STRONG) + 35 * R;
+		place(btn_report, W - 48 * R - reportW, 24 * R, reportW, 48 * R);
 
 		// the live game dimmed under the menu
 		k::flat(0, 0, W, ui::GRID_H, k::PANEL, .61f);
@@ -247,7 +240,6 @@ void Client::Paint(CControl* control)
 		k::text(lang::tr("lang_match_secondaryAbility"), right, top, 37 * R, k::HEADING, k::INK, k::LEFT, true);
 		k::text(lang::tr("lang_match_forYourNextSpawn"), right, top + 42 * R, 22 * R, k::BODY, k::DIM, k::LEFT, true);
 
-		k::flat(dividerX, 39.5f * R, std::max(R, k::hair()), 17 * R, k::DIM);
 		k::flat(0, 956 * R, W, 124 * R, k::PANEL, .86f);
 		k::line(0, 956 * R, W);
 		return;
@@ -262,15 +254,14 @@ void Client::Paint(CControl* control)
 		k::text(key.s, kx + kw / 2, y + 15 * R, 23 * R, k::BODY_STRONG, k::OIL, k::CENTRE);
 		return;
 	}
-	if (control == btn_report || control == btn_rules)
+	if (control == btn_report)
 	{
 		const k::Colour& ink = hot ? k::AMBER : k::INK;
-		const char* mark = control == btn_report ? "report-player" : "player-rules";
-		k::glyph(mark, x + 5 * R, y + (h - 19 * R) / 2 + R, 19 * R, k::OUTLINE);
-		k::glyph(mark, x + 5 * R, y + (h - 19 * R) / 2, 19 * R, ink);
+		k::glyph("report-player", x + 5 * R, y + (h - 19 * R) / 2 + R, 19 * R, k::OUTLINE);
+		k::glyph("report-player", x + 5 * R, y + (h - 19 * R) / 2, 19 * R, ink);
 		const float size = cornerTextSize();
-		k::text(lang::tr(control == btn_report ? "lang_match_reportPlayer" : "lang_match_playerRules"), x + 30 * R, y + h / 2 - .43f * size, size, k::BODY_STRONG, ink, k::LEFT, true);
-		if (reportOrigin == control && reportScreen->focusShown && !reportScreen->isOpen())
+		k::text(lang::tr("lang_match_reportPlayer"), x + 30 * R, y + h / 2 - .43f * size, size, k::BODY_STRONG, ink, k::LEFT, true);
+		if (reportScreen->focusShown && !reportScreen->isOpen())
 		{
 			k::border(x, y, w, h, k::AMBER);
 			k::border(x + k::hair(), y + k::hair(), w - 2 * k::hair(), h - 2 * k::hair(), k::AMBER);
@@ -664,8 +655,8 @@ void Client::update(float delay)
 			{
 				if (dkiGetState(DKI_MOUSE_BUTTON1) == DKI_DOWN)
 					reportScreen->focusShown = false;
-				if (reportOrigin && reportScreen->focusShown && dkiGetState(DIK_RETURN) == DKI_DOWN)
-					openReportDialog(reportOrigin);
+				if (reportScreen->focusShown && dkiGetState(DIK_RETURN) == DKI_DOWN)
+					reportScreen->openReport(); // it keeps the menu up until it closes
 				else
 					menuManager.update(delay, clientRoot);
 			}
@@ -742,16 +733,6 @@ void Client::update(float delay)
 	}
 }
 
-// Opens what the corner action names; the dialog keeps the menu up until it closes
-void Client::openReportDialog(CControl* origin)
-{
-	reportOrigin = origin;
-	if (origin == btn_report)
-		reportScreen->openReport();
-	else
-		reportScreen->openRules();
-}
-
 void Client::Click(CControl * control)
 {
 	if (control->style == "BUTTON")
@@ -782,9 +763,9 @@ void Client::Click(CControl * control)
 		showMenu = false;
 		return;
 	}
-	if (control == btn_report || control == btn_rules)
+	if (control == btn_report)
 	{
-		openReportDialog(control);
+		reportScreen->openReport();
 		return;
 	}
 	if (control == btn_autoAssign)

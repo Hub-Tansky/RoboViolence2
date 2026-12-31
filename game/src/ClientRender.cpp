@@ -129,7 +129,7 @@ void Client::render(float & alphaScope)
 			glPopAttrib();
 			ui::popOrtho();
 
-			if (gameVar.r_showLatency && !showMenu) // the report and rules actions take that corner (ROBO-150)
+			if (gameVar.r_showLatency && !showMenu) // the report action takes that corner (ROBO-150)
 			{
 				dkglPushOrtho((float)res[0], (float)res[1]);
 				glPushAttrib(GL_LINE_BIT | GL_ENABLE_BIT | GL_CURRENT_BIT);

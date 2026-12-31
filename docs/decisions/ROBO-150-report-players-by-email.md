@@ -9,7 +9,7 @@
 - The project has no accounts, no moderation service and one maintainer.
 
 ## Decision
-- The open match menu shows **Report a player** and **Player rules**. A report is a draft in the player's own mail app (`mailto:`), to one fixed address with one fixed subject. **Copy address** and **Copy details** cover webmail and a machine with no mail app.
+- The open match menu shows **Report a player**, and that dialog opens the **Player rules** (one place for them, owner, 2026-12-31). A report is a draft in the player's own mail app (`mailto:`), to one fixed address with one fixed subject. **Copy address** and **Copy details** cover webmail and a machine with no mail app.
 - A draft holds the chosen name or none, the reporter's nickname, server name, map and UTC time, copied when the dialog opens. No IP address, slot, port, chat or roster, and nothing goes out by itself.
 - Nobody is chosen until the player picks a row, and a player who leaves stays on the list.
 - `PlayerReport` (text, link, focus and choices) is plain C++ and tested without a window. `ReportScreen` draws and reads input itself, because `CControl` has no keyboard focus, scrolling list or modal layer.

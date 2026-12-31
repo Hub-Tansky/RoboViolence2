@@ -3,7 +3,9 @@ expect-scene menu
 host Rig
 expect-scene game
 wait 2
-reportui rules
+reportui open
+reportui tab
+reportui enter
 wait 2
 screenshot kit-rules
 wait 1

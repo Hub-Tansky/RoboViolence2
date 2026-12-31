@@ -1104,10 +1104,10 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 		const std::string what = tokenize.getFirstToken(' ').s, value = tokenize.s;
 		const std::map<std::string, report::Key> keys = {{"tab", report::KEY_NEXT}, {"backtab", report::KEY_PREVIOUS}, {"up", report::KEY_UP}, {"down", report::KEY_DOWN}, {"home", report::KEY_HOME}, {"end", report::KEY_END}, {"enter", report::KEY_ENTER}};
 		const auto key = keys.find(what);
-		if (what == "open" || what == "rules")
+		if (what == "open")
 		{
 			scene->client->showMenu = true;
-			scene->client->openReportDialog(what == "open" ? scene->client->btn_report : scene->client->btn_rules);
+			screen.openReport();
 		}
 		else if (what == "back")
 			screen.flow.back();
@@ -1127,7 +1127,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 			screen.press(key->second);
 		else if (what != "state")
 		{
-			add("\x9> usage: reportui state|open|rules|back|tab|backtab|up|down|home|end|enter|fail 0|1|players <n>");
+			add("\x9> usage: reportui state|open|back|tab|backtab|up|down|home|end|enter|fail 0|1|players <n>");
 			return;
 		}
 		const report::Flow& flow = screen.flow;

@@ -83,23 +83,13 @@ namespace report
 		snapshot = taken;
 		choice = NOBODY;
 		scroll = 0;
-		rulesOverReport = false;
 		show(REPORT, HEADING);
-	}
-
-	void Flow::openRules()
-	{
-		rulesOverReport = false;
-		show(RULES, BACK);
 	}
 
 	void Flow::back()
 	{
-		if (view == RULES && rulesOverReport)
-		{
-			rulesOverReport = false;
+		if (view == RULES)
 			show(REPORT, RULES_LINK);
-		}
 		else
 			close();
 	}
@@ -128,8 +118,6 @@ namespace report
 		if (view == RULES)
 		{
 			add(BACK);
-			if (!rulesOverReport)
-				add(NEW_REPORT);
 			return stops;
 		}
 		add(RULES_LINK);
@@ -166,7 +154,6 @@ namespace report
 		switch (what.control)
 		{
 			case RULES_LINK:
-				rulesOverReport = true;
 				show(RULES, BACK);
 				break;
 			case ROW:
@@ -184,8 +171,6 @@ namespace report
 				return DO_COPY_DETAILS;
 			case OPEN_EMAIL:
 				return DO_OPEN_EMAIL;
-			case NEW_REPORT:
-				return DO_NEW_REPORT;
 			case HEADING:
 				break;
 		}

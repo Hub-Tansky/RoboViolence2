@@ -120,8 +120,6 @@ public:
 	CControl * btn_mainMenu;
 	CControl* btn_close; // Resume (S11)
 	CControl* btn_report; // top-right corner: reporting by email and the rules (ROBO-150)
-	CControl* btn_rules;
-	CControl* reportOrigin = nullptr; // the one that opened the dialog, focused again when it closes
 	std::unique_ptr<ReportScreen> reportScreen;
 
 	// Les boutons pour les guns
@@ -208,7 +206,6 @@ public:
 
 	// The match as a report holds it now (ROBO-150)
 	report::Snapshot reportSnapshot() const;
-	void openReportDialog(CControl* origin);
 };
 
 

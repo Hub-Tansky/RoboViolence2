@@ -1,4 +1,4 @@
-# ROBO-150: the match menu with the report and rules actions in its top-right corner
+# ROBO-150: the match menu with the report action in its top-right corner
 expect-scene menu
 host Rig
 expect-scene game

@@ -119,8 +119,6 @@ namespace
 				return "report-copy";
 			case OPEN_EMAIL:
 				return "report-email";
-			case NEW_REPORT:
-				return "report-player";
 			default:
 				return nullptr;
 		}
@@ -146,13 +144,11 @@ const char* ReportScreen::label(Control control) const
 		case COPY_ADDRESS:
 			return lang::tr("lang_report_copyAddress");
 		case BACK:
-			return lang::tr(flow.view == RULES && flow.rulesOverReport ? "lang_rules_backToReport" : "lang_report_back");
+			return lang::tr(flow.view == RULES ? "lang_rules_backToReport" : "lang_report_back");
 		case COPY_DETAILS:
 			return lang::tr("lang_report_copyDetails");
 		case OPEN_EMAIL:
 			return lang::tr("lang_report_openEmail");
-		case NEW_REPORT:
-			return lang::tr("lang_match_reportPlayer");
 		default:
 			return "";
 	}
@@ -162,13 +158,6 @@ void ReportScreen::openReport()
 {
 	flow.openReport(takeSnapshot());
 	status = STATUSES[0];
-	pressing = dragging = false;
-	layout();
-}
-
-void ReportScreen::openRules()
-{
-	flow.openRules();
 	pressing = dragging = false;
 	layout();
 }
@@ -193,9 +182,6 @@ void ReportScreen::act(Action action)
 			break;
 		case DO_OPEN_EMAIL:
 			status = STATUSES[send("open", mailLink(body), dkwOpenUrl) ? 4 : 5];
-			break;
-		case DO_NEW_REPORT:
-			openReport();
 			break;
 		case NOTHING:
 			break;
@@ -296,10 +282,7 @@ void ReportScreen::layoutRules()
 	}
 	h += 20 + height(how, HOW) + 28 + FOOTER_H + PAD_Y;
 	box = {(ui::gridWidth() / k::R - RULES_W) / 2, (1080 - h) / 2, RULES_W, h};
-	if (flow.rulesOverReport)
-		layoutFooter({BACK}, box.y + h - PAD_Y);
-	else
-		layoutFooter({BACK, NEW_REPORT}, box.y + h - PAD_Y);
+	layoutFooter({BACK}, box.y + h - PAD_Y);
 }
 
 void ReportScreen::layout()
@@ -447,11 +430,11 @@ void ReportScreen::renderFooter()
 	for (const Item& item : items)
 	{
 		const Control control = item.focus.control;
-		if (control != BACK && control != COPY_DETAILS && control != OPEN_EMAIL && control != NEW_REPORT)
+		if (control != BACK && control != COPY_DETAILS && control != OPEN_EMAIL)
 			continue;
 		const Rect& r = item.rect;
 		const bool usable = flow.enabled(control), hot = hovered(item.focus);
-		const bool primary = usable && (control == OPEN_EMAIL || control == NEW_REPORT);
+		const bool primary = usable && control == OPEN_EMAIL;
 		const k::Colour ink = !usable ? k::DIM : primary ? k::OIL
 											 : hot		 ? k::AMBER
 														 : k::INK;
