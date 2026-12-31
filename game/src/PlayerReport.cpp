@@ -143,6 +143,9 @@ namespace report
 	void Flow::scrollTo(float rows)
 	{
 		scroll = std::max(0.f, std::min(rows, (float)((int)snapshot.players.size() - VISIBLE_ROWS)));
+		// Enter never picks a name out of view
+		if (focus.control == ROW && ((float)focus.row + 1 <= scroll || (float)focus.row >= scroll + VISIBLE_ROWS))
+			focus = Focus();
 	}
 
 	void Flow::focusRow(int row)

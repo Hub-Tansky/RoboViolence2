@@ -142,6 +142,13 @@ namespace
 		check(flow.scroll == 4, "scrolling stops at the end");
 		flow.scrollTo(-1);
 		check(flow.scroll == 0, "and at the start");
+		flow.key(KEY_HOME);
+		flow.scrollTo(.5f);
+		check(at(flow, ROW, 0), "a name partly in view keeps the focus");
+		flow.scrollTo(3);
+		flow.key(KEY_ENTER);
+		check(at(flow, HEADING) && flow.choice == NOBODY, "Enter doesn't choose a name scrolled out of view");
+		flow.scrollTo(0);
 
 		flow.openReport(match(2));
 		flow.key(KEY_PREVIOUS);

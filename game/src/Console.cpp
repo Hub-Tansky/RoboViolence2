@@ -1117,7 +1117,7 @@ void Console::sendCommand(CString commandLine, bool isAdmin, unsigned long bbnet
 		{
 			report::Snapshot sample = screen.flow.snapshot;
 			sample.players.clear();
-			for (int i = 1; i <= std::strtol(value.c_str(), nullptr, 10); ++i)
+			for (int i = 1; i <= std::min(std::strtol(value.c_str(), nullptr, 10), (long)MAX_PLAYER); ++i)
 				sample.players.push_back(i == 3 ? "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW" : "player" + std::to_string(i));
 			sample.reporter = "reporter";
 			sample.time = "2026-12-31 13:59:39 UTC";
