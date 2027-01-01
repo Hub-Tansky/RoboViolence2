@@ -541,6 +541,8 @@ def full_server(run):
     closed = [c.name for c in clients if c.closed]
     check(not closed, f"every client is still connected, dropped: {closed}")
     check(len(spawned) == MAX_PLAYER, f"every client spawned: {len(spawned)}")
+    still = [c.name for c in clients if len(clients[c is clients[0]].seen.get(c.slot, ())) < 5]  # as another client saw it
+    check(not still, f"every client's walk reached the others, not: {still}")
     silent = [c.name for c in clients if not c.shots]
     check(not silent, f"the server accepted shots from every client, none from: {silent}")
     wait(lambda: run.players() == MAX_PLAYER, 10, "/status still counts every player", API_INTERVAL)
