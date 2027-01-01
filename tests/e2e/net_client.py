@@ -63,6 +63,7 @@ class NetClient:
         self.slot = self.id = self.nonce = self.position = None  # position: [x, y, z] while alive
         self.joined = self.closed = False
         self.team, self.flags, self.shots = -1, [-2, -2], 0  # shots: ours, as the server reported them
+        self.seen = {}  # {slot: positions of the other players, as the server passed them on}
         self.target = [0, 0]
         self.lock = threading.Lock()
         self.start = time.time()
@@ -134,6 +135,8 @@ class NetClient:
             self.position = position  # last: the test sets its own target once it sees this
         elif name == "NET_SVCL_PLAYER_HIT" and mine and m["damage"] <= 0:  # damage is the life left
             self.position = None
+        elif name == "NET_CLSV_SVCL_PLAYER_COORD_FRAME" and not mine:
+            self.seen.setdefault(m["playerID"], set()).add(tuple(m["position"][:2]))
         elif name == "NET_SVCL_PLAYER_SHOOT" and mine:
             self.shots += 1
         elif name == "NET_SVCL_CHANGE_FLAG_STATE":
@@ -163,7 +166,9 @@ class NetClient:
 
     def shoot(self, dx, dy):
         """Fires along the unit direction (dx, dy)"""
-        self.send("NET_CLSV_PLAYER_SHOOT", weaponID=SMG, p1=[round(p * 100) for p in self.position], p2=[round(dx * 100), round(dy * 100), 0])
+        position = self.position  # a hit on the reading thread can clear it
+        if position:
+            self.send("NET_CLSV_PLAYER_SHOOT", weaponID=SMG, p1=[round(p * 100) for p in position], p2=[round(dx * 100), round(dy * 100), 0])
 
     def close(self):
         self.sock.shutdown(socket.SHUT_RDWR)

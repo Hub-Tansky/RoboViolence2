@@ -1,7 +1,7 @@
 // Headless bot match (ROBO-123, ADR 0049): bots only, on the in-process server, with a fixed seed. Prints a JSON
 // summary and exits 1 when the baseline verdict fails, so CI catches a brain that stops playing.
-// Usage: bot_sim [--mode CTF|TDM] [--map NAME] [--bots N] [--seconds S] [--seed N]; BOT_SIM_DEBUG=1 logs bots standing still
-// and flag events. The launch script's map by default; CI plays every CTF map of content/LaunchScript/CTF.cfg (tests/CMakeLists.txt).
+// Usage: bot_sim [--mode CTF|TDM|FFA] [--map NAME] [--bots N] [--seconds S] [--seed N]; BOT_SIM_DEBUG=1 logs bots standing still
+// and flag events. The launch script's map by default; CI plays every map of each mode's content/LaunchScript/<mode>.cfg (tests/CMakeLists.txt).
 #include "server_harness.h"
 
 #include "Console.h"
@@ -9,6 +9,7 @@
 #include "Scene.h"
 #include "Server.h"
 
+#include <algorithm>
 #include <cstdlib>
 #include <cstring>
 #include <string>
@@ -17,10 +18,10 @@ extern Scene* scene;
 
 namespace
 {
-	// Verdict: a CTF match has a capture, a return and every role, a TDM one a kill, and no bot stands still away from its goal this long
+	// Verdict: a CTF match has a capture, a return and every role, a TDM or FFA one a kill, and no bot stands still this long (in CTF: away from its goal)
 	const float MAX_STUCK_SECONDS = 10.0f;
 	const float STUCK_DISTANCE = 0.2f; // moved less than this in one second: standing still
-	const float AT_GOAL = 0.5f; // a defender on its post or a carrier waiting at its pod is holding, not stuck
+	const float AT_GOAL = 0.5f; // CTF: a defender on its post or a carrier waiting at its pod is holding, not stuck
 
 	// A match counter that survives the game resetting scores (score limit reached, new game)
 	struct Total
@@ -56,7 +57,7 @@ int main(int argc, char** argv)
 			seed = (unsigned)std::strtoul(value, 0, 10);
 		else
 		{
-			std::fprintf(stderr, "usage: bot_sim [--mode CTF|TDM] [--map NAME] [--bots N] [--seconds S] [--seed N]\n");
+			std::fprintf(stderr, "usage: bot_sim [--mode CTF|TDM|FFA] [--map NAME] [--bots N] [--seconds S] [--seed N]\n");
 			return 2;
 		}
 	}
@@ -89,18 +90,20 @@ int main(int argc, char** argv)
 	CVector3f lastPos[MAX_PLAYER];
 	bool wasAlive[MAX_PLAYER] = {};
 	int flagWas[2] = {-2, -2};
-	Total kills, deaths, returns, captures;
+	Total deaths, returns, captures;
+	int kills = 0, killsWas[MAX_PLAYER] = {}; // counted per player as they rise: a self-kill takes one away
 	for (int frame = 0; frame < seconds * 30; ++frame)
 	{
 		harness::tick();
 		harness::sent().clear(); // nothing reads them, and a long match fills memory
-		int k = 0, d = 0, r = 0;
+		int d = 0, r = 0;
 		for (int i = 0; i < MAX_PLAYER; ++i)
 		{
 			const Player* p = game.players[i];
 			if (!p)
 				continue;
-			k += p->kills;
+			kills += std::max(0, p->kills - killsWas[i]);
+			killsWas[i] = p->kills;
 			d += p->deaths;
 			r += p->returns;
 			const Bot* bot = server.bots[i].get();
@@ -110,7 +113,6 @@ int main(int argc, char** argv)
 			if (ctf && bot->brain.role >= 0)
 				roleTime[bot->brain.role] += 1 / 30.0f;
 		}
-		kills.sample(k);
 		deaths.sample(d);
 		returns.sample(r);
 		captures.sample(ctf ? game.blueScore + game.redScore : 0);
@@ -137,7 +139,7 @@ int main(int argc, char** argv)
 				const CVector3f& at = p->currentCF.position;
 				// The goal the bot steers to: a raw goal on a wall or off the map moves to the nearest open tile (resolveGoal)
 				const CVector3f goal(bot->brain.navGoal.x, bot->brain.navGoal.y, at[2]);
-				stuckFor[i] = wasAlive[i] && distance(lastPos[i], at) < STUCK_DISTANCE && distance(goal, at) > AT_GOAL ? stuckFor[i] + 1 : 0;
+				stuckFor[i] = wasAlive[i] && distance(lastPos[i], at) < STUCK_DISTANCE && (!ctf || distance(goal, at) > AT_GOAL) ? stuckFor[i] + 1 : 0;
 				if (debug && stuckFor[i] >= 5)
 					std::fprintf(stderr, "t=%d slot %d still %.0f s: state %s role %s at %.2f,%.2f goal %.2f,%.2f waypoint %.2f,%.2f\n",
 								 frame / 30, i, stuckFor[i], bots::stateName(bot->brain.state),
@@ -168,7 +170,7 @@ int main(int argc, char** argv)
 	for (int r = 0; r < bots::ROLE_COUNT; ++r)
 		everyRole = everyRole && roleTime[r] > 0;
 	const bool pass = present == botCount && shots > 0 &&
-					  (ctf ? captures.value() >= 1 && returns.value() >= 1 && everyRole : kills.value() >= 1) &&
+					  (ctf ? captures.value() >= 1 && returns.value() >= 1 && everyRole : kills >= 1) &&
 					  maxStuck <= MAX_STUCK_SECONDS;
 
 	std::printf("{\n  \"mode\": \"%s\", \"seed\": %u, \"seconds\": %d, \"bots\": %d,\n", mode.c_str(), seed, seconds, present);
@@ -179,7 +181,7 @@ int main(int argc, char** argv)
 	for (int r = 0; r < bots::ROLE_COUNT; ++r)
 		std::printf("%s\"%s\": %.0f", r ? ", " : "", bots::roleName(r), roleTime[r]);
 	std::printf("},\n  \"stateChanges\": %u, \"shots\": %u, \"occludedShotsHeld\": %u, \"kills\": %d, \"deaths\": %d,\n",
-				stateChanges, shots, occluded, kills.value(), deaths.value());
+				stateChanges, shots, occluded, kills, deaths.value());
 	std::printf("  \"captures\": %d, \"returns\": %d, \"stuckEvents\": %u, \"maxStuckSeconds\": %.0f,\n", captures.value(),
 				returns.value(), stuckEvents, maxStuck);
 	std::printf("  \"verdict\": \"%s\"\n}\n", pass ? "pass" : "fail");
