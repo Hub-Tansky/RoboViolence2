@@ -18,7 +18,7 @@ extern Scene* scene;
 
 namespace
 {
-	// Verdict: a CTF match has a capture, a return and every role, a TDM or FFA one a kill, and no bot stands still away from its goal this long
+	// Verdict: a CTF match has a capture, a return and every role, a TDM or FFA one a kill, and no bot stands still this long (in CTF: away from its goal)
 	const float MAX_STUCK_SECONDS = 10.0f;
 	const float STUCK_DISTANCE = 0.2f; // moved less than this in one second: standing still
 	const float AT_GOAL = 0.5f; // CTF: a defender on its post or a carrier waiting at its pod is holding, not stuck
