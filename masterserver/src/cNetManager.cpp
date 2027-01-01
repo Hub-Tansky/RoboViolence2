@@ -28,13 +28,9 @@ static int packetSize(int typeID)
 		case BV2_LIST:					return sizeof(stBV2list);
 		case BV2_ROW:					return sizeof(stBV2row);
 		case KILL_SERV:					return sizeof(stKillServ);
-		case CACHE_BAN_LIST:			return sizeof(stCacheList);
 		case CACHE_BAN:					return sizeof(stCacheBan);
 		case CACHE_UNBAN:				return sizeof(stCacheUnban);
 		case CACHE_BANNED:				return sizeof(stCacheBanned);
-		case CACHE_LIST_REMOTE:			return sizeof(stCacheListRemote);
-		case CACHE_LIST_PLAYER:			return sizeof(stCachePlayer);
-		case CACHE_LIST_PLAYER_END:		return sizeof(stCacheListEnd);
 		default:						return -1;
 	}
 }
@@ -250,17 +246,6 @@ void cNetManager::ReceiveServerPacket(char *data,int typeID,UINT4 fromID,int siz
 		}
 
 		//bans
-		case CACHE_BAN_LIST:
-		{
-			stCacheList cl;
-			memcpy(&cl,data,sizeof(stCacheList));
-			cl.Filter[sizeof(cl.Filter) - 1] = '\0'; // wire text becomes SQL parameters: terminate it
-
-			Server->SendBanList( fromID , cl.Filter );
-
-			return;
-		}
-
 		case CACHE_BAN:
 		{
 			stCacheBan cb;
@@ -295,53 +280,6 @@ void cNetManager::ReceiveServerPacket(char *data,int typeID,UINT4 fromID,int siz
 			bb_serverSend( (char*)&ca, sizeof(stCacheAnswer) , CACHE_ANSWER , fromID );
 
 			printf("Client Is Banned ? ...%s\n", ca.Answer ? "Yes" : "No");
-
-			return;
-		}
-
-		case CACHE_LIST_REMOTE:
-		{
-			stCacheListRemote clr;
-			memcpy(&clr,data,sizeof(stCacheListRemote));
-			clr.FromID = fromID; // the game server copies it into its replies; the sender's value is not trusted
-			clr.Filter[sizeof(clr.Filter) - 1] = clr.ServerIP[sizeof(clr.ServerIP) - 1] = clr.ServerPort[sizeof(clr.ServerPort) - 1] = '\0';
-
-			// remove old request from this client, remember new one and send it to server
-			RemoteCacheListReqMap::iterator it = cacheRequests.find(clr.FromID);
-			if (it != cacheRequests.end())
-				cacheRequests.erase(clr.FromID);
-
-			UINT4 baboid = Server->GetGameBaboIDByIPport(clr.ServerIP, atoi(clr.ServerPort));
-			if (baboid != -1)
-			{
-				cacheRequests[clr.FromID] = baboid;
-				// send request to server
-				bb_serverSend((char*)&clr, sizeof(stCacheListRemote), CACHE_LIST_REMOTE , baboid);
-			}
-
-			return;
-		}
-
-		case CACHE_LIST_PLAYER:
-		{
-			stCachePlayer cp;
-			memcpy(&cp,data,sizeof(stCachePlayer));
-
-			RemoteCacheListReqMap::iterator it = cacheRequests.find(cp.FromID);
-			if (it != cacheRequests.end() && it->second == fromID)
-				bb_serverSend((char*)&cp, sizeof(stCachePlayer), CACHE_LIST_PLAYER , cp.FromID);
-
-			break;
-		}
-
-		case CACHE_LIST_PLAYER_END:
-		{
-			stCacheListEnd cle;
-			memcpy(&cle,data,sizeof(stCacheListEnd));
-
-			RemoteCacheListReqMap::iterator it = cacheRequests.find(cle.requestFromID);
-			if (it != cacheRequests.end() && it->second == fromID)
-				cacheRequests.erase(cle.requestFromID);
 
 			return;
 		}

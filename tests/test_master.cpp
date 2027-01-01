@@ -113,15 +113,13 @@ static void registerGame(UINT4 c, const char * advertised = "")
 	pump({c});
 }
 
-// The CACHE_LIST_PLAYER nicknames waiting for a client
-static std::vector<std::string> cachedNicks(UINT4 c)
+// The packets waiting for a client; drops them
+static int waiting(UINT4 c)
 {
-	std::vector<std::string> nicks;
-	int typeID;
-	while (char* buffer = bb_clientReceive(c, &typeID))
-		if (typeID == CACHE_LIST_PLAYER)
-			nicks.push_back(((stCachePlayer*)buffer)->NickName);
-	return nicks;
+	int packets = 0, typeID;
+	while (bb_clientReceive(c, &typeID))
+		++packets;
+	return packets;
 }
 
 int main(int argc, char ** argv)
@@ -233,41 +231,32 @@ int main(int argc, char ** argv)
 	CHECK(list().empty());
 	bb_clientDisconnect(first);
 
-	std::printf("phase: cache list\n"); // replies go to the connection that asked, from the server it asked (ROBO-394)
+	std::printf("phase: removed requests\n"); // up to v0.0.9 games ask for another server's players: no answer, nothing forwarded (ROBO-495)
 	bb_clientDisconnect(game);
 	game = connectClient();
 	registerGame(game, "203.0.113.7");
 	{
-		UINT4 requester = connectClient(), other = connectClient();
-		stCacheListRemote ask = {};
-		ask.FromID = 12345; // a faked requester
-		ask.ReqNum = 7;
-		strcpy(ask.ServerIP, "203.0.113.7");
-		strcpy(ask.ServerPort, "3333");
-		bb_clientSend(requester, (char*)&ask, sizeof(ask), CACHE_LIST_REMOTE);
-		pump({game, requester, other});
-		stCacheListRemote asked = {};
-		int type;
-		while (char* buffer = bb_clientReceive(game, &type))
-			if (type == CACHE_LIST_REMOTE)
-				std::memcpy(&asked, buffer, sizeof(asked));
-		CHECK(asked.ReqNum == 7 && asked.FromID != ask.FromID);
-
-		stCachePlayer player = {};
-		player.FromID = asked.FromID;
-		player.ReqNum = asked.ReqNum;
-		stCacheListEnd end = {asked.FromID};
-		strcpy(player.NickName, "Faked"); // a connection that was not asked: neither its player nor its end counts
-		bb_clientSend(other, (char*)&player, sizeof(player), CACHE_LIST_PLAYER);
-		bb_clientSend(other, (char*)&end, sizeof(end), CACHE_LIST_PLAYER_END);
-		pump({game, requester, other});
-		strcpy(player.NickName, "Real");
-		bb_clientSend(game, (char*)&player, sizeof(player), CACHE_LIST_PLAYER);
-		pump({game, requester, other});
-		CHECK(cachedNicks(requester) == std::vector<std::string>{"Real"});
-		CHECK(cachedNicks(other).empty());
+		UINT4 requester = connectClient();
+		pump({game, requester});
+		waiting(game);
+		waiting(requester);
+		char ask[60] = {}; // 1019: requester (4), number (2), filter (32), server IP (16), port (6)
+		std::strcpy(ask + 38, "203.0.113.7");
+		std::strcpy(ask + 54, "3333");
+		bb_clientSend(requester, ask, sizeof(ask), 1019);
+		char player[56] = {}, end[4] = {}; // 1021 and 1022: a game server's answer
+		bb_clientSend(game, player, sizeof(player), 1021);
+		bb_clientSend(game, end, sizeof(end), 1022);
+		pump({game, requester});
+		CHECK(waiting(game) == 0);
+		CHECK(waiting(requester) == 0);
+		stBV2list query = {}; // the connection still works
+		strcpy(query.Version, "2.11");
+		bb_clientSend(requester, (char*)&query, sizeof(query), BV2_LIST);
+		pump({game, requester});
+		CHECK(waiting(requester) > 0);
+		CHECK(list().size() == 1);
 		bb_clientDisconnect(requester);
-		bb_clientDisconnect(other);
 	}
 
 	bb_clientDisconnect(game);
@@ -335,22 +324,11 @@ int main(int argc, char ** argv)
 	}
 	sqlite3_close(db);
 
-	// The ban list: an empty filter lists the ban; a filter with a quote and '%' matches its nick literally (LIKE)
-	for (const char * filter : {"", "Nick'", "'--;%"})
-	{
-		stCacheList list = {};
-		strcpy(list.Filter, filter);
-		bb_clientSend(game, (char *)&list, sizeof(list), CACHE_BAN_LIST);
-		pump({game});
-		bool listed = false;
-		while (char * buffer = bb_clientReceive(game, &typeID))
-			if (typeID == CACHE_BAN)
-			{
-				const stCacheBan * b = (const stCacheBan *)buffer;
-				listed = listed || (std::string(b->Nick) == ban.Nick && std::string(b->IP) == ban.IP);
-			}
-		CHECK(listed || std::printf("  filter \"%s\"\n", filter) < 0);
-	}
+	// Up to v0.0.9 games ask for the ban list (1011, an empty 32-byte filter lists all): no answer (ROBO-495)
+	char filter[32] = {};
+	bb_clientSend(game, filter, sizeof(filter), 1011);
+	pump({game});
+	CHECK(waiting(game) == 0);
 	// An unban signed with the wrong password leaves the ban,
 	stCacheUnban unban = {};
 	sqlite3_open("master.db", &db);

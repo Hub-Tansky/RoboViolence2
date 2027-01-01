@@ -58,6 +58,16 @@ From the repository root (or the folder holding the compose file):
 - A client connects with `connect <host> 3333 <password>` (CTF), `3334` (TDM) or `3335` (FFA). The client's server browser uses the public master by default; for another master, set the client's `BV2_MASTER_SERVERS=<host>:10207`.
 - Upgrades across a protocol version (`GAME_VERSION_SV/CL`) need new clients too. Master and game servers share the master protocol, which has no version: upgrade them together.
 
+## Shared bans
+
+`cacheunban <BV2_MASTER_BAN_PASS> <ID>` needs the ban's ID. The master doesn't send its ban list (ADR ROBO-495): read it on the master's host.
+
+```sh
+sudo python3 -c "import sqlite3; db = sqlite3.connect('file:/var/lib/docker/volumes/roboviolence2_master-data/_data/master.db?mode=ro', uri=True); db.text_factory = bytes; [print(*r) for r in db.execute('select ID, Nick, IP, Duration from BanList order by ID')]"
+```
+
+Each line is ID, nickname, IP and days (0 = forever). Nicknames and IPs print as `b'...'`, because nicknames are raw game bytes, not UTF-8.
+
 ## Ports
 
 Open inbound TCP and UDP 3333 (CTF), 3334 (TDM) and 3335 (FFA), and TCP 10207 (master) on the host firewall; TCP `BV2_ADMIN_PORT` only for remote admins and browser players (8443; 443 for a public name). Game traffic is TCP; UDP on the game port only answers the server browser's ping (without it the browser shows `???`). Check it from another machine: `tools/babonet-ping.py <host> <port>`. Never publish the admin API port (8080) or the WebSocket port (8081).

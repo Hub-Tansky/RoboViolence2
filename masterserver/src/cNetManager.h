@@ -4,7 +4,6 @@
 //le net manager va gerer notre objet Server, ou notre client, ou les 2
 //et communiquer le data necessaire aux bonnes entites presente
 
-#include <map>
 #include "cMSstruct.h"
 #include "cMasterServer.h"
 #include "string.h"
@@ -12,11 +11,6 @@
 
 class cNetManager
 {
-private:
-	typedef std::map<UINT4, UINT4> RemoteCacheListReqMap;
-
-	RemoteCacheListReqMap cacheRequests; // requester's connection -> connection of the game server it asked
-
 public:
 	
 

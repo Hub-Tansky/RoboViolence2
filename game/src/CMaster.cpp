@@ -62,8 +62,6 @@ CMaster::CMaster()
 		BannedAnswers[i].ID = -1;
 		BannedAnswers[i].Answer = -1;
 	}
-
-	clearRemoteCacheList();
 }
 
 
@@ -463,36 +461,6 @@ void CMaster::recvPacket(const char * buffer, int typeID)
 
 			break;
 		}
-	case CACHE_BAN:
-		{
-			stCacheBan cb;
-			memcpy(&cb,buffer,sizeof(stCacheBan));
-
-			console->add(CString("[%02i] %s - IP:%s  Date:%s  Duration:%i", cb.ID,
-						cb.Nick,
-						cb.IP,
-						cb.Date,
-						cb.Duration), true);
-
-			break;
-		}
-	case CACHE_LIST_PLAYER:
-		{
-			stCachePlayer cp;
-			memcpy(&cp,buffer,sizeof(stCachePlayer));
-
-			if (cachePlayerRemoteServer(cp))
-				console->add(CString("[%02i] %s \x8- %s", cp.ID, cp.NickName, cp.IP), true);
-
-			break;
-		}
-	case CACHE_LIST_REMOTE:
-		{
-			stCacheListRemote clr;
-			memcpy(&clr,buffer,sizeof(stCacheListRemote));
-			sendCacheListToMaster(clr);
-			break;
-		}
 	case ACCOUNT_URL:
 		{
 			unsigned short version=0;
@@ -659,100 +627,6 @@ void CMaster::sendPacket(const char* in_data, int in_size, int in_ID, bool disco
 	{
 		messageStack.push_back(new SMasterMessage(in_data, in_size, in_ID));
 	}
-}
-
-bool CMaster::cachePlayerRemoteServer(const stCachePlayer& player)
-{
-	if (player.ID < 0 || player.ID >= 50 || player.ReqNum != cacheListReqNum)
-		return false;
-
-	CachedPlayersRemote[player.ID].Valid = true;
-	sprintf( CachedPlayersRemote[player.ID].IP , "%s", player.IP );
-	sprintf( CachedPlayersRemote[player.ID].NickName , "%s", player.NickName );
-	return true;
-}
-
-void CMaster::clearRemoteCacheList()
-{
-	for( int i = 0; i < 50; i++ )
-	{
-		CachedPlayersRemote[i].Valid = false;
-		CachedPlayersRemote[i].NickName[0] = '\0';
-		CachedPlayersRemote[i].IP[0] = '\0';
-	}
-}
-
-void CMaster::sendCacheListToMaster(const stCacheListRemote& info)
-{
-	console->add(" sending req list to master ");
-	if (RunningServer)
-	{
-		CString filter("%s", info.Filter);
-		bool sendThis;
-		for (int i=0;i<50;i++)
-		{
-			if( RunningServer->CachedPlayers[i].Valid )
-			{
-				console->add(" > one player ?");
-				sendThis = false;
-				//if a parameter was entered after the list, onlyshow those who fits
-				if( filter != "" )
-				{
-					filter.toLower();
-					CString name( RunningServer->CachedPlayers[i].NickName );
-					name.toLower();
-
-					if( strstr( name.s , filter.s ) )
-						sendThis = true;
-					else if( strstr( RunningServer->CachedPlayers[i].IP , filter.s ) )
-						sendThis = true;
-				}
-				else
-					sendThis = true;
-				if (sendThis == true)
-				{
-					console->add(" >              yes");
-					stCachePlayer cp;
-					memset(&cp, 0, sizeof(stCachePlayer));
-					cp.FromID = info.FromID;
-					cp.ID = i;
-					memcpy(cp.IP, RunningServer->CachedPlayers[i].IP, 16);
-					memcpy(cp.NickName, RunningServer->CachedPlayers[i].NickName, 32);
-					cp.ReqNum = info.ReqNum;
-					sendPacket( (char*)&cp , sizeof(stCachePlayer) , CACHE_LIST_PLAYER);
-				}
-			}
-		}
-		console->add(" remote req end");
-		stCacheListEnd cle = {};
-		cle.requestFromID = info.FromID;
-		sendPacket( (char*)&cle , sizeof(stCacheListEnd) , CACHE_LIST_PLAYER_END);
-	}
-}
-
-void CMaster::requestRemoteCacheList(CString& strFilter, CString& serverIP, CString& serverPort, unsigned long baboid)
-{
-	if (serverIP.len() > 15)
-	{
-		console->add("\x3> Invalid IP address");
-		return;
-	}
-	if (serverPort.len() > 5)
-	{
-		console->add("\x3> Invalid port");
-		return;
-	}
-	cacheListReqNum++;
-	clearRemoteCacheList();
-	stCacheListRemote clr;
-	memset(&clr, 0, sizeof(stCacheListRemote));
-	clr.ReqNum = cacheListReqNum;
-	clr.FromID = baboid;
-	sprintf( clr.Filter , "%s", strFilter.s );
-	sprintf( clr.ServerIP , "%s", serverIP.s );
-	sprintf( clr.ServerPort , "%s", serverPort.s );
-	
-	sendPacket( (char*)&clr , sizeof(stCacheListRemote) , CACHE_LIST_REMOTE );
 }
 
 bool CMaster::hasValidHashSeed()

@@ -106,20 +106,13 @@ game/src/CFriends.cpp	\x9> Starting friends request
 game/src/CFriends.cpp	connect 
 game/src/CHost.cpp	addmap 
 game/src/CHost.cpp	host 
-game/src/CMaster.cpp	 >              yes
-game/src/CMaster.cpp	 > one player ?
 game/src/CMaster.cpp	 master needed to connect 
-game/src/CMaster.cpp	 remote req end
-game/src/CMaster.cpp	 sending req list to master 
 game/src/CMaster.cpp	Could not open the user database
 game/src/CMaster.cpp	Select Value From LauncherSettings Where Name = 'Version';
 game/src/CMaster.cpp	Unhandled message by CMaster
 game/src/CMaster.cpp	Update LauncherSettings Set Value = ? Where Name = 'AccountURL';
 game/src/CMaster.cpp	Update LauncherSettings Set Value = ? Where Name = 'DBVersion';
-game/src/CMaster.cpp	[%02i] %s - IP:%s  Date:%s  Duration:%i
 game/src/CMaster.cpp	\x3> Games found : %i
-game/src/CMaster.cpp	\x3> Invalid IP address
-game/src/CMaster.cpp	\x3> Invalid port
 game/src/CMaster.cpp	\x3> No games found
 game/src/CMaster.cpp	\x4> Error connection to master : %s
 game/src/CMaster.cpp	\x4> Error in peerUpdate : %s
@@ -216,7 +209,6 @@ game/src/Console.cpp	\x3> Command failed
 game/src/Console.cpp	\x3> Could not delete old map '%s'
 game/src/Console.cpp	\x3> Could not save map
 game/src/Console.cpp	\x3> Error while saving map '%s'
-game/src/Console.cpp	\x3> Invalid ID of player
 game/src/Console.cpp	\x3> Invalid URL id
 game/src/Console.cpp	\x3> Invalid arguments
 game/src/Console.cpp	\x3> Invalid arguments, usage: approveplayer userid team
@@ -252,7 +244,6 @@ game/src/Console.cpp	admin user
 game/src/Console.cpp	editorclick: dialog %s, map %s
 game/src/Console.cpp	editorclick: wall tool on tile %i, %i
 game/src/Console.cpp	reportui: view %i choice %i focus %i row %i players %i status %s menu %i round %i shown %i
-game/src/Console.cpp	req from %lu 
 game/src/Console.cpp	savemap %s
 game/src/Console.cpp	set 
 game/src/Console.cpp	set %s ***
