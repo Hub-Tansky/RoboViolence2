@@ -163,7 +163,9 @@ class NetClient:
 
     def shoot(self, dx, dy):
         """Fires along the unit direction (dx, dy)"""
-        self.send("NET_CLSV_PLAYER_SHOOT", weaponID=SMG, p1=[round(p * 100) for p in self.position], p2=[round(dx * 100), round(dy * 100), 0])
+        position = self.position  # a hit on the reading thread can clear it
+        if position:
+            self.send("NET_CLSV_PLAYER_SHOOT", weaponID=SMG, p1=[round(p * 100) for p in position], p2=[round(dx * 100), round(dy * 100), 0])
 
     def close(self):
         self.sock.shutdown(socket.SHUT_RDWR)

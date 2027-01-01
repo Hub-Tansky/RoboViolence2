@@ -1,7 +1,7 @@
 // Headless bot match (ROBO-123, ADR 0049): bots only, on the in-process server, with a fixed seed. Prints a JSON
 // summary and exits 1 when the baseline verdict fails, so CI catches a brain that stops playing.
-// Usage: bot_sim [--mode CTF|TDM] [--map NAME] [--bots N] [--seconds S] [--seed N]; BOT_SIM_DEBUG=1 logs bots standing still
-// and flag events. The launch script's map by default; CI plays every CTF map of content/LaunchScript/CTF.cfg (tests/CMakeLists.txt).
+// Usage: bot_sim [--mode CTF|TDM|FFA] [--map NAME] [--bots N] [--seconds S] [--seed N]; BOT_SIM_DEBUG=1 logs bots standing still
+// and flag events. The launch script's map by default; CI plays every map of each mode's content/LaunchScript/<mode>.cfg (tests/CMakeLists.txt).
 #include "server_harness.h"
 
 #include "Console.h"
@@ -17,7 +17,7 @@ extern Scene* scene;
 
 namespace
 {
-	// Verdict: a CTF match has a capture, a return and every role, a TDM one a kill, and no bot stands still away from its goal this long
+	// Verdict: a CTF match has a capture, a return and every role, a TDM or FFA one a kill, and no bot stands still away from its goal this long
 	const float MAX_STUCK_SECONDS = 10.0f;
 	const float STUCK_DISTANCE = 0.2f; // moved less than this in one second: standing still
 	const float AT_GOAL = 0.5f; // a defender on its post or a carrier waiting at its pod is holding, not stuck
@@ -56,7 +56,7 @@ int main(int argc, char** argv)
 			seed = (unsigned)std::strtoul(value, 0, 10);
 		else
 		{
-			std::fprintf(stderr, "usage: bot_sim [--mode CTF|TDM] [--map NAME] [--bots N] [--seconds S] [--seed N]\n");
+			std::fprintf(stderr, "usage: bot_sim [--mode CTF|TDM|FFA] [--map NAME] [--bots N] [--seconds S] [--seed N]\n");
 			return 2;
 		}
 	}

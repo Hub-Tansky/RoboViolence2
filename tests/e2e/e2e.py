@@ -4,10 +4,11 @@ Python client (net_client.py) where no picture is needed.
 
 Usage: e2e.py <runtime dir> <scratch dir> <scenario>
 Scenarios: join_leave, password, chat, kick, ban, master_list, browser_tab_list, ctf_capture, ctf_capture_art_pack,
-ctf_capture_theme_pack, ctf_flag_animation, ghost, user_map, weapon_choice, grenade, rocket, flamethrower, photon_rifle, nuke.
+ctf_capture_theme_pack, ctf_flag_animation, ghost, user_map, weapon_choice, grenade, rocket, flamethrower, photon_rifle, nuke, full_server.
 Each has one observable: the admin API's `GET /status` player count or score, the server's stdout, or a client's
 state or autotest result (ADR 0025). Linux only (Xvfb).
 """
+import math
 import os
 import re
 import shutil
@@ -28,6 +29,7 @@ from screenshots import compare, read_png  # noqa: E402
 ADMIN_PASS = "e2e-admin-pass"
 ADMIN_PORT = 18080
 JOIN_PASSWORD = "e2e-secret"
+MAX_PLAYER = 32  # game/src/Game.h
 API_INTERVAL = 1.2  # seconds between admin API probes: its budget refills one request per second (AdminApi.cpp)
 
 
@@ -502,9 +504,55 @@ def nuke(run):
     no_dropped_messages(run, client)
 
 
+def full_server(run):
+    """All 32 slots (MAX_PLAYER, Game.h) taken by clients that walk and shoot for 20 s (ROBO-511): each joins, spawns and has
+    shots accepted, one more is turned away, nobody is dropped, and the slots free up when they leave"""
+    run.server(launch=b"set sv_gameType 1\nset sv_port 3333\nset sv_maxPlayer 32\nset sv_forceRespawn true\nset sv_timeToSpawn 1\n"
+                      b"dedicate Rig\n")
+    clients = []
+    for n in range(MAX_PLAYER):  # one at a time, as players arrive
+        clients.append(NetClient(f"e2e-{n:02}"))
+        wait(lambda: clients[-1].joined, 10, f"e2e-{n:02} joined", 0.02)
+    wait(lambda: run.players() == MAX_PLAYER, 10, f"/status players {MAX_PLAYER}", API_INTERVAL)
+    try:
+        extra = NetClient("e2e-extra")
+        wait(lambda: extra.closed, 10, "the client past the last slot is disconnected")
+        check(not extra.joined, "the client past the last slot never joined")
+    except OSError:
+        pass  # disconnected before the client was set up
+    for n, client in enumerate(clients):
+        client.join_team(n % 2)
+    wait(lambda: all(c.team == n % 2 for n, c in enumerate(clients)), 20, "every client is on its team")
+    spawned = set()
+    end = time.time() + 20
+    step = 0
+    while time.time() < end:
+        step += 1
+        for n, client in enumerate(clients):
+            position = client.position
+            if position:
+                spawned.add(n)
+                angle = step * 0.4 + n
+                client.target = [int(position[0]) + 0.5 + 0.3 * math.cos(angle), int(position[1]) + 0.5 + 0.3 * math.sin(angle)]
+                client.shoot(math.cos(angle), math.sin(angle))
+            elif step % 5 == 0:
+                client.spawn()
+        time.sleep(0.2)
+    closed = [c.name for c in clients if c.closed]
+    check(not closed, f"every client is still connected, dropped: {closed}")
+    check(len(spawned) == MAX_PLAYER, f"every client spawned: {len(spawned)}")
+    silent = [c.name for c in clients if not c.shots]
+    check(not silent, f"the server accepted shots from every client, none from: {silent}")
+    wait(lambda: run.players() == MAX_PLAYER, 10, "/status still counts every player", API_INTERVAL)
+    for client in clients:
+        client.close()
+    wait(lambda: run.players() == 0, 20, "/status players 0 after everyone left", API_INTERVAL)
+
+
 SCENARIOS = {f.__name__: f for f in (join_leave, password, host_taken_port, chat, kick, ban, master_list, browser_tab_list,
                                      ctf_capture, ctf_capture_art_pack, ctf_capture_theme_pack, ctf_flag_animation, ghost,
-                                     user_map, weapon_choice, grenade, rocket, flamethrower, photon_rifle, nuke)}
+                                     user_map, weapon_choice, grenade, rocket, flamethrower, photon_rifle, nuke,
+                                     full_server)}
 
 if __name__ == "__main__":
     runtime, scratch, name = sys.argv[1:4]
