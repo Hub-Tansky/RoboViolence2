@@ -518,7 +518,7 @@ def full_server(run):
         extra = NetClient("e2e-extra")
         wait(lambda: extra.closed, 10, "the client past the last slot is disconnected")
         check(not extra.joined, "the client past the last slot never joined")
-    except OSError:
+    except ConnectionError:  # not a timeout: a server that never answers fails here
         pass  # disconnected before the client was set up
     for n, client in enumerate(clients):
         client.join_team(n % 2)
