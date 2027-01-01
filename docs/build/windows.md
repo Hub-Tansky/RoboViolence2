@@ -27,7 +27,7 @@ To build it from a downloaded package (needs the Windows SDK; downloads the art 
 python packaging\make_msix.py roboviolence2-win-x64-msvc.zip out v0.1.0
 ```
 
-Before the first submission, copy the name, publisher and publisher display name from Partner Center (**Product identity**) into [`packaging/windows/store.json`](../../packaging/windows/store.json). It holds test values until then. Submit only packages built from a `v*` tag without a suffix: `v0.1.0-rc1` and `v0.1.0` get the same package version.
+The name, publisher and publisher display name in [`packaging/windows/store.json`](../../packaging/windows/store.json) must match Partner Center (**Product identity**). Submit only packages built from a `v*` tag without a suffix: `v0.1.0-rc1` and `v0.1.0` get the same package version.
 
 ## Build from source
 
