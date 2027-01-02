@@ -202,3 +202,4 @@ What we do, in one or two sentences.
 | [ROBO-480](ROBO-480-backlog-in-openboard.md) | The backlog is an OpenBoard project on the owner's Mac; the merging agent moves the item | Accepted |
 | [ROBO-495](ROBO-495-master-hands-out-no-player-lists.md) | The master hands out no player or ban lists | Accepted |
 | [ROBO-496](ROBO-496-store-package-from-the-windows-package.md) | The Microsoft Store package is an MSIX made from the Windows package, with the art and without servers | Accepted |
+| [ROBO-512](ROBO-512-ci-tests-against-the-last-release.md) | CI tests each build against the last release: both sides play together, and Windows updates from it | Accepted |
