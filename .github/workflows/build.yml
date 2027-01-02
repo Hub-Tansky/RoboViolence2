@@ -279,6 +279,8 @@ jobs:
       OLD_PACKAGES: libgl1 libglu1-mesa libgl1-mesa-dri  # v0.0.9 draws with OpenGL, and its server links it too; drop after v0.0.9
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v8
         with:
           name: roboviolence2-linux-x64.tar.gz
@@ -312,6 +314,8 @@ jobs:
       OLD_SHA256: 543398fefa45368d627d8f3195e9934594882f12374d386294652b1a44ef68cb
     steps:
       - uses: actions/checkout@v7  # the package-smoke action
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v8
         with:
           name: roboviolence2-win-x64-msvc-setup.exe

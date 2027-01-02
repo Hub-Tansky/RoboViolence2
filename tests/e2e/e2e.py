@@ -31,6 +31,7 @@ ADMIN_PASS = "e2e-admin-pass"
 ADMIN_PORT = 18080
 JOIN_PASSWORD = "e2e-secret"
 MAX_PLAYER = 32  # game/src/Game.h
+CAPABILITIES = 9  # NET_CLSV_CAPABILITIES, game/src/netPacket.h
 API_INTERVAL = 1.2  # seconds between admin API probes: its budget refills one request per second (AdminApi.cpp)
 
 
@@ -461,16 +462,25 @@ def old_release(name):
     return os.path.join(os.path.abspath(os.environ["RV2_OLD_RELEASE"]), name)
 
 
+def refused_messages(run):
+    """Types of client messages the server doesn't know or expects in another size (logRejected, ServerRecv.cpp)"""
+    return {int(t) for t in re.findall(r"Dropped message (\d+) from client \d+: (?:unknown type|wrong size)", run.server_text())}
+
+
 def old_client(run):
     """A player who hasn't updated joins this build's server, loads its map, spawns and is shot by a bot"""
     run.client_exe = old_release("bv2")
     bot_kills_with(run, BAZOOKA, "Bazooka")
+    refused = refused_messages(run)
+    check(not refused, f"server accepted every client message, refused types: {refused}")
 
 
 def old_server(run):
     """This build's client does the same on a server that hasn't updated"""
     run.server_exe = old_release("bv2dedicated")
     bot_kills_with(run, BAZOOKA, "Bazooka")
+    refused = refused_messages(run) - {CAPABILITIES}  # newer than v0.0.9, which ignores it
+    check(not refused, f"server accepted every other client message, refused types: {refused}")
 
 
 def photon_rifle(run):

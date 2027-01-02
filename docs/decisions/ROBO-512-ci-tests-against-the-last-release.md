@@ -9,7 +9,7 @@
 - The installer check in `build` imitates an old install with empty files, so it can't see what the old installer left.
 
 ## Decision
-- `release-compat` runs the published Linux packages: the old client on the new server and the new client on the old server. Each joins, downloads the map, spawns, is shot by a bot and must drop no server message.
+- `release-compat` runs the published Linux packages: the old client on the new server and the new client on the old server. Each joins, downloads the map, spawns, is shot by a bot, and neither side may refuse a message of the other (a v0.0.9 server ignores `NET_CLSV_CAPABILITIES`).
 - `windows-update` installs the published Windows installer, updates it with the new one and starts the result.
 - The release's tag and SHA-256 are pinned in `build.yml`. After a release, move both jobs to it. From the first release after v0.0.9 on, the programs in `old_client` and `old_server` are `roboviolence` and `roboviolence-server`.
 - A change that breaks the old release on purpose bumps `GAME_VERSION_SV`/`CL`; with the owner's approval, that PR also switches `release-compat` off until a release speaks the new version (an exception to REVIEW.md section 4).
