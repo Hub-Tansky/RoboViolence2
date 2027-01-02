@@ -12,7 +12,7 @@
 - `release-compat` runs the published Linux packages: the old client on the new server and the new client on the old server. Each joins, downloads the map, spawns, is shot by a bot and must drop no server message.
 - `windows-update` installs the published Windows installer, updates it with the new one and starts the result.
 - The release's tag and SHA-256 are pinned in `build.yml`. After a release, move both jobs to it. From the first release after v0.0.9 on, the programs in `old_client` and `old_server` are `roboviolence` and `roboviolence-server`.
-- A change that breaks the old release on purpose bumps `GAME_VERSION_SV`/`CL`; that PR also switches `release-compat` off until a release speaks the new version.
+- A change that breaks the old release on purpose bumps `GAME_VERSION_SV`/`CL`; with the owner's approval, that PR also switches `release-compat` off until a release speaks the new version (an exception to REVIEW.md section 4).
 
 ## Consequences
 - Both jobs run on every build that makes packages, and a failure on `main` or `release/**` pings the owner. They are not required checks.
