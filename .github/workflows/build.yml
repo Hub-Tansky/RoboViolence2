@@ -265,6 +265,82 @@ jobs:
           appstreamcli validate --no-net --strict /usr/share/metainfo/com.roboviolence.RoboViolence2.metainfo.xml
           apt-get remove -y roboviolence2
           for f in /usr/games/roboviolence /usr/games/roboviolence-server /usr/share/roboviolence; do [ ! -e "$f" ] || { echo "$f left behind"; exit 1; }; done
+  # Players and hosts update at different times: the last release's client on this build's server, and the other way round.
+  # After a release, move OLD_TAG and the hashes here and in windows-update to it (ADR ROBO-512)
+  release-compat:
+    name: release-compat (v0.0.9)
+    needs: build
+    if: needs.build.outputs.docs != 'true'  # a docs-only PR built no packages (ADR 0068)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      OLD_TAG: v0.0.9
+      OLD_SHA256: 36effa152c73c554f0dee824e5134a456f059cceed1222814014a72edab32ee8
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: roboviolence2-linux-x64.tar.gz
+          path: new
+      - name: Runtime packages
+        run: |
+          sudo apt-get update
+          # shellcheck disable=SC2046  # one word per package
+          sudo apt-get install -y --no-install-recommends xvfb mesa-vulkan-drivers $(tools/setup-dev.sh --linux-runtime-packages)
+      - name: The last release, checked against its hash
+        run: |
+          mkdir old
+          curl -fsSL --retry 3 -o old.tar.gz "https://github.com/$GITHUB_REPOSITORY/releases/download/$OLD_TAG/roboviolence2-linux-x64.tar.gz"
+          echo "$OLD_SHA256  old.tar.gz" | sha256sum -c -
+          tar -xzf old.tar.gz -C old
+          tar -xzf new/roboviolence2-linux-x64.tar.gz -C new
+      - name: The old client plays on the new server
+        run: RV2_OLD_RELEASE=old/roboviolence2-linux-x64 python3 -B tests/e2e/e2e.py new/roboviolence2-linux-x64 "$RUNNER_TEMP/e2e" old_client
+      - name: The new client plays on the old server
+        if: ${{ !cancelled() }}
+        run: RV2_OLD_RELEASE=old/roboviolence2-linux-x64 python3 -B tests/e2e/e2e.py new/roboviolence2-linux-x64 "$RUNNER_TEMP/e2e" old_server
+  # A player's update on Windows: the last release's own installer, then this build's over it (ROBO-512)
+  windows-update:
+    name: windows-update (from v0.0.9)
+    needs: build
+    if: needs.build.outputs.docs != 'true'  # a docs-only PR built no packages (ADR 0068)
+    runs-on: windows-2025
+    timeout-minutes: 20
+    env:
+      OLD_TAG: v0.0.9
+      OLD_SHA256: 543398fefa45368d627d8f3195e9934594882f12374d386294652b1a44ef68cb
+    steps:
+      - uses: actions/checkout@v7  # the package-smoke action
+      - uses: actions/download-artifact@v8
+        with:
+          name: roboviolence2-win-x64-msvc-setup.exe
+          path: new
+          skip-decompress: true
+      - name: Install the last release, update it
+        shell: bash
+        env:
+          MSYS_NO_PATHCONV: "1"  # pass /VERYSILENT etc. through unchanged
+        run: |
+          curl -fsSL --retry 3 -o old-setup.exe "https://github.com/$GITHUB_REPOSITORY/releases/download/$OLD_TAG/roboviolence2-win-x64-msvc-setup.exe"
+          echo "$OLD_SHA256  old-setup.exe" | sha256sum -c -
+          dir=rv2-update
+          setup() { "$1" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART "/DIR=$(cygpath -m "$PWD/$dir")" "${@:2}"; }
+          setup ./old-setup.exe /MERGETASKS=desktopicon
+          ls "$dir/bv2.exe" "$dir/bv2dedicated.exe" "$dir/bv2master.exe" > /dev/null
+          link="$(cygpath -u -D)/Robo Violence 2.lnk"
+          [ -s "$link" ] || { echo "$OLD_TAG made no desktop shortcut"; exit 1; }
+          echo kept >> "$dir/master.db"
+          echo kept >> "$dir/web.db"
+          setup ./new/roboviolence2-win-x64-msvc-setup.exe
+          for f in bv2.exe bv2dedicated.exe bv2master.exe; do [ ! -e "$dir/$f" ] || { echo "$f left behind"; exit 1; }; done
+          ls "$dir/roboviolence.exe" "$dir/roboviolence-server.exe" "$dir/roboviolence-master.exe" > /dev/null
+          for db in master.db web.db; do tail -c 5 "$dir/$db" | grep -q kept || { echo "$db was replaced"; exit 1; }; done
+          # The update remembers the desktop shortcut task and points the shortcut at the new program
+          target=$(powershell -NoProfile -Command "(New-Object -ComObject WScript.Shell).CreateShortcut('$(cygpath -w "$link")').TargetPath")
+          [[ "$target" == *roboviolence.exe* ]] || { echo "the desktop shortcut starts '$target'"; exit 1; }
+      - uses: ./.github/actions/package-smoke
+        with:
+          package: rv2-update
   # Phase T step 3: the Windows package starts (macOS: macos.yml). Not required until 10 consecutive green runs on main.
   package-smoke:
     name: package-smoke (win-x64-msvc)
@@ -399,7 +475,7 @@ jobs:
   # so it reaches curl as config on stdin, never on the command line (tools/staging/deploy.sh notify)
   notify:
     name: notify (main or release failed)
-    needs: [build, release, package-check, deb-check, package-smoke, store-package, smoke]  # not tidy: continue-on-error, never red
+    needs: [build, release, package-check, deb-check, release-compat, windows-update, package-smoke, store-package, smoke]  # not tidy: continue-on-error, never red
     if: ${{ !cancelled() && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && contains(needs.*.result, 'failure') }}
     runs-on: ubuntu-24.04
     permissions:

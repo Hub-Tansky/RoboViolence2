@@ -16,7 +16,7 @@
 - Bots have user id 0, so nothing goes to stats or accounts; votes skip them.
 - Difficulty is fixed constants in `bots::Tuning` plus per-slot variation, as in `bots.rs`. No skill cvar yet.
 - Hosts enable them through the environment: `BV2_SV_BOTS=8` in each host's env file (`/etc/rv2-<label>.env`; compose default 0), staging first, then prod. Not the launch scripts, which tests, the e2e run and client-hosted games also execute.
-- `bot_sim` (tests) plays a seeded bots-only match and fails CI when CTF has no capture, TDM no kill, or a bot stands still away from its goal over 10 s.
+- `bot_sim` (tests) plays a seeded bots-only match and fails CI when CTF has no capture, TDM or FFA no kill, or a bot stands still over 10 s (in CTF: away from its goal).
 
 ## Consequences
 - A bot an admin moves to spectator asks to rejoin its team once a second. With teams closed (`rejectallplayers`) bots wait in spectator and still count in the browser.

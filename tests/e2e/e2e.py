@@ -5,6 +5,7 @@ Python client (net_client.py) where no picture is needed.
 Usage: e2e.py <runtime dir> <scratch dir> <scenario>
 Scenarios: join_leave, password, chat, kick, ban, master_list, browser_tab_list, ctf_capture, ctf_capture_art_pack,
 ctf_capture_theme_pack, ctf_flag_animation, ghost, user_map, weapon_choice, grenade, rocket, flamethrower, photon_rifle, nuke, full_server.
+old_client and old_server pair this build with the release unpacked in RV2_OLD_RELEASE (CI job release-compat; not in ctest).
 Each has one observable: the admin API's `GET /status` player count or score, the server's stdout, or a client's
 state or autotest result (ADR 0025). Linux only (Xvfb).
 """
@@ -36,6 +37,8 @@ API_INTERVAL = 1.2  # seconds between admin API probes: its budget refills one r
 class Run:
     def __init__(self, runtime, scratch, name):
         self.runtime = os.path.abspath(runtime)
+        self.server_exe = os.path.join(self.runtime, "roboviolence-server")
+        self.client_exe = os.path.join(self.runtime, "roboviolence")
         self.dir = os.path.join(scratch, name)
         shutil.rmtree(self.dir, ignore_errors=True)
         os.makedirs(self.dir)
@@ -72,7 +75,7 @@ class Run:
     def server(self, launch=b"execute CTF\n", **env):
         env = {**os.environ, "BV2_MASTER_SERVERS": "none", "BV2_PREF_DIR": os.path.join(self.dir, "server"),  # ADR 0028
                "BV2_ADMIN_PASS": ADMIN_PASS, "BV2_ADMIN_API_PORT": str(ADMIN_PORT), **env}
-        p = self.start([os.path.join(self.runtime, "roboviolence-server")], cwd=self.runtime, env=env, stdin=subprocess.PIPE,
+        p = self.start([self.server_exe], cwd=os.path.dirname(self.server_exe), env=env, stdin=subprocess.PIPE,
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         threading.Thread(target=self.collect, args=(p.stdout, self.server_out), daemon=True).start()
         p.stdin.write(launch)
@@ -128,12 +131,12 @@ class Run:
         script = os.path.join(pref, "script.txt")
         with open(script, "w") as f:
             f.write("\n".join(steps) + "\n")
-        cmd, client_env = client_command(os.path.join(self.runtime, "roboviolence"), pref, script, f'cl_playerName "{name}"\n')
+        cmd, client_env = client_command(self.client_exe, pref, script, f'cl_playerName "{name}"\n')
         if timeout:
             cmd += ["--timeout", str(timeout)]
         log = open(os.path.join(pref, "client.log"), "w")
         self.logs.append(log)
-        return self.start(cmd, cwd=self.runtime, env=dict(client_env, DISPLAY=self.display, **env), stdout=log,
+        return self.start(cmd, cwd=os.path.dirname(self.client_exe), env=dict(client_env, DISPLAY=self.display, **env), stdout=log,
                           stderr=subprocess.STDOUT)
 
     def finished(self, client, timeout=90):
@@ -453,6 +456,23 @@ def rocket(run):
     bot_kills_with(run, BAZOOKA, "Bazooka")
 
 
+def old_release(name):
+    """A program of the last release, unpacked in RV2_OLD_RELEASE (ROBO-512). Up to v0.0.9 they are bv2 and bv2dedicated"""
+    return os.path.join(os.path.abspath(os.environ["RV2_OLD_RELEASE"]), name)
+
+
+def old_client(run):
+    """A player who hasn't updated joins this build's server, loads its map, spawns and is shot by a bot"""
+    run.client_exe = old_release("bv2")
+    bot_kills_with(run, BAZOOKA, "Bazooka")
+
+
+def old_server(run):
+    """This build's client does the same on a server that hasn't updated"""
+    run.server_exe = old_release("bv2dedicated")
+    bot_kills_with(run, BAZOOKA, "Bazooka")
+
+
 def photon_rifle(run):
     bot_kills_with(run, PHOTON_RIFLE, "Photon Rifle")
 
@@ -554,7 +574,7 @@ def full_server(run):
 SCENARIOS = {f.__name__: f for f in (join_leave, password, host_taken_port, chat, kick, ban, master_list, browser_tab_list,
                                      ctf_capture, ctf_capture_art_pack, ctf_capture_theme_pack, ctf_flag_animation, ghost,
                                      user_map, weapon_choice, grenade, rocket, flamethrower, photon_rifle, nuke,
-                                     full_server)}
+                                     full_server, old_client, old_server)}
 
 if __name__ == "__main__":
     runtime, scratch, name = sys.argv[1:4]
