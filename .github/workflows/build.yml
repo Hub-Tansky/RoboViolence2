@@ -276,6 +276,7 @@ jobs:
     env:
       OLD_TAG: v0.0.9
       OLD_SHA256: 36effa152c73c554f0dee824e5134a456f059cceed1222814014a72edab32ee8
+      OLD_PACKAGES: libgl1 libglu1-mesa libgl1-mesa-dri  # v0.0.9 draws with OpenGL, and its server links it too; drop after v0.0.9
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -286,7 +287,7 @@ jobs:
         run: |
           sudo apt-get update
           # shellcheck disable=SC2046  # one word per package
-          sudo apt-get install -y --no-install-recommends xvfb mesa-vulkan-drivers $(tools/setup-dev.sh --linux-runtime-packages)
+          sudo apt-get install -y --no-install-recommends xvfb mesa-vulkan-drivers $(tools/setup-dev.sh --linux-runtime-packages) $OLD_PACKAGES
       - name: The last release, checked against its hash
         run: |
           mkdir old
